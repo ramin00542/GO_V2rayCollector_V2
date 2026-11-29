@@ -1,7 +1,7 @@
 # Source health check
 
-- Checked: 12
-- Active: 4
-- Inactive: 0
+- Checked: 13
+- Active: 3
+- Inactive: 1
 - Not found: 6
-- Unknown errors: 2
+- Unknown errors: 3
