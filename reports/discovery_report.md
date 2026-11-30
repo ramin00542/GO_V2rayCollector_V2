@@ -7,10 +7,10 @@
 | pending | `0` |
 | qualified | `0` |
 | promoted | `33` |
-| no_config | `93` |
-| not_found | `446` |
+| no_config | `63` |
+| not_found | `451` |
 | unknown_error | `0` |
-| expired | `644` |
+| expired | `684` |
 
 ## Candidate Sample
 
@@ -18,28 +18,28 @@ Only the first 25 candidates are shown here. The complete machine-readable queue
 
 | Type | State | Successes | No config | Origins |
 |---|---|---:|---:|---:|
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `43` | `1` |
+| `channel` | expired | `0` | `44` | `1` |
+| `channel` | expired | `0` | `44` | `1` |
+| `channel` | expired | `0` | `44` | `1` |
 | `channel` | expired | `0` | `47` | `1` |
 | `channel` | expired | `0` | `47` | `1` |
-| `channel` | expired | `0` | `47` | `2` |
-| `channel` | expired | `0` | `49` | `1` |
-| `channel` | expired | `0` | `49` | `1` |
-| `channel` | expired | `0` | `53` | `1` |
-| `channel` | expired | `0` | `55` | `1` |
-| `channel` | expired | `0` | `56` | `2` |
-| `channel` | expired | `0` | `56` | `2` |
-| `channel` | expired | `0` | `56` | `2` |
-| `channel` | expired | `0` | `57` | `1` |
-| `channel` | expired | `0` | `57` | `1` |
-| `channel` | expired | `0` | `58` | `1` |
-| `channel` | expired | `0` | `58` | `1` |
-| `channel` | expired | `0` | `58` | `1` |
-| `channel` | expired | `0` | `58` | `1` |
-| `channel` | expired | `0` | `58` | `1` |
-| `channel` | expired | `0` | `58` | `1` |
-| `channel` | expired | `0` | `58` | `2` |
-| `channel` | expired | `0` | `59` | `1` |
-| `channel` | expired | `0` | `59` | `1` |
-| `channel` | expired | `0` | `62` | `1` |
-| `channel` | expired | `0` | `64` | `2` |
-| `channel` | expired | `0` | `65` | `1` |
-| `channel` | expired | `0` | `66` | `1` |
