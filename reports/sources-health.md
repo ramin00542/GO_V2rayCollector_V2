@@ -2,6 +2,6 @@
 
 - Checked: 13
 - Active: 3
-- Inactive: 1
-- Not found: 6
+- Inactive: 0
+- Not found: 7
 - Unknown errors: 3
