@@ -5,12 +5,12 @@
 | Status | Count |
 |---|---:|
 | pending | `0` |
-| qualified | `1` |
+| qualified | `0` |
 | promoted | `33` |
-| no_config | `69` |
-| not_found | `576` |
+| no_config | `68` |
+| not_found | `584` |
 | unknown_error | `2` |
-| expired | `767` |
+| expired | `778` |
 
 ## Candidate Sample
 
@@ -18,6 +18,9 @@ Only the first 25 candidates are shown here. The complete machine-readable queue
 
 | Type | State | Successes | No config | Origins |
 |---|---|---:|---:|---:|
+| `channel` | expired | `0` | `30` | `1` |
+| `channel` | expired | `0` | `30` | `1` |
+| `channel` | expired | `0` | `31` | `2` |
 | `channel` | expired | `0` | `33` | `1` |
 | `channel` | expired | `0` | `33` | `1` |
 | `channel` | expired | `0` | `33` | `1` |
@@ -32,9 +35,6 @@ Only the first 25 candidates are shown here. The complete machine-readable queue
 | `channel` | expired | `0` | `36` | `1` |
 | `channel` | expired | `0` | `41` | `1` |
 | `channel` | expired | `0` | `41` | `2` |
-| `channel` | expired | `0` | `43` | `1` |
-| `channel` | expired | `0` | `43` | `1` |
-| `channel` | expired | `0` | `43` | `1` |
 | `channel` | expired | `0` | `43` | `1` |
 | `channel` | expired | `0` | `43` | `1` |
 | `channel` | expired | `0` | `43` | `1` |
