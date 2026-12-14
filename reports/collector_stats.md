@@ -4,12 +4,12 @@
 
 | Metric | Value |
 |---|---:|
-| Started (UTC) | `2026-12-13T16:41:33Z` |
-| Finished (UTC) | `2026-12-13T16:42:44Z` |
-| New fingerprints | `18` |
+| Started (UTC) | `2026-12-14T06:57:57Z` |
+| Finished (UTC) | `2026-12-14T06:59:08Z` |
+| New fingerprints | `12` |
 | Requests | `13` |
 | Successful requests | `9` |
 | Failed requests | `4` |
-| Accepted configs | `295` |
-| Rejected candidates | `1076` |
-| Bytes read | `1224168` |
+| Accepted configs | `300` |
+| Rejected candidates | `1072` |
+| Bytes read | `1220761` |

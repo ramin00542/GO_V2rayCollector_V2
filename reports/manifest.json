@@ -1,17 +1,11 @@
 {
-  "generated_at": "2026-12-13T16:42:44.499988812Z",
+  "generated_at": "2026-12-14T06:59:08.376460373Z",
   "files": [
     {
       "path": "archive/all/telegram_all.txt",
-      "count": 472,
-      "size": 120757,
+      "count": 471,
+      "size": 120653,
       "raw_url": "https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/archive/all/telegram_all.txt"
-    },
-    {
-      "path": "archive/daily/2026-11-14/telegram_all.txt",
-      "count": 285,
-      "size": 71231,
-      "raw_url": "https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/archive/daily/2026-11-14/telegram_all.txt"
     },
     {
       "path": "archive/daily/2026-11-15/telegram_all.txt",
@@ -176,6 +170,12 @@
       "raw_url": "https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/archive/daily/2026-12-12/telegram_all.txt"
     },
     {
+      "path": "archive/daily/2026-12-13/telegram_all.txt",
+      "count": 255,
+      "size": 68294,
+      "raw_url": "https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/archive/daily/2026-12-13/telegram_all.txt"
+    },
+    {
       "path": "output/temporary/telegram/channels/https:/t.me/s/configx2ray/trojan.txt",
       "count": 10,
       "size": 3355,
@@ -183,8 +183,8 @@
     },
     {
       "path": "output/temporary/telegram/channels/https:/t.me/s/cybrix_network/http.txt",
-      "count": 1,
-      "size": 43,
+      "count": 2,
+      "size": 141,
       "raw_url": "https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/telegram/channels/https:/t.me/s/cybrix_network/http.txt"
     },
     {
@@ -201,8 +201,8 @@
     },
     {
       "path": "output/temporary/telegram/channels/https:/t.me/s/cybrix_network/vless.txt",
-      "count": 5,
-      "size": 1332,
+      "count": 4,
+      "size": 1122,
       "raw_url": "https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/telegram/channels/https:/t.me/s/cybrix_network/vless.txt"
     },
     {
@@ -219,8 +219,8 @@
     },
     {
       "path": "output/temporary/telegram/channels/https:/t.me/s/v2ray_alpha/shadowsocks.txt",
-      "count": 13,
-      "size": 1890,
+      "count": 14,
+      "size": 1944,
       "raw_url": "https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/telegram/channels/https:/t.me/s/v2ray_alpha/shadowsocks.txt"
     },
     {
@@ -231,14 +231,14 @@
     },
     {
       "path": "output/temporary/telegram/channels/https:/t.me/s/v2ray_alpha/vless.txt",
-      "count": 82,
-      "size": 22743,
+      "count": 67,
+      "size": 18345,
       "raw_url": "https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/telegram/channels/https:/t.me/s/v2ray_alpha/vless.txt"
     },
     {
       "path": "output/temporary/telegram/channels/https:/t.me/s/v2ray_alpha/vmess.txt",
-      "count": 8,
-      "size": 2864,
+      "count": 10,
+      "size": 3654,
       "raw_url": "https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/telegram/channels/https:/t.me/s/v2ray_alpha/vmess.txt"
     },
     {
@@ -273,14 +273,14 @@
     },
     {
       "path": "output/temporary/telegram/protocols/http.txt",
-      "count": 1,
-      "size": 43,
+      "count": 2,
+      "size": 141,
       "raw_url": "https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/telegram/protocols/http.txt"
     },
     {
       "path": "output/temporary/telegram/protocols/shadowsocks.txt",
-      "count": 26,
-      "size": 3387,
+      "count": 27,
+      "size": 3441,
       "raw_url": "https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/telegram/protocols/shadowsocks.txt"
     },
     {
@@ -291,14 +291,14 @@
     },
     {
       "path": "output/temporary/telegram/protocols/vless.txt",
-      "count": 182,
-      "size": 49201,
+      "count": 166,
+      "size": 44593,
       "raw_url": "https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/telegram/protocols/vless.txt"
     },
     {
       "path": "output/temporary/telegram/protocols/vmess.txt",
-      "count": 32,
-      "size": 11196,
+      "count": 34,
+      "size": 11986,
       "raw_url": "https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/telegram/protocols/vmess.txt"
     },
     {
@@ -309,8 +309,8 @@
     },
     {
       "path": "output/temporary/telegram_all.txt",
-      "count": 255,
-      "size": 68294,
+      "count": 242,
+      "size": 64530,
       "raw_url": "https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/telegram_all.txt"
     }
   ]
