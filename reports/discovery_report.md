@@ -7,10 +7,10 @@
 | pending | `0` |
 | qualified | `2` |
 | promoted | `33` |
-| no_config | `81` |
-| not_found | `682` |
+| no_config | `84` |
+| not_found | `696` |
 | unknown_error | `2` |
-| expired | `860` |
+| expired | `857` |
 
 ## Candidate Sample
 
