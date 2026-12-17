@@ -5,10 +5,10 @@
 | Status | Count |
 |---|---:|
 | pending | `0` |
-| qualified | `0` |
+| qualified | `2` |
 | promoted | `33` |
-| no_config | `73` |
-| not_found | `668` |
+| no_config | `81` |
+| not_found | `682` |
 | unknown_error | `2` |
 | expired | `860` |
 
