@@ -1,7 +1,7 @@
 # Channel scan
 
-- Checked: 13
-- Active: 9
+- Checked: 15
+- Active: 11
 - Inactive: 4
 - Not found: 0
 - Unknown errors: 0
