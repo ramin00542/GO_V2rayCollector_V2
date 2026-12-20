@@ -14,6 +14,12 @@
       "kind": "subscription"
     },
     {
+      "url": "https://notorvpn.notorgamess.workers.dev/sub/notorvpn_both",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://sub.speedest.org/sub/djMsMTM5MzMsMTc4OTA5MjAxNg.lVGtpcluVHnjq70bCRJvyuCvxYouBbskmw3vZSTc5yw",
       "enabled": true,
       "name": "auto-discovered",
