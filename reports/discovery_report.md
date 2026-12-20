@@ -8,9 +8,9 @@
 | qualified | `2` |
 | promoted | `35` |
 | no_config | `100` |
-| not_found | `706` |
+| not_found | `718` |
 | unknown_error | `3` |
-| expired | `946` |
+| expired | `943` |
 
 ## Candidate Sample
 
