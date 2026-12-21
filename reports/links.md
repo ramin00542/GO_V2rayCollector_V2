@@ -1,14 +1,14 @@
 # Download Center
 
-Updated: `2026-12-21T00:44:31Z`
+Updated: `2026-12-21T07:01:35Z`
 
 ## ⭐ Main VPN Links — Latest 24 Hours
 
 | File | Configs | Size | Raw link |
 |---|---:|---:|---|
-| `archive/all/subscription_all.txt` | `1230` | `261563 B` | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/archive/all/subscription_all.txt) |
-| `archive/all/telegram_all.txt` | `632` | `172324 B` | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/archive/all/telegram_all.txt) |
-| `output/temporary/subscription_all.txt` | `1214` | `257453 B` | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/subscription_all.txt) |
+| `archive/all/subscription_all.txt` | `2314` | `522792 B` | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/archive/all/subscription_all.txt) |
+| `archive/all/telegram_all.txt` | `606` | `164795 B` | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/archive/all/telegram_all.txt) |
+| `output/temporary/subscription_all.txt` | `2299` | `518990 B` | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/subscription_all.txt) |
 | `output/temporary/telegram_all.txt` | `352` | `98317 B` | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/telegram_all.txt) |
 
 ## 📡 Telegram — VPN Protocols
@@ -24,10 +24,10 @@ Updated: `2026-12-21T00:44:31Z`
 
 | File | Configs | Size | Raw link |
 |---|---:|---:|---|
-| `output/temporary/subscription/protocols/hysteria2.txt` | `16` | `2178 B` | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/subscription/protocols/hysteria2.txt) |
-| `output/temporary/subscription/protocols/shadowsocks.txt` | `288` | `37433 B` | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/subscription/protocols/shadowsocks.txt) |
-| `output/temporary/subscription/protocols/trojan.txt` | `264` | `46213 B` | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/subscription/protocols/trojan.txt) |
-| `output/temporary/subscription/protocols/vless.txt` | `646` | `171629 B` | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/subscription/protocols/vless.txt) |
+| `output/temporary/subscription/protocols/hysteria2.txt` | `23` | `3301 B` | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/subscription/protocols/hysteria2.txt) |
+| `output/temporary/subscription/protocols/shadowsocks.txt` | `318` | `41761 B` | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/subscription/protocols/shadowsocks.txt) |
+| `output/temporary/subscription/protocols/trojan.txt` | `287` | `50854 B` | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/subscription/protocols/trojan.txt) |
+| `output/temporary/subscription/protocols/vless.txt` | `1671` | `423074 B` | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/subscription/protocols/vless.txt) |
 
 ## 🧦 Telegram — Proxy Links
 
