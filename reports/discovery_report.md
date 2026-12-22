@@ -7,10 +7,10 @@
 | pending | `0` |
 | qualified | `0` |
 | promoted | `40` |
-| no_config | `147` |
-| not_found | `782` |
+| no_config | `133` |
+| not_found | `776` |
 | unknown_error | `8` |
-| expired | `1011` |
+| expired | `1044` |
 
 ## Candidate Sample
 
@@ -41,5 +41,5 @@ Only the first 25 candidates are shown here. The complete machine-readable queue
 | `channel` | expired | `0` | `35` | `1` |
 | `channel` | expired | `0` | `36` | `1` |
 | `channel` | expired | `0` | `36` | `1` |
-| `channel` | expired | `0` | `41` | `1` |
-| `channel` | expired | `0` | `41` | `2` |
+| `channel` | expired | `0` | `38` | `1` |
+| `channel` | expired | `0` | `38` | `1` |
