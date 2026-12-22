@@ -5,12 +5,12 @@
 | Status | Count |
 |---|---:|
 | pending | `0` |
-| qualified | `2` |
-| promoted | `39` |
-| no_config | `130` |
+| qualified | `0` |
+| promoted | `40` |
+| no_config | `129` |
 | not_found | `754` |
-| unknown_error | `5` |
-| expired | `1005` |
+| unknown_error | `6` |
+| expired | `1019` |
 
 ## Candidate Sample
 
