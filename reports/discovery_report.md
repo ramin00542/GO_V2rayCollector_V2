@@ -7,8 +7,8 @@
 | pending | `0` |
 | qualified | `0` |
 | promoted | `40` |
-| no_config | `141` |
-| not_found | `862` |
+| no_config | `140` |
+| not_found | `876` |
 | unknown_error | `9` |
 | expired | `1078` |
 
