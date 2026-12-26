@@ -375,7 +375,7 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 		d.RangesURL = "https://www.cloudflare.com/ips-v4"
 	}
 	if d.SampleSize <= 0 {
-		d.SampleSize = 1000
+		d.SampleSize = 800
 	}
 	if d.SNI == "" {
 		d.SNI = "speed.cloudflare.com"
@@ -390,7 +390,7 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 		d.TimeoutMillis = 1500
 	}
 	if d.ScanSeconds <= 0 {
-		d.ScanSeconds = 45
+		d.ScanSeconds = 30
 	}
 	if d.KeepTop <= 0 {
 		d.KeepTop = 20

@@ -50,7 +50,7 @@ func TestQualitySettingsDefaultsAndValidation(t *testing.T) {
 	if q.Tester.Mode != "auto" || q.Tester.Concurrency != 16 || q.Tester.BudgetSeconds != 480 || len(q.BestSizes) != 2 || q.History.RemoveAfterFailures != 3 || len(q.CleanIP.DNSBL) == 0 {
 		t.Fatalf("defaults not applied: %+v", q)
 	}
-	if c := q.CDNClean; !domain.On(c.Enabled) || c.SNI != "speed.cloudflare.com" || c.SampleSize != 1000 || c.ScanSeconds != 45 || c.Port != 443 {
+	if c := q.CDNClean; !domain.On(c.Enabled) || c.SNI != "speed.cloudflare.com" || c.SampleSize != 800 || c.ScanSeconds != 30 || c.Port != 443 {
 		t.Fatalf("cdn_clean defaults not applied: %+v", c)
 	}
 	// The budget check also lets a disabled scanner have any timings.
