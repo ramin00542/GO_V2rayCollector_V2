@@ -1,0 +1,115 @@
+package quality
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/linkinfo"
+)
+
+// Summary is everything the quality report shows.
+type Summary struct {
+	GeneratedAt  time.Time
+	Engine       string
+	Candidates   int
+	Tests        TestStats
+	Outputs      OutputStats
+	GeoLookups   int
+	GeoNote      string
+	DNSBLZones   []string
+	DNSBLChecked int
+	Removed      int
+	Channels     []ChannelScore
+	Disabled     []string
+	Posted       bool
+	Notes        []string
+	TopCountries []string
+}
+
+// WriteReport writes reports/quality.md.
+func WriteReport(path string, s Summary, clean []CleanEntry) error {
+	var b strings.Builder
+	b.WriteString("# Quality Report\n\n")
+	b.WriteString("Updated: `" + s.GeneratedAt.UTC().Format(time.RFC3339) + "`\n\n")
+	b.WriteString("> Tests run from GitHub Actions servers outside Iran. Results inside Iran may differ.\n\n")
+	b.WriteString("## Connectivity Tests\n\n| Metric | Value |\n|---|---:|\n")
+	rows := [][2]string{
+		{"Test engine", s.Engine},
+		{"De-duplicated configs (24h)", fmt.Sprint(s.Candidates)},
+		{"Tested this run", fmt.Sprint(s.Tests.Tested)},
+		{"Working this run", fmt.Sprint(s.Tests.Working)},
+		{"Unsupported (skipped)", fmt.Sprint(s.Tests.Unsupported)},
+		{"Not reached (time budget)", fmt.Sprint(s.Tests.Skipped)},
+		{"Test duration", s.Tests.Duration.Round(time.Second).String()},
+		{"Working configs (recent)", fmt.Sprint(s.Outputs.Working)},
+		{"Removed after consecutive failures", fmt.Sprint(s.Removed)},
+		{"Countries", fmt.Sprint(s.Outputs.Countries)},
+	}
+	for _, row := range rows {
+		b.WriteString(fmt.Sprintf("| %s | `%s` |\n", row[0], row[1]))
+	}
+	sizes := make([]int, 0, len(s.Outputs.Best))
+	for size := range s.Outputs.Best {
+		sizes = append(sizes, size)
+	}
+	sort.Ints(sizes)
+	for _, size := range sizes {
+		b.WriteString(fmt.Sprintf("| best_%d entries | `%d` |\n", size, s.Outputs.Best[size]))
+	}
+	if len(s.TopCountries) > 0 {
+		b.WriteString("\nTop countries among working configs: " + strings.Join(s.TopCountries, ", ") + "\n")
+	}
+
+	b.WriteString("\n## 🧼 Clean IP\n\n")
+	b.WriteString("Clean = working + not listed on any checked DNSBL + not flagged as proxy/VPN by ip-api.com. Hosting/datacenter IPs are allowed and marked.\n\n")
+	if len(s.DNSBLZones) == 0 {
+		b.WriteString("DNSBL zones checked: none answered this run, so no IP could be confirmed clean.\n\n")
+	} else {
+		b.WriteString("DNSBL zones checked: `" + strings.Join(s.DNSBLZones, "`, `") + "`\n\n")
+	}
+	b.WriteString(fmt.Sprintf("Clean configs: `%d` on `%d` IPs.\n\n", s.Outputs.Clean, s.Outputs.CleanIPs))
+	if len(clean) > 0 {
+		b.WriteString("| IP | Country | ISP | Latency | Type |\n|---|---|---|---:|---|\n")
+		for index, entry := range clean {
+			if index >= 20 {
+				break
+			}
+			kind := "residential/business"
+			if entry.Hosting {
+				kind = "hosting"
+			}
+			b.WriteString(fmt.Sprintf("| `%s` | %s %s | %s | `%dms` | %s |\n", entry.IP, linkinfo.Flag(entry.Country), entry.Country, sanitize(entry.ISP), entry.LatencyMs, kind))
+		}
+	}
+
+	b.WriteString("\n## 📡 Telegram Channel Quality\n\n")
+	if len(s.Channels) == 0 {
+		b.WriteString("No channel data yet.\n")
+	} else {
+		b.WriteString("| Channel | Enabled | Tested | Working | Ratio |\n|---|---|---:|---:|---:|\n")
+		for _, channel := range s.Channels {
+			enabled := "yes"
+			if !channel.Enabled || channel.Disabled {
+				enabled = "no"
+			}
+			b.WriteString(fmt.Sprintf("| `%s` | %s | `%d` | `%d` | `%.0f%%` |\n", channel.Name, enabled, channel.Tested, channel.Working, channel.Ratio*100))
+		}
+	}
+	if len(s.Disabled) > 0 {
+		b.WriteString("\nAuto-disabled this run: `" + strings.Join(s.Disabled, "`, `") + "` (re-enable with `go run ./cmd/v2collector reenable-channels`).\n")
+	}
+	if len(s.Notes) > 0 {
+		b.WriteString("\n## Notes\n\n")
+		for _, note := range s.Notes {
+			b.WriteString("- " + note + "\n")
+		}
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, []byte(b.String()), 0644)
+}

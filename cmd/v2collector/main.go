@@ -18,6 +18,7 @@ import (
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/health"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/logging"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/notification"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/quality"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/repository"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/tester"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/updater"
@@ -36,6 +37,10 @@ func main() {
 		checkConfig(paths)
 	case "collect":
 		collect(paths)
+	case "quality":
+		runQuality(paths)
+	case "reenable-channels":
+		reenableChannels(paths)
 	case "scan-channels":
 		healthCheck(paths, false)
 	case "revive-channels":
@@ -107,6 +112,32 @@ func collect(paths config.Paths) {
 		exitError(err)
 	}
 	fmt.Printf("collection complete: new=%d requests=%d succeeded=%d failed=%d accepted=%d rejected=%d\n", result.NewConfigs, result.Summary.Requests, result.Summary.Succeeded, result.Summary.Failed, result.Summary.Accepted, result.Summary.Rejected)
+	printQuality(result.Quality)
+}
+
+func runQuality(paths config.Paths) {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	summary, err := app.Quality(ctx, paths, time.Now().UTC())
+	if err != nil {
+		exitError(err)
+	}
+	printQuality(summary)
+}
+
+func printQuality(s quality.Summary) {
+	if s.Engine == "" {
+		return
+	}
+	fmt.Printf("quality: engine=%s candidates=%d tested=%d working_now=%d working_total=%d clean=%d clean_ips=%d countries=%d\n", s.Engine, s.Candidates, s.Tests.Tested, s.Tests.Working, s.Outputs.Working, s.Outputs.Clean, s.Outputs.CleanIPs, s.Outputs.Countries)
+}
+
+func reenableChannels(paths config.Paths) {
+	changed, err := repository.ReenableAutoDisabled(paths.ChannelsFile())
+	if err != nil {
+		exitError(err)
+	}
+	fmt.Printf("re-enabled %d auto-disabled channel(s): %s\n", len(changed), strings.Join(changed, ", "))
 }
 
 func healthCheck(paths config.Paths, reviveOnly bool) {
@@ -148,7 +179,9 @@ func usage() {
 
 Commands:
   check-config       Validate configuration files
-  collect           Collect configs from all sources
+  collect           Collect configs from all sources (then runs the quality phase)
+  quality           Run only the quality phase (tests, scoring, outputs) on saved state
+  reenable-channels Re-enable channels auto-disabled for low quality
   scan-channels     Check health of all Telegram channels
   revive-channels    Check and revive inactive Telegram channels
   check-sources      Check health of all subscription sources
