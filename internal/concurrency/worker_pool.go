@@ -3,15 +3,25 @@ package concurrency
 
 import (
 	"context"
+	"errors"
 	"sync"
 )
 
-// WorkerPool provides a pool of workers for concurrent processing
+// ErrPoolStopped is returned when a job is submitted to a stopped pool.
+var ErrPoolStopped = errors.New("worker pool is stopped")
+
+// WorkerPool provides a pool of workers for concurrent processing.
+//
+// Jobs are submitted with Submit and Wait blocks until every submitted job
+// has finished. Stop waits for queued jobs to finish and then shuts the
+// workers down; Submit after Stop returns false.
 type WorkerPool struct {
 	workers  int
 	jobs     chan func()
-	wg       sync.WaitGroup
+	wg       sync.WaitGroup // running workers
+	pending  sync.WaitGroup // submitted jobs that have not finished
 	stopChan chan struct{}
+	started  bool
 	stopped  bool
 	mu       sync.Mutex
 }
@@ -28,14 +38,15 @@ func NewWorkerPool(workers int) *WorkerPool {
 	}
 }
 
-// Start starts the worker pool
+// Start starts the worker pool. Calling it more than once has no effect.
 func (p *WorkerPool) Start() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
-	if p.stopped {
+	if p.stopped || p.started {
 		return
 	}
+	p.started = true
 
 	for i := 0; i < p.workers; i++ {
 		p.wg.Add(1)
@@ -43,7 +54,8 @@ func (p *WorkerPool) Start() {
 	}
 }
 
-// Stop stops the worker pool and waits for all jobs to complete
+// Stop waits for submitted jobs to complete and stops the workers.
+// It is safe to call more than once.
 func (p *WorkerPool) Stop() {
 	p.mu.Lock()
 	if p.stopped {
@@ -51,49 +63,54 @@ func (p *WorkerPool) Stop() {
 		return
 	}
 	p.stopped = true
-	close(p.stopChan)
+	started := p.started
 	p.mu.Unlock()
 
-	// Wait for all workers to finish
+	if started {
+		p.pending.Wait()
+	}
+	close(p.stopChan)
 	p.wg.Wait()
-
-	// Close jobs channel to allow any pending submissions to fail
-	close(p.jobs)
 }
 
-// Submit submits a job to the worker pool
-// Returns true if the job was submitted successfully, false if the pool is stopped
+// Submit submits a job to the worker pool.
+// It returns false if the pool is stopped.
 func (p *WorkerPool) Submit(job func()) bool {
+	p.mu.Lock()
+	if p.stopped {
+		p.mu.Unlock()
+		return false
+	}
+	p.pending.Add(1)
+	p.mu.Unlock()
+
 	select {
 	case p.jobs <- job:
 		return true
 	case <-p.stopChan:
+		p.pending.Done()
 		return false
 	}
 }
 
-// SubmitWithContext submits a job with context support
-// The job should respect context cancellation
+// SubmitWithContext submits a job and waits for its result or for ctx to end.
+// The job should respect context cancellation.
 func (p *WorkerPool) SubmitWithContext(ctx context.Context, job func() error) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
 
-	var result error
-	var done = make(chan struct{})
-
-	submitted := p.Submit(func() {
-		result = job()
-		close(done)
-	})
-
-	if !submitted {
-		return ctx.Err()
+	done := make(chan error, 1)
+	if !p.Submit(func() { done <- job() }) {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		return ErrPoolStopped
 	}
 
 	select {
-	case <-done:
-		return result
+	case err := <-done:
+		return err
 	case <-ctx.Done():
 		return ctx.Err()
 	}
@@ -105,29 +122,25 @@ func (p *WorkerPool) worker() {
 
 	for {
 		select {
-		case job, ok := <-p.jobs:
-			if !ok {
-				return
-			}
-			job()
+		case job := <-p.jobs:
+			p.run(job)
 		case <-p.stopChan:
 			return
 		}
 	}
 }
 
-// Wait waits for all submitted jobs to complete
+// run executes one job, recovering from panics so one bad job cannot
+// take down the pool or leave Wait blocked forever.
+func (p *WorkerPool) run(job func()) {
+	defer p.pending.Done()
+	defer func() { _ = recover() }()
+	job()
+}
+
+// Wait blocks until every job submitted so far has finished.
 func (p *WorkerPool) Wait() {
-	// Create a wait channel
-	wait := make(chan struct{})
-
-	// Submit a job that will close the wait channel when all jobs are done
-	p.Submit(func() {
-		close(wait)
-	})
-
-	// Wait for the wait channel to be closed
-	<-wait
+	p.pending.Wait()
 }
 
 // BatchProcessor processes items in batches with controlled concurrency

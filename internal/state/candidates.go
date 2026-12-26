@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
@@ -40,7 +41,10 @@ type Candidate struct {
 type CandidateData struct {
 	Candidates map[string]Candidate `json:"candidates"`
 }
+
+// CandidateStore is safe for concurrent use.
 type CandidateStore struct {
+	mu   sync.Mutex
 	path string
 	data CandidateData
 }
@@ -63,6 +67,8 @@ func OpenCandidates(path string) (*CandidateStore, error) {
 	return s, nil
 }
 func (s *CandidateStore) Observe(kind domain.DiscoveryKind, value, origin string, now time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	id := string(kind) + ":" + strings.ToLower(value)
 	c, ok := s.data.Candidates[id]
 	if !ok {
@@ -76,6 +82,8 @@ func (s *CandidateStore) Observe(kind domain.DiscoveryKind, value, origin string
 	s.data.Candidates[id] = c
 }
 func (s *CandidateStore) Eligible(kind domain.DiscoveryKind, now time.Time, budget int, expiryDays int) []Candidate {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	var out []Candidate
 	for _, c := range s.data.Candidates {
 		if c.Kind != kind || c.Status == CandidatePromoted || c.Status == CandidateExpired {
@@ -98,6 +106,8 @@ func (s *CandidateStore) Eligible(kind domain.DiscoveryKind, now time.Time, budg
 // EligibleAll returns all eligible candidates without budget limit
 // This is useful for processing all candidates in batches
 func (s *CandidateStore) EligibleAll(kind domain.DiscoveryKind, now time.Time, expiryDays int) []Candidate {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	var out []Candidate
 	for _, c := range s.data.Candidates {
 		if c.Kind != kind || c.Status == CandidatePromoted || c.Status == CandidateExpired {
@@ -116,6 +126,8 @@ func (s *CandidateStore) EligibleAll(kind domain.DiscoveryKind, now time.Time, e
 
 // Prune removes expired candidates from the store
 func (s *CandidateStore) Prune(before time.Time, expiryDays int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	for id, c := range s.data.Candidates {
 		if c.Status == CandidateExpired {
 			if before.Sub(c.FirstSeenAt) > time.Duration(expiryDays)*24*time.Hour {
@@ -128,6 +140,8 @@ func score(c Candidate) int {
 	return c.Successes*100 + len(c.Origins)*20 - int(c.NoConfigCount)*30 - int(c.NotFoundCount)*50 + int(c.LastSeenAt.Unix()%17)
 }
 func (s *CandidateStore) Result(id string, status CandidateStatus, now time.Time, minSuccess int, minInterval time.Duration) Candidate {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	c := s.data.Candidates[id]
 	c.LastCheckedAt = now
 	c.Status = status
@@ -149,8 +163,20 @@ func (s *CandidateStore) Result(id string, status CandidateStatus, now time.Time
 	s.data.Candidates[id] = c
 	return c
 }
-func (s *CandidateStore) Data() CandidateData { return s.data }
+
+// Data returns a copy of the stored candidates.
+func (s *CandidateStore) Data() CandidateData {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := CandidateData{Candidates: make(map[string]Candidate, len(s.data.Candidates))}
+	for id, c := range s.data.Candidates {
+		out.Candidates[id] = c
+	}
+	return out
+}
 func (s *CandidateStore) Save() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if e := os.MkdirAll(filepath.Dir(s.path), 0755); e != nil {
 		return e
 	}

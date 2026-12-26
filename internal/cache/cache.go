@@ -40,26 +40,21 @@ func NewCache(basePath string, defaultTTL time.Duration) (*Cache, error) {
 
 // Get retrieves a value from the cache
 func (c *Cache) Get(key string) ([]byte, bool) {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
+	c.mu.Lock()
+	defer c.mu.Unlock()
 
 	entry, ok := c.data[key]
 	if !ok {
 		return nil, false
 	}
 
-	// Check if expired
-	if time.Now().After(entry.expiresAt) {
+	now := time.Now()
+	if now.After(entry.expiresAt) {
 		return nil, false
 	}
 
-	// Update last access time
-	c.mu.RUnlock()
-	c.mu.Lock()
-	entry.lastAccess = time.Now()
+	entry.lastAccess = now
 	c.data[key] = entry
-	c.mu.Unlock()
-	c.mu.RLock()
 
 	return entry.value, true
 }

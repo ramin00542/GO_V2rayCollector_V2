@@ -287,8 +287,11 @@ https://t.me/joinchat/...,true,invite link
 ### **دستورات فاز 3 (ویژگی‌های جدید)**
 
 ```bash
-# اجرا کردن سرور وب (داشبورد)
-./v2collector web -host 0.0.0.0 -port 8080
+# اجرا کردن سرور وب (داشبورد) — فقط روی همین سیستم
+./v2collector web -port 8080
+
+# دسترسی از شبکه: حتماً توکن بگذارید
+./v2collector web -host 0.0.0.0 -port 8080 -token "یک-رمز-طولانی"
 
 # آپدیت خودکار ساب‌ها
 ./v2collector update
@@ -320,8 +323,22 @@ https://t.me/joinchat/...,true,invite link
 
 ### **نحوه اجرا:**
 ```bash
-./v2collector web -host 0.0.0.0 -port 8080
+# پیش‌فرض فقط روی localhost گوش می‌دهد
+./v2collector web -port 8080
 # دسترسی: http://localhost:8080
+```
+
+### **امنیت داشبورد:**
+- پیش‌فرض سرور روی `127.0.0.1` اجرا می‌شود و از بیرون قابل دسترسی نیست.
+- برای باز کردن روی شبکه، توکن بدهید: `-token "..."` یا متغیر محیطی `V2C_WEB_TOKEN`.
+- با توکن، همهٔ مسیرهای `/api/` (به‌جز `/api/health`) و همهٔ درخواست‌های POST نیاز به توکن دارند. توکن را با هدر `Authorization: Bearer <token>`، هدر `X-API-Token` یا پارامتر `?token=` بفرستید.
+- در مرورگر یک‌بار داشبورد را با `http://HOST:8080/?token=<token>` باز کنید؛ توکن ذخیره می‌شود و از آدرس پاک می‌شود.
+- تست کانفیگ (`POST /api/test` و فرم `/test`) برای هر IP به ۱۰ درخواست در دقیقه محدود است.
+
+### **اجرا با Docker:**
+```bash
+docker build -t v2collector .
+docker run -p 8080:8080 -e V2C_WEB_TOKEN="یک-رمز-طولانی" v2collector
 ```
 
 ---

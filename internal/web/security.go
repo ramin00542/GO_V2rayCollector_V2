@@ -1,0 +1,157 @@
+package web
+
+import (
+	"crypto/subtle"
+	"net"
+	"net/http"
+	"strings"
+	"sync"
+	"time"
+)
+
+// TokenEnvVar is the environment variable read when no token is configured
+// explicitly. When a token is set, every /api/ route except /api/health and
+// every POST to a page require it.
+const TokenEnvVar = "V2C_WEB_TOKEN"
+
+// isLoopbackHost reports whether host only accepts local connections.
+func isLoopbackHost(host string) bool {
+	if host == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(strings.Trim(host, "[]"))
+	return ip != nil && ip.IsLoopback()
+}
+
+// requestToken extracts a token from the Authorization header (Bearer),
+// the X-API-Token header, or the token query parameter.
+func requestToken(r *http.Request) string {
+	if auth := r.Header.Get("Authorization"); auth != "" {
+		if strings.HasPrefix(strings.ToLower(auth), "bearer ") {
+			return strings.TrimSpace(auth[len("bearer "):])
+		}
+	}
+	if token := r.Header.Get("X-API-Token"); token != "" {
+		return token
+	}
+	return r.URL.Query().Get("token")
+}
+
+// needsAuth reports whether a request must carry the token.
+func needsAuth(r *http.Request) bool {
+	if r.URL.Path == "/api/health" {
+		return false
+	}
+	if strings.HasPrefix(r.URL.Path, "/api/") {
+		return true
+	}
+	return r.Method == http.MethodPost
+}
+
+// authMiddleware rejects requests without the expected token. An empty token
+// disables authentication.
+func authMiddleware(token string, next http.Handler) http.Handler {
+	if token == "" {
+		return next
+	}
+	expected := []byte(token)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if needsAuth(r) {
+			got := []byte(requestToken(r))
+			if subtle.ConstantTimeCompare(got, expected) != 1 {
+				w.Header().Set("WWW-Authenticate", `Bearer realm="v2collector"`)
+				writeError(w, http.StatusUnauthorized, "unauthorized")
+				return
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// securityHeaders adds conservative browser security headers.
+func securityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("X-Frame-Options", "DENY")
+		h.Set("Referrer-Policy", "no-referrer")
+		next.ServeHTTP(w, r)
+	})
+}
+
+// rateLimiter is a small per-client token bucket.
+type rateLimiter struct {
+	mu      sync.Mutex
+	rate    float64 // tokens per second
+	burst   float64
+	clients map[string]*bucket
+	now     func() time.Time
+}
+
+type bucket struct {
+	tokens float64
+	last   time.Time
+}
+
+func newRateLimiter(perMinute, burst int) *rateLimiter {
+	return &rateLimiter{
+		rate:    float64(perMinute) / 60.0,
+		burst:   float64(burst),
+		clients: make(map[string]*bucket),
+		now:     time.Now,
+	}
+}
+
+// allow reports whether key may make another request now.
+func (l *rateLimiter) allow(key string) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	now := l.now()
+	b, ok := l.clients[key]
+	if !ok {
+		// Drop idle clients so the map cannot grow without bound.
+		if len(l.clients) > 10000 {
+			for k, v := range l.clients {
+				if now.Sub(v.last) > 10*time.Minute {
+					delete(l.clients, k)
+				}
+			}
+		}
+		b = &bucket{tokens: l.burst, last: now}
+		l.clients[key] = b
+	}
+
+	b.tokens += now.Sub(b.last).Seconds() * l.rate
+	if b.tokens > l.burst {
+		b.tokens = l.burst
+	}
+	b.last = now
+
+	if b.tokens < 1 {
+		return false
+	}
+	b.tokens--
+	return true
+}
+
+func clientKey(r *http.Request) string {
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+	return host
+}
+
+// limitTests rate-limits the expensive config-test endpoints.
+func limitTests(l *rateLimiter, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		expensive := r.Method == http.MethodPost && (r.URL.Path == "/api/test" || r.URL.Path == "/test")
+		if expensive && !l.allow(clientKey(r)) {
+			w.Header().Set("Retry-After", "60")
+			writeError(w, http.StatusTooManyRequests, "too many test requests, try again later")
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
