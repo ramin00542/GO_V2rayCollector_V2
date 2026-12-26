@@ -49,3 +49,17 @@ func TestRenderIsOrganizedByNeed(t *testing.T) {
 		t.Fatal("default repository must be used")
 	}
 }
+
+func TestRenderCDNCleanSection(t *testing.T) {
+	at := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+	without := Render(Input{GeneratedAt: at, Repository: "o/r", Branch: "main"})
+	if strings.Contains(without, "cdn_clean") {
+		t.Fatal("the Cloudflare section must be hidden when the scan did not run")
+	}
+	page := Render(Input{GeneratedAt: at, Repository: "o/r", Branch: "main", Quality: quality.Summary{CDN: quality.CDNStats{Ran: true, Clean: 20, Working: 7}}})
+	for _, want := range []string{"Cloudflare", "output/cdn_clean/configs_base64.txt", "output/cdn_clean/ips.txt", "اپراتور"} {
+		if !strings.Contains(page, want) {
+			t.Fatalf("missing %q", want)
+		}
+	}
+}

@@ -176,6 +176,20 @@
       "max_share": {
         "ss": 0.4
       }
+    },
+    "cdn_clean": {
+      "enabled": true,
+      "ranges_url": "https://www.cloudflare.com/ips-v4",
+      "sample_size": 800,
+      "sni": "speed.cloudflare.com",
+      "port": 443,
+      "concurrency": 64,
+      "timeout_ms": 1500,
+      "scan_seconds": 30,
+      "keep_top": 20,
+      "max_base_configs": 8,
+      "variants_per_config": 5,
+      "test_seconds": 60
     }
   }
 }

@@ -185,6 +185,9 @@ func (f *fakeTunnel) Probe(ctx context.Context, value string, info linkinfo.Info
 
 func (f *fakeTunnel) ProbeTunnel(ctx context.Context, value string, info linkinfo.Info, fn xray.TunnelFunc) Outcome {
 	exit, ok := f.exits[value]
+	if !ok && fn == nil && strings.HasPrefix(info.Server, "104.16.0.") {
+		return Outcome{OK: true, Latency: 90 * time.Millisecond, Engine: "fake"}
+	}
 	if !ok {
 		return Outcome{Err: "dead", Engine: "fake"}
 	}
@@ -246,7 +249,9 @@ func TestPipelinePhase3ResidentialAndAI(t *testing.T) {
 			{Name: "trace", URL: "https://ai-trace.test/cdn-cgi/trace", TraceLoc: true},
 			{Name: "api", URL: "https://ai-api.test/v1/models", OKStatus: []int{401}, BlockedContains: []string{"unsupported_country"}},
 		}},
+		CDNClean: domain.CDNCleanSettings{SampleSize: 20, KeepTop: 3},
 	}}
+	cdnScanner, cdnClient := offlineCDN(t, "104.16.0.0/24\n")
 	opts := Options{
 		Paths: paths, Settings: settings, Now: now,
 		Prober: tunnel, ProberName: "fake",
@@ -256,10 +261,12 @@ func TestPipelinePhase3ResidentialAndAI(t *testing.T) {
 			}
 			return nil, &net.DNSError{Err: "no such host", IsNotFound: true}
 		},
-		LookupHost: fakeDNS(nil, nil),
-		GeoSpacing: time.Millisecond,
-		Getenv:     func(string) string { return "" },
-		Logf:       t.Logf,
+		LookupHost:    fakeDNS(nil, nil),
+		GeoSpacing:    time.Millisecond,
+		Getenv:        func(string) string { return "" },
+		Logf:          t.Logf,
+		CDNScanner:    cdnScanner,
+		CDNHTTPClient: cdnClient,
 	}
 	summary, err := Run(context.Background(), data, opts)
 	if err != nil {
@@ -298,6 +305,15 @@ func TestPipelinePhase3ResidentialAndAI(t *testing.T) {
 	if len(ai) != 1 || !strings.Contains(ai[0], "cdn.example") || !strings.Contains(ai[0], "AI") {
 		t.Fatalf("ai output: %v", ai)
 	}
+	// The CDN-fronted config is rewritten to the clean IPs (the fake
+	// tunnel accepts every 104.16.0.x variant).
+	if summary.CDN.Bases != 1 || summary.CDN.Clean != 3 || summary.CDN.Working != 3 {
+		t.Fatalf("cdn clean: %+v", summary.CDN)
+	}
+	if lines := readLines(t, filepath.Join(out, "cdn_clean", "configs.txt")); len(lines) != 3 || !strings.Contains(lines[0], "104.16.0.") {
+		t.Fatalf("cdn_clean/configs.txt: %v", lines)
+	}
+
 	// Global de-duplication: the renamed copy of the same config appears once.
 	assertNoDuplicateLinks(t, out)
 

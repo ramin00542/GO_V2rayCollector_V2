@@ -130,6 +130,15 @@ func Render(in Input) string {
 	w("| آی‌پی تمیز (شامل دیتاسنتر) | %d | %s |\n", o.Clean, l.pair("output/clean_ip/clean_configs_base64.txt"))
 	w("| جزئیات آی‌پی‌های خانگی (JSON) | %d IP | [raw](%s) |\n\n", o.ResidentialIPs, l.Raw("output/residential/ips.json"))
 
+	if cdn := s.CDN; cdn.Ran {
+		w("## ☁️ آی‌پی تمیز Cloudflare\n\n")
+		w("آی‌پی‌های سریع Cloudflare و نسخه‌هایی از کانفیگ‌های پشت CDN که روی همین آی‌پی‌ها تست شده‌اند.\n\n")
+		w("| لیست | تعداد | لینک |\n|---|---:|---|\n")
+		w("| کانفیگ‌های CDN با آی‌پی تمیز | %d | %s |\n", cdn.Working, l.pair("output/cdn_clean/configs_base64.txt"))
+		w("| لیست آی‌پی‌ها | %d | [raw](%s) · [jsDelivr](%s) |\n\n", cdn.Clean, l.Raw("output/cdn_clean/ips.txt"), l.JSDelivr("output/cdn_clean/ips.txt"))
+		w("> بهترین آی‌پی تمیز به اپراتور اینترنت شما در ایران بستگی دارد و این اسکن از سرورهای خارج از ایران انجام شده؛ چند آی‌پی را روی اینترنت خودتان امتحان کنید.\n\n")
+	}
+
 	w("## 🌍 بر اساس کشور\n\n")
 	countries := sortedKeys(o.WorkingByCountry)
 	if len(countries) == 0 {
@@ -183,6 +192,9 @@ func Render(in Input) string {
 	w("| Lowest ping | %d | %s |\n", o.LowPing, l.pair("output/best/low_ping_base64.txt"))
 	w("| AI services (ai_ok) | %d | %s |\n", o.AIOK, l.pair("output/ai/configs_base64.txt"))
 	w("| Clean residential exit IP | %d | %s |\n", o.Residential, l.pair("output/residential/configs_base64.txt"))
+	if s.CDN.Ran {
+		w("| Cloudflare clean-IP variants | %d | %s |\n", s.CDN.Working, l.pair("output/cdn_clean/configs_base64.txt"))
+	}
 	w("| All working | %d | %s |\n", o.Working, l.pair("output/working/all_base64.txt"))
 	w("| Clash Meta | %d | %s |\n", o.ClashCount, l.pair("output/clash/best.yaml"))
 	w("| sing-box | %d | %s |\n\n", o.SingBoxSize, l.pair("output/singbox/best.json"))

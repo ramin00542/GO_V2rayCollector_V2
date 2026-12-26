@@ -489,3 +489,76 @@ func UniqueLinks(values []string) []string {
 	}
 	return out
 }
+
+// WithAddress returns the link pointed at a different server address (for
+// example a clean CDN edge IP) while keeping it working through the same CDN
+// host: the original domain becomes the Host header and the TLS SNI when the
+// link did not set them. Only vless, vmess and trojan links are rewritten.
+func WithAddress(raw, address string) (string, error) {
+	raw = strings.TrimSpace(raw)
+	if net.ParseIP(strings.Trim(address, "[]")) == nil {
+		return "", fmt.Errorf("address must be an IP")
+	}
+	scheme, _, ok := strings.Cut(raw, "://")
+	if !ok {
+		return "", fmt.Errorf("not a share link")
+	}
+	switch strings.ToLower(scheme) {
+	case "vmess":
+		payload := raw[len(scheme)+3:]
+		if i := strings.IndexAny(payload, "#?"); i >= 0 {
+			payload = payload[:i]
+		}
+		decoded, err := DecodeBase64(payload)
+		if err != nil {
+			return "", err
+		}
+		var fields map[string]any
+		if err := json.Unmarshal(decoded, &fields); err != nil {
+			return "", err
+		}
+		original := strings.TrimSpace(anyString(fields["add"]))
+		host := strings.TrimSpace(anyString(fields["host"]))
+		if host == "" && net.ParseIP(original) == nil {
+			host = original
+			fields["host"] = host
+		}
+		if strings.EqualFold(anyString(fields["tls"]), "tls") && strings.TrimSpace(anyString(fields["sni"])) == "" && host != "" {
+			fields["sni"] = strings.Split(host, ",")[0]
+		}
+		fields["add"] = strings.Trim(address, "[]")
+		encoded, err := marshalSorted(fields)
+		if err != nil {
+			return "", err
+		}
+		return "vmess://" + base64.StdEncoding.EncodeToString(encoded), nil
+	case "vless", "trojan":
+		u, err := url.Parse(raw)
+		if err != nil {
+			return "", err
+		}
+		original := u.Hostname()
+		port := u.Port()
+		if port == "" {
+			port = "443"
+		}
+		q := u.Query()
+		host := q.Get("host")
+		if host == "" && net.ParseIP(original) == nil {
+			host = original
+			q.Set("host", host)
+		}
+		security := strings.ToLower(q.Get("security"))
+		if strings.EqualFold(scheme, "trojan") && security == "" {
+			security = "tls"
+		}
+		if security == "tls" && q.Get("sni") == "" && q.Get("peer") == "" && host != "" {
+			q.Set("sni", strings.Split(host, ",")[0])
+		}
+		u.Host = net.JoinHostPort(strings.Trim(address, "[]"), port)
+		u.RawQuery = q.Encode()
+		return u.String(), nil
+	default:
+		return "", fmt.Errorf("address rewrite is not supported for %s links", scheme)
+	}
+}

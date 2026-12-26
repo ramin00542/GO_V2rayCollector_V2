@@ -107,7 +107,9 @@ func TestPipelineEndToEnd(t *testing.T) {
 		CleanIP:        domain.CleanIPSettings{DNSBL: []string{"good.example"}},
 		ChannelScoring: domain.ChannelScoringPolicy{MinSamples: 2, MinWorkingRatio: 0.5, AutoDisable: true},
 		TelegramPost:   domain.TelegramPostSettings{Enabled: true, Top: 2},
+		CDNClean:       domain.CDNCleanSettings{SampleSize: 10},
 	}}
+	cdnScanner, cdnClient := offlineCDN(t, "104.16.0.0/24\n")
 	opts := Options{
 		Paths: paths, Settings: settings, Now: now,
 		Prober: prober, ProberName: "fake",
@@ -124,6 +126,8 @@ func TestPipelineEndToEnd(t *testing.T) {
 		},
 		TelegramAPIBase: telegram.URL,
 		Logf:            t.Logf,
+		CDNScanner:      cdnScanner,
+		CDNHTTPClient:   cdnClient,
 	}
 	summary, err := Run(context.Background(), data, opts)
 	if err != nil {

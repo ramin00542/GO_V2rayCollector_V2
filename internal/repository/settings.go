@@ -210,6 +210,15 @@ func validateQuality(q domain.QualitySettings) error {
 	if c.Port < 0 || c.Port > 65535 {
 		return fmt.Errorf("quality.cdn_clean.port is invalid")
 	}
+	if domain.On(c.Enabled) {
+		// The scan and the variant tests share the quality budget; they
+		// must fit in it with room left for the connectivity tests.
+		effective := q.WithDefaults()
+		need := effective.CDNClean.ScanSeconds + effective.CDNClean.TestSeconds + 10
+		if need*2 > effective.TotalBudgetSeconds {
+			return fmt.Errorf("quality.cdn_clean: scan_seconds + test_seconds (+10s for the range list) = %ds must be at most half of quality.total_budget_seconds (%ds)", need, effective.TotalBudgetSeconds)
+		}
+	}
 	for _, zone := range q.CleanIP.DNSBL {
 		if strings.TrimSpace(zone) == "" || strings.ContainsAny(zone, " /:") {
 			return fmt.Errorf("invalid DNSBL zone %q", zone)

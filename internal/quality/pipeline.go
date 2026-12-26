@@ -4,11 +4,13 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net/http"
 	"os"
 	"path/filepath"
 	"sort"
 	"time"
 
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/cdnscan"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/config"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/health"
@@ -32,6 +34,10 @@ type Options struct {
 	Getenv          func(string) string
 	TelegramAPIBase string
 	Logf            func(format string, args ...any)
+	// CDNScanner and CDNHTTPClient replace the Cloudflare scan's network
+	// access in tests.
+	CDNScanner    *cdnscan.Scanner
+	CDNHTTPClient *http.Client
 }
 
 // Run executes the quality pipeline over the collected state. Every network
@@ -262,6 +268,39 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 	}
 	summary.Outputs = outputs
 	summary.TopCountries = topCountries(ranked, 8)
+
+	// 6b. Cloudflare clean IPs and CDN config variants (bounded; skipped
+	// when the shared network budget is already spent, keeping the last
+	// published files).
+	if domain.On(q.CDNClean.Enabled) {
+		if netCtx.Err() != nil {
+			summary.Notes = append(summary.Notes, "CDN clean-IP scan skipped: the quality time budget was used up.")
+		} else {
+			bestWorking := make([]Ranked, 0)
+			for _, item := range ranked {
+				if item.Working {
+					bestWorking = append(bestWorking, item)
+				}
+			}
+			sortBest(bestWorking)
+			cdnOpts := CDNOptions{Settings: q.CDNClean, Prober: prober, Probers: q.Tester.Concurrency, Now: now}
+			if opts.CDNScanner != nil {
+				cdnOpts.Scanner = opts.CDNScanner
+			}
+			if opts.CDNHTTPClient != nil {
+				cdnOpts.HTTPClient = opts.CDNHTTPClient
+			}
+			stats, err := RunCDNClean(netCtx, opts.Paths.OutputDir, bestWorking, cdnOpts)
+			summary.CDN = stats
+			if err != nil {
+				logf("cdn clean: %v", err)
+			}
+			logf("cdn clean: sampled=%d clean=%d bases=%d variants=%d working=%d in %s", stats.Sampled, stats.Clean, stats.Bases, stats.Variants, stats.Working, stats.Duration.Round(time.Second))
+			if stats.RangesNote != "" {
+				summary.Notes = append(summary.Notes, stats.RangesNote)
+			}
+		}
+	}
 
 	// 7. Channel scoring.
 	if domain.On(q.ChannelScoring.Enabled) {

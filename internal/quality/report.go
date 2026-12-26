@@ -29,6 +29,7 @@ type Summary struct {
 	Posted       bool
 	Notes        []string
 	TopCountries []string
+	CDN          CDNStats
 }
 
 // WriteReport writes reports/quality.md.
@@ -102,6 +103,21 @@ func WriteReport(path string, s Summary, clean []CleanEntry) error {
 		{"Low ping list", fmt.Sprint(s.Outputs.LowPing)},
 	} {
 		b.WriteString(fmt.Sprintf("| %s | `%s` |\n", row[0], row[1]))
+	}
+
+	if s.CDN.Ran {
+		b.WriteString("\n## ☁️ Cloudflare Clean IPs\n\n")
+		b.WriteString("Scanned from GitHub's servers outside Iran: the best clean IP depends on your ISP, so test a few on your own connection.\n\n")
+		b.WriteString("| Metric | Value |\n|---|---:|\n")
+		for _, row := range [][2]string{
+			{"IPs sampled", fmt.Sprint(s.CDN.Sampled)},
+			{"Clean IPs kept", fmt.Sprint(s.CDN.Clean)},
+			{"CDN-fronted base configs", fmt.Sprint(s.CDN.Bases)},
+			{"Variants tested / working", fmt.Sprintf("%d / %d", s.CDN.Variants, s.CDN.Working)},
+			{"Duration", s.CDN.Duration.Round(time.Second).String()},
+		} {
+			b.WriteString(fmt.Sprintf("| %s | `%s` |\n", row[0], row[1]))
+		}
 	}
 
 	b.WriteString("\n## 📡 Telegram Channel Quality\n\n")
