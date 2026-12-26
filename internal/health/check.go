@@ -35,7 +35,7 @@ func CheckChannels(ctx context.Context, paths config.Paths, reviveOnly bool, now
 	if err != nil {
 		return nil, err
 	}
-	client, err := fetch.NewClient(fetch.DefaultConfig())
+	client, err := fetch.NewClient(publicFetchConfig())
 	if err != nil {
 		return nil, err
 	}
@@ -87,7 +87,7 @@ func CheckSources(ctx context.Context, paths config.Paths, now time.Time) ([]Che
 	if err != nil {
 		return nil, err
 	}
-	client, err := fetch.NewClient(fetch.DefaultConfig())
+	client, err := fetch.NewClient(publicFetchConfig())
 	if err != nil {
 		return nil, err
 	}
@@ -149,4 +149,12 @@ func FormatReport(title string, results []CheckResult) string {
 		}
 	}
 	return fmt.Sprintf("# %s\n\n- Checked: %d\n- Active: %d\n- Inactive: %d\n- Not found: %d\n- Unknown errors: %d\n", title, len(results), active, inactive, missing, unknown)
+}
+
+// publicFetchConfig is the default fetch configuration restricted to public
+// addresses: every URL fetched here may come from a public post.
+func publicFetchConfig() fetch.Config {
+	cfg := fetch.DefaultConfig()
+	cfg.PublicOnly = true
+	return cfg
 }

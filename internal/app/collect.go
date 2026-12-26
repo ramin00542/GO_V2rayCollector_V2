@@ -101,7 +101,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 		return result, err
 	}
 
-	client, err := fetch.NewClient(fetch.DefaultConfig())
+	client, err := fetch.NewClient(publicFetchConfig())
 	if err != nil {
 		return result, err
 	}
@@ -474,4 +474,12 @@ func Quality(ctx context.Context, paths config.Paths, now time.Time) (quality.Su
 		writeUserReport(paths, time.Now().UTC(), summary, nil, nil)
 	}
 	return summary, err
+}
+
+// publicFetchConfig is the default fetch configuration restricted to public
+// addresses: every URL fetched here may come from a public post.
+func publicFetchConfig() fetch.Config {
+	cfg := fetch.DefaultConfig()
+	cfg.PublicOnly = true
+	return cfg
 }
