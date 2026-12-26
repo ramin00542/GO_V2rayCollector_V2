@@ -3,18 +3,24 @@ on:
   workflow_dispatch:
   pull_request:
   push:
+    branches-ignore:
+      # The collector's own data commits do not need a full validation run
+      # (pushes made with GITHUB_TOKEN do not trigger workflows anyway).
+      - 'gh-pages'
 permissions:
   contents: read
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-go@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
-          go-version: '1.22.x'
+          go-version: '1.26.x'
 
       - name: Download dependencies
         run: go mod download
@@ -31,8 +37,33 @@ jobs:
       - name: Run tests with race detector
         run: go test -race -count=1 ./...
 
+      - name: Short fuzzing of the share-link parsers
+        timeout-minutes: 3
+        run: |
+          go test ./internal/linkinfo -run='^$' -fuzz=FuzzParse -fuzztime=15s
+          go test ./internal/parser -run='^$' -fuzz=FuzzExtractDeep -fuzztime=15s
+          go test ./internal/proxy -run='^$' -fuzz=FuzzNewDialer -fuzztime=15s
+
       - name: Build project
         run: go build -o v2collector ./cmd/v2collector
 
       - name: Check config
         run: ./v2collector check-config
+
+      - name: Build the static site from the committed outputs
+        run: ./v2collector build-site -out "$RUNNER_TEMP/site"
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: '1.26.x'
+      - name: staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@2026.2.2 ./...
+      - name: govulncheck
+        # Informational: a newly published advisory must not block merges.
+        continue-on-error: true
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
