@@ -63,7 +63,7 @@ func (r *Runner) Probe(ctx context.Context, info linkinfo.Info) (time.Duration, 
 // ProbeTunnel is Probe that, after a successful probe, calls fn with a client
 // that still goes through the running xray process.
 func (r *Runner) ProbeTunnel(ctx context.Context, info linkinfo.Info, fn TunnelFunc) (time.Duration, error) {
-	port, err := freePort()
+	port, err := FreePort()
 	if err != nil {
 		return 0, err
 	}
@@ -71,9 +71,38 @@ func (r *Runner) ProbeTunnel(ctx context.Context, info linkinfo.Info, fn TunnelF
 	if err != nil {
 		return 0, err
 	}
-	file, err := os.CreateTemp(r.WorkDir, "xray-*.json")
+	process := &Process{
+		Name: "xray", Binary: r.Binary, Args: []string{"run", "-c"},
+		ProbeURLs: r.ProbeURLs, Timeout: r.Timeout, WorkDir: r.WorkDir, StartupTimeout: r.StartupTimeout,
+	}
+	return process.ProbeTunnel(ctx, config, port, fn)
+}
+
+// Process runs one proxy client binary (xray, sing-box) per probe: it writes
+// the JSON config to a temporary file, starts "<Binary> <Args...> <file>",
+// waits for the local SOCKS/mixed inbound on port, probes through it and
+// always kills the process and removes the file.
+type Process struct {
+	Name      string // used in error messages and temp file names
+	Binary    string
+	Args      []string // the config path is appended
+	ProbeURLs []string
+	Timeout   time.Duration
+	WorkDir   string
+	// StartupTimeout bounds how long we wait for the inbound to listen.
+	StartupTimeout time.Duration
+}
+
+// ProbeTunnel runs the process with config and probes through 127.0.0.1:port.
+// fn, when not nil, runs only after a successful probe.
+func (p *Process) ProbeTunnel(ctx context.Context, config []byte, port int, fn TunnelFunc) (time.Duration, error) {
+	name := p.Name
+	if name == "" {
+		name = "proxy"
+	}
+	file, err := os.CreateTemp(p.WorkDir, name+"-*.json")
 	if err != nil {
-		return 0, fmt.Errorf("create xray config: %w", err)
+		return 0, fmt.Errorf("create %s config: %w", name, err)
 	}
 	path := file.Name()
 	defer os.Remove(path)
@@ -85,12 +114,13 @@ func (r *Runner) ProbeTunnel(ctx context.Context, info linkinfo.Info, fn TunnelF
 		return 0, err
 	}
 
-	cmd := exec.Command(r.Binary, "run", "-c", path)
+	args := append(append([]string(nil), p.Args...), path)
+	cmd := exec.Command(p.Binary, args...)
 	cmd.Dir = filepath.Dir(path)
 	cmd.Stdout = io.Discard
 	cmd.Stderr = io.Discard
 	if err := cmd.Start(); err != nil {
-		return 0, fmt.Errorf("start xray: %w", err)
+		return 0, fmt.Errorf("start %s: %w", name, err)
 	}
 	exited := make(chan struct{})
 	go func() {
@@ -103,19 +133,19 @@ func (r *Runner) ProbeTunnel(ctx context.Context, info linkinfo.Info, fn TunnelF
 	}()
 
 	address := net.JoinHostPort("127.0.0.1", strconv.Itoa(port))
-	startup := r.StartupTimeout
+	startup := p.StartupTimeout
 	if startup <= 0 {
 		startup = 3 * time.Second
 	}
-	if err := waitListening(ctx, address, startup, exited); err != nil {
+	if err := waitListening(ctx, name, address, startup, exited); err != nil {
 		return 0, err
 	}
 	proxyURL := &url.URL{Scheme: "socks5", Host: address}
-	transport := &http.Transport{Proxy: http.ProxyURL(proxyURL), DisableKeepAlives: true, TLSHandshakeTimeout: r.Timeout}
+	transport := &http.Transport{Proxy: http.ProxyURL(proxyURL), DisableKeepAlives: true, TLSHandshakeTimeout: p.Timeout}
 	defer transport.CloseIdleConnections()
-	latency, err := HTTPProbe(ctx, transport, r.ProbeURLs, r.Timeout)
+	latency, err := HTTPProbe(ctx, transport, p.ProbeURLs, p.Timeout)
 	if err == nil && fn != nil {
-		fn(ctx, TunnelClient(transport, r.Timeout))
+		fn(ctx, TunnelClient(transport, p.Timeout))
 	}
 	return latency, err
 }
@@ -159,7 +189,7 @@ func HTTPProbe(ctx context.Context, transport http.RoundTripper, urls []string, 
 	return 0, lastErr
 }
 
-func waitListening(ctx context.Context, address string, limit time.Duration, exited <-chan struct{}) error {
+func waitListening(ctx context.Context, name, address string, limit time.Duration, exited <-chan struct{}) error {
 	deadline := time.Now().Add(limit)
 	for {
 		conn, err := net.DialTimeout("tcp", address, 200*time.Millisecond)
@@ -169,18 +199,19 @@ func waitListening(ctx context.Context, address string, limit time.Duration, exi
 		}
 		select {
 		case <-exited:
-			return errors.New("xray exited before listening (invalid config?)")
+			return fmt.Errorf("%s exited before listening (invalid config?)", name)
 		case <-ctx.Done():
 			return ctx.Err()
 		case <-time.After(50 * time.Millisecond):
 		}
 		if time.Now().After(deadline) {
-			return errors.New("xray did not start listening in time")
+			return fmt.Errorf("%s did not start listening in time", name)
 		}
 	}
 }
 
-func freePort() (int, error) {
+// FreePort asks the kernel for an unused local TCP port.
+func FreePort() (int, error) {
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return 0, err

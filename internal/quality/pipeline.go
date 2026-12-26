@@ -98,14 +98,18 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 		}
 		auto, description := NewProber(q.Tester, workDir)
 		prober, summary.Engine = auto, description
-		if auto.Xray == nil && !auto.Native {
+		if auto.Xray == nil && !auto.Native && auto.SingBox == nil {
 			summary.Notes = append(summary.Notes, "Xray was required (mode=xray) but not found: tests skipped.")
 			prober = nil
 		}
 	}
 	logf("test engine: %s", summary.Engine)
 	if prober != nil {
-		order := SelectForTesting(store, currentKeys, now, q)
+		testable := Probeable
+		if typed, ok := prober.(interface{ Testable(domain.Protocol) bool }); ok {
+			testable = typed.Testable
+		}
+		order := SelectForTestingWith(store, currentKeys, now, q, testable)
 		var plan *ExitPlan
 		if domain.On(q.ExitIP.Enabled) {
 			plan = &ExitPlan{

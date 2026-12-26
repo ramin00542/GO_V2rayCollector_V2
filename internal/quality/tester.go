@@ -14,6 +14,7 @@ import (
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/linkinfo"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/proxy"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/repository"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/singbox"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/state"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/xray"
 )
@@ -27,8 +28,8 @@ type Candidate struct {
 	LastSeen time.Time
 }
 
-// testable lists the protocols the pipeline tracks. Hysteria2 and TUIC are
-// kept for split outputs but cannot be probed (QUIC).
+// tracked lists the protocols the pipeline tracks. Hysteria2 and TUIC are
+// probed through sing-box when it is installed.
 var tracked = map[domain.Protocol]bool{
 	domain.ProtocolVLESS: true, domain.ProtocolVMess: true, domain.ProtocolTrojan: true,
 	domain.ProtocolShadowsocks: true, domain.ProtocolHysteria2: true, domain.ProtocolTUIC: true,
@@ -111,19 +112,38 @@ type TunnelProber interface {
 }
 
 // AutoProber prefers Xray and falls back to the built-in Go dialers for
-// links Xray cannot run (or when Xray is not installed).
+// links Xray cannot run (or when Xray is not installed). Hysteria2 and TUIC
+// (QUIC) go to sing-box when it is installed.
 type AutoProber struct {
 	Xray      XrayProbeFunc // nil when xray is unavailable or disabled
+	SingBox   XrayProbeFunc // nil when sing-box is unavailable
 	Native    bool
 	ProbeURLs []string
 	Timeout   time.Duration
 }
 
+// QUICProtocols are tested only through sing-box.
+func isQUIC(protocol domain.Protocol) bool { return singbox.Supported(protocol) }
+
+// Testable reports whether this prober can test the protocol at all, so
+// the selection never spends slots on links that would only be skipped.
+func (p *AutoProber) Testable(protocol domain.Protocol) bool {
+	if isQUIC(protocol) {
+		return p.SingBox != nil
+	}
+	return Probeable(protocol)
+}
+
 // NewProber builds the prober for the configured mode.
-func NewProber(settings domain.TesterSettings, workDir string) (*AutoProber, string) {
+func NewProber(settings domain.TesterSettings, workDir string) (prober *AutoProber, description string) {
 	timeout := time.Duration(settings.TimeoutSeconds) * time.Second
-	prober := &AutoProber{ProbeURLs: settings.ProbeURLs, Timeout: timeout, Native: settings.Mode != "xray"}
-	description := "native"
+	prober = &AutoProber{ProbeURLs: settings.ProbeURLs, Timeout: timeout, Native: settings.Mode != "xray"}
+	description = "native"
+	if binary := singbox.FindBinary(settings.SingBoxPath); binary != "" && settings.Mode != "native" {
+		runner := &singbox.Runner{Binary: binary, ProbeURLs: settings.ProbeURLs, Timeout: timeout, WorkDir: workDir}
+		prober.SingBox = runner.ProbeTunnel
+		defer func() { description += " + sing-box for hysteria2/tuic" }()
+	}
 	if settings.Mode != "native" {
 		if binary := xray.FindBinary(settings.XrayPath); binary != "" {
 			runner := &xray.Runner{Binary: binary, ProbeURLs: settings.ProbeURLs, Timeout: timeout, WorkDir: workDir}
@@ -148,6 +168,20 @@ func (p *AutoProber) Probe(ctx context.Context, value string, info linkinfo.Info
 
 // ProbeTunnel implements TunnelProber.
 func (p *AutoProber) ProbeTunnel(ctx context.Context, value string, info linkinfo.Info, fn xray.TunnelFunc) Outcome {
+	if isQUIC(info.Protocol) {
+		if p.SingBox == nil {
+			return Outcome{Unsupported: "sing-box not available for " + string(info.Protocol)}
+		}
+		latency, err := p.SingBox(ctx, info, fn)
+		if err == nil {
+			return Outcome{OK: true, Latency: latency, Engine: "sing-box"}
+		}
+		var unsupported *xray.UnsupportedError
+		if errors.As(err, &unsupported) {
+			return Outcome{Unsupported: unsupported.Error()}
+		}
+		return Outcome{Err: err.Error(), Engine: "sing-box"}
+	}
 	reason := ""
 	if p.Xray != nil {
 		latency, err := p.Xray(ctx, info, fn)
@@ -190,12 +224,18 @@ func (p *AutoProber) ProbeTunnel(ctx context.Context, value string, info linkinf
 // fresh), then never-tested configs, then failing ones. Removed configs
 // are only retested after the cool-down.
 func SelectForTesting(store *Store, keys []string, now time.Time, settings domain.QualitySettings) []string {
+	return SelectForTestingWith(store, keys, now, settings, Probeable)
+}
+
+// SelectForTestingWith is SelectForTesting with the prober's own view of
+// which protocols it can test (Hysteria2/TUIC need sing-box).
+func SelectForTestingWith(store *Store, keys []string, now time.Time, settings domain.QualitySettings, testable func(domain.Protocol) bool) []string {
 	limit := settings.Tester.MaxTestsPerRun
 	cooldown := time.Duration(settings.History.RetestRemovedHours) * time.Hour
 	var good, fresh, failing []string
 	for _, key := range keys {
 		record := store.Data.Records[key]
-		if record == nil || !Probeable(record.Protocol) {
+		if record == nil || !testable(record.Protocol) {
 			continue
 		}
 		if record.Unsupported != "" && now.Sub(record.UnsupportedAt) < 24*time.Hour {

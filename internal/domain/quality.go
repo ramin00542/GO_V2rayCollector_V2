@@ -115,8 +115,11 @@ func DefaultAIProbes() []AIProbe {
 type TesterSettings struct {
 	// Mode is "auto" (Xray when available, otherwise the built-in Go
 	// dialers), "xray" (Xray only) or "native" (built-in dialers only).
-	Mode            string   `json:"mode,omitempty"`
-	XrayPath        string   `json:"xray_path,omitempty"`
+	Mode     string `json:"mode,omitempty"`
+	XrayPath string `json:"xray_path,omitempty"`
+	// SingBoxPath is the sing-box binary used for Hysteria2 and TUIC
+	// (default: $SING_BOX_PATH, then sing-box on PATH; absent = untested).
+	SingBoxPath     string   `json:"sing_box_path,omitempty"`
 	ProbeURLs       []string `json:"probe_urls,omitempty"`
 	Concurrency     int      `json:"concurrency,omitempty"`
 	TimeoutSeconds  int      `json:"timeout_seconds,omitempty"`

@@ -242,3 +242,54 @@ func TestInterleaveByProtocol(t *testing.T) {
 		}
 	}
 }
+
+func TestAutoProberRoutesQUICToSingBox(t *testing.T) {
+	info, err := linkinfo.Parse("hysteria2://pw@example.com:443")
+	if err != nil {
+		t.Fatal(err)
+	}
+	prober := &AutoProber{
+		Xray: func(ctx context.Context, info linkinfo.Info, fn xray.TunnelFunc) (time.Duration, error) {
+			t.Fatal("hysteria2 must not reach xray")
+			return 0, nil
+		},
+		Native: true,
+	}
+	if prober.Testable(domain.ProtocolHysteria2) || prober.Testable(domain.ProtocolTUIC) {
+		t.Fatal("without sing-box QUIC protocols are not testable")
+	}
+	if outcome := prober.Probe(context.Background(), "hysteria2://pw@example.com:443", info); outcome.Unsupported == "" {
+		t.Fatalf("no sing-box means unsupported, got %+v", outcome)
+	}
+	prober.SingBox = func(ctx context.Context, info linkinfo.Info, fn xray.TunnelFunc) (time.Duration, error) {
+		return 42 * time.Millisecond, nil
+	}
+	if !prober.Testable(domain.ProtocolTUIC) || !prober.Testable(domain.ProtocolVLESS) {
+		t.Fatal("sing-box makes TUIC testable and keeps VLESS testable")
+	}
+	if outcome := prober.Probe(context.Background(), "hysteria2://pw@example.com:443", info); !outcome.OK || outcome.Engine != "sing-box" {
+		t.Fatalf("outcome = %+v", outcome)
+	}
+	prober.SingBox = func(ctx context.Context, info linkinfo.Info, fn xray.TunnelFunc) (time.Duration, error) {
+		return 0, errors.New("handshake timeout")
+	}
+	if outcome := prober.Probe(context.Background(), "hysteria2://pw@example.com:443", info); outcome.OK || outcome.Err == "" || outcome.Engine != "sing-box" {
+		t.Fatalf("a sing-box failure is a failed test, got %+v", outcome)
+	}
+}
+
+func TestSelectForTestingWithIncludesQUICOnlyWhenTestable(t *testing.T) {
+	now := time.Now()
+	store := &Store{Data: Data{Records: map[string]*Record{
+		"hy": {Protocol: domain.ProtocolHysteria2, LastSeen: now},
+		"vl": {Protocol: domain.ProtocolVLESS, LastSeen: now},
+	}}}
+	settings := settingsForTest()
+	if got := SelectForTesting(store, []string{"hy", "vl"}, now, settings); len(got) != 1 || got[0] != "vl" {
+		t.Fatalf("default selection = %v", got)
+	}
+	withQUIC := func(p domain.Protocol) bool { return true }
+	if got := SelectForTestingWith(store, []string{"hy", "vl"}, now, settings, withQUIC); len(got) != 2 {
+		t.Fatalf("selection with sing-box = %v", got)
+	}
+}
