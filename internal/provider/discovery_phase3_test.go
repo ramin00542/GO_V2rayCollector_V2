@@ -13,22 +13,22 @@ import (
 
 func TestSubscriptionCandidate(t *testing.T) {
 	cases := map[string]string{
-		"https://github.com/user/repo/blob/main/sub/mix.txt":            "https://raw.githubusercontent.com/user/repo/main/sub/mix.txt",
-		"https://github.com/user/repo/raw/main/all":                     "https://raw.githubusercontent.com/user/repo/main/all",
-		"https://gist.github.com/someone/abc123":                        "https://gist.githubusercontent.com/someone/abc123/raw",
-		"https://pastebin.com/AbCdEf12":                                 "https://pastebin.com/raw/AbCdEf12",
-		"https://raw.githubusercontent.com/a/b/main/anything":           "https://raw.githubusercontent.com/a/b/main/anything",
-		"https://cdn.jsdelivr.net/gh/a/b@main/x":                        "https://cdn.jsdelivr.net/gh/a/b@main/x",
-		"https://panel.example.com:8443/sub/abcdef":                     "https://panel.example.com:8443/sub/abcdef",
-		"https://worker.example.workers.dev/vless_configs":              "https://worker.example.workers.dev/vless_configs",
-		"https://example.com/files/list.txt":                            "https://example.com/files/list.txt",
-		"https://www.youtube.com/watch?v=x":                             "",
-		"https://github.com/user/repo":                                  "",
-		"https://example.com/":                                          "",
-		"https://example.com/sub/logo.png":                              "",
-		"https://example.com/about-us":                                  "",
-		"http://insecure.example.com/sub":                               "",
-		"https://instagram.com/v2ray":                                   "",
+		"https://github.com/user/repo/blob/main/sub/mix.txt":  "https://raw.githubusercontent.com/user/repo/main/sub/mix.txt",
+		"https://github.com/user/repo/raw/main/all":           "https://raw.githubusercontent.com/user/repo/main/all",
+		"https://gist.github.com/someone/abc123":              "https://gist.githubusercontent.com/someone/abc123/raw",
+		"https://pastebin.com/AbCdEf12":                       "https://pastebin.com/raw/AbCdEf12",
+		"https://raw.githubusercontent.com/a/b/main/anything": "https://raw.githubusercontent.com/a/b/main/anything",
+		"https://cdn.jsdelivr.net/gh/a/b@main/x":              "https://cdn.jsdelivr.net/gh/a/b@main/x",
+		"https://panel.example.com:8443/sub/abcdef":           "https://panel.example.com:8443/sub/abcdef",
+		"https://worker.example.workers.dev/vless_configs":    "https://worker.example.workers.dev/vless_configs",
+		"https://example.com/files/list.txt":                  "https://example.com/files/list.txt",
+		"https://www.youtube.com/watch?v=x":                   "",
+		"https://github.com/user/repo":                        "",
+		"https://example.com/":                                "",
+		"https://example.com/sub/logo.png":                    "",
+		"https://example.com/about-us":                        "",
+		"http://insecure.example.com/sub":                     "",
+		"https://instagram.com/v2ray":                         "",
 	}
 	for input, want := range cases {
 		got, ok := SubscriptionCandidate(input)

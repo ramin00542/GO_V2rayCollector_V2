@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -18,6 +19,7 @@ import (
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/report"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/repository"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/state"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/userreport"
 )
 
 type RunResult struct {
@@ -251,7 +253,27 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	if err := report.Write(paths, report.RunResult{StartedAt: result.StartedAt, FinishedAt: result.FinishedAt, NewConfigs: result.NewConfigs, Requests: result.Summary.Requests, Succeeded: result.Summary.Succeeded, Failed: result.Summary.Failed, Accepted: result.Summary.Accepted, Rejected: result.Summary.Rejected, BytesRead: result.Summary.BytesRead}, candidates.Data()); err != nil {
 		return result, err
 	}
+	d := result.Discovery
+	writeUserReport(paths, result.FinishedAt, result.Quality, result.ProviderResults, &userreport.Discovery{
+		NewCandidates: d.NewCandidates, ChannelsChecked: d.ChannelsChecked, SourcesChecked: d.SourcesChecked,
+		ChannelsPromoted: d.ChannelsPromoted, SourcesPromoted: d.SourcesPromoted, CodeSearchNote: d.CodeSearchNote,
+	})
 	return result, nil
+}
+
+// writeUserReport refreshes reports/README.md. It never fails the run.
+func writeUserReport(paths config.Paths, now time.Time, summary quality.Summary, providers []domain.ProviderResult, discovery *userreport.Discovery) {
+	if summary.Engine == "" {
+		return // quality phase disabled or skipped: keep the previous page
+	}
+	branch := os.Getenv("GITHUB_REF_NAME")
+	if branch == "" || strings.Contains(branch, "/") {
+		branch = "main"
+	}
+	in := userreport.Input{GeneratedAt: now, Repository: os.Getenv("GITHUB_REPOSITORY"), Branch: branch, Quality: summary, Providers: providers, Discovery: discovery}
+	if err := userreport.Write(filepath.Join(paths.ReportsDir, "README.md"), in); err != nil {
+		fmt.Fprintln(os.Stderr, "user report:", err)
+	}
 }
 
 func rollover(store *state.Store, paths config.Paths, settings domain.CollectorSettings, now time.Time) error {
@@ -440,5 +462,9 @@ func Quality(ctx context.Context, paths config.Paths, now time.Time) (quality.Su
 	if err != nil {
 		return quality.Summary{}, err
 	}
-	return quality.Run(ctx, store.Data(), quality.Options{Paths: paths, Settings: settings, Now: now.UTC()})
+	summary, err := quality.Run(ctx, store.Data(), quality.Options{Paths: paths, Settings: settings, Now: now.UTC()})
+	if err == nil {
+		writeUserReport(paths, time.Now().UTC(), summary, nil, nil)
+	}
+	return summary, err
 }
