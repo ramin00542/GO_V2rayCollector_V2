@@ -39,6 +39,9 @@ type ExitIPSettings struct {
 // classification of exit IPs and the output/residential files.
 type ResidentialSettings struct {
 	Enabled *bool `json:"enabled,omitempty"`
+	// DatacenterKeywords (case-insensitive, matched in ISP, org and AS)
+	// classify an IP as datacenter even without ip-api's hosting flag.
+	DatacenterKeywords []string `json:"datacenter_keywords,omitempty"`
 	// RequireDNSBL keeps an IP out of the residential output until every
 	// answering DNSBL zone was checked (when at least one zone answers).
 	RequireDNSBL *bool `json:"require_dnsbl,omitempty"`
@@ -52,7 +55,11 @@ type AIProbe struct {
 	Method string `json:"method,omitempty"` // GET (default) or HEAD
 	// TraceLoc parses "loc=XX" from a Cloudflare /cdn-cgi/trace body; the
 	// probe is ok unless the country is in BlockedCountries.
-	TraceLoc         bool     `json:"trace_loc,omitempty"`
+	TraceLoc bool `json:"trace_loc,omitempty"`
+	// CountryPattern is a regular expression whose first group captures the
+	// country (alpha-2 or alpha-3) the service detected in its page; the
+	// probe is ok unless it is in BlockedCountries.
+	CountryPattern   string   `json:"country_pattern,omitempty"`
 	BlockedCountries []string `json:"blocked_countries,omitempty"`
 	OKStatus         []int    `json:"ok_status,omitempty"`
 	BlockedStatus    []int    `json:"blocked_status,omitempty"`
@@ -79,13 +86,29 @@ type AICheckSettings struct {
 // to serve. Override per probe with blocked_countries.
 var DefaultAIBlockedCountries = []string{"IR", "CN", "HK", "MO", "RU", "KP", "SY", "CU", "BY"}
 
+// DefaultAIBlockedCountries3 is the same list as alpha-3 codes (Gemini
+// reports the detected country this way).
+var DefaultAIBlockedCountries3 = []string{"IRN", "CHN", "HKG", "MAC", "RUS", "PRK", "SYR", "CUB", "BLR"}
+
+// DefaultDatacenterKeywords mark an ISP/org/AS name as a hosting provider
+// even when ip-api.com does not set its hosting flag.
+var DefaultDatacenterKeywords = []string{
+	"hosting", "host ", "gthost", "datacamp", "data center", "datacenter", "data centre", "cloud", "server", "vps",
+	"dedicated", "colocation", "colo ", "virtual machine", "amazon", "aws", "google llc", "microsoft", "azure",
+	"digitalocean", "linode", "akamai", "ovh", "hetzner", "contabo", "vultr", "choopa", "leaseweb", "m247",
+	"oracle", "alibaba", "tencent", "cloudflare", "fastly", "zenlayer", "cdn77", "datapacket", "g-core", "gcore",
+	"stark industries", "aeza", "pq hosting", "hostinger", "ionos", "scaleway", "upcloud", "kamatera", "racknerd",
+	"buyvm", "frantech", "psychz", "quadranet", "dedipath", "sharktech", "servers.com", "multacom", "packethub",
+	"hostkey", "selectel", "timeweb", "aruba", "netcup", "worldstream", "i3d", "tzulo", "clouvider", "cdn",
+}
+
 // DefaultAIProbes are anonymous, credential-free region checks.
 func DefaultAIProbes() []AIProbe {
 	return []AIProbe{
 		{Name: "chatgpt", URL: "https://chatgpt.com/cdn-cgi/trace", TraceLoc: true},
 		{Name: "openai_api", URL: "https://api.openai.com/v1/models", OKStatus: []int{401}, BlockedContains: []string{"unsupported_country"}},
 		{Name: "claude", URL: "https://claude.ai/cdn-cgi/trace", TraceLoc: true},
-		{Name: "gemini", URL: "https://gemini.google.com/", OKContains: []string{"45631641,null,true"}},
+		{Name: "gemini", URL: "https://gemini.google.com/", CountryPattern: `,2,1,200,"([A-Z]{3})"`, BlockedCountries: append([]string(nil), DefaultAIBlockedCountries3...)},
 	}
 }
 
@@ -252,6 +275,9 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 	}
 	if e.CacheTTLHours <= 0 {
 		e.CacheTTLHours = 12
+	}
+	if len(q.Residential.DatacenterKeywords) == 0 {
+		q.Residential.DatacenterKeywords = append([]string(nil), DefaultDatacenterKeywords...)
 	}
 	a := &q.AICheck
 	if a.Scope == "" {

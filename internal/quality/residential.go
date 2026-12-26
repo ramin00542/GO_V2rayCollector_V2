@@ -1,5 +1,7 @@
 package quality
 
+import "strings"
+
 // IP classes of an exit IP.
 const (
 	ClassUnknown     = "unknown"
@@ -19,15 +21,36 @@ const geoFieldsVersion = 2
 //   - residential: a mobile network, or neither hosting nor proxy
 //   - datacenter: a hosting/cloud range
 //   - unknown: no GeoIP answer yet
-func Classify(info *IPInfo) string {
+//
+// datacenterKeywords also mark an IP as datacenter when its ISP, org or AS
+// name contains one of them (ip-api's hosting flag misses many VPS hosts).
+func Classify(info *IPInfo, datacenterKeywords ...string) string {
 	if info == nil || !info.GeoOK {
 		return ClassUnknown
 	}
 	if info.Proxy || len(info.Listed) > 0 {
 		return ClassFlagged
 	}
-	if info.Mobile || !info.Hosting {
+	if info.Mobile {
 		return ClassResidential
 	}
-	return ClassDatacenter
+	if info.Hosting || HostingName(info, datacenterKeywords) {
+		return ClassDatacenter
+	}
+	return ClassResidential
+}
+
+// HostingName reports whether the ISP, org or AS name looks like a hosting
+// provider.
+func HostingName(info *IPInfo, keywords []string) bool {
+	if info == nil || len(keywords) == 0 {
+		return false
+	}
+	name := " " + strings.ToLower(info.ISP+" | "+info.Org+" | "+info.AS) + " "
+	for _, keyword := range keywords {
+		if keyword = strings.ToLower(keyword); keyword != "" && strings.Contains(name, keyword) {
+			return true
+		}
+	}
+	return false
 }

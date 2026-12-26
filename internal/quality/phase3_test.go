@@ -68,9 +68,13 @@ func TestClassify(t *testing.T) {
 		{&IPInfo{GeoOK: true, Hosting: true, Mobile: true}, ClassResidential},
 		{&IPInfo{GeoOK: true, Proxy: true}, ClassFlagged},
 		{&IPInfo{GeoOK: true, Mobile: true, Listed: []string{"zone"}}, ClassFlagged},
+		{&IPInfo{GeoOK: true, ISP: "GTHost", AS: "AS63023 GTHost"}, ClassDatacenter},
+		{&IPInfo{GeoOK: true, ISP: "Virtual Machine Solutions LLC"}, ClassDatacenter},
+		{&IPInfo{GeoOK: true, ISP: "Deutsche Telekom AG", AS: "AS3320 Deutsche Telekom AG"}, ClassResidential},
 	}
+	keywords := domain.QualitySettings{}.WithDefaults().Residential.DatacenterKeywords
 	for _, c := range cases {
-		if got := Classify(c.info); got != c.want {
+		if got := Classify(c.info, keywords...); got != c.want {
 			t.Fatalf("%+v: got %s want %s", c.info, got, c.want)
 		}
 	}
@@ -95,7 +99,8 @@ func TestJudgeAI(t *testing.T) {
 		{"openai_api", 401, "", `{"error":{"code":"invalid_api_key"}}`, AIOK},
 		{"openai_api", 403, "", `{"error":{"code":"unsupported_country_region_territory"}}`, AIBlocked},
 		{"openai_api", 403, "", `cloudflare`, AIUnknown},
-		{"gemini", 200, "", `x,45631641,null,true,y`, AIOK},
+		{"gemini", 200, "", `x,2,1,200,"IRL",y`, AIOK},
+		{"gemini", 200, "", `x,2,1,200,"IRN",y`, AIBlocked},
 		{"gemini", 302, "https://consent.google.com/", ``, AIUnknown},
 		{"claude", 200, "", "loc=RU", AIBlocked},
 	}

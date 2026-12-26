@@ -149,8 +149,17 @@
         {
           "name": "gemini",
           "url": "https://gemini.google.com/",
-          "ok_contains": [
-            "45631641,null,true"
+          "country_pattern": ",2,1,200,\"([A-Z]{3})\"",
+          "blocked_countries": [
+            "IRN",
+            "CHN",
+            "HKG",
+            "MAC",
+            "RUS",
+            "PRK",
+            "SYR",
+            "CUB",
+            "BLR"
           ]
         }
       ]

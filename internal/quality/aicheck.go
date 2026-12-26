@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"net/http"
+	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -45,7 +46,7 @@ func EvaluateAIProbe(ctx context.Context, client *http.Client, probe domain.AIPr
 		return AIUnknown
 	}
 	defer response.Body.Close()
-	body, _ := io.ReadAll(io.LimitReader(response.Body, 512<<10))
+	body, _ := io.ReadAll(io.LimitReader(response.Body, 2<<20))
 	return judgeAI(probe, response.StatusCode, response.Header.Get("Location"), string(body))
 }
 
@@ -59,6 +60,21 @@ func judgeAI(probe domain.AIProbe, status int, location, body string) string {
 	for _, code := range probe.BlockedStatus {
 		if code == status {
 			return AIBlocked
+		}
+	}
+	if probe.CountryPattern != "" {
+		if pattern, err := regexp.Compile(probe.CountryPattern); err == nil {
+			if match := pattern.FindStringSubmatch(body); len(match) > 1 && match[1] != "" {
+				for _, blocked := range probe.BlockedCountries {
+					if strings.EqualFold(blocked, match[1]) {
+						return AIBlocked
+					}
+				}
+				return AIOK
+			}
+		}
+		if len(probe.OKContains) == 0 && len(probe.OKStatus) == 0 {
+			return AIUnknown
 		}
 	}
 	if probe.TraceLoc {
@@ -143,7 +159,7 @@ type AIStats struct {
 // selectForAI returns the keys to check this run: working, not flagged
 // (per scope), exit IP known, result older than ttl. Residential first, then
 // by score.
-func selectForAI(store *Store, intel *IntelStore, now time.Time, maxAge time.Duration, settings domain.AICheckSettings) []string {
+func selectForAI(store *Store, intel *IntelStore, now time.Time, maxAge time.Duration, settings domain.AICheckSettings, keywords []string) []string {
 	ttl := time.Duration(settings.CacheTTLHours) * time.Hour
 	type pick struct {
 		key         string
@@ -160,7 +176,7 @@ func selectForAI(store *Store, intel *IntelStore, now time.Time, maxAge time.Dur
 		}
 		class := ClassUnknown
 		if record.ExitIP != "" {
-			class = Classify(intel.Data.IPs[record.ExitIP])
+			class = Classify(intel.Data.IPs[record.ExitIP], keywords...)
 		}
 		switch settings.Scope {
 		case "clean_residential":

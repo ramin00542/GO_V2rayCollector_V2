@@ -236,7 +236,7 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 	// 5b. AI-readiness through the best unflagged tunnels.
 	if domain.On(q.AICheck.Enabled) {
 		if tunnel, ok := prober.(TunnelProber); ok && prober != nil {
-			selected := selectForAI(store, intel, now, maxAge, q.AICheck)
+			selected := selectForAI(store, intel, now, maxAge, q.AICheck, q.Residential.DatacenterKeywords)
 			if len(selected) > 0 {
 				summary.AI = RunAIChecks(ctx, store, infos, selected, tunnel, q.AICheck, now)
 				logf("ai check: planned=%d checked=%d ok=%d blocked=%d unknown=%d failed=%d skipped=%d", summary.AI.Planned, summary.AI.Checked, summary.AI.OK, summary.AI.Blocked, summary.AI.Unknown, summary.AI.Failed, summary.AI.Skipped)
@@ -360,7 +360,7 @@ func rank(store *Store, intel *IntelStore, infos map[string]linkinfo.Info, now t
 		item.Clean = item.Working && dnsblAvailable && item.IPInfo != nil && item.IPInfo.GeoOK && !item.IPInfo.Proxy &&
 			item.IPInfo.DNSBLComplete && len(item.IPInfo.Listed) == 0
 		if exitKnown {
-			item.Class = Classify(item.IPInfo)
+			item.Class = Classify(item.IPInfo, q.Residential.DatacenterKeywords...)
 			item.Residential = domain.On(q.Residential.Enabled) && item.Class == ClassResidential &&
 				(!requireDNSBL || item.IPInfo.DNSBLComplete)
 		}

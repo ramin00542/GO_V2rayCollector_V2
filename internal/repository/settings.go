@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"os"
 	"path"
+	"regexp"
 	"strings"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
@@ -155,6 +156,12 @@ func validateQuality(q domain.QualitySettings) error {
 			return fmt.Errorf("duplicate quality.ai_check.probes name %q", probe.Name)
 		}
 		names[probe.Name] = true
+		if probe.CountryPattern != "" {
+			pattern, err := regexp.Compile(probe.CountryPattern)
+			if err != nil || pattern.NumSubexp() < 1 {
+				return fmt.Errorf("quality.ai_check.probes %q: country_pattern must be a valid regexp with one capture group", probe.Name)
+			}
+		}
 		switch strings.ToUpper(probe.Method) {
 		case "", "GET", "HEAD":
 		default:
