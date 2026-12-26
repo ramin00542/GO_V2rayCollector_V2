@@ -215,6 +215,7 @@ type TelegramNotifier struct {
 	chatID    string
 	client    *http.Client
 	parseMode string
+	apiBase   string
 }
 
 func NewTelegramNotifier(options map[string]string) (*TelegramNotifier, error) {
@@ -233,11 +234,17 @@ func NewTelegramNotifier(options map[string]string) (*TelegramNotifier, error) {
 		parseMode = "HTML"
 	}
 
+	apiBase := strings.TrimRight(options["api_base"], "/")
+	if apiBase == "" {
+		apiBase = "https://api.telegram.org"
+	}
+
 	return &TelegramNotifier{
 		botToken:  botToken,
 		chatID:    chatID,
 		client:    &http.Client{Timeout: 30 * time.Second},
 		parseMode: parseMode,
+		apiBase:   apiBase,
 	}, nil
 }
 
@@ -274,7 +281,7 @@ func (n *TelegramNotifier) Send(ctx context.Context, message string, details map
 	}
 
 	// Build URL
-	url := fmt.Sprintf("https://api.telegram.org/bot%s/sendMessage", n.botToken)
+	url := fmt.Sprintf("%s/bot%s/sendMessage", n.apiBase, n.botToken)
 
 	// Create request
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(data))

@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
 	"sync"
 	"time"
@@ -13,6 +14,7 @@ import (
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/fetch"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/output"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/provider"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/quality"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/report"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/repository"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/state"
@@ -24,6 +26,7 @@ type RunResult struct {
 	NewConfigs      int
 	ProviderResults []domain.ProviderResult
 	Summary         provider.Summary
+	Quality         quality.Summary
 }
 
 func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult, error) {
@@ -72,6 +75,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	defer sourceLimiter.Close()
 
 	telegramProvider := provider.NewTelegramProvider(client, telegramLimiter, settings.Output.KeepUnknown)
+	telegramProvider.SetHistory(settings.Quality.Telegram.ExtraPages, time.Duration(settings.Quality.Telegram.MaxPageAgeHrs)*time.Hour)
 	subscriptionProvider := provider.NewSubscriptionProvider(client, sourceLimiter, settings.Output.KeepUnknown)
 
 	// Use worker pool for concurrent fetching
@@ -171,6 +175,13 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	}
 	if err := publish(store.Data(), paths, settings, now.UTC()); err != nil {
 		return result, err
+	}
+	// Phase 2: real connectivity tests, scoring, GeoIP, clean IP and the
+	// extra outputs. Failures here never fail the collection itself.
+	if summary, err := quality.Run(ctx, store.Data(), quality.Options{Paths: paths, Settings: settings, Now: time.Now().UTC()}); err != nil {
+		fmt.Fprintln(os.Stderr, "quality: skipped:", err)
+	} else {
+		result.Quality = summary
 	}
 	result.Summary = provider.Summarize(result.ProviderResults)
 	result.FinishedAt = time.Now().UTC()
@@ -346,4 +357,17 @@ func candidateStatus(result domain.ProviderResult) state.CandidateStatus {
 		return state.CandidateQualified
 	}
 	return state.CandidateNoConfig
+}
+
+// Quality runs only the phase 2 pipeline on the saved state (no collection).
+func Quality(ctx context.Context, paths config.Paths, now time.Time) (quality.Summary, error) {
+	settings, err := repository.LoadCollectorSettings(paths.SettingsFile())
+	if err != nil {
+		return quality.Summary{}, err
+	}
+	store, err := state.Open(filepath.Join(paths.DataDir, "state", "configs.json"))
+	if err != nil {
+		return quality.Summary{}, err
+	}
+	return quality.Run(ctx, store.Data(), quality.Options{Paths: paths, Settings: settings, Now: now.UTC()})
 }

@@ -49,6 +49,7 @@ type CollectorSettings struct {
 	Retention Retention       `json:"retention"`
 	Output    OutputPolicy    `json:"output"`
 	Discovery DiscoveryPolicy `json:"discovery"`
+	Quality   QualitySettings `json:"quality"`
 }
 
 type GitHubSettings struct {

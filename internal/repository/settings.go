@@ -30,6 +30,10 @@ func LoadCollectorSettings(pathname string) (domain.CollectorSettings, error) {
 	if d.ChannelFetchBudget < 1 || d.SourceFetchBudget < 1 || d.QualifiedTarget < 1 || d.PromotionSuccessCount < 1 || d.PromotionMinIntervalHrs < 1 || d.CandidateExpiryDays < 1 || d.DormantAfterDays < 1 {
 		return settings, fmt.Errorf("invalid discovery policy")
 	}
+	if err := validateQuality(settings.Quality); err != nil {
+		return settings, err
+	}
+	settings.Quality = settings.Quality.WithDefaults()
 	return settings, nil
 }
 
@@ -96,4 +100,38 @@ func LoadGitHubSettings(pathname string) (domain.GitHubSettings, error) {
 		}
 	}
 	return settings, nil
+}
+
+func validateQuality(q domain.QualitySettings) error {
+	switch q.Tester.Mode {
+	case "", "auto", "xray", "native":
+	default:
+		return fmt.Errorf("quality.tester.mode must be auto, xray or native")
+	}
+	for _, raw := range q.Tester.ProbeURLs {
+		parsed, err := url.Parse(raw)
+		if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
+			return fmt.Errorf("invalid quality.tester.probe_urls entry %q", raw)
+		}
+	}
+	if q.Tester.Concurrency > 64 {
+		return fmt.Errorf("quality.tester.concurrency must be at most 64")
+	}
+	if q.Tester.BudgetSeconds > 900 {
+		return fmt.Errorf("quality.tester.budget_seconds must be at most 900 to fit the workflow timeout")
+	}
+	for _, size := range q.BestSizes {
+		if size < 1 || size > 5000 {
+			return fmt.Errorf("quality.best_sizes values must be between 1 and 5000")
+		}
+	}
+	if q.ChannelScoring.MinWorkingRatio < 0 || q.ChannelScoring.MinWorkingRatio > 1 {
+		return fmt.Errorf("quality.channel_scoring.min_working_ratio must be between 0 and 1")
+	}
+	for _, zone := range q.CleanIP.DNSBL {
+		if strings.TrimSpace(zone) == "" || strings.ContainsAny(zone, " /:") {
+			return fmt.Errorf("invalid DNSBL zone %q", zone)
+		}
+	}
+	return nil
 }

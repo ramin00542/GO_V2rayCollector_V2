@@ -1,0 +1,204 @@
+// Package quality runs the phase 2 pipeline after collection: real
+// connectivity tests (Xray-core or the built-in dialers), per-config history
+// and scoring, GeoIP, clean IP checks, channel scoring and the extra outputs.
+package quality
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"sort"
+	"time"
+
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
+)
+
+// Result is one connectivity test outcome. It is stored compactly because a
+// run keeps history for thousands of configs.
+type Result struct {
+	At     int64 `json:"t"`
+	OK     bool  `json:"ok"`
+	Millis int   `json:"ms,omitempty"`
+}
+
+// Record is the quality history of one de-duplicated config identity.
+type Record struct {
+	Value               string          `json:"value"`
+	Protocol            domain.Protocol `json:"protocol"`
+	Server              string          `json:"server"`
+	Channels            []string        `json:"channels,omitempty"`
+	FirstSeen           time.Time       `json:"first_seen"`
+	LastSeen            time.Time       `json:"last_seen"`
+	History             []Result        `json:"history,omitempty"`
+	ConsecutiveFailures int             `json:"consecutive_failures,omitempty"`
+	RemovedAt           time.Time       `json:"removed_at,omitempty"`
+	Engine              string          `json:"engine,omitempty"`
+	Unsupported         string          `json:"unsupported,omitempty"`
+	UnsupportedAt       time.Time       `json:"unsupported_at,omitempty"`
+	IP                  string          `json:"ip,omitempty"`
+}
+
+// Data is the persisted quality state.
+type Data struct {
+	Version          int                `json:"version"`
+	Records          map[string]*Record `json:"records"`
+	LastTelegramPost time.Time          `json:"last_telegram_post,omitempty"`
+}
+
+// Store persists Data as JSON.
+type Store struct {
+	path string
+	Data Data
+}
+
+// OpenStore loads the store, starting empty when the file does not exist.
+func OpenStore(path string) (*Store, error) {
+	store := &Store{path: path, Data: Data{Version: 1, Records: map[string]*Record{}}}
+	content, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return store, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("read quality state: %w", err)
+	}
+	if err := json.Unmarshal(content, &store.Data); err != nil {
+		return nil, fmt.Errorf("decode quality state: %w", err)
+	}
+	if store.Data.Records == nil {
+		store.Data.Records = map[string]*Record{}
+	}
+	return store, nil
+}
+
+// Save writes the store atomically.
+func (s *Store) Save() error {
+	return writeJSONAtomic(s.path, s.Data, false)
+}
+
+func writeJSONAtomic(path string, value any, indent bool) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		return err
+	}
+	var content []byte
+	var err error
+	if indent {
+		content, err = json.MarshalIndent(value, "", "  ")
+	} else {
+		content, err = json.Marshal(value)
+	}
+	if err != nil {
+		return err
+	}
+	temporary := path + ".next"
+	if err := os.WriteFile(temporary, content, 0644); err != nil {
+		return err
+	}
+	return os.Rename(temporary, path)
+}
+
+// Record adds a test result, trims history and applies the removal policy.
+func (r *Record) AddResult(result Result, historySize, removeAfter int) {
+	r.History = append(r.History, result)
+	if len(r.History) > historySize {
+		r.History = append([]Result(nil), r.History[len(r.History)-historySize:]...)
+	}
+	if result.OK {
+		r.ConsecutiveFailures = 0
+		r.RemovedAt = time.Time{}
+		return
+	}
+	r.ConsecutiveFailures++
+	if r.ConsecutiveFailures >= removeAfter && r.RemovedAt.IsZero() {
+		r.RemovedAt = time.Unix(result.At, 0).UTC()
+	}
+}
+
+// Last returns the latest result.
+func (r *Record) Last() (Result, bool) {
+	if len(r.History) == 0 {
+		return Result{}, false
+	}
+	return r.History[len(r.History)-1], true
+}
+
+// LastSuccess returns the time of the latest successful result.
+func (r *Record) LastSuccess() time.Time {
+	for i := len(r.History) - 1; i >= 0; i-- {
+		if r.History[i].OK {
+			return time.Unix(r.History[i].At, 0).UTC()
+		}
+	}
+	return time.Time{}
+}
+
+// LatencyMillis is the median latency of the successful recent results.
+func (r *Record) LatencyMillis() int {
+	values := make([]int, 0, len(r.History))
+	for _, item := range r.History {
+		if item.OK && item.Millis > 0 {
+			values = append(values, item.Millis)
+		}
+	}
+	if len(values) == 0 {
+		return 0
+	}
+	sort.Ints(values)
+	return values[len(values)/2]
+}
+
+// Working reports whether the latest test succeeded recently and the config
+// is not removed.
+func (r *Record) Working(now time.Time, maxAge time.Duration) bool {
+	last, ok := r.Last()
+	if !ok || !last.OK || !r.RemovedAt.IsZero() {
+		return false
+	}
+	return now.Sub(time.Unix(last.At, 0)) <= maxAge
+}
+
+// Score combines success rate (55%), latency (25%) and freshness of the
+// last success (20%) into a value between 0 and 1.
+func (r *Record) Score(now time.Time) float64 {
+	if len(r.History) == 0 {
+		return 0
+	}
+	successes := 0
+	for _, item := range r.History {
+		if item.OK {
+			successes++
+		}
+	}
+	if successes == 0 {
+		return 0
+	}
+	rate := float64(successes) / float64(len(r.History))
+	latency := float64(r.LatencyMillis())
+	latencyScore := 1 - clamp((latency-100)/2900, 0, 1)
+	freshness := 1 - clamp(now.Sub(r.LastSuccess()).Hours()/24, 0, 1)
+	score := 0.55*rate + 0.25*latencyScore + 0.20*freshness
+	return math.Round(score*10000) / 10000
+}
+
+func clamp(value, low, high float64) float64 {
+	if value < low {
+		return low
+	}
+	if value > high {
+		return high
+	}
+	return value
+}
+
+// Prune drops records that were not collected within the retention window.
+func (s *Store) Prune(before time.Time) int {
+	removed := 0
+	for key, record := range s.Data.Records {
+		if record.LastSeen.Before(before) {
+			delete(s.Data.Records, key)
+			removed++
+		}
+	}
+	return removed
+}

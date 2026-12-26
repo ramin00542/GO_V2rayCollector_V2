@@ -4,7 +4,10 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"regexp"
+	"strconv"
 	"strings"
+	"time"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/fetch"
@@ -16,6 +19,44 @@ type TelegramProvider struct {
 	limiter       *fetch.Limiter
 	publicBaseURL string
 	keepUnknown   bool
+	extraPages    int
+	maxPageAge    time.Duration
+	now           func() time.Time
+}
+
+// SetHistory enables reading up to pages older pages of the public preview
+// (?before=<oldest post id>), stopping once the oldest post on a page is
+// older than maxAge. pages is capped at 3 to stay polite.
+func (p *TelegramProvider) SetHistory(pages int, maxAge time.Duration) {
+	if pages < 0 {
+		pages = 0
+	}
+	if pages > 3 {
+		pages = 3
+	}
+	p.extraPages = pages
+	p.maxPageAge = maxAge
+}
+
+var telegramPostID = regexp.MustCompile(`data-post="[^"/]+/(\d+)"`)
+var telegramPostTime = regexp.MustCompile(`<time datetime="([^"]+)"`)
+
+// oldestPost returns the smallest post id on a preview page and the time of
+// the oldest post (zero when no timestamp parses).
+func oldestPost(body string) (int, time.Time) {
+	oldestID := 0
+	for _, match := range telegramPostID.FindAllStringSubmatch(body, -1) {
+		if id, err := strconv.Atoi(match[1]); err == nil && (oldestID == 0 || id < oldestID) {
+			oldestID = id
+		}
+	}
+	var oldest time.Time
+	for _, match := range telegramPostTime.FindAllStringSubmatch(body, -1) {
+		if at, err := time.Parse(time.RFC3339, match[1]); err == nil && (oldest.IsZero() || at.Before(oldest)) {
+			oldest = at
+		}
+	}
+	return oldestID, oldest
 }
 
 func NewTelegramProvider(client *fetch.Client, limiter *fetch.Limiter, keepUnknown bool) *TelegramProvider {
@@ -53,11 +94,57 @@ func (p *TelegramProvider) Fetch(ctx context.Context, channel domain.Channel) do
 	}
 	result.HTTPStatus = response.StatusCode
 	result.BytesRead = len(response.Body)
-	result.Discovered = DiscoverPublicLinks(string(response.Body))
-	configs, rejected := parser.Extract(string(response.Body), p.keepUnknown)
-	result.Configs = configs
-	result.Accepted = len(configs)
-	result.Extracted = len(configs) + len(rejected)
-	result.Rejected = len(rejected)
+	pages := []string{string(response.Body)}
+	pages = append(pages, p.olderPages(ctx, name, string(response.Body))...)
+	seen := map[string]bool{}
+	discovered := map[domain.DiscoveredLink]bool{}
+	for index, body := range pages {
+		if index > 0 {
+			result.BytesRead += len(body)
+		}
+		for _, link := range DiscoverPublicLinks(body) {
+			if !discovered[link] {
+				discovered[link] = true
+				result.Discovered = append(result.Discovered, link)
+			}
+		}
+		configs, rejected := parser.Extract(body, p.keepUnknown)
+		for _, config := range configs {
+			if !seen[config.Fingerprint] {
+				seen[config.Fingerprint] = true
+				result.Configs = append(result.Configs, config)
+			}
+		}
+		result.Rejected += len(rejected)
+	}
+	result.Accepted = len(result.Configs)
+	result.Extracted = result.Accepted + result.Rejected
 	return result
+}
+
+// olderPages follows ?before= while the pages stay within maxPageAge. Any
+// error simply ends paging: the first page is already collected.
+func (p *TelegramProvider) olderPages(ctx context.Context, name, first string) []string {
+	if p.extraPages == 0 {
+		return nil
+	}
+	now := time.Now
+	if p.now != nil {
+		now = p.now
+	}
+	var pages []string
+	body := first
+	for len(pages) < p.extraPages {
+		oldestID, oldestAt := oldestPost(body)
+		if oldestID <= 1 || oldestAt.IsZero() || now().Sub(oldestAt) > p.maxPageAge {
+			break
+		}
+		response, err := p.client.Get(ctx, p.publicBaseURL+"/"+url.PathEscape(name)+"?before="+strconv.Itoa(oldestID), p.limiter)
+		if err != nil {
+			break
+		}
+		body = string(response.Body)
+		pages = append(pages, body)
+	}
+	return pages
 }

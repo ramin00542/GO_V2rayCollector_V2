@@ -118,6 +118,70 @@ func AddChannel(path string, name string) error {
 		}
 	}
 	channels = append(channels, domain.Channel{URL: "https://t.me/s/" + name, Name: name, Enabled: true, Note: "auto-discovered"})
+	return writeChannels(path, channels)
+}
+
+// AutoDisabledNote prefixes the note of channels disabled by the quality
+// policy, so they can be re-enabled with the reenable-channels command.
+const AutoDisabledNote = "auto-disabled:low-quality"
+
+// DisableChannels sets enabled=false for the named channels and tags their
+// note. It returns the names that were actually changed.
+func DisableChannels(path string, names []string, reason string) ([]string, error) {
+	channels, err := LoadChannels(path)
+	if err != nil {
+		return nil, err
+	}
+	wanted := map[string]bool{}
+	for _, name := range names {
+		wanted[name] = true
+	}
+	var changed []string
+	for index, channel := range channels {
+		if !wanted[channel.Name] || !channel.Enabled {
+			continue
+		}
+		channels[index].Enabled = false
+		note := AutoDisabledNote + " " + reason
+		if channel.Note != "" {
+			note += " (was: " + channel.Note + ")"
+		}
+		channels[index].Note = note
+		changed = append(changed, channel.Name)
+	}
+	if len(changed) == 0 {
+		return nil, nil
+	}
+	return changed, writeChannels(path, channels)
+}
+
+// ReenableAutoDisabled turns every channel disabled by the quality policy
+// back on and restores its previous note.
+func ReenableAutoDisabled(path string) ([]string, error) {
+	channels, err := LoadChannels(path)
+	if err != nil {
+		return nil, err
+	}
+	var changed []string
+	for index, channel := range channels {
+		if channel.Enabled || !strings.HasPrefix(channel.Note, AutoDisabledNote) {
+			continue
+		}
+		channels[index].Enabled = true
+		note := ""
+		if start := strings.Index(channel.Note, "(was: "); start >= 0 && strings.HasSuffix(channel.Note, ")") {
+			note = channel.Note[start+len("(was: ") : len(channel.Note)-1]
+		}
+		channels[index].Note = note
+		changed = append(changed, channel.Name)
+	}
+	if len(changed) == 0 {
+		return nil, nil
+	}
+	return changed, writeChannels(path, channels)
+}
+
+func writeChannels(path string, channels []domain.Channel) error {
 	rows := [][]string{{"url", "enabled", "note"}}
 	for _, channel := range channels {
 		rows = append(rows, []string{channel.URL, strconv.FormatBool(channel.Enabled), channel.Note})
