@@ -59,7 +59,7 @@ func WriteReport(path string, s Summary, clean []CleanEntry) error {
 	}
 	sort.Ints(sizes)
 	for _, size := range sizes {
-		b.WriteString(fmt.Sprintf("| best_%d entries | `%d` |\n", size, s.Outputs.Best[size]))
+		b.WriteString(fmt.Sprintf("| best_%d entries | `%d` %s |\n", size, s.Outputs.Best[size], formatMix(s.Outputs.BestByProtocol[size])))
 	}
 	if len(s.TopCountries) > 0 {
 		b.WriteString("\nTop countries among working configs: " + strings.Join(s.TopCountries, ", ") + "\n")
@@ -130,4 +130,26 @@ func WriteReport(path string, s Summary, clean []CleanEntry) error {
 		return err
 	}
 	return os.WriteFile(path, []byte(b.String()), 0644)
+}
+
+// formatMix renders a protocol mix as "(vless 13, ss 8, ...)".
+func formatMix(counts map[string]int) string {
+	if len(counts) == 0 {
+		return ""
+	}
+	protocols := make([]string, 0, len(counts))
+	for protocol := range counts {
+		protocols = append(protocols, protocol)
+	}
+	sort.Slice(protocols, func(i, j int) bool {
+		if counts[protocols[i]] != counts[protocols[j]] {
+			return counts[protocols[i]] > counts[protocols[j]]
+		}
+		return protocols[i] < protocols[j]
+	})
+	parts := make([]string, 0, len(protocols))
+	for _, protocol := range protocols {
+		parts = append(parts, fmt.Sprintf("%s %d", protocol, counts[protocol]))
+	}
+	return "(" + strings.Join(parts, ", ") + ")"
 }

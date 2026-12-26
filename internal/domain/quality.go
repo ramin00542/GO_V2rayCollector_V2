@@ -22,6 +22,48 @@ type QualitySettings struct {
 	Residential    ResidentialSettings   `json:"residential"`
 	AICheck        AICheckSettings       `json:"ai_check"`
 	LowPingSize    int                   `json:"low_ping_size,omitempty"`
+	// BestBalance keeps one protocol (usually Shadowsocks) from filling
+	// the best_N lists and the Clash / sing-box profiles.
+	BestBalance BalanceSettings `json:"best_balance"`
+	// TotalBudgetSeconds bounds all network stages of the quality phase
+	// together (tests, IP lookups, DNSBL, AI checks, CDN scan), so the
+	// collect job always finishes within its workflow timeout. Outputs are
+	// still written when it runs out.
+	TotalBudgetSeconds int `json:"total_budget_seconds,omitempty"`
+	// CDNClean scans Cloudflare IPs and rewrites working CDN-fronted
+	// configs to the fastest ones.
+	CDNClean CDNCleanSettings `json:"cdn_clean"`
+}
+
+// BalanceSettings reserves a minimum share of each best list for some
+// protocols and caps others. Shares are fractions of the list size (0-1),
+// keyed by short protocol name: vless, vmess, trojan, ss, hysteria2, tuic.
+type BalanceSettings struct {
+	Enabled  *bool              `json:"enabled,omitempty"`
+	MinShare map[string]float64 `json:"min_share,omitempty"`
+	MaxShare map[string]float64 `json:"max_share,omitempty"`
+}
+
+// CDNCleanSettings controls the Cloudflare clean-IP scanner.
+type CDNCleanSettings struct {
+	Enabled *bool `json:"enabled,omitempty"`
+	// RangesURL lists Cloudflare IPv4 ranges (one CIDR per line); a built-in
+	// copy is used when it cannot be fetched.
+	RangesURL string `json:"ranges_url,omitempty"`
+	// SampleSize is how many random IPs are scanned (max 2000).
+	SampleSize int `json:"sample_size,omitempty"`
+	// SNI is the server name sent in the TLS handshake (a Cloudflare
+	// fronted host).
+	SNI            string `json:"sni,omitempty"`
+	Port           int    `json:"port,omitempty"`
+	Concurrency    int    `json:"concurrency,omitempty"`
+	TimeoutMillis  int    `json:"timeout_ms,omitempty"`
+	ScanSeconds    int    `json:"scan_seconds,omitempty"` // max 60
+	KeepTop        int    `json:"keep_top,omitempty"`
+	MaxBaseConfigs int    `json:"max_base_configs,omitempty"`
+	// VariantsPerConfig is how many clean IPs each base config is tried with.
+	VariantsPerConfig int `json:"variants_per_config,omitempty"`
+	TestSeconds       int `json:"test_seconds,omitempty"`
 }
 
 // ExitIPSettings controls exit IP detection: after a config passes its
@@ -317,6 +359,50 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 	}
 	if q.LowPingSize <= 0 {
 		q.LowPingSize = 100
+	}
+	b := &q.BestBalance
+	if b.MinShare == nil {
+		b.MinShare = map[string]float64{"vless": 0.25, "vmess": 0.15, "trojan": 0.15}
+	}
+	if b.MaxShare == nil {
+		b.MaxShare = map[string]float64{"ss": 0.4}
+	}
+	if q.TotalBudgetSeconds <= 0 {
+		q.TotalBudgetSeconds = 720
+	}
+	d := &q.CDNClean
+	if d.RangesURL == "" {
+		d.RangesURL = "https://www.cloudflare.com/ips-v4"
+	}
+	if d.SampleSize <= 0 {
+		d.SampleSize = 1000
+	}
+	if d.SNI == "" {
+		d.SNI = "speed.cloudflare.com"
+	}
+	if d.Port <= 0 {
+		d.Port = 443
+	}
+	if d.Concurrency <= 0 {
+		d.Concurrency = 64
+	}
+	if d.TimeoutMillis <= 0 {
+		d.TimeoutMillis = 1500
+	}
+	if d.ScanSeconds <= 0 {
+		d.ScanSeconds = 45
+	}
+	if d.KeepTop <= 0 {
+		d.KeepTop = 20
+	}
+	if d.MaxBaseConfigs <= 0 {
+		d.MaxBaseConfigs = 8
+	}
+	if d.VariantsPerConfig <= 0 {
+		d.VariantsPerConfig = 5
+	}
+	if d.TestSeconds <= 0 {
+		d.TestSeconds = 60
 	}
 	return q
 }

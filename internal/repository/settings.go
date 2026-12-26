@@ -168,6 +168,48 @@ func validateQuality(q domain.QualitySettings) error {
 			return fmt.Errorf("quality.ai_check.probes %q: only GET and HEAD are allowed", probe.Name)
 		}
 	}
+	sum := 0.0
+	for protocol, share := range q.BestBalance.MinShare {
+		if share < 0 || share > 1 {
+			return fmt.Errorf("quality.best_balance.min_share[%q] must be between 0 and 1", protocol)
+		}
+		sum += share
+	}
+	if sum > 1 {
+		return fmt.Errorf("quality.best_balance.min_share values add up to more than 1")
+	}
+	for protocol, share := range q.BestBalance.MaxShare {
+		if share < 0 || share > 1 {
+			return fmt.Errorf("quality.best_balance.max_share[%q] must be between 0 and 1", protocol)
+		}
+		if minimum := q.BestBalance.MinShare[protocol]; share > 0 && minimum > share {
+			return fmt.Errorf("quality.best_balance: min_share[%q] is larger than its max_share", protocol)
+		}
+	}
+	if q.TotalBudgetSeconds > 960 {
+		return fmt.Errorf("quality.total_budget_seconds must be at most 960 to fit the workflow timeout")
+	}
+	c := q.CDNClean
+	if c.RangesURL != "" {
+		if parsed, err := url.Parse(c.RangesURL); err != nil || parsed.Scheme != "https" || parsed.Host == "" {
+			return fmt.Errorf("quality.cdn_clean.ranges_url must be an HTTPS URL")
+		}
+	}
+	if c.SampleSize > 2000 {
+		return fmt.Errorf("quality.cdn_clean.sample_size must be at most 2000")
+	}
+	if c.ScanSeconds > 60 {
+		return fmt.Errorf("quality.cdn_clean.scan_seconds must be at most 60")
+	}
+	if c.TestSeconds > 120 {
+		return fmt.Errorf("quality.cdn_clean.test_seconds must be at most 120")
+	}
+	if c.Concurrency > 256 || c.KeepTop > 200 || c.MaxBaseConfigs > 50 || c.VariantsPerConfig > 20 {
+		return fmt.Errorf("quality.cdn_clean: concurrency<=256, keep_top<=200, max_base_configs<=50, variants_per_config<=20")
+	}
+	if c.Port < 0 || c.Port > 65535 {
+		return fmt.Errorf("quality.cdn_clean.port is invalid")
+	}
 	for _, zone := range q.CleanIP.DNSBL {
 		if strings.TrimSpace(zone) == "" || strings.ContainsAny(zone, " /:") {
 			return fmt.Errorf("invalid DNSBL zone %q", zone)

@@ -128,9 +128,11 @@ type ResidentialEntry struct {
 
 // OutputStats summarizes the written outputs.
 type OutputStats struct {
-	Best    map[int]int
-	LowPing int
-	Working int
+	Best map[int]int
+	// BestByProtocol is the protocol mix of each best_N list.
+	BestByProtocol map[int]map[string]int
+	LowPing        int
+	Working        int
 	// Phase 3 counters, all over de-duplicated working configs.
 	ExitKnown            int
 	Residential          int
@@ -152,7 +154,7 @@ type OutputStats struct {
 // WriteOutputs writes best/, working/, split/, clean_ip/, clash/ and
 // singbox/ under outputDir.
 func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySettings, cleanZones []string, now time.Time) (OutputStats, error) {
-	stats := OutputStats{Best: map[int]int{}, Classes: map[string]int{}, WorkingByCountry: map[string]int{}, WorkingByProtocol: map[string]int{}, ResidentialByCountry: map[string]int{}, AIByCountry: map[string]int{}}
+	stats := OutputStats{Best: map[int]int{}, BestByProtocol: map[int]map[string]int{}, Classes: map[string]int{}, WorkingByCountry: map[string]int{}, WorkingByProtocol: map[string]int{}, ResidentialByCountry: map[string]int{}, AIByCountry: map[string]int{}}
 	working := make([]Ranked, 0)
 	for _, item := range all {
 		if item.Working {
@@ -171,13 +173,14 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 	stats.Working = len(working)
 
 	best := newDir(filepath.Join(outputDir, "best"))
+	// best_N: identity-unique first (UniqueLinks would otherwise shrink a
+	// balanced list), then balanced across protocols.
+	uniqueWorking := uniqueRanked(working)
 	for _, size := range settings.BestSizes {
-		top := working
-		if len(top) > size {
-			top = top[:size]
-		}
+		top := BalancedTop(uniqueWorking, size, settings.BestBalance)
 		best.subscription(fmt.Sprintf("best_%d", size), values(top))
 		stats.Best[size] = len(top)
+		stats.BestByProtocol[size] = protocolCounts(top)
 	}
 	lowPing := make([]Ranked, 0, len(working))
 	for _, item := range working {
@@ -316,10 +319,7 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 	if domain.On(settings.ClientFormats.Enabled) {
 		limit := settings.ClientFormats.MaxProxies
 		proxies := make([]clientfmt.Proxy, 0, limit)
-		for _, item := range working {
-			if len(proxies) >= limit {
-				break
-			}
+		for _, item := range BalancedTop(uniqueWorking, limit, settings.BestBalance) {
 			proxies = append(proxies, clientfmt.Proxy{Name: linkinfo.Remark(item.Country, item.Protocol, item.Latency), Info: item.Info})
 		}
 		clash, count := clientfmt.Clash(proxies)
@@ -341,6 +341,32 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 		stats.SingBoxSize = singCount
 	}
 	return stats, nil
+}
+
+// uniqueRanked keeps the first item of each link identity.
+func uniqueRanked(items []Ranked) []Ranked {
+	seen := make(map[string]bool, len(items))
+	out := make([]Ranked, 0, len(items))
+	for _, item := range items {
+		key := item.Value
+		if info, err := linkinfo.Parse(item.Value); err == nil {
+			key = info.IdentityKey()
+		}
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, item)
+	}
+	return out
+}
+
+func protocolCounts(items []Ranked) map[string]int {
+	counts := map[string]int{}
+	for _, item := range items {
+		counts[linkinfo.ShortProtocol(item.Protocol)]++
+	}
+	return counts
 }
 
 func group(items []Ranked) (map[string][]Ranked, map[string][]Ranked) {

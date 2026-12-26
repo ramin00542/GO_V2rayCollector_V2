@@ -52,7 +52,8 @@
       "timeout_seconds": 8,
       "budget_seconds": 480,
       "max_tests_per_run": 1000,
-      "working_max_age_hours": 6
+      "working_max_age_hours": 6,
+      "sing_box_path": ""
     },
     "history": {
       "size": 10,
@@ -163,6 +164,18 @@
           ]
         }
       ]
+    },
+    "total_budget_seconds": 720,
+    "best_balance": {
+      "enabled": true,
+      "min_share": {
+        "vless": 0.25,
+        "vmess": 0.15,
+        "trojan": 0.15
+      },
+      "max_share": {
+        "ss": 0.4
+      }
     }
   }
 }

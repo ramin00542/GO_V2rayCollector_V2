@@ -47,6 +47,10 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 	if !domain.On(q.Enabled) {
 		return summary, nil
 	}
+	// One deadline for every network stage: whatever is left when it runs
+	// out is skipped, and the outputs are still written from what is known.
+	netCtx, cancelNet := context.WithTimeout(ctx, time.Duration(q.TotalBudgetSeconds)*time.Second)
+	defer cancelNet()
 	stateDir := filepath.Join(opts.Paths.DataDir, "state")
 	store, err := OpenStore(filepath.Join(stateDir, "quality.json"))
 	if err != nil {
@@ -118,7 +122,7 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 				TTL:      time.Duration(q.ExitIP.CacheTTLHours) * time.Hour,
 			}
 		}
-		summary.Tests = RunTestsWithExit(ctx, store, infos, order, prober, q, time.Now, plan)
+		summary.Tests = RunTestsWithExit(netCtx, store, infos, order, prober, q, time.Now, plan)
 		logf("tested=%d working=%d unsupported=%d skipped=%d exit_ip=%d/%d in %s", summary.Tests.Tested, summary.Tests.Working, summary.Tests.Unsupported, summary.Tests.Skipped, summary.Tests.ExitFound, summary.Tests.ExitChecked, summary.Tests.Duration.Round(time.Second))
 	}
 	for _, record := range store.Data.Records {
@@ -154,7 +158,7 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 			hosts = append(hosts, server)
 		}
 	}
-	resolveCtx, cancelResolve := context.WithTimeout(ctx, 90*time.Second)
+	resolveCtx, cancelResolve := context.WithTimeout(netCtx, 90*time.Second)
 	resolved := intel.ResolveHosts(resolveCtx, hosts, lookupIP, 6*time.Hour, now)
 	cancelResolve()
 	for _, record := range store.Data.Records {
@@ -191,7 +195,7 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 			spacing = 4 * time.Second
 		}
 		client := &GeoClient{Endpoint: q.GeoIP.Endpoint, MaxBatches: q.GeoIP.MaxBatchesPerRun, Spacing: spacing}
-		geoCtx, cancelGeo := context.WithTimeout(ctx, 2*time.Minute)
+		geoCtx, cancelGeo := context.WithTimeout(netCtx, 2*time.Minute)
 		done, err := client.Lookup(geoCtx, intel, pending, now)
 		cancelGeo()
 		summary.GeoLookups = done
@@ -212,7 +216,7 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 			lookupHost = DefaultLookupHost
 		}
 		checker := &DNSBLChecker{Zones: q.CleanIP.DNSBL, Timeout: time.Duration(q.CleanIP.TimeoutMillis) * time.Millisecond, Lookup: lookupHost}
-		dnsblCtx, cancelDNSBL := context.WithTimeout(ctx, 2*time.Minute)
+		dnsblCtx, cancelDNSBL := context.WithTimeout(netCtx, 2*time.Minute)
 		zones = checker.WorkingZones(dnsblCtx)
 		if len(zones) < len(q.CleanIP.DNSBL) {
 			note := fmt.Sprintf("DNSBL: %d of %d zones answered their test entry and were used.", len(zones), len(q.CleanIP.DNSBL))
@@ -242,7 +246,7 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 		if tunnel, ok := prober.(TunnelProber); ok && prober != nil {
 			selected := selectForAI(store, intel, now, maxAge, q.AICheck, q.Residential.DatacenterKeywords)
 			if len(selected) > 0 {
-				summary.AI = RunAIChecks(ctx, store, infos, selected, tunnel, q.AICheck, now)
+				summary.AI = RunAIChecks(netCtx, store, infos, selected, tunnel, q.AICheck, now)
 				logf("ai check: planned=%d checked=%d ok=%d blocked=%d unknown=%d failed=%d skipped=%d", summary.AI.Planned, summary.AI.Checked, summary.AI.OK, summary.AI.Blocked, summary.AI.Unknown, summary.AI.Failed, summary.AI.Skipped)
 			}
 		} else {
