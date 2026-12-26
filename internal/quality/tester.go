@@ -98,9 +98,16 @@ type Prober interface {
 	Probe(ctx context.Context, value string, info linkinfo.Info) Outcome
 }
 
-// XrayProbeFunc matches (*xray.Runner).Probe; it is a field so tests can
-// replace it.
-type XrayProbeFunc func(ctx context.Context, info linkinfo.Info) (time.Duration, error)
+// XrayProbeFunc matches (*xray.Runner).ProbeTunnel; it is a field so tests
+// can replace it.
+type XrayProbeFunc func(ctx context.Context, info linkinfo.Info, fn xray.TunnelFunc) (time.Duration, error)
+
+// TunnelProber is a Prober that can run extra requests through the tunnel
+// of a config that passed its test (fn is only called on success).
+type TunnelProber interface {
+	Prober
+	ProbeTunnel(ctx context.Context, value string, info linkinfo.Info, fn xray.TunnelFunc) Outcome
+}
 
 // AutoProber prefers Xray and falls back to the built-in Go dialers for
 // links Xray cannot run (or when Xray is not installed).
@@ -119,7 +126,7 @@ func NewProber(settings domain.TesterSettings, workDir string) (*AutoProber, str
 	if settings.Mode != "native" {
 		if binary := xray.FindBinary(settings.XrayPath); binary != "" {
 			runner := &xray.Runner{Binary: binary, ProbeURLs: settings.ProbeURLs, Timeout: timeout, WorkDir: workDir}
-			prober.Xray = runner.Probe
+			prober.Xray = runner.ProbeTunnel
 			description = "xray (" + binary + ")"
 			if prober.Native {
 				description += " + native fallback"
@@ -135,9 +142,14 @@ func NewProber(settings domain.TesterSettings, workDir string) (*AutoProber, str
 
 // Probe implements Prober.
 func (p *AutoProber) Probe(ctx context.Context, value string, info linkinfo.Info) Outcome {
+	return p.ProbeTunnel(ctx, value, info, nil)
+}
+
+// ProbeTunnel implements TunnelProber.
+func (p *AutoProber) ProbeTunnel(ctx context.Context, value string, info linkinfo.Info, fn xray.TunnelFunc) Outcome {
 	reason := ""
 	if p.Xray != nil {
-		latency, err := p.Xray(ctx, info)
+		latency, err := p.Xray(ctx, info, fn)
 		if err == nil {
 			return Outcome{OK: true, Latency: latency, Engine: "xray"}
 		}
@@ -165,6 +177,9 @@ func (p *AutoProber) Probe(ctx context.Context, value string, info linkinfo.Info
 	latency, err := xray.HTTPProbe(ctx, transport, p.ProbeURLs, p.Timeout)
 	if err != nil {
 		return Outcome{Err: err.Error(), Engine: "native"}
+	}
+	if fn != nil {
+		fn(ctx, xray.TunnelClient(transport, p.Timeout))
 	}
 	return Outcome{OK: true, Latency: latency, Engine: "native"}
 }
@@ -270,12 +285,29 @@ type TestStats struct {
 	Unsupported int
 	Skipped     int // not reached before the time budget ran out
 	Duration    time.Duration
+	ExitChecked int // exit IP lookups attempted through working tunnels
+	ExitFound   int
+}
+
+// ExitPlan enables exit IP detection during the tests: up to Budget configs
+// whose exit IP is older than TTL get one extra request through their tunnel.
+type ExitPlan struct {
+	Detector *ExitDetector
+	Budget   int
+	TTL      time.Duration
 }
 
 // RunTests probes the selected records with bounded concurrency and an overall
 // time budget. Results are written back to the store.
 func RunTests(ctx context.Context, store *Store, infos map[string]linkinfo.Info, order []string, prober Prober, settings domain.QualitySettings, now func() time.Time) TestStats {
+	return RunTestsWithExit(ctx, store, infos, order, prober, settings, now, nil)
+}
+
+// RunTestsWithExit is RunTests that also records exit IPs per the plan.
+func RunTestsWithExit(ctx context.Context, store *Store, infos map[string]linkinfo.Info, order []string, prober Prober, settings domain.QualitySettings, now func() time.Time, exit *ExitPlan) TestStats {
 	stats := TestStats{Planned: len(order)}
+	tunnel, _ := prober.(TunnelProber)
+	exitUsed := 0
 	started := time.Now()
 	budget := time.Duration(settings.Tester.BudgetSeconds) * time.Second
 	ctx, cancel := context.WithTimeout(ctx, budget)
@@ -295,7 +327,29 @@ func RunTests(ctx context.Context, store *Store, infos map[string]linkinfo.Info,
 		go func() {
 			defer wg.Done()
 			for item := range jobs {
-				outcome := prober.Probe(ctx, item.value, item.info)
+				wantExit := false
+				if exit != nil && exit.Detector != nil && tunnel != nil {
+					mu.Lock()
+					record := store.Data.Records[item.key]
+					if exitUsed < exit.Budget && (record.ExitAt.IsZero() || now().Sub(record.ExitAt) >= exit.TTL) {
+						exitUsed++
+						wantExit = true
+					}
+					mu.Unlock()
+				}
+				var outcome Outcome
+				var found *ExitInfo
+				exitTried := false
+				if wantExit {
+					outcome = tunnel.ProbeTunnel(ctx, item.value, item.info, func(ctx context.Context, client *http.Client) {
+						exitTried = true
+						if info, err := exit.Detector.Detect(ctx, client); err == nil {
+							found = &info
+						}
+					})
+				} else {
+					outcome = prober.Probe(ctx, item.value, item.info)
+				}
 				if ctx.Err() != nil && !outcome.OK {
 					// The budget expired mid-test: do not count it as a failure.
 					mu.Lock()
@@ -318,6 +372,15 @@ func RunTests(ctx context.Context, store *Store, infos map[string]linkinfo.Info,
 					stats.Tested++
 					if outcome.OK {
 						stats.Working++
+					}
+					if exitTried {
+						stats.ExitChecked++
+					}
+					if outcome.OK && found != nil {
+						record.ExitIP = found.IP
+						record.ExitLoc = found.Loc
+						record.ExitAt = now()
+						stats.ExitFound++
 					}
 				}
 				mu.Unlock()

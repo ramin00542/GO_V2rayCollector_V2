@@ -466,3 +466,23 @@ func truthy(value string) bool {
 	}
 	return false
 }
+
+// UniqueLinks drops links whose identity (server + credential + transport,
+// ignoring the remark) was already listed, keeping the first occurrence.
+// Lines that are not parseable share links are compared verbatim.
+func UniqueLinks(values []string) []string {
+	seen := make(map[string]bool, len(values))
+	out := make([]string, 0, len(values))
+	for _, value := range values {
+		key := value
+		if info, err := Parse(value); err == nil {
+			key = info.IdentityKey()
+		}
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, value)
+	}
+	return out
+}

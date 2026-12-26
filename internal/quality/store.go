@@ -38,6 +38,24 @@ type Record struct {
 	Unsupported         string          `json:"unsupported,omitempty"`
 	UnsupportedAt       time.Time       `json:"unsupported_at,omitempty"`
 	IP                  string          `json:"ip,omitempty"`
+	// Exit IP seen through the tunnel (phase 3); may differ from IP when the
+	// server is a CDN or relay.
+	ExitIP  string    `json:"exit_ip,omitempty"`
+	ExitLoc string    `json:"exit_loc,omitempty"`
+	ExitAt  time.Time `json:"exit_at,omitempty"`
+	// AI-readiness result (ok, blocked or unknown) and per-probe verdicts.
+	AIStatus string            `json:"ai,omitempty"`
+	AIProbes map[string]string `json:"ai_probes,omitempty"`
+	AIAt     time.Time         `json:"ai_at,omitempty"`
+}
+
+// ReputationIP is the address used for country and reputation: the exit IP
+// when known, otherwise the resolved server IP.
+func (r *Record) ReputationIP() string {
+	if r.ExitIP != "" {
+		return r.ExitIP
+	}
+	return r.IP
 }
 
 // Data is the persisted quality state.

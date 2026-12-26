@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/linkinfo"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/state"
 )
 
@@ -83,6 +84,9 @@ func writeSnapshot(root string, entries []state.Entry, start, end time.Time, opt
 			items = append(items, value)
 		}
 		sort.Strings(items)
+		// Global de-duplication: renamed copies of one config (same server,
+		// credential and transport) are listed once.
+		items = linkinfo.UniqueLinks(items)
 		if err := os.WriteFile(filename, []byte(strings.Join(items, "\n")+"\n"), 0644); err != nil {
 			return fmt.Errorf("write output %s: %w", filename, err)
 		}

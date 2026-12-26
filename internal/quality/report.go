@@ -17,6 +17,7 @@ type Summary struct {
 	Engine       string
 	Candidates   int
 	Tests        TestStats
+	AI           AIStats
 	Outputs      OutputStats
 	GeoLookups   int
 	GeoNote      string
@@ -84,6 +85,23 @@ func WriteReport(path string, s Summary, clean []CleanEntry) error {
 			}
 			b.WriteString(fmt.Sprintf("| `%s` | %s %s | %s | `%dms` | %s |\n", entry.IP, linkinfo.Flag(entry.Country), entry.Country, sanitize(entry.ISP), entry.LatencyMs, kind))
 		}
+	}
+
+	b.WriteString("\n## 🏠 Exit IP, Residential and AI\n\n")
+	b.WriteString("Country and reputation use the exit IP seen through each tunnel (not the server or CDN address).\n\n")
+	b.WriteString("| Metric | Value |\n|---|---:|\n")
+	for _, row := range [][2]string{
+		{"Exit IP lookups this run", fmt.Sprintf("%d of %d", s.Tests.ExitFound, s.Tests.ExitChecked)},
+		{"Working configs with a known exit IP", fmt.Sprint(s.Outputs.ExitKnown)},
+		{"Residential exits", fmt.Sprint(s.Outputs.Classes[ClassResidential])},
+		{"Datacenter exits", fmt.Sprint(s.Outputs.Classes[ClassDatacenter])},
+		{"Flagged exits (proxy/DNSBL)", fmt.Sprint(s.Outputs.Classes[ClassFlagged])},
+		{"Clean residential configs", fmt.Sprintf("%d on %d IPs", s.Outputs.Residential, s.Outputs.ResidentialIPs)},
+		{"AI checks this run", fmt.Sprintf("%d (ok %d, blocked %d, unknown %d, tunnel failed %d, not reached %d)", s.AI.Checked, s.AI.OK, s.AI.Blocked, s.AI.Unknown, s.AI.Failed, s.AI.Skipped)},
+		{"ai_ok configs", fmt.Sprint(s.Outputs.AIOK)},
+		{"Low ping list", fmt.Sprint(s.Outputs.LowPing)},
+	} {
+		b.WriteString(fmt.Sprintf("| %s | `%s` |\n", row[0], row[1]))
 	}
 
 	b.WriteString("\n## 📡 Telegram Channel Quality\n\n")

@@ -156,7 +156,7 @@ func TestAutoProberFallsBackToNative(t *testing.T) {
 	defer server.Close()
 	xrayCalls := 0
 	prober := &AutoProber{
-		Xray: func(ctx context.Context, info linkinfo.Info) (time.Duration, error) {
+		Xray: func(ctx context.Context, info linkinfo.Info, fn xray.TunnelFunc) (time.Duration, error) {
 			xrayCalls++
 			return 0, &xray.UnsupportedError{Reason: "test"}
 		},
@@ -170,7 +170,9 @@ func TestAutoProberFallsBackToNative(t *testing.T) {
 	if !outcome.OK || outcome.Engine != "native" || xrayCalls != 1 {
 		t.Fatalf("expected native fallback success, got %+v (xray calls %d)", outcome, xrayCalls)
 	}
-	prober.Xray = func(ctx context.Context, info linkinfo.Info) (time.Duration, error) { return 0, errors.New("timeout") }
+	prober.Xray = func(ctx context.Context, info linkinfo.Info, fn xray.TunnelFunc) (time.Duration, error) {
+		return 0, errors.New("timeout")
+	}
 	if outcome := prober.Probe(context.Background(), "http://127.0.0.1:1", linkinfo.Info{}); outcome.OK || outcome.Engine != "xray" {
 		t.Fatalf("a real xray failure must not fall back: %+v", outcome)
 	}

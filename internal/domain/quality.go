@@ -18,6 +18,75 @@ type QualitySettings struct {
 	ClientFormats  ClientFormatSettings  `json:"client_formats"`
 	TelegramPost   TelegramPostSettings  `json:"telegram_post"`
 	Telegram       TelegramFetchSettings `json:"telegram"`
+	ExitIP         ExitIPSettings        `json:"exit_ip"`
+	Residential    ResidentialSettings   `json:"residential"`
+	AICheck        AICheckSettings       `json:"ai_check"`
+	LowPingSize    int                   `json:"low_ping_size,omitempty"`
+}
+
+// ExitIPSettings controls exit IP detection: after a config passes its
+// connectivity test, one extra request through the same tunnel reads the
+// real exit address (which may differ from the server or CDN address).
+type ExitIPSettings struct {
+	Enabled        *bool    `json:"enabled,omitempty"`
+	URLs           []string `json:"urls,omitempty"`
+	TimeoutSeconds int      `json:"timeout_seconds,omitempty"`
+	MaxPerRun      int      `json:"max_per_run,omitempty"`
+	CacheTTLHours  int      `json:"cache_ttl_hours,omitempty"`
+}
+
+// ResidentialSettings controls the residential / datacenter / flagged
+// classification of exit IPs and the output/residential files.
+type ResidentialSettings struct {
+	Enabled *bool `json:"enabled,omitempty"`
+	// RequireDNSBL keeps an IP out of the residential output until every
+	// answering DNSBL zone was checked (when at least one zone answers).
+	RequireDNSBL *bool `json:"require_dnsbl,omitempty"`
+}
+
+// AIProbe is one anonymous request that reveals whether an AI service
+// accepts the exit IP's region. No credentials are ever sent.
+type AIProbe struct {
+	Name   string `json:"name"`
+	URL    string `json:"url"`
+	Method string `json:"method,omitempty"` // GET (default) or HEAD
+	// TraceLoc parses "loc=XX" from a Cloudflare /cdn-cgi/trace body; the
+	// probe is ok unless the country is in BlockedCountries.
+	TraceLoc         bool     `json:"trace_loc,omitempty"`
+	BlockedCountries []string `json:"blocked_countries,omitempty"`
+	OKStatus         []int    `json:"ok_status,omitempty"`
+	BlockedStatus    []int    `json:"blocked_status,omitempty"`
+	// OKContains / BlockedContains match the body or the Location header.
+	OKContains      []string `json:"ok_contains,omitempty"`
+	BlockedContains []string `json:"blocked_contains,omitempty"`
+}
+
+// AICheckSettings controls the AI-readiness check that runs through the
+// best working, unflagged tunnels (residential first).
+type AICheckSettings struct {
+	Enabled        *bool     `json:"enabled,omitempty"`
+	Scope          string    `json:"scope,omitempty"` // clean (default), clean_residential or working
+	MaxPerRun      int       `json:"max_per_run,omitempty"`
+	Concurrency    int       `json:"concurrency,omitempty"`
+	TimeoutSeconds int       `json:"timeout_seconds,omitempty"`
+	BudgetSeconds  int       `json:"budget_seconds,omitempty"`
+	CacheTTLHours  int       `json:"cache_ttl_hours,omitempty"`
+	MinOK          int       `json:"min_ok,omitempty"`
+	Probes         []AIProbe `json:"probes,omitempty"`
+}
+
+// DefaultAIBlockedCountries are regions the major AI services are known not
+// to serve. Override per probe with blocked_countries.
+var DefaultAIBlockedCountries = []string{"IR", "CN", "HK", "MO", "RU", "KP", "SY", "CU", "BY"}
+
+// DefaultAIProbes are anonymous, credential-free region checks.
+func DefaultAIProbes() []AIProbe {
+	return []AIProbe{
+		{Name: "chatgpt", URL: "https://chatgpt.com/cdn-cgi/trace", TraceLoc: true},
+		{Name: "openai_api", URL: "https://api.openai.com/v1/models", OKStatus: []int{401}, BlockedContains: []string{"unsupported_country"}},
+		{Name: "claude", URL: "https://claude.ai/cdn-cgi/trace", TraceLoc: true},
+		{Name: "gemini", URL: "https://gemini.google.com/", OKContains: []string{"45631641,null,true"}},
+	}
 }
 
 type TesterSettings struct {
@@ -170,6 +239,55 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 	}
 	if q.Telegram.MaxPageAgeHrs <= 0 {
 		q.Telegram.MaxPageAgeHrs = 24
+	}
+	e := &q.ExitIP
+	if len(e.URLs) == 0 {
+		e.URLs = []string{"https://www.cloudflare.com/cdn-cgi/trace", "https://api.ipify.org"}
+	}
+	if e.TimeoutSeconds <= 0 {
+		e.TimeoutSeconds = 6
+	}
+	if e.MaxPerRun <= 0 {
+		e.MaxPerRun = 400
+	}
+	if e.CacheTTLHours <= 0 {
+		e.CacheTTLHours = 12
+	}
+	a := &q.AICheck
+	if a.Scope == "" {
+		a.Scope = "clean"
+	}
+	if a.MaxPerRun <= 0 {
+		a.MaxPerRun = 100
+	}
+	if a.Concurrency <= 0 {
+		a.Concurrency = 8
+	}
+	if a.TimeoutSeconds <= 0 {
+		a.TimeoutSeconds = 10
+	}
+	if a.BudgetSeconds <= 0 {
+		a.BudgetSeconds = 120
+	}
+	if a.CacheTTLHours <= 0 {
+		a.CacheTTLHours = 12
+	}
+	if len(a.Probes) == 0 {
+		a.Probes = DefaultAIProbes()
+	}
+	if a.MinOK <= 0 {
+		a.MinOK = 2
+	}
+	if a.MinOK > len(a.Probes) {
+		a.MinOK = len(a.Probes)
+	}
+	for index := range a.Probes {
+		if a.Probes[index].TraceLoc && len(a.Probes[index].BlockedCountries) == 0 {
+			a.Probes[index].BlockedCountries = append([]string(nil), DefaultAIBlockedCountries...)
+		}
+	}
+	if q.LowPingSize <= 0 {
+		q.LowPingSize = 100
 	}
 	return q
 }

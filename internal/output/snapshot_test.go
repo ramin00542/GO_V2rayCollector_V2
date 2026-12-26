@@ -45,3 +45,26 @@ func TestPublishSeparatesHTTPSAndTelegramProxy(t *testing.T) {
 		t.Fatal("combined VPN file contains a non-VPN proxy or misses VLESS")
 	}
 }
+
+func TestPublishDeduplicatesRenamedCopies(t *testing.T) {
+	root := t.TempDir()
+	now := time.Date(2026, 1, 2, 10, 0, 0, 0, time.UTC)
+	start, end := DayBounds(now)
+	a := "trojan://pw@1.2.3.4:443?sni=a.example#first"
+	b := "trojan://pw@1.2.3.4:443?sni=a.example#second-name"
+	entries := []state.Entry{}
+	for _, value := range []string{a, b} {
+		entries = append(entries, state.Entry{Value: value, Protocol: domain.ProtocolTrojan, Fingerprint: value, LastSeenAt: now,
+			Observations: map[string]state.Observation{"s": {Kind: domain.SourceSubscription, LastSeenAt: now}}})
+	}
+	if err := Publish(root, entries, start, end, SnapshotOptions{WriteCombined: true, WriteProtocols: true}); err != nil {
+		t.Fatal(err)
+	}
+	content, err := os.ReadFile(filepath.Join(root, "subscription_all.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if lines := strings.Split(strings.TrimSpace(string(content)), "\n"); len(lines) != 1 {
+		t.Fatalf("renamed copies must be listed once: %v", lines)
+	}
+}

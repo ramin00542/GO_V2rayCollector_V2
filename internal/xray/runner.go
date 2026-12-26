@@ -45,8 +45,24 @@ func FindBinary(configured string) string {
 	return ""
 }
 
+// TunnelFunc runs extra requests through a tunnel that just passed its
+// connectivity probe (exit IP detection, AI-readiness checks). The client
+// does not follow redirects.
+type TunnelFunc func(ctx context.Context, client *http.Client)
+
+// TunnelClient wraps a tunnel transport for a TunnelFunc.
+func TunnelClient(transport http.RoundTripper, timeout time.Duration) *http.Client {
+	return &http.Client{Transport: transport, Timeout: timeout, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+}
+
 // Probe runs xray for the link and measures a request through it.
 func (r *Runner) Probe(ctx context.Context, info linkinfo.Info) (time.Duration, error) {
+	return r.ProbeTunnel(ctx, info, nil)
+}
+
+// ProbeTunnel is Probe that, after a successful probe, calls fn with a client
+// that still goes through the running xray process.
+func (r *Runner) ProbeTunnel(ctx context.Context, info linkinfo.Info, fn TunnelFunc) (time.Duration, error) {
 	port, err := freePort()
 	if err != nil {
 		return 0, err
@@ -97,7 +113,11 @@ func (r *Runner) Probe(ctx context.Context, info linkinfo.Info) (time.Duration, 
 	proxyURL := &url.URL{Scheme: "socks5", Host: address}
 	transport := &http.Transport{Proxy: http.ProxyURL(proxyURL), DisableKeepAlives: true, TLSHandshakeTimeout: r.Timeout}
 	defer transport.CloseIdleConnections()
-	return HTTPProbe(ctx, transport, r.ProbeURLs, r.Timeout)
+	latency, err := HTTPProbe(ctx, transport, r.ProbeURLs, r.Timeout)
+	if err == nil && fn != nil {
+		fn(ctx, TunnelClient(transport, r.Timeout))
+	}
+	return latency, err
 }
 
 // HTTPProbe fetches the probe URLs in order through the transport and

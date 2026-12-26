@@ -34,6 +34,7 @@ func LoadCollectorSettings(pathname string) (domain.CollectorSettings, error) {
 		return settings, err
 	}
 	settings.Quality = settings.Quality.WithDefaults()
+	settings.Discovery = settings.Discovery.WithDefaults()
 	return settings, nil
 }
 
@@ -127,6 +128,38 @@ func validateQuality(q domain.QualitySettings) error {
 	}
 	if q.ChannelScoring.MinWorkingRatio < 0 || q.ChannelScoring.MinWorkingRatio > 1 {
 		return fmt.Errorf("quality.channel_scoring.min_working_ratio must be between 0 and 1")
+	}
+	for _, raw := range q.ExitIP.URLs {
+		if parsed, err := url.Parse(raw); err != nil || parsed.Scheme != "https" || parsed.Host == "" {
+			return fmt.Errorf("invalid quality.exit_ip.urls entry %q (HTTPS required)", raw)
+		}
+	}
+	switch q.AICheck.Scope {
+	case "", "clean", "clean_residential", "working":
+	default:
+		return fmt.Errorf("quality.ai_check.scope must be clean, clean_residential or working")
+	}
+	if q.AICheck.MaxPerRun > 500 {
+		return fmt.Errorf("quality.ai_check.max_per_run must be at most 500")
+	}
+	if q.AICheck.BudgetSeconds > 300 {
+		return fmt.Errorf("quality.ai_check.budget_seconds must be at most 300 to fit the workflow timeout")
+	}
+	names := map[string]bool{}
+	for _, probe := range q.AICheck.Probes {
+		parsed, err := url.Parse(probe.URL)
+		if err != nil || parsed.Scheme != "https" || parsed.Host == "" || strings.TrimSpace(probe.Name) == "" {
+			return fmt.Errorf("invalid quality.ai_check.probes entry %q", probe.Name)
+		}
+		if names[probe.Name] {
+			return fmt.Errorf("duplicate quality.ai_check.probes name %q", probe.Name)
+		}
+		names[probe.Name] = true
+		switch strings.ToUpper(probe.Method) {
+		case "", "GET", "HEAD":
+		default:
+			return fmt.Errorf("quality.ai_check.probes %q: only GET and HEAD are allowed", probe.Name)
+		}
 	}
 	for _, zone := range q.CleanIP.DNSBL {
 		if strings.TrimSpace(zone) == "" || strings.ContainsAny(zone, " /:") {
