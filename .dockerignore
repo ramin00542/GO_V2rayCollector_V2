@@ -4,7 +4,6 @@ archive
 output
 reports
 data
-samples
 *.md
 !README.md
 v2collector
