@@ -173,8 +173,17 @@ func rawURL(path string) string {
 func writeLinks(path string, m Manifest) error {
 	quick, telegramVPN, subscriptionVPN := []ManifestFile{}, []ManifestFile{}, []ManifestFile{}
 	telegramProxy, subscriptionProxy, channelFiles, daily := []ManifestFile{}, []ManifestFile{}, []ManifestFile{}, []ManifestFile{}
+	best, clean, working, split := []ManifestFile{}, []ManifestFile{}, []ManifestFile{}, []ManifestFile{}
 	for _, file := range m.Files {
 		switch {
+		case strings.HasPrefix(file.Path, "output/best/"):
+			best = append(best, file)
+		case strings.HasPrefix(file.Path, "output/clean_ip/"):
+			clean = append(clean, file)
+		case strings.HasPrefix(file.Path, "output/working/"):
+			working = append(working, file)
+		case strings.HasPrefix(file.Path, "output/split/"):
+			split = append(split, file)
 		case strings.HasPrefix(file.Path, "archive/daily/") && (strings.HasSuffix(file.Path, "/telegram_all.txt") || strings.HasSuffix(file.Path, "/subscription_all.txt")):
 			daily = append(daily, file)
 		case (strings.HasPrefix(file.Path, "archive/all/") || strings.HasPrefix(file.Path, "output/temporary/")) && (strings.HasSuffix(file.Path, "/telegram_all.txt") || strings.HasSuffix(file.Path, "/subscription_all.txt")):
@@ -192,13 +201,18 @@ func writeLinks(path string, m Manifest) error {
 		}
 	}
 	body := "# Download Center\n\nUpdated: `" + m.GeneratedAt.Format(time.RFC3339) + "`\n\n"
-	body += "## ⭐ Main VPN Links — Latest 24 Hours\n\n" + linkTable(quick)
+	body += "## 🏆 Best Tested Configs\n\n" + linkTable(best)
+	body += "\n## 🧼 Clean IP Configs\n\n" + linkTable(clean)
+	body += "\n## ✅ Working Configs (by protocol / country)\n\n" + linkTable(working)
+	body += "\n## 🗂️ All Configs Split by Protocol / Country (de-duplicated, untested included)\n\n" + linkTable(split)
+	body += "\n## ⭐ Main VPN Links — Latest 24 Hours\n\n" + linkTable(quick)
 	body += "\n## 📡 Telegram — VPN Protocols\n\n" + linkTable(telegramVPN)
 	body += "\n## 🔗 Subscription — VPN Protocols\n\n" + linkTable(subscriptionVPN)
 	body += "\n## 🧦 Telegram — Proxy Links\n\n" + linkTable(telegramProxy)
 	body += "\n## 🌐 Subscription — Proxy Links\n\n" + linkTable(subscriptionProxy)
 	body += "\n## 📺 Telegram — Per-Channel Files\n\n" + linkTable(channelFiles)
 	body += "\n## 🗄️ Daily Archive — Combined VPN Files\n\n" + linkTable(daily)
+	body += "\n> Clash Meta and sing-box profiles: `output/clash/best.yaml`, `output/singbox/best.json`. Quality details: `reports/quality.md`.\n"
 	body += "\n> Main `archive/all` links are stable and contain only VPN protocols from the latest 24 hours. Per-protocol links are stable under `output/temporary/`.\n"
 	return os.WriteFile(path, []byte(body), 0644)
 }

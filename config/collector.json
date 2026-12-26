@@ -1,7 +1,13 @@
 {
   "version": 1,
-  "retention": {"daily_days": 30, "rolling_days": 7},
-  "output": {"keep_unknown": false, "write_per_channel": true},
+  "retention": {
+    "daily_days": 30,
+    "rolling_days": 7
+  },
+  "output": {
+    "keep_unknown": false,
+    "write_per_channel": true
+  },
   "discovery": {
     "channel_candidate_fetch_budget": 200,
     "source_candidate_fetch_budget": 200,
@@ -18,5 +24,68 @@
     "retry_attempts": 2,
     "save_individual_results": true,
     "update_on_new_configs": true
+  },
+  "quality": {
+    "enabled": true,
+    "tester": {
+      "mode": "auto",
+      "xray_path": "",
+      "probe_urls": [
+        "https://www.gstatic.com/generate_204",
+        "https://cp.cloudflare.com/generate_204"
+      ],
+      "concurrency": 16,
+      "timeout_seconds": 8,
+      "budget_seconds": 480,
+      "max_tests_per_run": 1000,
+      "working_max_age_hours": 6
+    },
+    "history": {
+      "size": 10,
+      "remove_after_failures": 3,
+      "retest_removed_after_hours": 24,
+      "retention_days": 7
+    },
+    "best_sizes": [
+      50,
+      200
+    ],
+    "geoip": {
+      "enabled": true,
+      "endpoint": "http://ip-api.com/batch",
+      "cache_ttl_hours": 168,
+      "max_batches_per_run": 10
+    },
+    "clean_ip": {
+      "enabled": true,
+      "dnsbl": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ],
+      "timeout_ms": 1500,
+      "cache_ttl_hours": 24,
+      "max_checks_per_run": 500
+    },
+    "channel_scoring": {
+      "enabled": true,
+      "min_samples": 30,
+      "min_working_ratio": 0.02,
+      "auto_disable": true
+    },
+    "client_formats": {
+      "enabled": true,
+      "max_proxies": 200
+    },
+    "telegram_post": {
+      "enabled": false,
+      "top": 10,
+      "min_interval_hours": 6
+    },
+    "telegram": {
+      "extra_pages": 0,
+      "max_page_age_hours": 24
+    }
   }
 }

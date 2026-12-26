@@ -305,6 +305,85 @@ https://t.me/joinchat/...,true,invite link
 
 ---
 
+## 🏆 **فاز ۲ کیفیت: تست واقعی، امتیازدهی و خروجی‌های جدید**
+
+بعد از هر جمع‌آوری (`collect`)، یک مرحله‌ی کیفیت اجرا می‌شود (یا جداگانه با `go run ./cmd/v2collector quality`):
+
+1. **تست اتصال واقعی با Xray-core:** برای هر کانفیگ (vless / vmess / trojan / shadowsocks) یک فایل کانفیگ موقت Xray با ورودی SOCKS محلی ساخته می‌شود، Xray اجرا می‌شود و آدرس پروب (`generate_204` گوگل و کلودفلر) از داخل همان پروکسی باز می‌شود؛ موفقیت و تأخیر (ms) ثبت می‌شود. همزمانی محدود (پیش‌فرض ۱۶)، سقف تعداد تست در هر اجرا (پیش‌فرض ۱۰۰۰) و بودجه‌ی زمانی کل (پیش‌فرض ۸ دقیقه) تا Job ۱۸ دقیقه‌ای هیچ‌وقت timeout نشود. اگر Xray نصب نباشد یا لینکی را پشتیبانی نکند (مثلاً VLESS بدون TLS یا رمزهای قدیمی Shadowsocks)، تستر داخلی Go استفاده می‌شود. ورک‌فلو `collect.yml` نسخه‌ی پین‌شده‌ی Xray-core را با بررسی SHA-256 دانلود می‌کند.
+2. **تاریخچه و امتیاز:** ۱۰ نتیجه‌ی آخر هر کانفیگ در `data/state/quality.json` نگه داشته می‌شود. امتیاز = ۵۵٪ نرخ موفقیت + ۲۵٪ تأخیر + ۲۰٪ تازگی آخرین موفقیت. بعد از ۳ شکست پشت‌سرهم کانفیگ از خروجی‌ها حذف و ۲۴ ساعت بعد دوباره تست می‌شود.
+3. **حذف تکراری هوشمند:** کلید یکتا = پروتکل + هاست + پورت + UUID/پسورد + نوع ترنسپورت/مسیر + SNI؛ اسم (remark) نادیده گرفته می‌شود.
+4. **تفکیک بر اساس پروتکل و کشور** و تغییر نام یکسان مثل `🇩🇪 DE | vless | 42ms`.
+5. **GeoIP:** هاست‌ها resolve و با `ip-api.com/batch` (حداکثر ۱۰۰ IP در هر درخواست، رعایت محدودیت ۱۵ درخواست در دقیقه) کشور/ISP پیدا می‌شود و ۷ روز در `data/state/ipintel.json` کش می‌شود.
+6. **🧼 بخش IP تمیز:** «تمیز» یعنی: کانفیگ واقعاً کار کند + IP در هیچ‌کدام از DNSBLهای بررسی‌شده (`bl.spamcop.net`، `psbl.surriel.com`، `dnsbl.dronebl.org`، `b.barracudacentral.org`) لیست نشده باشد + ip-api آن را proxy/VPN علامت نزده باشد. IPهای دیتاسنتر/هاستینگ مجازند ولی در گزارش مشخص می‌شوند. هر DNSBL اول با رکورد تست استاندارد (127.0.0.2) چک می‌شود و اگر جواب نداد در آن اجرا کنار گذاشته می‌شود (Spamhaus به دلیل رد کردن resolverهای عمومی استفاده نمی‌شود؛ SORBS هم تعطیل شده است).
+7. **فرمت کلاینت‌ها:** پروفایل Clash Meta (mihomo) و sing-box برای بهترین کانفیگ‌ها با گروه انتخاب دستی و `url-test` خودکار.
+8. **امتیاز کانال‌های تلگرام:** نسبت کانفیگ‌های سالم هر کانال در `data/state/health.json` و `reports/quality.md` ثبت می‌شود. کانالی که حداقل ۳۰ کانفیگ تست‌شده و کمتر از ۲٪ سالم داشته باشد خودکار غیرفعال می‌شود (در `config/channels.csv` با یادداشت `auto-disabled:low-quality`). برای برگرداندن: `go run ./cmd/v2collector reenable-channels`.
+9. **ارسال اختیاری به تلگرام:** با `quality.telegram_post.enabled = true` و Secretهای `TELEGRAM_BOT_TOKEN` و `TELEGRAM_CHAT_ID`، بهترین کانفیگ‌ها حداکثر هر ۶ ساعت یک‌بار در کانال/گروه ارسال می‌شوند (پیش‌فرض خاموش).
+
+> ⚠️ **مهم:** همه‌ی تست‌ها (اتصال، GeoIP و DNSBL) از سرورهای GitHub Actions **خارج از ایران** اجرا می‌شوند؛ کانفیگی که اینجا سالم است ممکن است داخل ایران فیلتر یا کند باشد و برعکس.
+
+### **لینک‌های اشتراک (Mirror)**
+
+اگر `raw.githubusercontent.com` در دسترس نبود، از jsDelivr استفاده کنید (jsDelivr شاخه‌ها را تا حدود ۱۲ ساعت کش می‌کند).
+
+| خروجی | GitHub Raw | jsDelivr CDN |
+|---|---|---|
+| ۵۰ کانفیگ برتر | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/best/best_50.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/best/best_50.txt) |
+| ۵۰ کانفیگ برتر (Base64) | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/best/best_50_base64.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/best/best_50_base64.txt) |
+| ۲۰۰ کانفیگ برتر | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/best/best_200.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/best/best_200.txt) |
+| ۲۰۰ کانفیگ برتر (Base64) | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/best/best_200_base64.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/best/best_200_base64.txt) |
+| همه کانفیگ‌های سالم | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/all.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/all.txt) |
+| همه کانفیگ‌های سالم (Base64) | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/all_base64.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/all_base64.txt) |
+| کانفیگ‌های IP تمیز | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clean_ip/clean_configs.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clean_ip/clean_configs.txt) |
+| کانفیگ‌های IP تمیز (Base64) | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clean_ip/clean_configs_base64.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clean_ip/clean_configs_base64.txt) |
+| لیست IPهای تمیز | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clean_ip/clean_ips.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clean_ip/clean_ips.txt) |
+| جزئیات IPهای تمیز (JSON) | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clean_ip/clean_ips.json) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clean_ip/clean_ips.json) |
+| پروفایل Clash Meta (mihomo) | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clash/best.yaml) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clash/best.yaml) |
+| پروفایل sing-box | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/singbox/best.json) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/singbox/best.json) |
+| سالم — VLESS | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/protocols/vless.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/protocols/vless.txt) |
+| سالم — VMess | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/protocols/vmess.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/protocols/vmess.txt) |
+| سالم — Trojan | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/protocols/trojan.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/protocols/trojan.txt) |
+| سالم — Shadowsocks | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/protocols/ss.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/protocols/ss.txt) |
+| همه (تست‌نشده هم) — VLESS | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/split/protocols/vless.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/split/protocols/vless.txt) |
+| همه (تست‌نشده هم) — VMess | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/split/protocols/vmess.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/split/protocols/vmess.txt) |
+| همه (تست‌نشده هم) — Trojan | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/split/protocols/trojan.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/split/protocols/trojan.txt) |
+| همه (تست‌نشده هم) — Shadowsocks | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/split/protocols/ss.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/split/protocols/ss.txt) |
+| همه (تست‌نشده هم) — Hysteria2 | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/split/protocols/hysteria2.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/split/protocols/hysteria2.txt) |
+| همه (تست‌نشده هم) — TUIC | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/split/protocols/tuic.txt) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/split/protocols/tuic.txt) |
+| گزارش کیفیت | [Raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/reports/quality.md) | [CDN](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/reports/quality.md) |
+
+فایل‌های هر کشور با الگوی `output/working/countries/<CC>.txt` (فقط سالم‌ها) و `output/split/countries/<CC>.txt` (همه) و نسخه‌ی `_base64` هر کدام ساخته می‌شوند؛ مثلاً `output/working/countries/DE.txt`.
+
+### **تنظیمات — بخش `quality` در `config/collector.json`**
+
+| کلید | پیش‌فرض | توضیح |
+|---|---|---|
+| `enabled` | `true` | خاموش/روشن کل مرحله‌ی کیفیت |
+| `tester.mode` | `auto` | `auto` (Xray و در صورت نبود، تستر داخلی)، `xray` یا `native` |
+| `tester.xray_path` | خالی | مسیر باینری Xray (یا متغیر محیطی `XRAY_PATH` یا `xray` در PATH) |
+| `tester.probe_urls` | gstatic + cloudflare | آدرس‌های پروب |
+| `tester.concurrency` | `16` | تعداد تست همزمان (حداکثر ۶۴) |
+| `tester.timeout_seconds` | `8` | تایم‌اوت هر تست |
+| `tester.budget_seconds` | `480` | بودجه‌ی زمانی کل تست‌ها (حداکثر ۹۰۰) |
+| `tester.max_tests_per_run` | `1000` | سقف تعداد تست در هر اجرا |
+| `tester.working_max_age_hours` | `6` | کانفیگ تا چند ساعت بعد از آخرین تست موفق «سالم» حساب شود |
+| `history.size` | `10` | تعداد نتایج نگه‌داشته‌شده برای هر کانفیگ |
+| `history.remove_after_failures` | `3` | حذف بعد از چند شکست پشت‌سرهم |
+| `history.retest_removed_after_hours` | `24` | تست دوباره‌ی کانفیگ حذف‌شده |
+| `history.retention_days` | `7` | نگه‌داری تاریخچه‌ی کانفیگ‌هایی که دیگر دیده نمی‌شوند |
+| `best_sizes` | `[50, 200]` | اندازه‌ی فایل‌های `best_N` |
+| `geoip.enabled` / `max_batches_per_run` / `cache_ttl_hours` | `true` / `10` / `168` | GeoIP با ip-api.com |
+| `clean_ip.enabled` / `dnsbl` / `timeout_ms` / `cache_ttl_hours` / `max_checks_per_run` | `true` / ۴ لیست / `1500` / `24` / `500` | بررسی IP تمیز |
+| `channel_scoring.min_samples` / `min_working_ratio` / `auto_disable` | `30` / `0.02` / `true` | غیرفعال‌سازی خودکار کانال‌های بی‌کیفیت |
+| `client_formats.max_proxies` | `200` | تعداد پروکسی در Clash/sing-box |
+| `telegram_post.enabled` / `top` / `min_interval_hours` | `false` / `10` / `6` | ارسال بهترین‌ها به تلگرام |
+| `telegram.extra_pages` / `max_page_age_hours` | `0` / `24` | خواندن ۱ تا ۳ صفحه‌ی قدیمی‌تر کانال با `?before=` (فقط پست‌های ۲۴ ساعت اخیر) |
+
+### **کارهای آینده**
+
+تست سرعت (Speed test)، خواندن کانفیگ از QR کد، انتقال آرشیو به شاخه‌ی جداگانه، و تست Hysteria2/TUIC (نیاز به کلاینت QUIC).
+
+---
+
 ## 🌐 **داشبورد وب**
 
 ### **صفحات:**

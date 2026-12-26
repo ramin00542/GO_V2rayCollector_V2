@@ -1,0 +1,351 @@
+package quality
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/linkinfo"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/proxy"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/repository"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/state"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/xray"
+)
+
+// Candidate is one de-duplicated config collected recently.
+type Candidate struct {
+	Key      string
+	Value    string
+	Info     linkinfo.Info
+	Channels []string
+	LastSeen time.Time
+}
+
+// testable lists the protocols the pipeline tracks. Hysteria2 and TUIC are
+// kept for split outputs but cannot be probed (QUIC).
+var tracked = map[domain.Protocol]bool{
+	domain.ProtocolVLESS: true, domain.ProtocolVMess: true, domain.ProtocolTrojan: true,
+	domain.ProtocolShadowsocks: true, domain.ProtocolHysteria2: true, domain.ProtocolTUIC: true,
+}
+
+// Dedup builds candidates from state entries seen since `since`, collapsing
+// links that point to the same server and credential regardless of remark.
+func Dedup(entries map[string]state.Entry, since time.Time) []Candidate {
+	byKey := map[string]*Candidate{}
+	channels := map[string]map[string]bool{}
+	for _, entry := range entries {
+		if !tracked[entry.Protocol] || entry.LastSeenAt.Before(since) {
+			continue
+		}
+		info, err := linkinfo.Parse(entry.Value)
+		if err != nil {
+			continue
+		}
+		key := info.IdentityKey()
+		current, exists := byKey[key]
+		if !exists || entry.LastSeenAt.After(current.LastSeen) || (entry.LastSeenAt.Equal(current.LastSeen) && entry.Value < current.Value) {
+			byKey[key] = &Candidate{Key: key, Value: entry.Value, Info: info, LastSeen: entry.LastSeenAt}
+		}
+		if channels[key] == nil {
+			channels[key] = map[string]bool{}
+		}
+		for _, observation := range entry.Observations {
+			if observation.Kind != domain.SourceTelegram {
+				continue
+			}
+			if name := repository.NormalizeTelegramChannel(observation.Channel); name != "" {
+				channels[key][name] = true
+			}
+		}
+	}
+	out := make([]Candidate, 0, len(byKey))
+	for key, candidate := range byKey {
+		for name := range channels[key] {
+			candidate.Channels = append(candidate.Channels, name)
+		}
+		sort.Strings(candidate.Channels)
+		out = append(out, *candidate)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Key < out[j].Key })
+	return out
+}
+
+// Probeable reports whether a protocol can be connectivity tested.
+func Probeable(protocol domain.Protocol) bool {
+	switch protocol {
+	case domain.ProtocolVLESS, domain.ProtocolVMess, domain.ProtocolTrojan, domain.ProtocolShadowsocks:
+		return true
+	}
+	return false
+}
+
+// Outcome is what a prober returns for one link.
+type Outcome struct {
+	OK          bool
+	Latency     time.Duration
+	Err         string
+	Unsupported string
+	Engine      string
+}
+
+// Prober tests one link.
+type Prober interface {
+	Probe(ctx context.Context, value string, info linkinfo.Info) Outcome
+}
+
+// XrayProbeFunc matches (*xray.Runner).Probe; it is a field so tests can
+// replace it.
+type XrayProbeFunc func(ctx context.Context, info linkinfo.Info) (time.Duration, error)
+
+// AutoProber prefers Xray and falls back to the built-in Go dialers for
+// links Xray cannot run (or when Xray is not installed).
+type AutoProber struct {
+	Xray      XrayProbeFunc // nil when xray is unavailable or disabled
+	Native    bool
+	ProbeURLs []string
+	Timeout   time.Duration
+}
+
+// NewProber builds the prober for the configured mode.
+func NewProber(settings domain.TesterSettings, workDir string) (*AutoProber, string) {
+	timeout := time.Duration(settings.TimeoutSeconds) * time.Second
+	prober := &AutoProber{ProbeURLs: settings.ProbeURLs, Timeout: timeout, Native: settings.Mode != "xray"}
+	description := "native"
+	if settings.Mode != "native" {
+		if binary := xray.FindBinary(settings.XrayPath); binary != "" {
+			runner := &xray.Runner{Binary: binary, ProbeURLs: settings.ProbeURLs, Timeout: timeout, WorkDir: workDir}
+			prober.Xray = runner.Probe
+			description = "xray (" + binary + ")"
+			if prober.Native {
+				description += " + native fallback"
+			}
+		} else if settings.Mode == "xray" {
+			description = "none (xray not found)"
+		} else {
+			description = "native (xray not found)"
+		}
+	}
+	return prober, description
+}
+
+// Probe implements Prober.
+func (p *AutoProber) Probe(ctx context.Context, value string, info linkinfo.Info) Outcome {
+	reason := ""
+	if p.Xray != nil {
+		latency, err := p.Xray(ctx, info)
+		if err == nil {
+			return Outcome{OK: true, Latency: latency, Engine: "xray"}
+		}
+		var unsupported *xray.UnsupportedError
+		if !errors.As(err, &unsupported) {
+			return Outcome{Err: err.Error(), Engine: "xray"}
+		}
+		reason = unsupported.Error()
+	}
+	if !p.Native {
+		if reason == "" {
+			reason = "xray not available"
+		}
+		return Outcome{Unsupported: reason}
+	}
+	dialer, err := proxy.NewDialer(value)
+	if err != nil {
+		if proxy.ErrUnsupported(err) {
+			return Outcome{Unsupported: err.Error()}
+		}
+		return Outcome{Err: err.Error(), Engine: "native"}
+	}
+	transport := &http.Transport{DialContext: dialer.DialContext, DisableKeepAlives: true, TLSHandshakeTimeout: p.Timeout}
+	defer transport.CloseIdleConnections()
+	latency, err := xray.HTTPProbe(ctx, transport, p.ProbeURLs, p.Timeout)
+	if err != nil {
+		return Outcome{Err: err.Error(), Engine: "native"}
+	}
+	return Outcome{OK: true, Latency: latency, Engine: "native"}
+}
+
+// SelectForTesting orders records for this run: half of the slots go to
+// configs that worked last time (oldest test first, to keep the best lists
+// fresh), then never-tested configs, then failing ones. Removed configs
+// are only retested after the cool-down.
+func SelectForTesting(store *Store, keys []string, now time.Time, settings domain.QualitySettings) []string {
+	limit := settings.Tester.MaxTestsPerRun
+	cooldown := time.Duration(settings.History.RetestRemovedHours) * time.Hour
+	var good, fresh, failing []string
+	for _, key := range keys {
+		record := store.Data.Records[key]
+		if record == nil || !Probeable(record.Protocol) {
+			continue
+		}
+		if record.Unsupported != "" && now.Sub(record.UnsupportedAt) < 24*time.Hour {
+			continue
+		}
+		last, tested := record.Last()
+		switch {
+		case !record.RemovedAt.IsZero():
+			if now.Sub(record.RemovedAt) >= cooldown && now.Sub(time.Unix(last.At, 0)) >= cooldown {
+				failing = append(failing, key)
+			}
+		case !tested:
+			fresh = append(fresh, key)
+		case last.OK:
+			good = append(good, key)
+		default:
+			failing = append(failing, key)
+		}
+	}
+	lastTested := func(key string) int64 {
+		last, _ := store.Data.Records[key].Last()
+		return last.At
+	}
+	byOldest := func(list []string) {
+		sort.SliceStable(list, func(i, j int) bool {
+			a, b := lastTested(list[i]), lastTested(list[j])
+			if a != b {
+				return a < b
+			}
+			return list[i] < list[j]
+		})
+	}
+	byOldest(good)
+	byOldest(failing)
+	fresh = interleaveByProtocol(store, fresh)
+	half := limit / 2
+	if half > len(good) {
+		half = len(good)
+	}
+	order := append([]string{}, good[:half]...)
+	order = append(order, fresh...)
+	order = append(order, failing...)
+	order = append(order, good[half:]...)
+	if len(order) > limit {
+		order = order[:limit]
+	}
+	return order
+}
+
+// interleaveByProtocol orders never-tested configs newest first within each
+// protocol and then takes them round-robin across protocols, so a capped run
+// covers every protocol instead of the alphabetically first one.
+func interleaveByProtocol(store *Store, keys []string) []string {
+	groups := map[domain.Protocol][]string{}
+	for _, key := range keys {
+		protocol := store.Data.Records[key].Protocol
+		groups[protocol] = append(groups[protocol], key)
+	}
+	protocols := make([]string, 0, len(groups))
+	for protocol, list := range groups {
+		protocols = append(protocols, string(protocol))
+		sort.SliceStable(list, func(i, j int) bool {
+			a, b := store.Data.Records[list[i]].LastSeen, store.Data.Records[list[j]].LastSeen
+			if !a.Equal(b) {
+				return a.After(b)
+			}
+			return list[i] < list[j]
+		})
+	}
+	sort.Strings(protocols)
+	out := make([]string, 0, len(keys))
+	for index := 0; len(out) < len(keys); index++ {
+		for _, protocol := range protocols {
+			if list := groups[domain.Protocol(protocol)]; index < len(list) {
+				out = append(out, list[index])
+			}
+		}
+	}
+	return out
+}
+
+// TestStats summarizes a test run.
+type TestStats struct {
+	Engine      string
+	Planned     int
+	Tested      int
+	Working     int
+	Unsupported int
+	Skipped     int // not reached before the time budget ran out
+	Duration    time.Duration
+}
+
+// RunTests probes the selected records with bounded concurrency and an overall
+// time budget. Results are written back to the store.
+func RunTests(ctx context.Context, store *Store, infos map[string]linkinfo.Info, order []string, prober Prober, settings domain.QualitySettings, now func() time.Time) TestStats {
+	stats := TestStats{Planned: len(order)}
+	started := time.Now()
+	budget := time.Duration(settings.Tester.BudgetSeconds) * time.Second
+	ctx, cancel := context.WithTimeout(ctx, budget)
+	defer cancel()
+
+	type job struct {
+		key   string
+		value string
+		info  linkinfo.Info
+	}
+	jobs := make(chan job)
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	workers := settings.Tester.Concurrency
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for item := range jobs {
+				outcome := prober.Probe(ctx, item.value, item.info)
+				if ctx.Err() != nil && !outcome.OK {
+					// The budget expired mid-test: do not count it as a failure.
+					mu.Lock()
+					stats.Skipped++
+					mu.Unlock()
+					continue
+				}
+				mu.Lock()
+				record := store.Data.Records[item.key]
+				if outcome.Unsupported != "" {
+					record.Unsupported = truncate(outcome.Unsupported, 120)
+					record.UnsupportedAt = now()
+					stats.Unsupported++
+				} else {
+					record.Unsupported = ""
+					record.UnsupportedAt = time.Time{}
+					record.Engine = outcome.Engine
+					millis := int(outcome.Latency / time.Millisecond)
+					record.AddResult(Result{At: now().Unix(), OK: outcome.OK, Millis: millis}, settings.History.Size, settings.History.RemoveAfterFailures)
+					stats.Tested++
+					if outcome.OK {
+						stats.Working++
+					}
+				}
+				mu.Unlock()
+			}
+		}()
+	}
+	for index, key := range order {
+		record := store.Data.Records[key]
+		select {
+		case jobs <- job{key: key, value: record.Value, info: infos[key]}:
+		case <-ctx.Done():
+			mu.Lock()
+			stats.Skipped += len(order) - index
+			mu.Unlock()
+			goto done
+		}
+	}
+done:
+	close(jobs)
+	wg.Wait()
+	stats.Duration = time.Since(started)
+	return stats
+}
+
+func truncate(value string, limit int) string {
+	value = strings.TrimSpace(value)
+	if len(value) <= limit {
+		return value
+	}
+	return value[:limit]
+}

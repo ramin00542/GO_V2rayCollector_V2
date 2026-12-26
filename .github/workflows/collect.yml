@@ -29,9 +29,27 @@ jobs:
           go test ./...
           go build ./cmd/v2collector
           go run ./cmd/v2collector check-config
+      - name: Install Xray-core for real connectivity tests
+        # Optional: if the download fails the collector falls back to its
+        # built-in Go dialers, so this step never blocks a collection.
+        continue-on-error: true
+        env:
+          XRAY_VERSION: v26.11.9
+          XRAY_SHA256: b651f7e1d9966ee2c1b1ee1bf8b52c72771824d3065dce96bbc8bcc19ed95f82
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xray.zip" "https://github.com/XTLS/Xray-core/releases/download/${XRAY_VERSION}/Xray-linux-64.zip"
+          echo "${XRAY_SHA256}  $RUNNER_TEMP/xray.zip" | sha256sum -c -
+          unzip -q -o "$RUNNER_TEMP/xray.zip" xray -d "$RUNNER_TEMP/xray"
+          chmod +x "$RUNNER_TEMP/xray/xray"
+          "$RUNNER_TEMP/xray/xray" version | head -n 1
+          echo "XRAY_PATH=$RUNNER_TEMP/xray/xray" >> "$GITHUB_ENV"
       - name: Collect and publish local snapshots
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Only used when quality.telegram_post.enabled is true in config/collector.json.
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: go run ./cmd/v2collector collect
       - name: Commit only approved generated paths
         run: |
