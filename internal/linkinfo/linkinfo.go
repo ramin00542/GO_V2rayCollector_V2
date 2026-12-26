@@ -273,6 +273,9 @@ func parseShadowsocks(raw string) (Info, error) {
 	if err != nil {
 		return Info{}, fmt.Errorf("ss server: %w", err)
 	}
+	if strings.TrimSpace(host) == "" {
+		return Info{}, fmt.Errorf("ss link missing host")
+	}
 	port, err := parsePort(portText, 0)
 	if err != nil {
 		return Info{}, err
