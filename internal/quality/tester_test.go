@@ -1,8 +1,11 @@
 package quality
 
 import (
+	"bufio"
 	"context"
 	"errors"
+	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"sync/atomic"
@@ -164,9 +167,10 @@ func TestAutoProberFallsBackToNative(t *testing.T) {
 		ProbeURLs: []string{server.URL},
 		Timeout:   2 * time.Second,
 	}
-	// An http:// proxy link pointing at the test server: the server answers
-	// the proxied GET itself, which is enough for the probe.
-	outcome := prober.Probe(context.Background(), "http://"+server.Listener.Addr().String(), linkinfo.Info{})
+	// An http:// proxy link pointing at a minimal CONNECT proxy in front of
+	// the test server.
+	proxyAddress := connectProxy(t)
+	outcome := prober.Probe(context.Background(), "http://"+proxyAddress, linkinfo.Info{})
 	if !outcome.OK || outcome.Engine != "native" || xrayCalls != 1 {
 		t.Fatalf("expected native fallback success, got %+v (xray calls %d)", outcome, xrayCalls)
 	}
@@ -181,6 +185,44 @@ func TestAutoProberFallsBackToNative(t *testing.T) {
 	if outcome := prober.Probe(context.Background(), "http://127.0.0.1:1", linkinfo.Info{}); outcome.Unsupported == "" {
 		t.Fatalf("no engine means unsupported: %+v", outcome)
 	}
+}
+
+// connectProxy starts a tiny HTTP CONNECT proxy and returns its address.
+// It does not depend on how net/http's server treats CONNECT, which changed
+// between Go releases.
+func connectProxy(t *testing.T) string {
+	t.Helper()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { listener.Close() })
+	go func() {
+		for {
+			client, err := listener.Accept()
+			if err != nil {
+				return
+			}
+			go func() {
+				defer client.Close()
+				reader := bufio.NewReader(client)
+				request, err := http.ReadRequest(reader)
+				if err != nil || request.Method != http.MethodConnect {
+					return
+				}
+				upstream, err := net.Dial("tcp", request.Host)
+				if err != nil {
+					_, _ = client.Write([]byte("HTTP/1.1 502 Bad Gateway\r\n\r\n"))
+					return
+				}
+				defer upstream.Close()
+				_, _ = client.Write([]byte("HTTP/1.1 200 Connection established\r\n\r\n"))
+				go func() { _, _ = io.Copy(upstream, reader) }()
+				_, _ = io.Copy(client, upstream)
+			}()
+		}
+	}()
+	return listener.Addr().String()
 }
 
 func TestInterleaveByProtocol(t *testing.T) {

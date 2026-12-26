@@ -230,6 +230,7 @@ func testSiteAccess(ctx context.Context, dialer proxy.Dialer, site TargetSite, s
 		ResponseHeaderTimeout: time.Duration(settings.RequestTimeout) * time.Second,
 		TLSClientConfig:       &tls.Config{InsecureSkipVerify: false},
 	}
+	defer transport.CloseIdleConnections()
 
 	client := &http.Client{
 		Timeout:   time.Duration(settings.RequestTimeout) * time.Second,
@@ -302,10 +303,12 @@ func testSiteAccess(ctx context.Context, dialer proxy.Dialer, site TargetSite, s
 				redirectURL, err := url.Parse(location)
 				if err == nil && redirectURL.IsAbs() {
 					// Test the redirect URL
-					resp2, err := client.Get(redirectURL.String())
-					if err == nil {
-						result.StatusCode = resp2.StatusCode
-						resp2.Body.Close()
+					if req2, err := http.NewRequestWithContext(ctx, http.MethodGet, redirectURL.String(), nil); err == nil {
+						if resp2, err := client.Do(req2); err == nil {
+							result.StatusCode = resp2.StatusCode
+							_, _ = io.Copy(io.Discard, io.LimitReader(resp2.Body, 1<<20))
+							resp2.Body.Close()
+						}
 					}
 				}
 			}
@@ -319,8 +322,8 @@ func testSiteAccess(ctx context.Context, dialer proxy.Dialer, site TargetSite, s
 			result.Error = fmt.Sprintf("unexpected status code: %d", resp.StatusCode)
 		}
 
-		// Read and close the body
-		io.Copy(io.Discard, resp.Body)
+		// Drain (bounded) and close the body
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<20))
 		resp.Body.Close()
 
 		// If successful, break out of retry loop
@@ -653,9 +656,13 @@ func LoadConfigsFromSubscription(ctx context.Context, url string, client *http.C
 		return nil, fmt.Errorf("HTTP %d", resp.StatusCode)
 	}
 
-	body, err := io.ReadAll(resp.Body)
+	const maxSubscriptionBytes = 16 << 20
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxSubscriptionBytes+1))
 	if err != nil {
 		return nil, err
+	}
+	if len(body) > maxSubscriptionBytes {
+		return nil, fmt.Errorf("subscription exceeds %d bytes", maxSubscriptionBytes)
 	}
 
 	// Try to decode as base64 first

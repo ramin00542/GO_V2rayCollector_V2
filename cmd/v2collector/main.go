@@ -7,9 +7,11 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
+	_ "time/tzdata" // Tehran times stay correct on hosts without a zoneinfo database
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/app"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/cdn"
@@ -289,7 +291,7 @@ func runCompare(paths config.Paths, args []string) {
 
 		// Save comparison
 		timestamp := time.Now().Format("20060102_150405")
-		comparisonPath := filepath.Join(paths.ReportsDir, fmt.Sprintf("comparison_%s_%s_%s.md", args[0], args[1], timestamp))
+		comparisonPath := filepath.Join(paths.ReportsDir, fmt.Sprintf("comparison_%s_%s_%s.md", sanitizeFilename(filepath.Base(args[0])), sanitizeFilename(filepath.Base(args[1])), timestamp))
 		if err := comparator.SaveComparison(comparison, comparisonPath); err != nil {
 			fmt.Fprintf(os.Stderr, "warning: failed to save comparison: %v\n", err)
 		} else {
@@ -454,7 +456,11 @@ func testConfigs(paths config.Paths, args ...string) {
 	// Determine max configs to test based on arguments
 	maxConfigs := 0 // 0 means test all
 	if len(args) > 0 {
-		fmt.Sscanf(args[0], "%d", &maxConfigs)
+		n, err := strconv.Atoi(args[0])
+		if err != nil || n < 0 {
+			exitError(fmt.Errorf("test-configs: limit must be a non-negative number, got %q", args[0]))
+		}
+		maxConfigs = n
 	}
 
 	// Test configs
@@ -711,8 +717,8 @@ func sanitizeFilename(input string) string {
 	input = strings.ReplaceAll(input, "<", "_")
 	input = strings.ReplaceAll(input, ">", "_")
 	input = strings.ReplaceAll(input, "|", "_")
-	if len(input) > 100 {
-		input = input[:100]
+	if runes := []rune(input); len(runes) > 100 {
+		input = string(runes[:100]) // never cut a UTF-8 character in half
 	}
 	input = strings.TrimSpace(input)
 	input = strings.Trim(input, ".")

@@ -60,14 +60,28 @@ func (d *httpDialer) DialContext(ctx context.Context, network, addr string) (net
 		conn = tlsConn
 	}
 
-	if err := d.connect(ctx, conn, addr); err != nil {
+	reader, err := d.connect(ctx, conn, addr)
+	if err != nil {
 		conn.Close()
 		return nil, err
+	}
+	if reader.Buffered() > 0 {
+		// Bytes the proxy sent right after its CONNECT answer belong to the
+		// tunnel; keep them instead of dropping them with the reader.
+		return &bufferedConn{Conn: conn, reader: reader}, nil
 	}
 	return conn, nil
 }
 
-func (d *httpDialer) connect(ctx context.Context, conn net.Conn, addr string) error {
+// bufferedConn serves already-buffered bytes before reading the socket.
+type bufferedConn struct {
+	net.Conn
+	reader *bufio.Reader
+}
+
+func (c *bufferedConn) Read(p []byte) (int, error) { return c.reader.Read(p) }
+
+func (d *httpDialer) connect(ctx context.Context, conn net.Conn, addr string) (*bufio.Reader, error) {
 	var request strings.Builder
 	request.WriteString("CONNECT " + addr + " HTTP/1.1\r\n")
 	request.WriteString("Host: " + addr + "\r\n")
@@ -82,29 +96,29 @@ func (d *httpDialer) connect(ctx context.Context, conn net.Conn, addr string) er
 	request.WriteString("Proxy-Connection: keep-alive\r\n\r\n")
 
 	if err := writeWithContext(ctx, conn, []byte(request.String())); err != nil {
-		return fmt.Errorf("write CONNECT request: %w", err)
+		return nil, fmt.Errorf("write CONNECT request: %w", err)
 	}
 
 	reader := bufio.NewReader(conn)
 	statusLine, err := readLineWithContext(ctx, conn, reader)
 	if err != nil {
-		return fmt.Errorf("read CONNECT response: %w", err)
+		return nil, fmt.Errorf("read CONNECT response: %w", err)
 	}
 
 	fields := strings.Fields(statusLine)
 	if len(fields) < 2 {
-		return fmt.Errorf("malformed CONNECT response: %q", statusLine)
+		return nil, fmt.Errorf("malformed CONNECT response: %q", statusLine)
 	}
 	statusCode, err := strconv.Atoi(fields[1])
 	if err != nil {
-		return fmt.Errorf("malformed CONNECT status: %q", statusLine)
+		return nil, fmt.Errorf("malformed CONNECT status: %q", statusLine)
 	}
 
 	// Consume response headers.
 	for {
 		line, err := readLineWithContext(ctx, conn, reader)
 		if err != nil {
-			return fmt.Errorf("read CONNECT headers: %w", err)
+			return nil, fmt.Errorf("read CONNECT headers: %w", err)
 		}
 		if line == "" {
 			break
@@ -112,7 +126,7 @@ func (d *httpDialer) connect(ctx context.Context, conn net.Conn, addr string) er
 	}
 
 	if statusCode < 200 || statusCode > 299 {
-		return fmt.Errorf("proxy refused CONNECT: %s", strings.TrimSpace(statusLine))
+		return nil, fmt.Errorf("proxy refused CONNECT: %s", strings.TrimSpace(statusLine))
 	}
-	return nil
+	return reader, nil
 }

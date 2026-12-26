@@ -388,7 +388,6 @@ type ssAEADReader struct {
 	r       io.Reader
 	opener  cipher.AEAD
 	nonce   [12]byte
-	buffer  []byte
 	pending []byte
 }
 

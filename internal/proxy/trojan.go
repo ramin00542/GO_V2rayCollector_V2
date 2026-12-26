@@ -38,8 +38,14 @@ func NewTrojanDialer(link string) (Dialer, error) {
 		return nil, &UnsupportedError{Protocol: "trojan", Reason: "REALITY requires TLS fingerprinting which is not implemented"}
 	}
 	network := strings.ToLower(firstNonEmpty(parsed.param("type"), "tcp"))
+	if network == "raw" {
+		network = "tcp"
+	}
 	if network != "tcp" && network != "ws" {
 		return nil, &UnsupportedError{Protocol: "trojan", Reason: fmt.Sprintf("transport %q is not implemented", network)}
+	}
+	if network == "tcp" && strings.EqualFold(parsed.param("headerType"), "http") {
+		return nil, &UnsupportedError{Protocol: "trojan", Reason: "tcp http header obfuscation is not implemented"}
 	}
 
 	d := &trojanDialer{

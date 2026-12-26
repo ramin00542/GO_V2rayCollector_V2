@@ -68,6 +68,9 @@ func validateVLESSParams(parsed *Link) error {
 	if flow := strings.ToLower(parsed.param("flow")); flow != "" {
 		return &UnsupportedError{Protocol: "vless", Reason: fmt.Sprintf("flow %q (XTLS) is not implemented", flow)}
 	}
+	if network != "ws" && strings.EqualFold(parsed.param("headerType"), "http") {
+		return &UnsupportedError{Protocol: "vless", Reason: "tcp http header obfuscation is not implemented"}
+	}
 	return nil
 }
 
