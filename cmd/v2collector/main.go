@@ -22,6 +22,7 @@ import (
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/notification"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/quality"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/repository"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/site"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/tester"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/updater"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/web"
@@ -81,9 +82,26 @@ func main() {
 		runCompare(paths, flag.Args()[1:])
 	case "upload-cdn":
 		runCDNUpload(paths)
+	case "build-site":
+		buildSite(paths, flag.Args()[1:])
 	default:
 		usage()
 	}
+}
+
+// buildSite writes the static GitHub Pages site from the committed outputs.
+func buildSite(paths config.Paths, args []string) {
+	flags := flag.NewFlagSet("build-site", flag.ExitOnError)
+	out := flags.String("out", filepath.Join(paths.Root, "site"), "directory to write the site into (replaced)")
+	repo := flags.String("repo", os.Getenv("GITHUB_REPOSITORY"), "owner/name used in the raw and jsDelivr links")
+	branch := flags.String("branch", "main", "branch used in the raw and jsDelivr links")
+	pagesURL := flags.String("pages-url", "", "public URL of the site (default https://<owner>.github.io/<name>/)")
+	_ = flags.Parse(args)
+	result, err := site.Build(site.Options{Root: paths.Root, OutDir: *out, Repository: *repo, Branch: *branch, PagesURL: *pagesURL, Now: time.Now()})
+	if err != nil {
+		exitError(err)
+	}
+	fmt.Printf("site built: %s links=%d mirrored_files=%d updated=%s\n", *out, result.Links, result.Files, result.Updated.UTC().Format(time.RFC3339))
 }
 
 func checkConfig(paths config.Paths) {
@@ -195,7 +213,8 @@ Commands:
   web               Start the web dashboard (use -host and -port flags)
   update            Run subscription updater
   compare           Compare test reports
-  upload-cdn        Upload configs to CDN`)
+  upload-cdn        Upload configs to CDN
+  build-site        Build the GitHub Pages site from output/ (-out DIR, default site/)`)
 	os.Exit(2)
 }
 func exitError(err error) { fmt.Fprintln(os.Stderr, "error:", err); os.Exit(1) }
