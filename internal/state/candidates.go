@@ -66,7 +66,9 @@ func OpenCandidates(path string) (*CandidateStore, error) {
 	}
 	return s, nil
 }
-func (s *CandidateStore) Observe(kind domain.DiscoveryKind, value, origin string, now time.Time) {
+
+// Observe records a sighting and reports whether the candidate is new.
+func (s *CandidateStore) Observe(kind domain.DiscoveryKind, value, origin string, now time.Time) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	id := string(kind) + ":" + strings.ToLower(value)
@@ -80,6 +82,15 @@ func (s *CandidateStore) Observe(kind domain.DiscoveryKind, value, origin string
 	}
 	c.Origins[origin] = now
 	s.data.Candidates[id] = c
+	return !ok
+}
+
+// Known reports whether a candidate is already queued (in any status).
+func (s *CandidateStore) Known(kind domain.DiscoveryKind, value string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_, ok := s.data.Candidates[string(kind)+":"+strings.ToLower(value)]
+	return ok
 }
 func (s *CandidateStore) Eligible(kind domain.DiscoveryKind, now time.Time, budget int, expiryDays int) []Candidate {
 	s.mu.Lock()

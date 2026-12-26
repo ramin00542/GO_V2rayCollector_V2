@@ -21,8 +21,12 @@ type TelegramProvider struct {
 	keepUnknown   bool
 	extraPages    int
 	maxPageAge    time.Duration
+	mentions      bool
 	now           func() time.Time
 }
+
+// SetMentions turns plain @mentions in posts into channel candidates.
+func (p *TelegramProvider) SetMentions(enabled bool) { p.mentions = enabled }
 
 // SetHistory enables reading up to pages older pages of the public preview
 // (?before=<oldest post id>), stopping once the oldest post on a page is
@@ -102,13 +106,17 @@ func (p *TelegramProvider) Fetch(ctx context.Context, channel domain.Channel) do
 		if index > 0 {
 			result.BytesRead += len(body)
 		}
-		for _, link := range DiscoverPublicLinks(body) {
+		links := DiscoverPublicLinks(body)
+		if p.mentions {
+			links = append(links, DiscoverMentions(body)...)
+		}
+		for _, link := range links {
 			if !discovered[link] {
 				discovered[link] = true
 				result.Discovered = append(result.Discovered, link)
 			}
 		}
-		configs, rejected := parser.Extract(body, p.keepUnknown)
+		configs, rejected := parser.ExtractDeep(body, p.keepUnknown)
 		for _, config := range configs {
 			if !seen[config.Fingerprint] {
 				seen[config.Fingerprint] = true
