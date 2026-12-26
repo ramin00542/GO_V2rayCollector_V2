@@ -523,7 +523,7 @@ type CloudflareProvider struct {
 func NewCloudflareProvider(cfg CDNConfig, client *fetch.Client, logger *logging.Logger) (*CloudflareProvider, error) {
 	// Validate configuration
 	if cfg.APIKey == "" || cfg.BucketName == "" {
-		return nil, fmt.Errorf("Cloudflare requires API key and bucket name")
+		return nil, fmt.Errorf("cloudflare requires API key and bucket name")
 	}
 
 	return &CloudflareProvider{

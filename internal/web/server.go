@@ -350,50 +350,6 @@ func (s *Server) loadConfigs(protocol, limit, offset string) ([]interface{}, err
 	return configs, nil
 }
 
-func (s *Server) loadConfigDetail(fingerprint string) (map[string]interface{}, error) {
-	// Load from state file
-	statePath := filepath.Join(s.paths.DataDir, "state", "configs.json")
-	data, err := os.ReadFile(statePath)
-	if err != nil {
-		return nil, err
-	}
-
-	var stateData state.Data
-	if err := json.Unmarshal(data, &stateData); err != nil {
-		return nil, err
-	}
-
-	// Find the config
-	entry, ok := stateData.Entries[fingerprint]
-	if !ok {
-		return nil, fmt.Errorf("config not found")
-	}
-
-	return map[string]interface{}{
-		"fingerprint":  entry.Fingerprint,
-		"value":        entry.Value,
-		"protocol":     entry.Protocol,
-		"first_seen":   entry.FirstSeenAt,
-		"last_seen":    entry.LastSeenAt,
-		"observations": entry.Observations,
-	}, nil
-}
-
-func (s *Server) loadTargetSites() ([]interface{}, error) {
-	sitesPath := filepath.Join(s.paths.ConfigDir, "target_sites.json")
-	data, err := os.ReadFile(sitesPath)
-	if err != nil {
-		return nil, err
-	}
-
-	var sites []interface{}
-	if err := json.Unmarshal(data, &sites); err != nil {
-		return nil, err
-	}
-
-	return sites, nil
-}
-
 func (s *Server) loadReports() ([]interface{}, error) {
 	// List all files in reports directory
 	files, err := os.ReadDir(s.paths.ReportsDir)

@@ -71,7 +71,7 @@ func NewTelegramProvider(client *fetch.Client, limiter *fetch.Limiter, keepUnkno
 func (p *TelegramProvider) SetPublicBaseURL(rawURL string) error {
 	parsed, err := url.Parse(rawURL)
 	if err != nil || parsed.Scheme != "https" || parsed.Host == "" {
-		return fmt.Errorf("Telegram base URL must be HTTPS")
+		return fmt.Errorf("telegram base URL must be HTTPS")
 	}
 	p.publicBaseURL = strings.TrimRight(rawURL, "/")
 	return nil
