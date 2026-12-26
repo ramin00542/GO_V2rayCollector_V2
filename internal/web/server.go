@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -24,6 +25,11 @@ type ServerConfig struct {
 	Port   int
 	Paths  Paths
 	Logger *logging.Logger
+	// Token protects the API and test endpoints. When empty, the value of
+	// the V2C_WEB_TOKEN environment variable is used.
+	Token string
+	// TestsPerMinute limits config tests per client (default 10).
+	TestsPerMinute int
 }
 
 // Server represents the web server
@@ -40,6 +46,8 @@ type Server struct {
 	lastUpdate time.Time
 	mu         sync.RWMutex
 	apiHandler *APIHandler
+	token      string
+	limiter    *rateLimiter
 }
 
 // NewServer creates a new web server
@@ -51,11 +59,20 @@ func NewServer(cfg ServerConfig) *Server {
 
 	host := cfg.Host
 	if host == "" {
-		host = "0.0.0.0"
+		host = "127.0.0.1"
 	}
 	port := cfg.Port
 	if port == 0 {
 		port = 8080
+	}
+
+	token := cfg.Token
+	if token == "" {
+		token = os.Getenv(TokenEnvVar)
+	}
+	testsPerMinute := cfg.TestsPerMinute
+	if testsPerMinute <= 0 {
+		testsPerMinute = 10
 	}
 
 	startTime := time.Now().UTC()
@@ -73,6 +90,8 @@ func NewServer(cfg ServerConfig) *Server {
 		lastUpdate: startTime,
 		stopChan:   make(chan struct{}),
 		apiHandler: apiHandler,
+		token:      token,
+		limiter:    newRateLimiter(testsPerMinute, testsPerMinute),
 	}
 }
 
@@ -81,22 +100,43 @@ func (s *Server) Addr() string {
 	return fmt.Sprintf("%s:%d", s.host, s.port)
 }
 
-// Start starts the web server
+// Handler returns the full HTTP handler with security middleware applied.
+func (s *Server) Handler() http.Handler {
+	var h http.Handler = s.createRouter()
+	h = limitTests(s.limiter, h)
+	h = authMiddleware(s.token, h)
+	return securityHeaders(h)
+}
+
+// Start starts the web server. It returns an error when the address cannot
+// be bound, for example when the port is already in use.
 func (s *Server) Start() error {
-	// Create HTTP server
-	s.server = &http.Server{
-		Addr:              s.Addr(),
-		Handler:           s.createRouter(),
-		ReadHeaderTimeout: 30 * time.Second,
+	if !isLoopbackHost(s.host) && s.token == "" {
+		s.logger.Warn("Web server is reachable from the network without a token; set -token or " + TokenEnvVar)
 	}
 
-	s.logger.Info("Starting web server", "address", s.server.Addr)
+	s.server = &http.Server{
+		Addr:              s.Addr(),
+		Handler:           s.Handler(),
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      configTestTimeout + 30*time.Second,
+		IdleTimeout:       120 * time.Second,
+		MaxHeaderBytes:    1 << 20,
+	}
+
+	listener, err := net.Listen("tcp", s.server.Addr)
+	if err != nil {
+		return fmt.Errorf("listen on %s: %w", s.server.Addr, err)
+	}
+
+	s.logger.Info("Starting web server", "address", listener.Addr().String())
 
 	s.wg.Add(1)
 	go func() {
 		defer s.wg.Done()
 
-		if err := s.server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		if err := s.server.Serve(listener); err != nil && err != http.ErrServerClosed {
 			s.logger.Error("Web server error", "error", err)
 		}
 	}()
@@ -111,6 +151,10 @@ func (s *Server) Stop() error {
 	// Give some time for graceful shutdown
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
+
+	if s.server == nil {
+		return nil
+	}
 
 	if err := s.server.Shutdown(ctx); err != nil {
 		s.logger.Error("Error shutting down web server", "error", err)
@@ -432,6 +476,8 @@ func RunServer(host string, port int, paths config.Paths) error {
 			select {
 			case <-ticker.C:
 				server.UpdateLastUpdate()
+			case <-server.stopChan:
+				return
 			}
 		}
 	}()

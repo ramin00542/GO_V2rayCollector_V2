@@ -1,5 +1,30 @@
 // V2ray Collector Web App JavaScript
 
+// API token support: open the dashboard once with ?token=YOUR_TOKEN and the
+// token is kept in localStorage and sent with every /api/ request.
+(function () {
+    const params = new URLSearchParams(window.location.search);
+    const fromUrl = params.get('token');
+    if (fromUrl) {
+        localStorage.setItem('v2c_token', fromUrl);
+        params.delete('token');
+        const query = params.toString();
+        history.replaceState(null, '', window.location.pathname + (query ? '?' + query : ''));
+    }
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+        const token = localStorage.getItem('v2c_token');
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        if (token && (url.startsWith('/api/') || url.startsWith('/reports/'))) {
+            init = Object.assign({}, init);
+            const headers = new Headers(init.headers || {});
+            headers.set('Authorization', 'Bearer ' + token);
+            init.headers = headers;
+        }
+        return nativeFetch(input, init);
+    };
+})();
+
 // Utility functions
 const utility = {
     // Format numbers with commas

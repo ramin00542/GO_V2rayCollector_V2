@@ -28,6 +28,9 @@ jobs:
       - name: Run tests
         run: go test ./...
 
+      - name: Run tests with race detector
+        run: go test -race -count=1 ./...
+
       - name: Build project
         run: go build -o v2collector ./cmd/v2collector
 

@@ -256,7 +256,10 @@ func validateCandidates(ctx context.Context, candidates *state.CandidateStore, c
 		// Capture candidate for closure
 		cand := candidate
 		candidatePool.Submit(func() {
-			if knownChannels[cand.Value] {
+			candidateMu.Lock()
+			known := knownChannels[cand.Value]
+			candidateMu.Unlock()
+			if known {
 				return
 			}
 			item := telegram.Fetch(ctx, domain.Channel{URL: "https://t.me/s/" + cand.Value, Name: cand.Value, Enabled: true})
@@ -299,7 +302,10 @@ func validateCandidates(ctx context.Context, candidates *state.CandidateStore, c
 		// Capture candidate for closure
 		cand := candidate
 		sourcePool.Submit(func() {
-			if knownSources[cand.Value] {
+			sourceMu.Lock()
+			known := knownSources[cand.Value]
+			sourceMu.Unlock()
+			if known {
 				return
 			}
 			item := subscription.Fetch(ctx, domain.Source{URL: cand.Value, Enabled: true, Kind: domain.SourceSubscription, Name: "auto-discovered"})
