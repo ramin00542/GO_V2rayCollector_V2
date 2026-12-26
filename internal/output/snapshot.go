@@ -63,8 +63,13 @@ func writeSnapshot(root string, entries []state.Entry, start, end time.Time, opt
 					directory = filepath.Join(root, sourceDir, "telegram-proxies")
 				}
 				add(files, filepath.Join(directory, info.FileName), entry.Value)
-				if options.WritePerChannel && observation.Kind == domain.SourceTelegram && observation.Channel != "" {
-					add(files, filepath.Join(root, "telegram", "channels", observation.Channel, info.FileName), entry.Value)
+				if options.WritePerChannel && observation.Kind == domain.SourceTelegram {
+					// Only plain channel names become folders: older state
+					// stored whole URLs ("https://t.me/s/x"), which must never
+					// turn into nested or escaping paths.
+					if name := domain.NormalizeChannelName(observation.Channel); name != "" {
+						add(files, filepath.Join(root, "telegram", "channels", name, info.FileName), entry.Value)
+					}
 				}
 			}
 			// Combined all files are intended for VPN client subscriptions.
@@ -115,22 +120,6 @@ func isVPNProtocol(protocol domain.Protocol) bool {
 		domain.ProtocolArgo,
 		domain.ProtocolSlipnet,
 		domain.ProtocolInvizible:
-		return true
-	default:
-		return false
-	}
-}
-
-// isProxyProtocol returns true for protocols that are proxies rather than full VPNs
-func isProxyProtocol(protocol domain.Protocol) bool {
-	switch protocol {
-	case domain.ProtocolHTTP,
-		domain.ProtocolHTTPS,
-		domain.ProtocolSOCKS,
-		domain.ProtocolSOCKS5,
-		domain.ProtocolMTProto,
-		domain.ProtocolTelegramSOCKS,
-		domain.ProtocolSSH:
 		return true
 	default:
 		return false

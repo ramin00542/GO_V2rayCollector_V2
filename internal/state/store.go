@@ -52,7 +52,49 @@ func Open(path string) (*Store, error) {
 	if store.data.Entries == nil {
 		store.data.Entries = make(map[string]Entry)
 	}
+	store.migrateChannels()
 	return store, nil
+}
+
+// channelKey normalizes the channel of a Telegram observation to its plain
+// username ("https://t.me/s/Name" -> "name"); other kinds keep theirs.
+func channelKey(kind domain.SourceKind, channel string) string {
+	if kind == domain.SourceTelegram {
+		if name := domain.NormalizeChannelName(channel); name != "" {
+			return name
+		}
+	}
+	return strings.ToLower(strings.TrimSpace(channel))
+}
+
+// migrateChannels rewrites observations saved by older versions, which
+// stored the whole channel URL, to plain channel names. Two observations
+// that collapse into one keep the most recent sighting. It returns how many
+// observations changed.
+func (s *Store) migrateChannels() int {
+	changed := 0
+	for fingerprint, entry := range s.data.Entries {
+		dirty := false
+		for key, observation := range entry.Observations {
+			channel := channelKey(observation.Kind, observation.Channel)
+			newKey := string(observation.Kind) + ":" + channel
+			if channel == observation.Channel && newKey == key {
+				continue
+			}
+			dirty = true
+			changed++
+			delete(entry.Observations, key)
+			observation.Channel = channel
+			if existing, ok := entry.Observations[newKey]; ok && existing.LastSeenAt.After(observation.LastSeenAt) {
+				observation = existing
+			}
+			entry.Observations[newKey] = observation
+		}
+		if dirty {
+			s.data.Entries[fingerprint] = entry
+		}
+	}
+	return changed
 }
 
 func (s *Store) Data() Data               { return s.data }
@@ -67,8 +109,9 @@ func (s *Store) Upsert(config domain.ParsedConfig, kind domain.SourceKind, chann
 	if entry.Observations == nil {
 		entry.Observations = make(map[string]Observation)
 	}
-	key := string(kind) + ":" + strings.ToLower(channel)
-	entry.Observations[key] = Observation{Kind: kind, Channel: strings.ToLower(channel), LastSeenAt: at}
+	channel = channelKey(kind, channel)
+	key := string(kind) + ":" + channel
+	entry.Observations[key] = Observation{Kind: kind, Channel: channel, LastSeenAt: at}
 	s.data.Entries[config.Fingerprint] = entry
 	return !exists
 }

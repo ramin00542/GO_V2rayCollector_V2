@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -149,24 +150,26 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	// Wait for all channel fetches to complete
 	channelPool.Wait()
 
-	// Process channel results
+	// Workers finish in any order; sort so first-seen attribution and the
+	// generated files do not change from run to run for the same input.
+	sortResults(channelResults)
 	for _, item := range channelResults {
 		result.ProviderResults = append(result.ProviderResults, item)
-		result.NewConfigs += addConfigs(store, item, item.SourceURL, now.UTC())
-		// Extract channel name from URL for candidate observation
-		channelName := ""
-		if len(item.SourceURL) > 0 {
-			channelName = filepath.Base(item.SourceURL)
-		}
+		// Observations and per-channel folders use the plain channel name,
+		// never the URL (which produced output/.../channels/https:/t.me/...).
+		channelName := domain.NormalizeChannelName(item.SourceURL)
+		result.NewConfigs += addConfigs(store, item, channelName, now.UTC())
 		obs.observe(item, "telegram:"+channelName)
 	}
 
 	// Process GitHub discovery if enabled
 	if githubSettings.Enabled {
 		discovery := provider.NewGitHubDiscoverer(client, sourceLimiter)
+		// Fork discovery is best effort: a GitHub API hiccup (rate limit,
+		// outage) must not throw away the channels already collected.
 		discovered, err := discovery.Discover(ctx, githubSettings)
 		if err != nil {
-			return result, err
+			fmt.Fprintln(os.Stderr, "github discovery skipped:", err)
 		}
 		sources = append(sources, discovered...)
 	}
@@ -198,7 +201,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	// Wait for all source fetches to complete
 	sourcePool.Wait()
 
-	// Process source results
+	sortResults(sourceResults)
 	for _, item := range sourceResults {
 		result.ProviderResults = append(result.ProviderResults, item)
 		result.NewConfigs += addConfigs(store, item, "", now.UTC())
@@ -259,6 +262,10 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 		ChannelsPromoted: d.ChannelsPromoted, SourcesPromoted: d.SourcesPromoted, CodeSearchNote: d.CodeSearchNote,
 	})
 	return result, nil
+}
+
+func sortResults(results []domain.ProviderResult) {
+	sort.SliceStable(results, func(i, j int) bool { return results[i].SourceURL < results[j].SourceURL })
 }
 
 // writeUserReport refreshes reports/README.md. It never fails the run.

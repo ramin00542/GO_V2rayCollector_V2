@@ -68,3 +68,31 @@ func TestPublishDeduplicatesRenamedCopies(t *testing.T) {
 		t.Fatalf("renamed copies must be listed once: %v", lines)
 	}
 }
+
+func TestPublishPerChannelFolderUsesPlainName(t *testing.T) {
+	now := time.Date(2026, 8, 3, 10, 0, 0, 0, time.UTC)
+	entries := []state.Entry{
+		{Value: "vless://id@example.com:443?security=tls", Protocol: domain.ProtocolVLESS, Fingerprint: "a", Observations: map[string]state.Observation{
+			"telegram:legacy": {Kind: domain.SourceTelegram, Channel: "https://t.me/s/Legacy_Name", LastSeenAt: now},
+			"telegram:evil":   {Kind: domain.SourceTelegram, Channel: "../../escape", LastSeenAt: now},
+		}},
+	}
+	root := filepath.Join(t.TempDir(), "temporary")
+	start, end := DayBounds(now)
+	if err := Publish(root, entries, start, end, SnapshotOptions{WritePerChannel: true, WriteProtocols: true}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "telegram", "channels", "legacy_name", "vless.txt")); err != nil {
+		t.Fatalf("plain channel folder missing: %v", err)
+	}
+	dirs, err := os.ReadDir(filepath.Join(root, "telegram", "channels"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(dirs) != 1 {
+		t.Fatalf("channel folders = %d; want only legacy_name", len(dirs))
+	}
+	if _, err := os.Stat(filepath.Join(root, "..", "escape")); !os.IsNotExist(err) {
+		t.Fatal("a crafted channel value must never escape the output root")
+	}
+}

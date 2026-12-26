@@ -7,7 +7,6 @@ import (
 	"os"
 	"strconv"
 	"strings"
-	"unicode"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
 )
@@ -71,41 +70,9 @@ func LoadChannels(path string) ([]domain.Channel, error) {
 	return channels, nil
 }
 
-func NormalizeTelegramChannel(raw string) string {
-	value := strings.ToLower(strings.TrimSpace(raw))
-	value = strings.TrimPrefix(value, "@")
-
-	// Remove various Telegram URL prefixes
-	prefixes := []string{
-		"https://t.me/s/",
-		"http://t.me/s/",
-		"https://t.me/",
-		"http://t.me/",
-		"t.me/s/",
-		"t.me/",
-	}
-
-	for _, prefix := range prefixes {
-		value = strings.TrimPrefix(value, prefix)
-	}
-
-	// Remove trailing characters
-	value = strings.Trim(value, "/ .,;:!?#")
-
-	// Validate the channel name
-	if value == "" || strings.ContainsAny(value, "?#/ ") {
-		return ""
-	}
-
-	// Check if all characters are valid for Telegram channel names
-	for _, r := range value {
-		if !(unicode.IsLower(r) || unicode.IsDigit(r) || r == '_') {
-			return ""
-		}
-	}
-
-	return value
-}
+// NormalizeTelegramChannel returns the plain channel username; see
+// domain.NormalizeChannelName.
+func NormalizeTelegramChannel(raw string) string { return domain.NormalizeChannelName(raw) }
 
 func AddChannel(path string, name string) error {
 	channels, err := LoadChannels(path)
