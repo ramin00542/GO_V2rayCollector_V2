@@ -5,600 +5,597 @@ mode: rule
 log-level: warning
 
 proxies:
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 16ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.230.230.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 16ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.86","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 18ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.86.51.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 18ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.86.51.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 19ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.230.230.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 20ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.109","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 21ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.42","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 15ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.71","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 17ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.42","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 18ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"216.106.176.109","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 18ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"40.160.12.168","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 19ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.75","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 20ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"216.106.176.197","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 20ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.252","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 21ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.109","type":"ss","udp":true}
   - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 21ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.194","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 23ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.10","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 23ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.22","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 24ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.71","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 24ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.72","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 25ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.170","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 25ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.95.54","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 26ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.106","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 27ms","password":"itzvpn@321","port":8388,"server":"135.148.42.13","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 27ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.103","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 27ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.117","type":"ss","udp":true}
-  - {"cipher":"chacha20-ietf-poly1305","name":"🇺🇸 US | ss | 29ms","password":"H12pAAJYL","port":443,"server":"108.181.133.138","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 30ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.252","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 31ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.74","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 31ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.103","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 32ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.151","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 32ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.39","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 33ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.95.169","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 34ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.232","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 34ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.94","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 35ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.95.227","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 36ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.130","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 38ms","password":"itzvpn@321","port":8388,"server":"40.160.86.43","type":"ss","udp":true}
-  - {"cipher":"chacha20-ietf-poly1305","name":"🇺🇸 US | ss | 39ms","password":"eDfN7SODQceIOmIAbtJJtK","port":443,"server":"198.98.53.130","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 39ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"216.152.149.158","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 40ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.91.101.4","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 41ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.48.120","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 41ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.186.36","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 41ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.85.8","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 42ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"193.151.163.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 43ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.48.77","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 43ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.186.27","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 45ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.193","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 46ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"193.151.161.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 48ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"176.116.33.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 48ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"193.151.163.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 49ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.94","type":"ss","udp":true}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 50ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"45.86.51.16","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 51ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.117","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 51ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.99.82.154","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 53ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.186.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 54ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.81","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 54ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.45","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 55ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.48.12","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 55ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.210","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 55ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.140","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 55ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.91.101.201","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 56ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"176.116.33.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 56ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.91.101.15","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 57ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"66.163.123.120","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 58ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.75","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 58ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.99.82.25","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 61ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.95.27","type":"ss","udp":true}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 62ms","network":"ws","port":443,"server":"100.62.176.71","servername":"aws26-31bb.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"61d7b154-0477-475c-9a3c-bb5947ffad55","ws-opts":{"path":"/Cpanel/Api/Logs/key=liodfjh5z6sct8q5vtfstmyphcbpugn4luykgiyf4c9sah378e4egolt19xu3o5g"}}
-  - {"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 62ms #2","network":"tcp","port":443,"reality-opts":{"public-key":"q02Pca5OGdTkcpCAKds1EjHX49pnnDABufY5vbdRJ2U","short-id":"f26d7bf37d722479"},"server":"140.174.186.5","servername":"www.cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"80183e62-bbbf-44bc-bf61-b668f0e4bbb4"}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 63ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"193.151.161.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 63ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.85.198","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 66ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"66.163.123.121","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 68ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.58","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 68ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"216.106.176.109","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 69ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.113","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇭🇰 HK | ss | 70ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"157.254.25.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 70ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.91.100.146","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 71ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.48.81","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 71ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.104","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 71ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"188.208.48.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 73ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.186.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 75ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"216.106.176.197","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 75ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.86.135.116","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 76ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.99.82.231","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 83ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.86.135.127","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 84ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.91.100.224","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇭🇰 HK | ss | 85ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"157.254.25.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 100ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"62.169.132.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 4645ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"40.160.12.168","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 43ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.133","type":"ss","udp":true}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 49ms","network":"ws","port":443,"server":"aws26-31bb.ir-learn.com","servername":"aws26-31bb.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"61d7b154-0477-475c-9a3c-bb5947ffad55","ws-opts":{"path":"/Cpanel/Api/Logs/key=liodfjh5z6sct8q5vtfstmyphcbpugn4luykgiyf4c9sah378e4egolt19xu3o5g"}}
-  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 62ms","network":"tcp","port":18000,"server":"67.220.85.46","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
-  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 95ms","network":"tcp","port":1270,"server":"169.197.141.95","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
-  - {"alterId":0,"cipher":"aes-128-gcm","name":"🇺🇸 US | vmess | 28ms","network":"tcp","port":18000,"server":"67.220.95.3","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 152ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"173.232.182.25","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 158ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"142.202.49.93","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"alterId":0,"cipher":"auto","name":"🇨🇦 CA | vmess | 95ms","network":"tcp","port":18000,"server":"134.195.196.211","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 113ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"149.40.57.135","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"alterId":0,"cipher":"auto","name":"🇨🇦 CA | vmess | 104ms","network":"tcp","port":18000,"server":"134.195.196.211","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 310ms","network":"tcp","port":23576,"reality-opts":{"public-key":"1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s","short-id":"01"},"server":"15.204.97.219","servername":"fuck.rkn","tls":true,"type":"vless","udp":true,"uuid":"48ff2b70-e180-582f-8866-d9a2edeed5f5"}
-  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 43ms","network":"tcp","port":18000,"server":"67.220.95.3","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
+  - {"cipher":"chacha20-ietf-poly1305","name":"🇺🇸 US | ss | 23ms","password":"H12pAAJYL","port":443,"server":"108.181.133.138","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 24ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.113","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 25ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.104","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 26ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.170","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 29ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.72","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 30ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.39","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 31ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.111","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 33ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.106","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇭🇰 HK | ss | 33ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"157.254.25.9","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 34ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.103","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 35ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.48.120","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 35ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.230.230.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 35ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.140","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇭🇰 HK | ss | 36ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"157.254.25.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 37ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.95.54","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 38ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.186.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 38ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.186.27","type":"ss","udp":true}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 38ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"45.86.51.16","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 39ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.186.36","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 40ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.193","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 41ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.95.227","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 43ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"193.151.163.9","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 44ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.48.81","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 44ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.74","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 47ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.65","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 48ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.94","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 48ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.10","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 48ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.186.9","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 48ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.88","type":"ss","udp":true}
+  - {"cipher":"chacha20-ietf-poly1305","name":"🇺🇸 US | ss | 49ms","password":"eDfN7SODQceIOmIAbtJJtK","port":443,"server":"198.98.53.130","type":"ss","udp":true}
+  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 49ms","network":"ws","port":443,"server":"100.62.176.71","servername":"aws26-31bb.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"61d7b154-0477-475c-9a3c-bb5947ffad55","ws-opts":{"path":"/Cpanel/Api/Logs/key=liodfjh5z6sct8q5vtfstmyphcbpugn4luykgiyf4c9sah378e4egolt19xu3o5g"}}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 50ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.108","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 50ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.99.82.25","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 51ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"193.151.161.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 51ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.95.169","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 53ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.130","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 53ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"193.151.163.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 53ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"216.152.149.158","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 53ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.86","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 53ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.86.51.9","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 54ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.48.12","type":"ss","udp":true}
+  - {"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 54ms","network":"tcp","port":443,"reality-opts":{"public-key":"q02Pca5OGdTkcpCAKds1EjHX49pnnDABufY5vbdRJ2U","short-id":"f26d7bf37d722479"},"server":"140.174.186.5","servername":"www.cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"80183e62-bbbf-44bc-bf61-b668f0e4bbb4"}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 58ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"176.116.33.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 59ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.210","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 59ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.94","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 59ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"193.151.161.9","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 60ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.95.27","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 61ms","password":"itzvpn@321","port":8388,"server":"135.148.42.13","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 61ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.81","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 61ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.91.101.4","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 62ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.173","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 62ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.91.101.15","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 63ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.232","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 63ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.117","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 63ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.22","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 64ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.48.77","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 64ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.129","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 65ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.58","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 65ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.167","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 67ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.103","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 67ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.86.135.116","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 67ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.85.8","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 68ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.122","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 71ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.99.82.231","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 72ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.85.198","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 76ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.157","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 76ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.45","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 78ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"176.116.33.9","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 78ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"62.169.132.9","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 80ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.104","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 82ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.86.51.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 84ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.117","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 86ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.151","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 86ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.99.82.154","type":"ss","udp":true}
+  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 94ms","network":"ws","port":443,"server":"aws26-31bb.ir-learn.com","servername":"aws26-31bb.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"61d7b154-0477-475c-9a3c-bb5947ffad55","ws-opts":{"path":"/Cpanel/Api/Logs/key=liodfjh5z6sct8q5vtfstmyphcbpugn4luykgiyf4c9sah378e4egolt19xu3o5g"}}
+  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 41ms","network":"tcp","port":18000,"server":"67.220.85.46","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
+  - {"alterId":0,"cipher":"aes-128-gcm","name":"🇺🇸 US | vmess | 52ms","network":"tcp","port":18000,"server":"67.220.95.3","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
+  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 125ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"142.202.49.93","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"alterId":0,"cipher":"auto","name":"🇨🇦 CA | vmess | 97ms","network":"tcp","port":18000,"server":"134.195.196.211","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 161ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"173.232.182.25","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
   - {"alterId":0,"cipher":"auto","client-fingerprint":"chrome","name":"🇺🇸 US | vmess | 152ms","network":"tcp","port":1270,"server":"173.232.182.80","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
-  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 142ms","network":"tcp","port":1270,"server":"67.220.95.24","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
-  - {"alterId":0,"cipher":"auto","name":"🇨🇦 CA | vmess | 98ms","network":"tcp","port":18000,"server":"134.195.196.211","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
-  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 147ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"192.154.254.18","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇨🇦 CA | vless | 165ms","network":"ws","port":443,"server":"aws21-d83b.ir-learn.com","servername":"aws21-d83b.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"f08dd7d5-13d4-4bfa-9796-248feb4d1796","ws-opts":{"path":"/Cpanel/Api/Logs/key=42hmzzz2v1kyfm8bfyhl8vmo8g4969y3upt3qkqvxzbv7lots91lap980apo24b2"}}
-  - {"alterId":0,"cipher":"none","name":"🇺🇸 US | vmess | 51ms","network":"tcp","port":18000,"server":"67.220.85.46","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
-  - {"alterId":0,"cipher":"auto","name":"🇨🇦 CA | vmess | 150ms","network":"tcp","port":2083,"server":"66.154.101.91","type":"vmess","udp":true,"uuid":"e0b310f1-df35-4b2a-8953-0e49e661ecb8"}
-  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 166ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"173.232.182.160","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 156ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"173.232.201.52","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 202ms","network":"tcp","port":1270,"server":"162.211.120.108","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇨🇦 CA | vless | 139ms","network":"ws","port":443,"server":"3.97.54.16","servername":"aws21-d83b.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"f08dd7d5-13d4-4bfa-9796-248feb4d1796","ws-opts":{"path":"/Cpanel/Api/Logs/key=42hmzzz2v1kyfm8bfyhl8vmo8g4969y3upt3qkqvxzbv7lots91lap980apo24b2"}}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 187ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"216.122.186.16","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇨🇦 CA | vless | 145ms","network":"ws","port":443,"server":"3.96.230.43","servername":"aws93-89e0.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"01a020fd-22a3-4684-9022-3df41b6b17ef","ws-opts":{"path":"/Cpanel/Api/Logs/key=tb3icqwbp0sb5edcfc6u6ggbsvq4hlzpfearwptb5u5gzjkzkvtc2qqd9ymsnftc"}}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 227ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"92.113.194.7","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 330ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"64.50.179.7","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 196ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"216.122.186.34","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 198ms","network":"tcp","port":18000,"server":"38.91.107.49","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 214ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"157.254.251.7","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 207ms","network":"tcp","port":18000,"server":"38.91.107.49","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
-  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 253ms","network":"tcp","port":18000,"server":"169.197.142.22","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
-  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 161ms","network":"tcp","port":1270,"server":"23.82.138.28","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 266ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"104.247.222.16","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 358ms","network":"ws","port":443,"server":"aws25-1c33.ir-learn.com","servername":"aws25-1c33.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"a3a26b69-84b3-4355-af99-64962794f5e3","ws-opts":{"path":"/Cpanel/Api/Logs/key=k8cw23t17jcly5pszjw7f1uf073k8cvpihnbfbxftsvaludehjobffxeuqnebd9s"}}
-  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇬🇧 GB | vless | 256ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"176.126.194.34","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 294ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"173.232.201.7","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 352ms","network":"ws","port":443,"server":"77.112.179.209","servername":"aws25-1c33.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"a3a26b69-84b3-4355-af99-64962794f5e3","ws-opts":{"path":"/Cpanel/Api/Logs/key=k8cw23t17jcly5pszjw7f1uf073k8cvpihnbfbxftsvaludehjobffxeuqnebd9s"}}
-  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 223ms","network":"tcp","port":443,"reality-opts":{"public-key":"nYxRHXyZIZaZrKJvXPLGgN1tk2Xdjq7C9mFHMAIUTXQ","short-id":"0b65f810089fdb11"},"server":"16.8.9.3","servername":"addons.mozilla.org","tls":true,"type":"vless","udp":true,"uuid":"9e447387-9824-4e06-8ae9-f4d8c8bd9fe7"}
-  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 210ms","network":"tcp","port":18000,"server":"38.110.1.246","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
-  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 235ms","network":"tcp","port":11371,"server":"69.33.238.33","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 320ms","network":"tcp","port":23576,"reality-opts":{"public-key":"1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s","short-id":"01"},"server":"15.204.97.216","servername":"fuck.rkn","tls":true,"type":"vless","udp":true,"uuid":"48ff2b70-e180-582f-8866-d9a2edeed5f5"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 313ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"107.158.254.10","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 308ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"50.3.39.34","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 289ms","network":"tcp","port":8443,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"38.107.226.172","servername":"adfstat.yandex.ru","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"alterId":0,"cipher":"auto","name":"🇬🇧 GB | vmess | 304ms","network":"tcp","port":11371,"server":"185.122.130.15","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 129ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"64.50.179.7","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 105ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"149.40.57.135","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"alterId":0,"cipher":"auto","name":"🇨🇦 CA | vmess | 94ms","network":"tcp","port":18000,"server":"134.195.196.211","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
+  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 27ms","network":"tcp","port":18000,"server":"67.220.95.3","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
+  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 41ms #2","network":"tcp","port":1270,"server":"67.220.95.24","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
+  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 167ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"192.154.254.18","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"alterId":0,"cipher":"auto","name":"🇨🇦 CA | vmess | 102ms","network":"tcp","port":18000,"server":"134.195.196.211","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
+  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 164ms","network":"tcp","port":18000,"server":"38.91.107.49","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
+  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇨🇦 CA | vless | 195ms","network":"ws","port":443,"server":"aws21-d83b.ir-learn.com","servername":"aws21-d83b.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"f08dd7d5-13d4-4bfa-9796-248feb4d1796","ws-opts":{"path":"/Cpanel/Api/Logs/key=42hmzzz2v1kyfm8bfyhl8vmo8g4969y3upt3qkqvxzbv7lots91lap980apo24b2"}}
+  - {"alterId":0,"cipher":"none","name":"🇺🇸 US | vmess | 39ms","network":"tcp","port":18000,"server":"67.220.85.46","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
+  - {"alterId":0,"cipher":"auto","name":"🇨🇦 CA | vmess | 144ms","network":"tcp","port":2083,"server":"66.154.101.91","type":"vmess","udp":true,"uuid":"e0b310f1-df35-4b2a-8953-0e49e661ecb8"}
+  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 377ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"173.232.182.160","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 168ms","network":"tcp","port":1270,"server":"162.211.120.108","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 217ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"92.113.194.7","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 199ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"216.122.186.16","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 136ms","network":"ws","port":443,"server":"77.112.179.209","servername":"aws25-1c33.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"a3a26b69-84b3-4355-af99-64962794f5e3","ws-opts":{"path":"/Cpanel/Api/Logs/key=k8cw23t17jcly5pszjw7f1uf073k8cvpihnbfbxftsvaludehjobffxeuqnebd9s"}}
+  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇨🇦 CA | vless | 226ms","network":"ws","port":443,"server":"3.97.54.16","servername":"aws21-d83b.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"f08dd7d5-13d4-4bfa-9796-248feb4d1796","ws-opts":{"path":"/Cpanel/Api/Logs/key=42hmzzz2v1kyfm8bfyhl8vmo8g4969y3upt3qkqvxzbv7lots91lap980apo24b2"}}
+  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 1091ms","network":"tcp","port":1270,"server":"169.197.141.95","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 209ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"157.254.251.7","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 194ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"216.122.186.34","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇨🇦 CA | vless | 236ms","network":"ws","port":443,"server":"3.96.230.43","servername":"aws93-89e0.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"01a020fd-22a3-4684-9022-3df41b6b17ef","ws-opts":{"path":"/Cpanel/Api/Logs/key=tb3icqwbp0sb5edcfc6u6ggbsvq4hlzpfearwptb5u5gzjkzkvtc2qqd9ymsnftc"}}
+  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 129ms","network":"tcp","port":18000,"server":"38.91.107.49","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
+  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 254ms","network":"ws","port":443,"server":"aws25-1c33.ir-learn.com","servername":"aws25-1c33.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"a3a26b69-84b3-4355-af99-64962794f5e3","ws-opts":{"path":"/Cpanel/Api/Logs/key=k8cw23t17jcly5pszjw7f1uf073k8cvpihnbfbxftsvaludehjobffxeuqnebd9s"}}
+  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 149ms","network":"tcp","port":1270,"server":"23.82.138.28","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
   - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 236ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"76.9.109.52","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 2838ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"38.86.135.168","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 331ms","network":"tcp","port":8443,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"38.86.135.158","servername":"adfstat.yandex.ru","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 89ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"45.43.206.124","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 279ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"95.173.217.120","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 303ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"104.247.222.16","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 269ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"173.232.201.52","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 273ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"50.3.39.34","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇬🇧 GB | vless | 312ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"176.126.194.34","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 298ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"173.232.201.7","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 216ms","network":"tcp","port":443,"reality-opts":{"public-key":"nYxRHXyZIZaZrKJvXPLGgN1tk2Xdjq7C9mFHMAIUTXQ","short-id":"0b65f810089fdb11"},"server":"16.8.9.3","servername":"addons.mozilla.org","tls":true,"type":"vless","udp":true,"uuid":"9e447387-9824-4e06-8ae9-f4d8c8bd9fe7"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 306ms","network":"tcp","port":23576,"reality-opts":{"public-key":"1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s","short-id":"01"},"server":"15.204.97.219","servername":"fuck.rkn","tls":true,"type":"vless","udp":true,"uuid":"48ff2b70-e180-582f-8866-d9a2edeed5f5"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 309ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"45.43.206.124","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 294ms","network":"tcp","port":23576,"reality-opts":{"public-key":"1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s","short-id":"01"},"server":"15.204.97.216","servername":"fuck.rkn","tls":true,"type":"vless","udp":true,"uuid":"48ff2b70-e180-582f-8866-d9a2edeed5f5"}
+  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 207ms","network":"tcp","port":18000,"server":"38.110.1.246","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 274ms","network":"tcp","port":8443,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"38.86.135.158","servername":"adfstat.yandex.ru","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 170ms","network":"tcp","port":11371,"server":"69.33.238.33","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
+  - {"alterId":0,"cipher":"auto","name":"🇬🇧 GB | vmess | 297ms","network":"tcp","port":11371,"server":"185.122.130.15","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 317ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"107.158.254.10","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 283ms","network":"tcp","port":8443,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"38.107.226.172","servername":"adfstat.yandex.ru","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 253ms","network":"tcp","port":18000,"server":"169.197.142.22","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
+  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 64ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"38.86.135.168","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 251ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"95.173.217.120","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"client-fingerprint":"firefox","name":"🇺🇸 US | vless | 325ms","network":"ws","port":443,"server":"151.101.129.242","servername":"joyfuller-altruists.quick-cdn.net","tls":true,"type":"vless","udp":true,"uuid":"d2285863-72f2-4ba5-8046-21f5066877ab","ws-opts":{"headers":{"Host":"joyfuller-altruists.quick-cdn.net"},"path":"/ws"}}
+  - {"name":"🇺🇸 US | hysteria2 | 533ms","password":"b652305a-0c63-4527-8cb3-0ea582076124","port":2443,"server":"23.80.89.75","sni":"la7.freeguard.org","type":"hysteria2","udp":true}
+  - {"name":"🇺🇸 US | hysteria2 | 446ms","password":"b652305a-0c63-4527-8cb3-0ea582076124","port":2443,"server":"23.82.99.162","sni":"dal3.freeguard.org","type":"hysteria2","udp":true}
   - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇩🇪 DE | vless | 365ms","network":"tcp","port":443,"reality-opts":{"public-key":"YimgINVJW92Kjc9SVvXjmQUUZjSE0rzGBy1DqxSkrC8","short-id":"bdadadcb30d4dd41"},"server":"93.123.101.172","servername":"nexus.yoopiyo.ru","tls":true,"type":"vless","udp":true,"uuid":"4aa54b4c-55b0-42c7-8b30-d3847a9b0dde"}
-  - {"name":"🇺🇸 US | hysteria2 | 411ms","password":"b652305a-0c63-4527-8cb3-0ea582076124","port":2443,"server":"23.80.89.75","sni":"la7.freeguard.org","type":"hysteria2","udp":true}
+  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 455ms","network":"ws","port":443,"server":"44.227.253.200","servername":"aws99-11a7.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"1439cc9b-8906-45fc-aff0-205df9826cdf","ws-opts":{"path":"/Cpanel/Api/Logs/key=lnspu70n21dxyww3i8ka654tpw7fl9i5u5fwsx585nm1fg7m3ndp60rnobzbqgl0"}}
+  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 458ms","network":"ws","port":443,"server":"54.148.89.32","servername":"aws27-a0b2.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"535dc4e2-6a46-423e-9dd8-256fbd31d1c6","ws-opts":{"path":"/Cpanel/Api/Logs/key=qy790m4udxr3zizd2jr4b3wit3n2cvwa7oqpyvn4a43sojmxeggxy1s1m0x1si60"}}
   - {"client-fingerprint":"chrome","name":"🇬🇧 GB | vless | 375ms","network":"tcp","port":22280,"reality-opts":{"public-key":"hJh4vPMyr6OAi7t5WTOVuLNQeg6bvo1yCzmkQxo9aDs","short-id":"9032e2a30a"},"server":"135.126.121.129","servername":"www.handle.com","tls":true,"type":"vless","udp":true,"uuid":"a8dce7e0-e967-478b-82d9-bd8b20bc786f"}
-  - {"name":"🇺🇸 US | hysteria2 | 418ms","password":"b652305a-0c63-4527-8cb3-0ea582076124","port":2443,"server":"23.82.99.162","sni":"dal3.freeguard.org","type":"hysteria2","udp":true}
-  - {"client-fingerprint":"firefox","name":"🇺🇸 US | vless | 306ms","network":"ws","port":443,"server":"151.101.129.242","servername":"joyfuller-altruists.quick-cdn.net","tls":true,"type":"vless","udp":true,"uuid":"d2285863-72f2-4ba5-8046-21f5066877ab","ws-opts":{"headers":{"Host":"joyfuller-altruists.quick-cdn.net"},"path":"/ws"}}
   - {"client-fingerprint":"firefox","name":"🇩🇪 DE | vless | 384ms","network":"tcp","port":443,"reality-opts":{"public-key":"IVZ-JmJkXnYqO7wRyaQC-fia2pP0Y9gwVbcuuEc7tnA","short-id":"d27691e9594ce748"},"server":"82.41.188.125","servername":"b555a3t.de17.hopnode.icu","tls":true,"type":"vless","udp":true,"uuid":"891f0db1-7a8c-40b5-9c47-39f540e12c64"}
+  - {"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 541ms","network":"ws","port":443,"server":"joyfuller-altruists.quick-cdn.net","servername":"joyfuller-altruists.quick-cdn.net","tls":true,"type":"vless","udp":true,"uuid":"d2285863-72f2-4ba5-8046-21f5066877ab","ws-opts":{"headers":{"Host":"joyfuller-altruists.quick-cdn.net"},"path":"/ws"}}
+  - {"name":"🇺🇸 US | hysteria2 | 493ms","password":"b652305a-0c63-4527-8cb3-0ea582076124","port":2443,"server":"23.106.44.13","sni":"sj5.freeguard.org","type":"hysteria2","udp":true}
+  - {"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 326ms","network":"ws","port":443,"server":"guessable-turnpikes.cdn-content.com","servername":"guessable-turnpikes.cdn-content.com","tls":true,"type":"vless","udp":true,"uuid":"d2285863-72f2-4ba5-8046-21f5066877ab","ws-opts":{"headers":{"Host":"guessable-turnpikes.cdn-content.com"},"path":"/ws"}}
+  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇳🇱 NL | vless | 431ms","network":"tcp","port":23576,"reality-opts":{"public-key":"1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s","short-id":"01"},"server":"51.158.206.26","servername":"fuck.rkn","tls":true,"type":"vless","udp":true,"uuid":"48ff2b70-e180-582f-8866-d9a2edeed5f5"}
   - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇩🇪 DE | vless | 405ms","network":"tcp","port":443,"reality-opts":{"public-key":"GgDVXWgb8cfOPlhlDjdXqfYVK5bKJzFhw4J2XIULvDw","short-id":""},"server":"135.126.88.77","servername":"zandora.embercascade.org","tls":true,"type":"vless","udp":true,"uuid":"2f760737-2ca5-4ad3-8881-8cbf7f285e70"}
-  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇩🇪 DE | vless | 427ms","network":"tcp","port":443,"reality-opts":{"public-key":"GgDVXWgb8cfOPlhlDjdXqfYVK5bKJzFhw4J2XIULvDw","short-id":""},"server":"135.126.88.33","servername":"vexora.embercascade.org","tls":true,"type":"vless","udp":true,"uuid":"2f760737-2ca5-4ad3-8881-8cbf7f285e70"}
-  - {"name":"🇺🇸 US | hysteria2 | 567ms","password":"b652305a-0c63-4527-8cb3-0ea582076124","port":2443,"server":"23.106.44.13","sni":"sj5.freeguard.org","type":"hysteria2","udp":true}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 474ms","network":"ws","port":443,"server":"44.227.253.200","servername":"aws99-11a7.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"1439cc9b-8906-45fc-aff0-205df9826cdf","ws-opts":{"path":"/Cpanel/Api/Logs/key=lnspu70n21dxyww3i8ka654tpw7fl9i5u5fwsx585nm1fg7m3ndp60rnobzbqgl0"}}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 482ms","network":"ws","port":443,"server":"54.148.89.32","servername":"aws27-a0b2.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"535dc4e2-6a46-423e-9dd8-256fbd31d1c6","ws-opts":{"path":"/Cpanel/Api/Logs/key=qy790m4udxr3zizd2jr4b3wit3n2cvwa7oqpyvn4a43sojmxeggxy1s1m0x1si60"}}
-  - {"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 353ms","network":"ws","port":443,"server":"joyfuller-altruists.quick-cdn.net","servername":"joyfuller-altruists.quick-cdn.net","tls":true,"type":"vless","udp":true,"uuid":"d2285863-72f2-4ba5-8046-21f5066877ab","ws-opts":{"headers":{"Host":"joyfuller-altruists.quick-cdn.net"},"path":"/ws"}}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 457ms","network":"ws","port":443,"server":"aws27-a0b2.ir-learn.com","servername":"aws27-a0b2.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"535dc4e2-6a46-423e-9dd8-256fbd31d1c6","ws-opts":{"path":"/Cpanel/Api/Logs/key=qy790m4udxr3zizd2jr4b3wit3n2cvwa7oqpyvn4a43sojmxeggxy1s1m0x1si60"}}
-  - {"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 535ms","network":"ws","port":443,"server":"guessable-turnpikes.cdn-content.com","servername":"guessable-turnpikes.cdn-content.com","tls":true,"type":"vless","udp":true,"uuid":"d2285863-72f2-4ba5-8046-21f5066877ab","ws-opts":{"headers":{"Host":"guessable-turnpikes.cdn-content.com"},"path":"/ws"}}
-  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇳🇱 NL | vless | 354ms","network":"tcp","port":23576,"reality-opts":{"public-key":"1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s","short-id":"01"},"server":"51.158.206.26","servername":"fuck.rkn","tls":true,"type":"vless","udp":true,"uuid":"48ff2b70-e180-582f-8866-d9a2edeed5f5"}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 314ms","network":"ws","port":443,"server":"piracy-android.video-streams.org","servername":"piracy-android.video-streams.org","tls":true,"type":"vless","udp":true,"uuid":"d2285863-72f2-4ba5-8046-21f5066877ab","ws-opts":{"headers":{"Host":"piracy-android.video-streams.org"},"path":"/ws"}}
-  - {"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 331ms #2","network":"ws","port":443,"server":"anecdotal-part.video-streams.org","servername":"anecdotal-part.video-streams.org","tls":true,"type":"vless","udp":true,"uuid":"d2285863-72f2-4ba5-8046-21f5066877ab","ws-opts":{"headers":{"Host":"anecdotal-part.video-streams.org"},"path":"/ws"}}
+  - {"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 338ms","network":"ws","port":443,"server":"anecdotal-part.video-streams.org","servername":"anecdotal-part.video-streams.org","tls":true,"type":"vless","udp":true,"uuid":"d2285863-72f2-4ba5-8046-21f5066877ab","ws-opts":{"headers":{"Host":"anecdotal-part.video-streams.org"},"path":"/ws"}}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇸🇪 SE | vless | 470ms","network":"tcp","port":443,"reality-opts":{"public-key":"T-qDypPpfavzWteKpx1KjpW1USCjkBvNc6mzpRglw00","short-id":"e496f788cd4b7402"},"server":"79.108.164.182","servername":"swe.srv.hiddenmedia.pw","tls":true,"type":"vless","udp":true,"uuid":"12f2c5df-affe-48f1-bd49-614288282dd1"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇫🇷 FR | vless | 376ms","network":"tcp","port":443,"reality-opts":{"public-key":"SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc","short-id":""},"server":"9.247.23.209","servername":"mother-earth.fyi","tls":true,"type":"vless","udp":true,"uuid":"b9bfa54d-bc44-4592-a6d6-89a9665d286f"}
+  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 503ms","network":"ws","port":443,"server":"aws27-a0b2.ir-learn.com","servername":"aws27-a0b2.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"535dc4e2-6a46-423e-9dd8-256fbd31d1c6","ws-opts":{"path":"/Cpanel/Api/Logs/key=qy790m4udxr3zizd2jr4b3wit3n2cvwa7oqpyvn4a43sojmxeggxy1s1m0x1si60"}}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇳🇱 NL | vless | 395ms","network":"tcp","port":23576,"reality-opts":{"public-key":"1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s","short-id":"01"},"server":"51.158.206.34","servername":"fuck.rkn","tls":true,"type":"vless","udp":true,"uuid":"48ff2b70-e180-582f-8866-d9a2edeed5f5"}
   - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇩🇪 DE | vless | 380ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"185.176.204.7","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇫🇷 FR | vless | 382ms","network":"tcp","port":443,"reality-opts":{"public-key":"SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc","short-id":""},"server":"9.247.23.209","servername":"mother-earth.fyi","tls":true,"type":"vless","udp":true,"uuid":"b9bfa54d-bc44-4592-a6d6-89a9665d286f"}
-  - {"client-fingerprint":"chrome","name":"🇳🇱 NL | vless | 375ms","network":"tcp","port":443,"reality-opts":{"public-key":"l-GzBDuNuhnjxoRlZqKvT7jAt_sbVAxhGFsAttO5kXs","short-id":"361d0dd59c70516f"},"server":"195.206.235.232","servername":"5d0319t.nl7.h1clayd.click","tls":true,"type":"vless","udp":true,"uuid":"cda0862a-0f87-4be9-8ed8-1d0c9e382839"}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇮🇪 IE | vless | 378ms","network":"ws","port":443,"server":"63.33.112.153","servername":"aws95-03d6.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"3ef6bee2-dfba-4f2f-8248-885178ac17e4","ws-opts":{"path":"/Cpanel/Api/Logs/key=5kap2udvc1mknx3k3idr8b2qftfu9tt4yf34tfjwj1ywglwzftk3r3yotu1sstbv"}}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇳🇱 NL | vless | 434ms","network":"tcp","port":23576,"reality-opts":{"public-key":"1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s","short-id":"01"},"server":"51.158.206.34","servername":"fuck.rkn","tls":true,"type":"vless","udp":true,"uuid":"48ff2b70-e180-582f-8866-d9a2edeed5f5"}
-  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇩🇪 DE | vless | 504ms","network":"tcp","port":443,"reality-opts":{"public-key":"GgDVXWgb8cfOPlhlDjdXqfYVK5bKJzFhw4J2XIULvDw","short-id":""},"server":"135.126.88.32","servername":"lumetri.embercascade.org","tls":true,"type":"vless","udp":true,"uuid":"2f760737-2ca5-4ad3-8881-8cbf7f285e70"}
-  - {"client-fingerprint":"chrome","name":"🇳🇱 NL | vless | 365ms","network":"tcp","port":443,"reality-opts":{"public-key":"l-GzBDuNuhnjxoRlZqKvT7jAt_sbVAxhGFsAttO5kXs","short-id":"361d0dd59c70516f"},"server":"13.141.36.10","servername":"5d0319t.nl7.h1clayd.click","tls":true,"type":"vless","udp":true,"uuid":"cda0862a-0f87-4be9-8ed8-1d0c9e382839"}
-  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇫🇷 FR | vless | 400ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"57.128.126.34","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇳🇱 NL | vless | 363ms","network":"tcp","port":443,"reality-opts":{"public-key":"VipZwLaadvfQx9wOY2H7YdTInaxy51QW56Bmfe2KQ24","short-id":"946d06b6b1377d54"},"server":"195.123.221.36","servername":"gateway.icloud.com","tls":true,"type":"vless","udp":true,"uuid":"81cd8b38-b317-486b-a69c-2f826a37554e"}
-  - {"alterId":0,"cipher":"auto","name":"🇹🇲 TM | vmess | 440ms","network":"tcp","port":1270,"server":"212.60.154.8","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇧🇪 BE | vless | 513ms","network":"tcp","port":8443,"reality-opts":{"public-key":"mqJslwUXTgDz6e3pWHGHiZ6PnJpyJML78qIe8ufH_hw","short-id":"4da0173f24cd6ff7"},"server":"85.239.144.85","servername":"max.ru","tls":true,"type":"vless","udp":true,"uuid":"ec25f1e3-9a28-4222-ab0e-1f2d8ac8d426"}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇮🇪 IE | vless | 382ms","network":"ws","port":443,"server":"34.255.236.200","servername":"aws23-5f99.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"8ebb90ec-bc3e-4a67-b230-040cb9fd2229","ws-opts":{"path":"/Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu"}}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇮🇱 IL | vless | 382ms","network":"tcp","port":443,"reality-opts":{"public-key":"3NaCOBUb50z09hFJyI2X3RyW-FNEiC2PDxP8BssY-2c","short-id":"ba451acdec853fb8"},"server":"84.75.64.78","servername":"3635cct.nl20.h1clayd.shop","tls":true,"type":"vless","udp":true,"uuid":"2fdf0aa3-2133-471b-a20e-c1abcf3fee74"}
-  - {"alterId":0,"cipher":"auto","name":"🇬🇧 GB | vmess | 353ms","network":"tcp","port":1270,"server":"149.7.16.228","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇮🇪 IE | vless | 411ms","network":"ws","port":443,"server":"aws23-5f99.ir-learn.com","servername":"aws23-5f99.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"8ebb90ec-bc3e-4a67-b230-040cb9fd2229","ws-opts":{"path":"/Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu"}}
-  - {"alterId":0,"cipher":"auto","name":"🇧🇪 BE | vmess | 455ms","network":"tcp","port":1270,"server":"188.191.111.38","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
-  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇫🇷 FR | vless | 402ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"57.128.117.185","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"name":"🇳🇱 NL | hysteria2 | 447ms","password":"d4ca9415f0eac7897472e1e5b86d2e96","port":443,"server":"50.7.38.243","sni":"promo.betust.net","type":"hysteria2","udp":true}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇫🇷 FR | vless | 434ms","network":"tcp","port":443,"reality-opts":{"public-key":"SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc","short-id":""},"server":"edge.bookmai.com","servername":"mother-earth.fyi","tls":true,"type":"vless","udp":true,"uuid":"b9bfa54d-bc44-4592-a6d6-89a9665d286f"}
-  - {"alterId":0,"cipher":"auto","name":"🇧🇪 BE | vmess | 461ms","network":"tcp","port":1270,"server":"188.191.111.48","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
-  - {"alterId":0,"cipher":"auto","name":"🇧🇪 BE | vmess | 443ms","network":"tcp","port":11371,"server":"188.191.111.56","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
-  - {"name":"🇬🇧 GB | hysteria2 | 525ms","password":"b652305a-0c63-4527-8cb3-0ea582076124","port":2443,"server":"23.81.37.216","sni":"wa.freeguard.org","type":"hysteria2","udp":true}
-  - {"alterId":0,"cipher":"auto","client-fingerprint":"firefox","name":"🇫🇷 FR | vmess | 420ms","network":"tcp","port":1270,"server":"172.99.189.179","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
+  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇬🇧 GB | vless | 403ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"142.202.51.94","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"client-fingerprint":"chrome","name":"🇳🇱 NL | vless | 371ms","network":"tcp","port":443,"reality-opts":{"public-key":"l-GzBDuNuhnjxoRlZqKvT7jAt_sbVAxhGFsAttO5kXs","short-id":"361d0dd59c70516f"},"server":"195.206.235.232","servername":"5d0319t.nl7.h1clayd.click","tls":true,"type":"vless","udp":true,"uuid":"cda0862a-0f87-4be9-8ed8-1d0c9e382839"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇮🇱 IL | vless | 372ms","network":"tcp","port":443,"reality-opts":{"public-key":"3NaCOBUb50z09hFJyI2X3RyW-FNEiC2PDxP8BssY-2c","short-id":"ba451acdec853fb8"},"server":"84.75.64.78","servername":"3635cct.nl20.h1clayd.shop","tls":true,"type":"vless","udp":true,"uuid":"2fdf0aa3-2133-471b-a20e-c1abcf3fee74"}
+  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇩🇪 DE | vless | 427ms","network":"tcp","port":443,"reality-opts":{"public-key":"GgDVXWgb8cfOPlhlDjdXqfYVK5bKJzFhw4J2XIULvDw","short-id":""},"server":"135.126.88.33","servername":"vexora.embercascade.org","tls":true,"type":"vless","udp":true,"uuid":"2f760737-2ca5-4ad3-8881-8cbf7f285e70"}
+  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇮🇪 IE | vless | 428ms","network":"ws","port":443,"server":"63.33.112.153","servername":"aws95-03d6.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"3ef6bee2-dfba-4f2f-8248-885178ac17e4","ws-opts":{"path":"/Cpanel/Api/Logs/key=5kap2udvc1mknx3k3idr8b2qftfu9tt4yf34tfjwj1ywglwzftk3r3yotu1sstbv"}}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇳🇱 NL | vless | 386ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"95.155.131.88","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇳🇱 NL | vless | 360ms","network":"tcp","port":443,"reality-opts":{"public-key":"VipZwLaadvfQx9wOY2H7YdTInaxy51QW56Bmfe2KQ24","short-id":"946d06b6b1377d54"},"server":"195.123.221.36","servername":"gateway.icloud.com","tls":true,"type":"vless","udp":true,"uuid":"81cd8b38-b317-486b-a69c-2f826a37554e"}
+  - {"client-fingerprint":"chrome","name":"🇳🇱 NL | vless | 389ms #2","network":"tcp","port":443,"reality-opts":{"public-key":"l-GzBDuNuhnjxoRlZqKvT7jAt_sbVAxhGFsAttO5kXs","short-id":"361d0dd59c70516f"},"server":"13.141.36.10","servername":"5d0319t.nl7.h1clayd.click","tls":true,"type":"vless","udp":true,"uuid":"cda0862a-0f87-4be9-8ed8-1d0c9e382839"}
+  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇫🇷 FR | vless | 410ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"57.128.126.34","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"alterId":0,"cipher":"auto","name":"🇹🇲 TM | vmess | 394ms","network":"tcp","port":1270,"server":"212.60.154.8","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇳🇱 NL | vless | 384ms","network":"tcp","port":443,"reality-opts":{"public-key":"JOFRhs2gRd2i2jViV4LIprSTCW4L1KjTBV1D77kvPEg","short-id":"fbdbf5ffcf9db4f5"},"server":"195.123.217.226","servername":"www.ubuntu.com","tls":true,"type":"vless","udp":true,"uuid":"6688df19-344d-43a4-a88e-74818287e3d2"}
+  - {"alterId":0,"cipher":"auto","name":"🇳🇱 NL | vmess | 419ms","network":"tcp","port":11371,"server":"95.155.131.159","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
+  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇮🇪 IE | vless | 369ms","network":"ws","port":443,"server":"34.255.236.200","servername":"aws23-5f99.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"8ebb90ec-bc3e-4a67-b230-040cb9fd2229","ws-opts":{"path":"/Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu"}}
+  - {"alterId":0,"cipher":"auto","name":"🇬🇧 GB | vmess | 344ms","network":"tcp","port":1270,"server":"149.7.16.228","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
+  - {"alterId":0,"cipher":"auto","name":"🇧🇪 BE | vmess | 395ms","network":"tcp","port":1270,"server":"188.191.111.38","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
+  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇮🇪 IE | vless | 409ms","network":"ws","port":443,"server":"aws23-5f99.ir-learn.com","servername":"aws23-5f99.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"8ebb90ec-bc3e-4a67-b230-040cb9fd2229","ws-opts":{"path":"/Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu"}}
+  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇫🇷 FR | vless | 386ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"57.128.117.185","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"name":"🇳🇱 NL | hysteria2 | 494ms","password":"d4ca9415f0eac7897472e1e5b86d2e96","port":443,"server":"50.7.38.243","sni":"promo.betust.net","type":"hysteria2","udp":true}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇳🇱 NL | vless | 375ms","network":"tcp","port":443,"reality-opts":{"public-key":"J-YB9xKOF8dI1qha6Hyjpm9XUOcxb87RqGlqncgy3zU","short-id":"f40f9a1f47ea4429"},"server":"198.105.112.30","servername":"www.ubuntu.com","tls":true,"type":"vless","udp":true,"uuid":"6e625826-8d8e-41d5-b661-159db01fc30c"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇫🇷 FR | vless | 417ms","network":"tcp","port":443,"reality-opts":{"public-key":"SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc","short-id":""},"server":"edge.bookmai.com","servername":"mother-earth.fyi","tls":true,"type":"vless","udp":true,"uuid":"b9bfa54d-bc44-4592-a6d6-89a9665d286f"}
+  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 314ms","network":"ws","port":443,"server":"piracy-android.video-streams.org","servername":"piracy-android.video-streams.org","tls":true,"type":"vless","udp":true,"uuid":"d2285863-72f2-4ba5-8046-21f5066877ab","ws-opts":{"headers":{"Host":"piracy-android.video-streams.org"},"path":"/ws"}}
+  - {"alterId":0,"cipher":"auto","client-fingerprint":"firefox","name":"🇫🇷 FR | vmess | 396ms","network":"tcp","port":1270,"server":"172.99.189.179","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
+  - {"alterId":0,"cipher":"auto","name":"🇧🇪 BE | vmess | 391ms","network":"tcp","port":1270,"server":"188.191.111.48","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇫🇷 FR | vless | 400ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"172.99.189.35","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"alterId":0,"cipher":"auto","name":"🇧🇪 BE | vmess | 399ms","network":"tcp","port":11371,"server":"188.191.111.56","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
+  - {"name":"🇬🇧 GB | hysteria2 | 522ms","password":"b652305a-0c63-4527-8cb3-0ea582076124","port":2443,"server":"23.81.37.216","sni":"wa.freeguard.org","type":"hysteria2","udp":true}
   - {"alterId":0,"cipher":"auto","client-fingerprint":"chrome","name":"🇬🇧 GB | vmess | 355ms","network":"tcp","port":1270,"server":"149.7.16.108","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
-  - {"alterId":0,"cipher":"auto","name":"🇫🇷 FR | vmess | 410ms","network":"tcp","port":11371,"server":"172.99.189.214","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
-  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇬🇧 GB | vless | 584ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"142.202.51.94","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇩🇪 DE | vless | 446ms","network":"tcp","port":443,"reality-opts":{"public-key":"GWAB1Wid-gJl3-jfLmi_2Ab4qv_2pPEJZlnK2hNQczk","short-id":"158e0d07275f5969"},"server":"91.98.98.152","servername":"www.asus.com","tls":true,"type":"vless","udp":true,"uuid":"e3861ee2-1512-496c-bd5f-c49ca2608776"}
-  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇬🇧 GB | vless | 335ms","network":"tcp","port":443,"reality-opts":{"public-key":"eDY1YyoxhNWwBG3upVuAGL0XbaJTrRId_ZVktZDDfT4","short-id":"a1b2c3d4e5f6"},"server":"89.125.124.254","servername":"uk.vitform.com.ru","tls":true,"type":"vless","udp":true,"uuid":"8e8aed49-cd8c-4673-9673-28f274a1f861"}
-  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇩🇪 DE | vless | 401ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"82.153.62.61","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"alterId":0,"cipher":"auto","name":"🇳🇱 NL | vmess | 388ms","network":"tcp","port":11371,"server":"95.155.131.159","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇧🇪 BE | vless | 395ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"82.152.192.168","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇩🇪 DE | vless | 3435ms","network":"tcp","port":26261,"reality-opts":{"public-key":"w-7Zi8h9ZuTV9WKJdWr5x1HkOQWnrBorOqJIdgNsHRg","short-id":""},"server":"141.147.61.235","servername":"www.cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"0a66dfee-7f0c-4a19-b2de-ba632facc32e"}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇫🇷 FR | vless | 388ms","network":"tcp","port":443,"reality-opts":{"public-key":"SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc","short-id":""},"server":"104.164.82.74","servername":"mother-earth.fyi","tls":true,"type":"vless","udp":true,"uuid":"b9bfa54d-bc44-4592-a6d6-89a9665d286f"}
-  - {"alterId":0,"cipher":"auto","name":"🇳🇱 NL | vmess | 499ms","network":"ws","port":22000,"server":"nl.vpn.guardxvpn.com","type":"vmess","udp":true,"uuid":"05b0e596-4b35-4f1a-9209-808941353b65","ws-opts":{"path":"/vynox-nl-vmess-722e73a5"}}
-  - {"name":"🇳🇱 NL | hysteria2 | 457ms","password":"04920673-035c-410d-94e4-5b1469d3fb6f","port":42848,"server":"171.22.183.158","sni":"171.22.183.158","type":"hysteria2","udp":true}
-  - {"name":"🇳🇱 NL | hysteria2 | 647ms","password":"d4ca9415f0eac7897472e1e5b86d2e96","port":443,"server":"promo.betust.net","sni":"promo.betust.net","type":"hysteria2","udp":true}
-  - {"name":"🇳🇱 NL | hysteria2 | 687ms","password":"04920673-035c-410d-94e4-5b1469d3fb6f","port":42848,"server":"91.211.27.231","sni":"91.211.27.231","type":"hysteria2","udp":true}
-  - {"name":"🇳🇱 NL | hysteria2 | 510ms","password":"9acefc01-f649-42f8-a09e-9d62414f140b","port":443,"server":"146.103.102.187","sni":"docs.blog-forme.ru","type":"hysteria2","udp":true}
-  - {"name":"🇸🇪 SE | hysteria2 | 575ms","obfs":"salamander","obfs-password":"da46afcd70aee39439c6bfdafa387235","password":"aa1277571258a76e3274aa6bb30e38aa","port":443,"server":"48.102.166.185","type":"hysteria2","udp":true}
-  - {"name":"🇸🇬 SG | trojan | 964ms","network":"tcp","password":"UX82473651","port":443,"server":"45.135.228.80","sni":"faithful-lemming.otter826.click","tls":true,"type":"trojan","udp":true}
-  - {"name":"🇺🇸 US | trojan | 967ms","network":"ws","password":"SvCfTrojanbcdd0a945ddc","port":443,"server":"proxy.csctvawtfagent.com","sni":"proxy.csctvawtfagent.com","tls":true,"type":"trojan","udp":true,"ws-opts":{"path":"/trojan-cf"}}
-  - {"client-fingerprint":"chrome","name":"🇺🇸 US | trojan | 1913ms","network":"ws","password":"SvCfTrojanbcdd0a945ddc","port":443,"server":"172.67.155.224","sni":"proxy.csctvawtfagent.com","tls":true,"type":"trojan","udp":true,"ws-opts":{"headers":{"Host":"proxy.csctvawtfagent.com"},"path":"/trojan-cf"}}
-  - {"name":"🇺🇸 US | trojan | 950ms","network":"ws","password":"SvCfTrojanbcdd0a945ddc","port":443,"server":"proxy.csctvawtfagent.com","tls":true,"type":"trojan","udp":true,"ws-opts":{"path":"/trojan-cf"}}
-  - {"name":"🇺🇸 US | trojan | 1321ms","network":"ws","password":"SvCfTrojanbcdd0a945ddc","port":443,"server":"104.21.13.111","sni":"proxy.csctvawtfagent.com","tls":true,"type":"trojan","udp":true,"ws-opts":{"headers":{"Host":"proxy.csctvawtfagent.com"},"path":"/trojan-cf"}}
+  - {"alterId":0,"cipher":"auto","name":"🇫🇷 FR | vmess | 389ms","network":"tcp","port":11371,"server":"172.99.189.214","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇩🇪 DE | vless | 453ms","network":"tcp","port":443,"reality-opts":{"public-key":"GWAB1Wid-gJl3-jfLmi_2Ab4qv_2pPEJZlnK2hNQczk","short-id":"158e0d07275f5969"},"server":"91.98.98.152","servername":"www.asus.com","tls":true,"type":"vless","udp":true,"uuid":"e3861ee2-1512-496c-bd5f-c49ca2608776"}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇮🇹 IT | vless | 466ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"185.164.175.88","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"alterId":0,"cipher":"auto","name":"🇳🇱 NL | vmess | 462ms","network":"ws","port":22000,"server":"nl.vpn.guardxvpn.com","type":"vmess","udp":true,"uuid":"05b0e596-4b35-4f1a-9209-808941353b65","ws-opts":{"path":"/vynox-nl-vmess-722e73a5"}}
+  - {"name":"🇳🇱 NL | hysteria2 | 401ms","password":"04920673-035c-410d-94e4-5b1469d3fb6f","port":42848,"server":"171.22.183.158","sni":"171.22.183.158","type":"hysteria2","udp":true}
+  - {"name":"🇳🇱 NL | hysteria2 | 592ms","password":"d4ca9415f0eac7897472e1e5b86d2e96","port":443,"server":"promo.betust.net","sni":"promo.betust.net","type":"hysteria2","udp":true}
+  - {"name":"🇳🇱 NL | hysteria2 | 494ms #2","password":"9acefc01-f649-42f8-a09e-9d62414f140b","port":443,"server":"146.103.102.187","sni":"docs.blog-forme.ru","type":"hysteria2","udp":true}
+  - {"name":"🇳🇱 NL | hysteria2 | 698ms","password":"04920673-035c-410d-94e4-5b1469d3fb6f","port":42848,"server":"91.211.27.231","sni":"91.211.27.231","type":"hysteria2","udp":true}
+  - {"name":"🇸🇪 SE | hysteria2 | 721ms","obfs":"salamander","obfs-password":"da46afcd70aee39439c6bfdafa387235","password":"aa1277571258a76e3274aa6bb30e38aa","port":443,"server":"48.102.166.185","type":"hysteria2","udp":true}
+  - {"name":"🇸🇬 SG | trojan | 1031ms","network":"tcp","password":"UX82473651","port":443,"server":"45.135.228.80","sni":"faithful-lemming.otter826.click","tls":true,"type":"trojan","udp":true}
+  - {"name":"🇺🇸 US | trojan | 986ms","network":"ws","password":"SvCfTrojanbcdd0a945ddc","port":443,"server":"proxy.csctvawtfagent.com","sni":"proxy.csctvawtfagent.com","tls":true,"type":"trojan","udp":true,"ws-opts":{"path":"/trojan-cf"}}
+  - {"client-fingerprint":"chrome","name":"🇺🇸 US | trojan | 748ms","network":"ws","password":"SvCfTrojanbcdd0a945ddc","port":443,"server":"172.67.155.224","sni":"proxy.csctvawtfagent.com","tls":true,"type":"trojan","udp":true,"ws-opts":{"headers":{"Host":"proxy.csctvawtfagent.com"},"path":"/trojan-cf"}}
+  - {"name":"🇺🇸 US | trojan | 1098ms","network":"ws","password":"SvCfTrojanbcdd0a945ddc","port":443,"server":"proxy.csctvawtfagent.com","tls":true,"type":"trojan","udp":true,"ws-opts":{"path":"/trojan-cf"}}
+  - {"name":"🇺🇸 US | trojan | 1059ms","network":"ws","password":"SvCfTrojanbcdd0a945ddc","port":443,"server":"104.21.13.111","sni":"proxy.csctvawtfagent.com","tls":true,"type":"trojan","udp":true,"ws-opts":{"headers":{"Host":"proxy.csctvawtfagent.com"},"path":"/trojan-cf"}}
 
 proxy-groups:
   - name: "🚀 Select"
     type: select
     proxies:
       - "⚡ Auto"
-      - "🇺🇸 US | ss | 16ms"
-      - "🇺🇸 US | ss | 16ms #2"
+      - "🇺🇸 US | ss | 15ms"
+      - "🇺🇸 US | ss | 17ms"
       - "🇺🇸 US | ss | 18ms"
       - "🇺🇸 US | ss | 18ms #2"
       - "🇺🇸 US | ss | 19ms"
       - "🇺🇸 US | ss | 20ms"
+      - "🇺🇸 US | ss | 20ms #2"
       - "🇺🇸 US | ss | 21ms"
       - "🇺🇸 US | ss | 21ms #2"
       - "🇺🇸 US | ss | 23ms"
-      - "🇺🇸 US | ss | 23ms #2"
       - "🇺🇸 US | ss | 24ms"
-      - "🇺🇸 US | ss | 24ms #2"
       - "🇺🇸 US | ss | 25ms"
-      - "🇺🇸 US | ss | 25ms #2"
       - "🇺🇸 US | ss | 26ms"
-      - "🇺🇸 US | ss | 27ms"
-      - "🇺🇸 US | ss | 27ms #2"
-      - "🇺🇸 US | ss | 27ms #3"
       - "🇺🇸 US | ss | 29ms"
       - "🇺🇸 US | ss | 30ms"
       - "🇺🇸 US | ss | 31ms"
-      - "🇺🇸 US | ss | 31ms #2"
-      - "🇺🇸 US | ss | 32ms"
-      - "🇺🇸 US | ss | 32ms #2"
       - "🇺🇸 US | ss | 33ms"
+      - "🇭🇰 HK | ss | 33ms"
       - "🇺🇸 US | ss | 34ms"
-      - "🇺🇸 US | ss | 34ms #2"
       - "🇺🇸 US | ss | 35ms"
-      - "🇺🇸 US | ss | 36ms"
+      - "🇺🇸 US | ss | 35ms #2"
+      - "🇺🇸 US | ss | 35ms #3"
+      - "🇭🇰 HK | ss | 36ms"
+      - "🇺🇸 US | ss | 37ms"
       - "🇺🇸 US | ss | 38ms"
+      - "🇺🇸 US | ss | 38ms #2"
+      - "🇺🇸 US | vless | 38ms"
       - "🇺🇸 US | ss | 39ms"
-      - "🇺🇸 US | ss | 39ms #2"
       - "🇺🇸 US | ss | 40ms"
       - "🇺🇸 US | ss | 41ms"
-      - "🇺🇸 US | ss | 41ms #2"
-      - "🇺🇸 US | ss | 41ms #3"
-      - "🇺🇸 US | ss | 42ms"
       - "🇺🇸 US | ss | 43ms"
-      - "🇺🇸 US | ss | 43ms #2"
-      - "🇺🇸 US | ss | 45ms"
-      - "🇺🇸 US | ss | 46ms"
+      - "🇺🇸 US | ss | 44ms"
+      - "🇺🇸 US | ss | 44ms #2"
+      - "🇺🇸 US | ss | 47ms"
       - "🇺🇸 US | ss | 48ms"
       - "🇺🇸 US | ss | 48ms #2"
+      - "🇺🇸 US | ss | 48ms #3"
+      - "🇺🇸 US | ss | 48ms #4"
       - "🇺🇸 US | ss | 49ms"
-      - "🇺🇸 US | vless | 50ms"
+      - "🇺🇸 US | vless | 49ms"
+      - "🇺🇸 US | ss | 50ms"
+      - "🇺🇸 US | ss | 50ms #2"
       - "🇺🇸 US | ss | 51ms"
       - "🇺🇸 US | ss | 51ms #2"
       - "🇺🇸 US | ss | 53ms"
+      - "🇺🇸 US | ss | 53ms #2"
+      - "🇺🇸 US | ss | 53ms #3"
+      - "🇺🇸 US | ss | 53ms #4"
+      - "🇺🇸 US | ss | 53ms #5"
       - "🇺🇸 US | ss | 54ms"
-      - "🇺🇸 US | ss | 54ms #2"
-      - "🇺🇸 US | ss | 55ms"
-      - "🇺🇸 US | ss | 55ms #2"
-      - "🇺🇸 US | ss | 55ms #3"
-      - "🇺🇸 US | ss | 55ms #4"
-      - "🇺🇸 US | ss | 56ms"
-      - "🇺🇸 US | ss | 56ms #2"
-      - "🇺🇸 US | ss | 57ms"
+      - "🇺🇸 US | vless | 54ms"
       - "🇺🇸 US | ss | 58ms"
-      - "🇺🇸 US | ss | 58ms #2"
+      - "🇺🇸 US | ss | 59ms"
+      - "🇺🇸 US | ss | 59ms #2"
+      - "🇺🇸 US | ss | 59ms #3"
+      - "🇺🇸 US | ss | 60ms"
       - "🇺🇸 US | ss | 61ms"
-      - "🇺🇸 US | vless | 62ms"
-      - "🇺🇸 US | vless | 62ms #2"
+      - "🇺🇸 US | ss | 61ms #2"
+      - "🇺🇸 US | ss | 61ms #3"
+      - "🇺🇸 US | ss | 62ms"
+      - "🇺🇸 US | ss | 62ms #2"
       - "🇺🇸 US | ss | 63ms"
       - "🇺🇸 US | ss | 63ms #2"
-      - "🇺🇸 US | ss | 66ms"
+      - "🇺🇸 US | ss | 63ms #3"
+      - "🇺🇸 US | ss | 64ms"
+      - "🇺🇸 US | ss | 64ms #2"
+      - "🇺🇸 US | ss | 65ms"
+      - "🇺🇸 US | ss | 65ms #2"
+      - "🇺🇸 US | ss | 67ms"
+      - "🇺🇸 US | ss | 67ms #2"
+      - "🇺🇸 US | ss | 67ms #3"
       - "🇺🇸 US | ss | 68ms"
-      - "🇺🇸 US | ss | 68ms #2"
-      - "🇺🇸 US | ss | 69ms"
-      - "🇭🇰 HK | ss | 70ms"
-      - "🇺🇸 US | ss | 70ms"
       - "🇺🇸 US | ss | 71ms"
-      - "🇺🇸 US | ss | 71ms #2"
-      - "🇺🇸 US | ss | 71ms #3"
-      - "🇺🇸 US | ss | 73ms"
-      - "🇺🇸 US | ss | 75ms"
-      - "🇺🇸 US | ss | 75ms #2"
+      - "🇺🇸 US | ss | 72ms"
       - "🇺🇸 US | ss | 76ms"
-      - "🇺🇸 US | ss | 83ms"
+      - "🇺🇸 US | ss | 76ms #2"
+      - "🇺🇸 US | ss | 78ms"
+      - "🇺🇸 US | ss | 78ms #2"
+      - "🇺🇸 US | ss | 80ms"
+      - "🇺🇸 US | ss | 82ms"
       - "🇺🇸 US | ss | 84ms"
-      - "🇭🇰 HK | ss | 85ms"
-      - "🇺🇸 US | ss | 100ms"
-      - "🇺🇸 US | ss | 4645ms"
-      - "🇺🇸 US | ss | 43ms #3"
-      - "🇺🇸 US | vless | 49ms"
-      - "🇺🇸 US | vmess | 62ms"
-      - "🇺🇸 US | vmess | 95ms"
-      - "🇺🇸 US | vmess | 28ms"
-      - "🇺🇸 US | vless | 152ms"
-      - "🇺🇸 US | vless | 158ms"
-      - "🇨🇦 CA | vmess | 95ms"
-      - "🇺🇸 US | vless | 113ms"
-      - "🇨🇦 CA | vmess | 104ms"
-      - "🇺🇸 US | vless | 310ms"
-      - "🇺🇸 US | vmess | 43ms"
+      - "🇺🇸 US | ss | 86ms"
+      - "🇺🇸 US | ss | 86ms #2"
+      - "🇺🇸 US | vless | 94ms"
+      - "🇺🇸 US | vmess | 41ms"
+      - "🇺🇸 US | vmess | 52ms"
+      - "🇺🇸 US | vless | 125ms"
+      - "🇨🇦 CA | vmess | 97ms"
+      - "🇺🇸 US | vless | 161ms"
       - "🇺🇸 US | vmess | 152ms"
-      - "🇺🇸 US | vmess | 142ms"
-      - "🇨🇦 CA | vmess | 98ms"
-      - "🇺🇸 US | vless | 147ms"
-      - "🇨🇦 CA | vless | 165ms"
-      - "🇺🇸 US | vmess | 51ms"
-      - "🇨🇦 CA | vmess | 150ms"
-      - "🇺🇸 US | vless | 166ms"
-      - "🇺🇸 US | vless | 156ms"
-      - "🇺🇸 US | vmess | 202ms"
-      - "🇨🇦 CA | vless | 139ms"
-      - "🇺🇸 US | vless | 187ms"
-      - "🇨🇦 CA | vless | 145ms"
-      - "🇺🇸 US | vless | 227ms"
-      - "🇺🇸 US | vless | 330ms"
-      - "🇺🇸 US | vless | 196ms"
-      - "🇺🇸 US | vmess | 198ms"
-      - "🇺🇸 US | vless | 214ms"
-      - "🇺🇸 US | vmess | 207ms"
-      - "🇺🇸 US | vmess | 253ms"
-      - "🇺🇸 US | vmess | 161ms"
-      - "🇺🇸 US | vless | 266ms"
-      - "🇺🇸 US | vless | 358ms"
-      - "🇬🇧 GB | vless | 256ms"
-      - "🇺🇸 US | vless | 294ms"
-      - "🇺🇸 US | vless | 352ms"
-      - "🇺🇸 US | vless | 223ms"
-      - "🇺🇸 US | vmess | 210ms"
-      - "🇺🇸 US | vmess | 235ms"
-      - "🇺🇸 US | vless | 320ms"
-      - "🇺🇸 US | vless | 313ms"
-      - "🇺🇸 US | vless | 308ms"
-      - "🇺🇸 US | vless | 289ms"
-      - "🇬🇧 GB | vmess | 304ms"
+      - "🇺🇸 US | vless | 129ms"
+      - "🇺🇸 US | vless | 105ms"
+      - "🇨🇦 CA | vmess | 94ms"
+      - "🇺🇸 US | vmess | 27ms"
+      - "🇺🇸 US | vmess | 41ms #2"
+      - "🇺🇸 US | vless | 167ms"
+      - "🇨🇦 CA | vmess | 102ms"
+      - "🇺🇸 US | vmess | 164ms"
+      - "🇨🇦 CA | vless | 195ms"
+      - "🇺🇸 US | vmess | 39ms"
+      - "🇨🇦 CA | vmess | 144ms"
+      - "🇺🇸 US | vless | 377ms"
+      - "🇺🇸 US | vmess | 168ms"
+      - "🇺🇸 US | vless | 217ms"
+      - "🇺🇸 US | vless | 199ms"
+      - "🇺🇸 US | vless | 136ms"
+      - "🇨🇦 CA | vless | 226ms"
+      - "🇺🇸 US | vmess | 1091ms"
+      - "🇺🇸 US | vless | 209ms"
+      - "🇺🇸 US | vless | 194ms"
+      - "🇨🇦 CA | vless | 236ms"
+      - "🇺🇸 US | vmess | 129ms"
+      - "🇺🇸 US | vless | 254ms"
+      - "🇺🇸 US | vmess | 149ms"
       - "🇺🇸 US | vless | 236ms"
-      - "🇺🇸 US | vless | 2838ms"
-      - "🇺🇸 US | vless | 331ms"
-      - "🇺🇸 US | vless | 89ms"
-      - "🇺🇸 US | vless | 279ms"
-      - "🇩🇪 DE | vless | 365ms"
-      - "🇺🇸 US | hysteria2 | 411ms"
-      - "🇬🇧 GB | vless | 375ms"
-      - "🇺🇸 US | hysteria2 | 418ms"
+      - "🇺🇸 US | vless | 303ms"
+      - "🇺🇸 US | vless | 269ms"
+      - "🇺🇸 US | vless | 273ms"
+      - "🇬🇧 GB | vless | 312ms"
+      - "🇺🇸 US | vless | 298ms"
+      - "🇺🇸 US | vless | 216ms"
       - "🇺🇸 US | vless | 306ms"
+      - "🇺🇸 US | vless | 309ms"
+      - "🇺🇸 US | vless | 294ms"
+      - "🇺🇸 US | vmess | 207ms"
+      - "🇺🇸 US | vless | 274ms"
+      - "🇺🇸 US | vmess | 170ms"
+      - "🇬🇧 GB | vmess | 297ms"
+      - "🇺🇸 US | vless | 317ms"
+      - "🇺🇸 US | vless | 283ms"
+      - "🇺🇸 US | vmess | 253ms"
+      - "🇺🇸 US | vless | 64ms"
+      - "🇺🇸 US | vless | 251ms"
+      - "🇺🇸 US | vless | 325ms"
+      - "🇺🇸 US | hysteria2 | 533ms"
+      - "🇺🇸 US | hysteria2 | 446ms"
+      - "🇩🇪 DE | vless | 365ms"
+      - "🇺🇸 US | vless | 455ms"
+      - "🇺🇸 US | vless | 458ms"
+      - "🇬🇧 GB | vless | 375ms"
       - "🇩🇪 DE | vless | 384ms"
+      - "🇺🇸 US | vless | 541ms"
+      - "🇺🇸 US | hysteria2 | 493ms"
+      - "🇺🇸 US | vless | 326ms"
+      - "🇳🇱 NL | vless | 431ms"
       - "🇩🇪 DE | vless | 405ms"
-      - "🇩🇪 DE | vless | 427ms"
-      - "🇺🇸 US | hysteria2 | 567ms"
-      - "🇺🇸 US | vless | 474ms"
-      - "🇺🇸 US | vless | 482ms"
-      - "🇺🇸 US | vless | 353ms"
-      - "🇺🇸 US | vless | 457ms"
-      - "🇺🇸 US | vless | 535ms"
-      - "🇳🇱 NL | vless | 354ms"
-      - "🇺🇸 US | vless | 314ms"
-      - "🇺🇸 US | vless | 331ms #2"
+      - "🇺🇸 US | vless | 338ms"
+      - "🇸🇪 SE | vless | 470ms"
+      - "🇫🇷 FR | vless | 376ms"
+      - "🇺🇸 US | vless | 503ms"
+      - "🇳🇱 NL | vless | 395ms"
       - "🇩🇪 DE | vless | 380ms"
-      - "🇫🇷 FR | vless | 382ms"
+      - "🇬🇧 GB | vless | 403ms"
+      - "🇳🇱 NL | vless | 371ms"
+      - "🇮🇱 IL | vless | 372ms"
+      - "🇩🇪 DE | vless | 427ms"
+      - "🇮🇪 IE | vless | 428ms"
+      - "🇳🇱 NL | vless | 386ms"
+      - "🇳🇱 NL | vless | 360ms"
+      - "🇳🇱 NL | vless | 389ms #2"
+      - "🇫🇷 FR | vless | 410ms"
+      - "🇹🇲 TM | vmess | 394ms"
+      - "🇳🇱 NL | vless | 384ms"
+      - "🇳🇱 NL | vmess | 419ms"
+      - "🇮🇪 IE | vless | 369ms"
+      - "🇬🇧 GB | vmess | 344ms"
+      - "🇧🇪 BE | vmess | 395ms"
+      - "🇮🇪 IE | vless | 409ms"
+      - "🇫🇷 FR | vless | 386ms"
+      - "🇳🇱 NL | hysteria2 | 494ms"
       - "🇳🇱 NL | vless | 375ms"
-      - "🇮🇪 IE | vless | 378ms"
-      - "🇳🇱 NL | vless | 434ms"
-      - "🇩🇪 DE | vless | 504ms"
-      - "🇳🇱 NL | vless | 365ms"
+      - "🇫🇷 FR | vless | 417ms"
+      - "🇺🇸 US | vless | 314ms"
+      - "🇫🇷 FR | vmess | 396ms"
+      - "🇧🇪 BE | vmess | 391ms"
       - "🇫🇷 FR | vless | 400ms"
-      - "🇳🇱 NL | vless | 363ms"
-      - "🇹🇲 TM | vmess | 440ms"
-      - "🇧🇪 BE | vless | 513ms"
-      - "🇮🇪 IE | vless | 382ms"
-      - "🇮🇱 IL | vless | 382ms"
-      - "🇬🇧 GB | vmess | 353ms"
-      - "🇮🇪 IE | vless | 411ms"
-      - "🇧🇪 BE | vmess | 455ms"
-      - "🇫🇷 FR | vless | 402ms"
-      - "🇳🇱 NL | hysteria2 | 447ms"
-      - "🇫🇷 FR | vless | 434ms"
-      - "🇧🇪 BE | vmess | 461ms"
-      - "🇧🇪 BE | vmess | 443ms"
-      - "🇬🇧 GB | hysteria2 | 525ms"
-      - "🇫🇷 FR | vmess | 420ms"
+      - "🇧🇪 BE | vmess | 399ms"
+      - "🇬🇧 GB | hysteria2 | 522ms"
       - "🇬🇧 GB | vmess | 355ms"
-      - "🇫🇷 FR | vmess | 410ms"
-      - "🇬🇧 GB | vless | 584ms"
-      - "🇩🇪 DE | vless | 446ms"
-      - "🇬🇧 GB | vless | 335ms"
-      - "🇩🇪 DE | vless | 401ms"
-      - "🇳🇱 NL | vmess | 388ms"
-      - "🇧🇪 BE | vless | 395ms"
-      - "🇩🇪 DE | vless | 3435ms"
-      - "🇫🇷 FR | vless | 388ms"
-      - "🇳🇱 NL | vmess | 499ms"
-      - "🇳🇱 NL | hysteria2 | 457ms"
-      - "🇳🇱 NL | hysteria2 | 647ms"
-      - "🇳🇱 NL | hysteria2 | 687ms"
-      - "🇳🇱 NL | hysteria2 | 510ms"
-      - "🇸🇪 SE | hysteria2 | 575ms"
-      - "🇸🇬 SG | trojan | 964ms"
-      - "🇺🇸 US | trojan | 967ms"
-      - "🇺🇸 US | trojan | 1913ms"
-      - "🇺🇸 US | trojan | 950ms"
-      - "🇺🇸 US | trojan | 1321ms"
+      - "🇫🇷 FR | vmess | 389ms"
+      - "🇩🇪 DE | vless | 453ms"
+      - "🇮🇹 IT | vless | 466ms"
+      - "🇳🇱 NL | vmess | 462ms"
+      - "🇳🇱 NL | hysteria2 | 401ms"
+      - "🇳🇱 NL | hysteria2 | 592ms"
+      - "🇳🇱 NL | hysteria2 | 494ms #2"
+      - "🇳🇱 NL | hysteria2 | 698ms"
+      - "🇸🇪 SE | hysteria2 | 721ms"
+      - "🇸🇬 SG | trojan | 1031ms"
+      - "🇺🇸 US | trojan | 986ms"
+      - "🇺🇸 US | trojan | 748ms"
+      - "🇺🇸 US | trojan | 1098ms"
+      - "🇺🇸 US | trojan | 1059ms"
   - name: "⚡ Auto"
     type: url-test
     url: "https://www.gstatic.com/generate_204"
     interval: 300
     tolerance: 50
     proxies:
-      - "🇺🇸 US | ss | 16ms"
-      - "🇺🇸 US | ss | 16ms #2"
+      - "🇺🇸 US | ss | 15ms"
+      - "🇺🇸 US | ss | 17ms"
       - "🇺🇸 US | ss | 18ms"
       - "🇺🇸 US | ss | 18ms #2"
       - "🇺🇸 US | ss | 19ms"
       - "🇺🇸 US | ss | 20ms"
+      - "🇺🇸 US | ss | 20ms #2"
       - "🇺🇸 US | ss | 21ms"
       - "🇺🇸 US | ss | 21ms #2"
       - "🇺🇸 US | ss | 23ms"
-      - "🇺🇸 US | ss | 23ms #2"
       - "🇺🇸 US | ss | 24ms"
-      - "🇺🇸 US | ss | 24ms #2"
       - "🇺🇸 US | ss | 25ms"
-      - "🇺🇸 US | ss | 25ms #2"
       - "🇺🇸 US | ss | 26ms"
-      - "🇺🇸 US | ss | 27ms"
-      - "🇺🇸 US | ss | 27ms #2"
-      - "🇺🇸 US | ss | 27ms #3"
       - "🇺🇸 US | ss | 29ms"
       - "🇺🇸 US | ss | 30ms"
       - "🇺🇸 US | ss | 31ms"
-      - "🇺🇸 US | ss | 31ms #2"
-      - "🇺🇸 US | ss | 32ms"
-      - "🇺🇸 US | ss | 32ms #2"
       - "🇺🇸 US | ss | 33ms"
+      - "🇭🇰 HK | ss | 33ms"
       - "🇺🇸 US | ss | 34ms"
-      - "🇺🇸 US | ss | 34ms #2"
       - "🇺🇸 US | ss | 35ms"
-      - "🇺🇸 US | ss | 36ms"
+      - "🇺🇸 US | ss | 35ms #2"
+      - "🇺🇸 US | ss | 35ms #3"
+      - "🇭🇰 HK | ss | 36ms"
+      - "🇺🇸 US | ss | 37ms"
       - "🇺🇸 US | ss | 38ms"
+      - "🇺🇸 US | ss | 38ms #2"
+      - "🇺🇸 US | vless | 38ms"
       - "🇺🇸 US | ss | 39ms"
-      - "🇺🇸 US | ss | 39ms #2"
       - "🇺🇸 US | ss | 40ms"
       - "🇺🇸 US | ss | 41ms"
-      - "🇺🇸 US | ss | 41ms #2"
-      - "🇺🇸 US | ss | 41ms #3"
-      - "🇺🇸 US | ss | 42ms"
       - "🇺🇸 US | ss | 43ms"
-      - "🇺🇸 US | ss | 43ms #2"
-      - "🇺🇸 US | ss | 45ms"
-      - "🇺🇸 US | ss | 46ms"
+      - "🇺🇸 US | ss | 44ms"
+      - "🇺🇸 US | ss | 44ms #2"
+      - "🇺🇸 US | ss | 47ms"
       - "🇺🇸 US | ss | 48ms"
       - "🇺🇸 US | ss | 48ms #2"
+      - "🇺🇸 US | ss | 48ms #3"
+      - "🇺🇸 US | ss | 48ms #4"
       - "🇺🇸 US | ss | 49ms"
-      - "🇺🇸 US | vless | 50ms"
+      - "🇺🇸 US | vless | 49ms"
+      - "🇺🇸 US | ss | 50ms"
+      - "🇺🇸 US | ss | 50ms #2"
       - "🇺🇸 US | ss | 51ms"
       - "🇺🇸 US | ss | 51ms #2"
       - "🇺🇸 US | ss | 53ms"
+      - "🇺🇸 US | ss | 53ms #2"
+      - "🇺🇸 US | ss | 53ms #3"
+      - "🇺🇸 US | ss | 53ms #4"
+      - "🇺🇸 US | ss | 53ms #5"
       - "🇺🇸 US | ss | 54ms"
-      - "🇺🇸 US | ss | 54ms #2"
-      - "🇺🇸 US | ss | 55ms"
-      - "🇺🇸 US | ss | 55ms #2"
-      - "🇺🇸 US | ss | 55ms #3"
-      - "🇺🇸 US | ss | 55ms #4"
-      - "🇺🇸 US | ss | 56ms"
-      - "🇺🇸 US | ss | 56ms #2"
-      - "🇺🇸 US | ss | 57ms"
+      - "🇺🇸 US | vless | 54ms"
       - "🇺🇸 US | ss | 58ms"
-      - "🇺🇸 US | ss | 58ms #2"
+      - "🇺🇸 US | ss | 59ms"
+      - "🇺🇸 US | ss | 59ms #2"
+      - "🇺🇸 US | ss | 59ms #3"
+      - "🇺🇸 US | ss | 60ms"
       - "🇺🇸 US | ss | 61ms"
-      - "🇺🇸 US | vless | 62ms"
-      - "🇺🇸 US | vless | 62ms #2"
+      - "🇺🇸 US | ss | 61ms #2"
+      - "🇺🇸 US | ss | 61ms #3"
+      - "🇺🇸 US | ss | 62ms"
+      - "🇺🇸 US | ss | 62ms #2"
       - "🇺🇸 US | ss | 63ms"
       - "🇺🇸 US | ss | 63ms #2"
-      - "🇺🇸 US | ss | 66ms"
+      - "🇺🇸 US | ss | 63ms #3"
+      - "🇺🇸 US | ss | 64ms"
+      - "🇺🇸 US | ss | 64ms #2"
+      - "🇺🇸 US | ss | 65ms"
+      - "🇺🇸 US | ss | 65ms #2"
+      - "🇺🇸 US | ss | 67ms"
+      - "🇺🇸 US | ss | 67ms #2"
+      - "🇺🇸 US | ss | 67ms #3"
       - "🇺🇸 US | ss | 68ms"
-      - "🇺🇸 US | ss | 68ms #2"
-      - "🇺🇸 US | ss | 69ms"
-      - "🇭🇰 HK | ss | 70ms"
-      - "🇺🇸 US | ss | 70ms"
       - "🇺🇸 US | ss | 71ms"
-      - "🇺🇸 US | ss | 71ms #2"
-      - "🇺🇸 US | ss | 71ms #3"
-      - "🇺🇸 US | ss | 73ms"
-      - "🇺🇸 US | ss | 75ms"
-      - "🇺🇸 US | ss | 75ms #2"
+      - "🇺🇸 US | ss | 72ms"
       - "🇺🇸 US | ss | 76ms"
-      - "🇺🇸 US | ss | 83ms"
+      - "🇺🇸 US | ss | 76ms #2"
+      - "🇺🇸 US | ss | 78ms"
+      - "🇺🇸 US | ss | 78ms #2"
+      - "🇺🇸 US | ss | 80ms"
+      - "🇺🇸 US | ss | 82ms"
       - "🇺🇸 US | ss | 84ms"
-      - "🇭🇰 HK | ss | 85ms"
-      - "🇺🇸 US | ss | 100ms"
-      - "🇺🇸 US | ss | 4645ms"
-      - "🇺🇸 US | ss | 43ms #3"
-      - "🇺🇸 US | vless | 49ms"
-      - "🇺🇸 US | vmess | 62ms"
-      - "🇺🇸 US | vmess | 95ms"
-      - "🇺🇸 US | vmess | 28ms"
-      - "🇺🇸 US | vless | 152ms"
-      - "🇺🇸 US | vless | 158ms"
-      - "🇨🇦 CA | vmess | 95ms"
-      - "🇺🇸 US | vless | 113ms"
-      - "🇨🇦 CA | vmess | 104ms"
-      - "🇺🇸 US | vless | 310ms"
-      - "🇺🇸 US | vmess | 43ms"
+      - "🇺🇸 US | ss | 86ms"
+      - "🇺🇸 US | ss | 86ms #2"
+      - "🇺🇸 US | vless | 94ms"
+      - "🇺🇸 US | vmess | 41ms"
+      - "🇺🇸 US | vmess | 52ms"
+      - "🇺🇸 US | vless | 125ms"
+      - "🇨🇦 CA | vmess | 97ms"
+      - "🇺🇸 US | vless | 161ms"
       - "🇺🇸 US | vmess | 152ms"
-      - "🇺🇸 US | vmess | 142ms"
-      - "🇨🇦 CA | vmess | 98ms"
-      - "🇺🇸 US | vless | 147ms"
-      - "🇨🇦 CA | vless | 165ms"
-      - "🇺🇸 US | vmess | 51ms"
-      - "🇨🇦 CA | vmess | 150ms"
-      - "🇺🇸 US | vless | 166ms"
-      - "🇺🇸 US | vless | 156ms"
-      - "🇺🇸 US | vmess | 202ms"
-      - "🇨🇦 CA | vless | 139ms"
-      - "🇺🇸 US | vless | 187ms"
-      - "🇨🇦 CA | vless | 145ms"
-      - "🇺🇸 US | vless | 227ms"
-      - "🇺🇸 US | vless | 330ms"
-      - "🇺🇸 US | vless | 196ms"
-      - "🇺🇸 US | vmess | 198ms"
-      - "🇺🇸 US | vless | 214ms"
-      - "🇺🇸 US | vmess | 207ms"
-      - "🇺🇸 US | vmess | 253ms"
-      - "🇺🇸 US | vmess | 161ms"
-      - "🇺🇸 US | vless | 266ms"
-      - "🇺🇸 US | vless | 358ms"
-      - "🇬🇧 GB | vless | 256ms"
-      - "🇺🇸 US | vless | 294ms"
-      - "🇺🇸 US | vless | 352ms"
-      - "🇺🇸 US | vless | 223ms"
-      - "🇺🇸 US | vmess | 210ms"
-      - "🇺🇸 US | vmess | 235ms"
-      - "🇺🇸 US | vless | 320ms"
-      - "🇺🇸 US | vless | 313ms"
-      - "🇺🇸 US | vless | 308ms"
-      - "🇺🇸 US | vless | 289ms"
-      - "🇬🇧 GB | vmess | 304ms"
+      - "🇺🇸 US | vless | 129ms"
+      - "🇺🇸 US | vless | 105ms"
+      - "🇨🇦 CA | vmess | 94ms"
+      - "🇺🇸 US | vmess | 27ms"
+      - "🇺🇸 US | vmess | 41ms #2"
+      - "🇺🇸 US | vless | 167ms"
+      - "🇨🇦 CA | vmess | 102ms"
+      - "🇺🇸 US | vmess | 164ms"
+      - "🇨🇦 CA | vless | 195ms"
+      - "🇺🇸 US | vmess | 39ms"
+      - "🇨🇦 CA | vmess | 144ms"
+      - "🇺🇸 US | vless | 377ms"
+      - "🇺🇸 US | vmess | 168ms"
+      - "🇺🇸 US | vless | 217ms"
+      - "🇺🇸 US | vless | 199ms"
+      - "🇺🇸 US | vless | 136ms"
+      - "🇨🇦 CA | vless | 226ms"
+      - "🇺🇸 US | vmess | 1091ms"
+      - "🇺🇸 US | vless | 209ms"
+      - "🇺🇸 US | vless | 194ms"
+      - "🇨🇦 CA | vless | 236ms"
+      - "🇺🇸 US | vmess | 129ms"
+      - "🇺🇸 US | vless | 254ms"
+      - "🇺🇸 US | vmess | 149ms"
       - "🇺🇸 US | vless | 236ms"
-      - "🇺🇸 US | vless | 2838ms"
-      - "🇺🇸 US | vless | 331ms"
-      - "🇺🇸 US | vless | 89ms"
-      - "🇺🇸 US | vless | 279ms"
-      - "🇩🇪 DE | vless | 365ms"
-      - "🇺🇸 US | hysteria2 | 411ms"
-      - "🇬🇧 GB | vless | 375ms"
-      - "🇺🇸 US | hysteria2 | 418ms"
+      - "🇺🇸 US | vless | 303ms"
+      - "🇺🇸 US | vless | 269ms"
+      - "🇺🇸 US | vless | 273ms"
+      - "🇬🇧 GB | vless | 312ms"
+      - "🇺🇸 US | vless | 298ms"
+      - "🇺🇸 US | vless | 216ms"
       - "🇺🇸 US | vless | 306ms"
+      - "🇺🇸 US | vless | 309ms"
+      - "🇺🇸 US | vless | 294ms"
+      - "🇺🇸 US | vmess | 207ms"
+      - "🇺🇸 US | vless | 274ms"
+      - "🇺🇸 US | vmess | 170ms"
+      - "🇬🇧 GB | vmess | 297ms"
+      - "🇺🇸 US | vless | 317ms"
+      - "🇺🇸 US | vless | 283ms"
+      - "🇺🇸 US | vmess | 253ms"
+      - "🇺🇸 US | vless | 64ms"
+      - "🇺🇸 US | vless | 251ms"
+      - "🇺🇸 US | vless | 325ms"
+      - "🇺🇸 US | hysteria2 | 533ms"
+      - "🇺🇸 US | hysteria2 | 446ms"
+      - "🇩🇪 DE | vless | 365ms"
+      - "🇺🇸 US | vless | 455ms"
+      - "🇺🇸 US | vless | 458ms"
+      - "🇬🇧 GB | vless | 375ms"
       - "🇩🇪 DE | vless | 384ms"
+      - "🇺🇸 US | vless | 541ms"
+      - "🇺🇸 US | hysteria2 | 493ms"
+      - "🇺🇸 US | vless | 326ms"
+      - "🇳🇱 NL | vless | 431ms"
       - "🇩🇪 DE | vless | 405ms"
-      - "🇩🇪 DE | vless | 427ms"
-      - "🇺🇸 US | hysteria2 | 567ms"
-      - "🇺🇸 US | vless | 474ms"
-      - "🇺🇸 US | vless | 482ms"
-      - "🇺🇸 US | vless | 353ms"
-      - "🇺🇸 US | vless | 457ms"
-      - "🇺🇸 US | vless | 535ms"
-      - "🇳🇱 NL | vless | 354ms"
-      - "🇺🇸 US | vless | 314ms"
-      - "🇺🇸 US | vless | 331ms #2"
+      - "🇺🇸 US | vless | 338ms"
+      - "🇸🇪 SE | vless | 470ms"
+      - "🇫🇷 FR | vless | 376ms"
+      - "🇺🇸 US | vless | 503ms"
+      - "🇳🇱 NL | vless | 395ms"
       - "🇩🇪 DE | vless | 380ms"
-      - "🇫🇷 FR | vless | 382ms"
+      - "🇬🇧 GB | vless | 403ms"
+      - "🇳🇱 NL | vless | 371ms"
+      - "🇮🇱 IL | vless | 372ms"
+      - "🇩🇪 DE | vless | 427ms"
+      - "🇮🇪 IE | vless | 428ms"
+      - "🇳🇱 NL | vless | 386ms"
+      - "🇳🇱 NL | vless | 360ms"
+      - "🇳🇱 NL | vless | 389ms #2"
+      - "🇫🇷 FR | vless | 410ms"
+      - "🇹🇲 TM | vmess | 394ms"
+      - "🇳🇱 NL | vless | 384ms"
+      - "🇳🇱 NL | vmess | 419ms"
+      - "🇮🇪 IE | vless | 369ms"
+      - "🇬🇧 GB | vmess | 344ms"
+      - "🇧🇪 BE | vmess | 395ms"
+      - "🇮🇪 IE | vless | 409ms"
+      - "🇫🇷 FR | vless | 386ms"
+      - "🇳🇱 NL | hysteria2 | 494ms"
       - "🇳🇱 NL | vless | 375ms"
-      - "🇮🇪 IE | vless | 378ms"
-      - "🇳🇱 NL | vless | 434ms"
-      - "🇩🇪 DE | vless | 504ms"
-      - "🇳🇱 NL | vless | 365ms"
+      - "🇫🇷 FR | vless | 417ms"
+      - "🇺🇸 US | vless | 314ms"
+      - "🇫🇷 FR | vmess | 396ms"
+      - "🇧🇪 BE | vmess | 391ms"
       - "🇫🇷 FR | vless | 400ms"
-      - "🇳🇱 NL | vless | 363ms"
-      - "🇹🇲 TM | vmess | 440ms"
-      - "🇧🇪 BE | vless | 513ms"
-      - "🇮🇪 IE | vless | 382ms"
-      - "🇮🇱 IL | vless | 382ms"
-      - "🇬🇧 GB | vmess | 353ms"
-      - "🇮🇪 IE | vless | 411ms"
-      - "🇧🇪 BE | vmess | 455ms"
-      - "🇫🇷 FR | vless | 402ms"
-      - "🇳🇱 NL | hysteria2 | 447ms"
-      - "🇫🇷 FR | vless | 434ms"
-      - "🇧🇪 BE | vmess | 461ms"
-      - "🇧🇪 BE | vmess | 443ms"
-      - "🇬🇧 GB | hysteria2 | 525ms"
-      - "🇫🇷 FR | vmess | 420ms"
+      - "🇧🇪 BE | vmess | 399ms"
+      - "🇬🇧 GB | hysteria2 | 522ms"
       - "🇬🇧 GB | vmess | 355ms"
-      - "🇫🇷 FR | vmess | 410ms"
-      - "🇬🇧 GB | vless | 584ms"
-      - "🇩🇪 DE | vless | 446ms"
-      - "🇬🇧 GB | vless | 335ms"
-      - "🇩🇪 DE | vless | 401ms"
-      - "🇳🇱 NL | vmess | 388ms"
-      - "🇧🇪 BE | vless | 395ms"
-      - "🇩🇪 DE | vless | 3435ms"
-      - "🇫🇷 FR | vless | 388ms"
-      - "🇳🇱 NL | vmess | 499ms"
-      - "🇳🇱 NL | hysteria2 | 457ms"
-      - "🇳🇱 NL | hysteria2 | 647ms"
-      - "🇳🇱 NL | hysteria2 | 687ms"
-      - "🇳🇱 NL | hysteria2 | 510ms"
-      - "🇸🇪 SE | hysteria2 | 575ms"
-      - "🇸🇬 SG | trojan | 964ms"
-      - "🇺🇸 US | trojan | 967ms"
-      - "🇺🇸 US | trojan | 1913ms"
-      - "🇺🇸 US | trojan | 950ms"
-      - "🇺🇸 US | trojan | 1321ms"
+      - "🇫🇷 FR | vmess | 389ms"
+      - "🇩🇪 DE | vless | 453ms"
+      - "🇮🇹 IT | vless | 466ms"
+      - "🇳🇱 NL | vmess | 462ms"
+      - "🇳🇱 NL | hysteria2 | 401ms"
+      - "🇳🇱 NL | hysteria2 | 592ms"
+      - "🇳🇱 NL | hysteria2 | 494ms #2"
+      - "🇳🇱 NL | hysteria2 | 698ms"
+      - "🇸🇪 SE | hysteria2 | 721ms"
+      - "🇸🇬 SG | trojan | 1031ms"
+      - "🇺🇸 US | trojan | 986ms"
+      - "🇺🇸 US | trojan | 748ms"
+      - "🇺🇸 US | trojan | 1098ms"
+      - "🇺🇸 US | trojan | 1059ms"
 
 rules:
   - "MATCH,🚀 Select"
