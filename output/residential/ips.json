@@ -1,7 +1,21 @@
 {
   "definition": "working (real test) + exit IP seen through the tunnel is residential (ip-api: mobile, or neither hosting nor proxy) + not flagged (ip-api proxy or DNSBL listing)",
-  "generated_at": "2026-12-27T14:22:27Z",
+  "generated_at": "2026-12-27T14:42:25Z",
   "ips": [
+    {
+      "exit_ip": "151.245.168.2",
+      "country": "US",
+      "isp": "Zenex 5ive Limited",
+      "org": "IPXO",
+      "asn": "AS213051 Zenex 5ive Limited",
+      "mobile": false,
+      "latency_ms": 56,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
     {
       "exit_ip": "38.244.31.207",
       "country": "US",
@@ -10,20 +24,6 @@
       "asn": "AS174 Cogent Communications, LLC",
       "mobile": false,
       "latency_ms": 80,
-      "protocols": [
-        "vless"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "151.245.168.2",
-      "country": "US",
-      "isp": "Zenex 5ive Limited",
-      "org": "IPXO",
-      "asn": "AS213051 Zenex 5ive Limited",
-      "mobile": false,
-      "latency_ms": 102,
       "protocols": [
         "vless"
       ],
@@ -103,12 +103,13 @@
       "ai_ok": false
     },
     {
-      "exit_ip": "154.40.137.87",
+      "exit_ip": "173.249.164.133",
       "country": "US",
-      "isp": "Cogent Communications",
-      "asn": "AS174 Cogent Communications, LLC",
+      "isp": "Atlas Networks Corporation",
+      "org": "Atlas Networks Corporation",
+      "asn": "AS21743 Atlas Networks Corporation",
       "mobile": false,
-      "latency_ms": 230,
+      "latency_ms": 197,
       "protocols": [
         "vless"
       ],
@@ -116,13 +117,12 @@
       "ai_ok": true
     },
     {
-      "exit_ip": "173.249.164.133",
+      "exit_ip": "154.40.137.87",
       "country": "US",
-      "isp": "Atlas Networks Corporation",
-      "org": "Atlas Networks Corporation",
-      "asn": "AS21743 Atlas Networks Corporation",
+      "isp": "Cogent Communications",
+      "asn": "AS174 Cogent Communications, LLC",
       "mobile": false,
-      "latency_ms": 232,
+      "latency_ms": 221,
       "protocols": [
         "vless"
       ],
@@ -136,7 +136,21 @@
       "org": "Hewlett Packard Enterprise Company",
       "asn": "AS46450 Pilot Fiber, Inc.",
       "mobile": false,
-      "latency_ms": 260,
+      "latency_ms": 249,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "38.125.120.177",
+      "country": "US",
+      "isp": "Cogent Communications",
+      "org": "Cogent Communications",
+      "asn": "AS174 Cogent Communications, LLC",
+      "mobile": false,
+      "latency_ms": 257,
       "protocols": [
         "vless"
       ],
@@ -149,20 +163,7 @@
       "isp": "Deep-Blue-Edge-Limited",
       "asn": "AS219393 Deep Blue Edge Limited",
       "mobile": false,
-      "latency_ms": 296,
-      "protocols": [
-        "vless"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "151.242.44.24",
-      "country": "MX",
-      "isp": "Deep-Blue-Edge-Limited",
-      "asn": "AS219393 Deep Blue Edge Limited",
-      "mobile": false,
-      "latency_ms": 302,
+      "latency_ms": 301,
       "protocols": [
         "vless"
       ],
@@ -179,6 +180,32 @@
       "latency_ms": 304,
       "protocols": [
         "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "151.242.44.24",
+      "country": "MX",
+      "isp": "Deep-Blue-Edge-Limited",
+      "asn": "AS219393 Deep Blue Edge Limited",
+      "mobile": false,
+      "latency_ms": 306,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "151.242.44.33",
+      "country": "MX",
+      "isp": "Deep-Blue-Edge-Limited",
+      "asn": "AS219393 Deep Blue Edge Limited",
+      "mobile": false,
+      "latency_ms": 307,
+      "protocols": [
+        "vless"
       ],
       "configs": 1,
       "ai_ok": true
@@ -311,19 +338,6 @@
       "ai_ok": true
     },
     {
-      "exit_ip": "151.242.44.33",
-      "country": "MX",
-      "isp": "Deep-Blue-Edge-Limited",
-      "asn": "AS219393 Deep Blue Edge Limited",
-      "mobile": false,
-      "latency_ms": 351,
-      "protocols": [
-        "vless"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
       "exit_ip": "87.82.63.96",
       "country": "GB",
       "isp": "GTT",
@@ -335,7 +349,7 @@
         "ss",
         "vless"
       ],
-      "configs": 2,
+      "configs": 3,
       "ai_ok": true
     },
     {
@@ -348,20 +362,6 @@
       "latency_ms": 358,
       "protocols": [
         "ss"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "38.125.120.177",
-      "country": "US",
-      "isp": "Cogent Communications",
-      "org": "Cogent Communications",
-      "asn": "AS174 Cogent Communications, LLC",
-      "mobile": false,
-      "latency_ms": 402,
-      "protocols": [
-        "vless"
       ],
       "configs": 1,
       "ai_ok": true
@@ -553,6 +553,19 @@
       "ai_ok": true
     },
     {
+      "exit_ip": "94.26.35.141",
+      "country": "CH",
+      "isp": "Sino Worldwide Trading Limited",
+      "asn": "AS51852 Private Layer INC",
+      "mobile": false,
+      "latency_ms": 774,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
       "exit_ip": "217.217.222.182",
       "country": "DE",
       "isp": "Catixs Ltd",
@@ -600,9 +613,10 @@
       "mobile": false,
       "latency_ms": 883,
       "protocols": [
-        "ss"
+        "ss",
+        "vless"
       ],
-      "configs": 1,
+      "configs": 2,
       "ai_ok": true
     },
     {
@@ -638,6 +652,20 @@
       "asn": "AS215540 GLOBAL CONNECTIVITY SOLUTIONS LLP",
       "mobile": false,
       "latency_ms": 916,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "13.143.165.32",
+      "country": "DE",
+      "isp": "PowerRDP Network LTD",
+      "org": "PowerRDP Network LTD",
+      "asn": "AS197283 PowerRDP Network LTD",
+      "mobile": false,
+      "latency_ms": 939,
       "protocols": [
         "vless"
       ],
@@ -731,7 +759,21 @@
       "org": "Cyberjet PTE LTD",
       "asn": "AS154562 CYBERJET PTE LTD",
       "mobile": false,
-      "latency_ms": 1185,
+      "latency_ms": 1196,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "ai_ok": false
+    },
+    {
+      "exit_ip": "163.128.99.186",
+      "country": "SG",
+      "isp": "Cyberjet PTE LTD",
+      "org": "Cyberjet PTE LTD",
+      "asn": "AS154562 CYBERJET PTE LTD",
+      "mobile": false,
+      "latency_ms": 1197,
       "protocols": [
         "vless"
       ],
@@ -836,20 +878,6 @@
       ],
       "configs": 1,
       "ai_ok": true
-    },
-    {
-      "exit_ip": "163.128.99.186",
-      "country": "SG",
-      "isp": "Cyberjet PTE LTD",
-      "org": "Cyberjet PTE LTD",
-      "asn": "AS154562 CYBERJET PTE LTD",
-      "mobile": false,
-      "latency_ms": 1728,
-      "protocols": [
-        "vless"
-      ],
-      "configs": 1,
-      "ai_ok": false
     },
     {
       "exit_ip": "130.94.57.31",
@@ -975,20 +1003,6 @@
       ],
       "configs": 1,
       "ai_ok": true
-    },
-    {
-      "exit_ip": "23.175.24.78",
-      "country": "JP",
-      "isp": "MoeDove",
-      "org": "MoeDove",
-      "asn": "AS53808 MoeDove",
-      "mobile": false,
-      "latency_ms": 7471,
-      "protocols": [
-        "vless"
-      ],
-      "configs": 1,
-      "ai_ok": false
     }
   ],
   "note": "Classification comes from public databases and checks run from GitHub Actions servers outside Iran; results inside Iran may differ."
