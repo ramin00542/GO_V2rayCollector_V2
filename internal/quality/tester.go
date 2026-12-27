@@ -271,18 +271,61 @@ func SelectForTestingWith(store *Store, keys []string, now time.Time, settings d
 	byOldest(good)
 	byOldest(failing)
 	fresh = interleaveByProtocol(store, fresh)
+	// Scarce protocols (under a tenth of the eligible pool: trojan,
+	// hysteria2 and tuic in practice) go first in every bucket, so a
+	// capped run never starves the protocols the best lists are short
+	// of. Their whole pool is small, so this costs the common
+	// protocols only a few slots.
+	scarce := scarceProtocols(store, good, fresh, failing)
+	goodScarce, goodCommon := splitScarce(store, good, scarce)
+	freshScarce, freshCommon := splitScarce(store, fresh, scarce)
+	failingScarce, failingCommon := splitScarce(store, failing, scarce)
 	half := limit / 2
-	if half > len(good) {
-		half = len(good)
+	if half > len(goodCommon) {
+		half = len(goodCommon)
 	}
-	order := append([]string{}, good[:half]...)
-	order = append(order, fresh...)
-	order = append(order, failing...)
-	order = append(order, good[half:]...)
+	order := append([]string{}, goodScarce...)
+	order = append(order, freshScarce...)
+	order = append(order, goodCommon[:half]...)
+	order = append(order, freshCommon...)
+	order = append(order, failingScarce...)
+	order = append(order, failingCommon...)
+	order = append(order, goodCommon[half:]...)
 	if len(order) > limit {
 		order = order[:limit]
 	}
 	return order
+}
+
+// scarceProtocols marks protocols making up under a tenth of the
+// eligible pool across all buckets.
+func scarceProtocols(store *Store, buckets ...[]string) map[domain.Protocol]bool {
+	counts := map[domain.Protocol]int{}
+	total := 0
+	for _, bucket := range buckets {
+		for _, key := range bucket {
+			counts[store.Data.Records[key].Protocol]++
+			total++
+		}
+	}
+	scarce := map[domain.Protocol]bool{}
+	for protocol, count := range counts {
+		if total > 0 && count*10 < total {
+			scarce[protocol] = true
+		}
+	}
+	return scarce
+}
+
+func splitScarce(store *Store, keys []string, scarce map[domain.Protocol]bool) (rare, common []string) {
+	for _, key := range keys {
+		if scarce[store.Data.Records[key].Protocol] {
+			rare = append(rare, key)
+		} else {
+			common = append(common, key)
+		}
+	}
+	return rare, common
 }
 
 // interleaveByProtocol orders never-tested configs newest first within each
