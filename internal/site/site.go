@@ -78,6 +78,7 @@ type Page struct {
 	RepoURL      string
 	PagesURL     string
 	Sections     []Section
+	Map          []MapPoint
 	CleanIPs     []CleanIP
 	CleanIPsText string
 	Empty        bool
@@ -149,6 +150,7 @@ func Build(opts Options) (Result, error) {
 		RepoURL:    "https://github.com/" + opts.Repository,
 		PagesURL:   opts.PagesURL,
 		Sections:   sections,
+		Map:        mapPoints(sections),
 		CleanIPs:   readCleanIPs(filepath.Join(output, "cdn_clean", "ips.json"), 10),
 	}
 	if raw, err := os.ReadFile(filepath.Join(output, "cdn_clean", "ips.txt")); err == nil {
