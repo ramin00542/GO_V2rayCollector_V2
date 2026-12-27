@@ -2,6 +2,7 @@ package site
 
 import (
 	"encoding/base64"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -218,5 +219,85 @@ func TestMapAndClosedSections(t *testing.T) {
 		if got := mapBin(count); got != want {
 			t.Errorf("mapBin(%d) = %d, want %d", count, got, want)
 		}
+	}
+}
+
+// TestWorldMapFraming guards the projection: resolving the source map's
+// relative path commands as absolute once scattered North America to the
+// top of the frame. Continents must sit in their conventional places
+// inside the 1010x666 viewBox.
+func TestWorldMapFraming(t *testing.T) {
+	bounds := func(code string) (minX, maxX, minY, maxY float64) {
+		t.Helper()
+		path, ok := worldPaths[code]
+		if !ok {
+			t.Fatalf("no outline for %s", code)
+		}
+		fields := strings.FieldsFunc(path, func(r rune) bool {
+			return r == 'M' || r == 'L' || r == 'Z' || r == ' '
+		})
+		minX, minY = 1e9, 1e9
+		for i := 0; i+1 < len(fields); i += 2 {
+			var x, y float64
+			if _, err := fmt.Sscanf(fields[i], "%g", &x); err != nil {
+				t.Fatalf("%s: bad x %q", code, fields[i])
+			}
+			if _, err := fmt.Sscanf(fields[i+1], "%g", &y); err != nil {
+				t.Fatalf("%s: bad y %q", code, fields[i+1])
+			}
+			if x < minX {
+				minX = x
+			}
+			if x > maxX {
+				maxX = x
+			}
+			if y < minY {
+				minY = y
+			}
+			if y > maxY {
+				maxY = y
+			}
+		}
+		return minX, maxX, minY, maxY
+	}
+	if _, maxX, minY, _ := bounds("US"); maxX > 320 || minY < 100 {
+		t.Errorf("US bounds maxX=%.0f minY=%.0f, want left and below Canada", maxX, minY)
+	}
+	if minX, _, _, maxY := bounds("BR"); minX < 200 || maxY < 500 {
+		t.Errorf("BR bounds minX=%.0f maxY=%.0f, want lower-left", minX, maxY)
+	}
+	if minX, maxX, _, _ := bounds("DE"); minX < 450 || maxX > 580 {
+		t.Errorf("DE bounds %.0f..%.0f, want centre", minX, maxX)
+	}
+	if minX, _, _, _ := bounds("AU"); minX < 700 {
+		t.Errorf("AU minX=%.0f, want right", minX)
+	}
+	for code := range worldPaths {
+		minX, maxX, minY, maxY := bounds(code)
+		if minX < -5 || maxX > 1015 || minY < -5 || maxY > 671 {
+			t.Errorf("%s escapes the frame: %.0f..%.0f x %.0f..%.0f", code, minX, maxX, minY, maxY)
+		}
+	}
+}
+
+func TestTopConfigsTable(t *testing.T) {
+	root := fixture(t)
+	write(t, root, "best/top.json", `{"generated_at":"2026-12-27T20:00:00Z","configs":[{"link":"vless://top1","country":"DE","protocol":"vless","latency_ms":42,"score":0.9},{"link":"trojan://top2","country":"NL","protocol":"trojan","latency_ms":87,"score":0.8}]}`)
+	out := filepath.Join(t.TempDir(), "site")
+	if _, err := Build(Options{Root: root, OutDir: out, Repository: "Owner/Repo", Branch: "main"}); err != nil {
+		t.Fatal(err)
+	}
+	page, err := os.ReadFile(filepath.Join(out, "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(page)
+	for _, want := range []string{`id="top"`, "برترین کانفیگ‌ها با پینگ", "آلمان (DE)", "۴۲ میلی‌ثانیه", `data-copy="vless://top1"`, "سرعت دانلود اندازه‌گیری نمی‌شود", `id="map-zoom-in"`, `id="map-viewport"`} {
+		if !strings.Contains(text, want) {
+			t.Errorf("page misses %q", want)
+		}
+	}
+	if strings.Count(text, `<details class="sec" open>`) != 0 {
+		t.Error("top section must start closed like the rest")
 	}
 }
