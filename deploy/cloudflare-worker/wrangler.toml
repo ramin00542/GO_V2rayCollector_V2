@@ -19,4 +19,4 @@ REPO_NAME = "GO_V2rayCollector_V2"
 WORKFLOW_FILE = "collect.yml"
 REF = "main"
 # Do not dispatch if a Collect run already succeeded this recently.
-MIN_INTERVAL_MINUTES = "15"
+MIN_INTERVAL_MINUTES = "10"
