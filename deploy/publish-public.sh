@@ -39,11 +39,40 @@ cat > "$tree/README.md" <<'EOF'
 Tested free V2Ray subscription configs, refreshed every 20 minutes.
 
 - Website: https://v2collector.ramin0057.workers.dev/
+- Light pack, 20 configs (base64): `output/best/light_base64.txt`
 - Best 200 (base64): `output/best/best_200_base64.txt`
+- Iran tier, estimated reachability (base64): `output/best/iran_base64.txt`
+- Fast tier (base64): `output/best/fast_base64.txt`
+- Secure tier (base64): `output/best/secure_base64.txt`
 - All working (base64): `output/working/all_base64.txt`
+- Telegram MTProto proxies: `output/mtproto/proxies.txt`
+- Machine-readable index: `output/index.json`
 
 Configs are collected from public sources and connectivity-tested before
-publishing. This repository contains generated output only.
+publishing. Tests run from servers outside Iran; reachability inside Iran
+may differ. This repository contains generated output only.
+
+## فارسی
+
+کانفیگ‌های رایگان و تست‌شده‌ی V2Ray که هر ۲۰ دقیقه تازه می‌شوند. برای شروع
+سریع «بسته‌ی سبک» و برای احتمال دسترسی بیشتر «سطح ایران» را از سایت بردارید:
+https://v2collector.ramin0057.workers.dev/
+
+## Русский
+
+Бесплатные проверенные конфигурации V2Ray, обновляются каждые 20 минут.
+Подписки: `output/best/light_base64.txt` (лёгкий пакет),
+`output/best/best_200_base64.txt` (лучшие 200),
+`output/best/fast_base64.txt` (быстрые). Сайт:
+https://v2collector.ramin0057.workers.dev/
+
+## 中文
+
+免费且经过连通性测试的 V2Ray 配置，每 20 分钟更新。订阅：
+`output/best/light_base64.txt`（轻量包）、
+`output/best/best_200_base64.txt`（最佳 200）、
+`output/best/fast_base64.txt`（快速）。网站：
+https://v2collector.ramin0057.workers.dev/
 EOF
 
 # Safety net: refuse to publish anything that looks like source or state.
