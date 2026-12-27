@@ -25,9 +25,9 @@
       "max_results": 30,
       "queries": [
         "vless reality extension:txt",
-        "vmess vless trojan extension:txt path:sub",
-        "vless trojan filename:sub",
-        "vless hysteria2 extension:txt"
+        "trojan hysteria2 extension:txt",
+        "tuic hysteria2 filename:sub",
+        "trojan vmess extension:txt path:sub"
       ]
     }
   },
@@ -171,10 +171,14 @@
       "min_share": {
         "vless": 0.25,
         "vmess": 0.15,
-        "trojan": 0.15
+        "trojan": 0.15,
+        "hysteria2": 0.05,
+        "tuic": 0.03
       },
       "max_share": {
-        "ss": 0.4
+        "ss": 0.4,
+        "vless": 0.4,
+        "vmess": 0.25
       }
     },
     "cdn_clean": {
