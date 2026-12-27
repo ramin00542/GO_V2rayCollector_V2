@@ -99,6 +99,30 @@ func ClashProxy(p Proxy) (map[string]any, bool) {
 		m["cipher"] = method
 		m["password"] = i.Password
 		return m, true
+	case domain.ProtocolHysteria2:
+		m["type"] = "hysteria2"
+		m["password"] = i.Password
+		if i.Obfs != "" {
+			if i.Obfs != "salamander" {
+				return nil, false
+			}
+			m["obfs"] = "salamander"
+			m["obfs-password"] = i.ObfsPassword
+		}
+		quicClashTLS(m, i, nil)
+		return m, true
+	case domain.ProtocolTUIC:
+		if i.UUID == "" || i.Password == "" {
+			return nil, false // TUIC v4 token links are not supported
+		}
+		m["type"] = "tuic"
+		m["uuid"] = i.UUID
+		m["password"] = i.Password
+		if cc := tuicCongestion(i.Congestion); cc != "" {
+			m["congestion-controller"] = cc
+		}
+		quicClashTLS(m, i, []string{"h3"})
+		return m, true
 	default:
 		return nil, false
 	}
@@ -245,6 +269,29 @@ func SingBoxOutbound(p Proxy) (map[string]any, bool) {
 		out["method"] = method
 		out["password"] = i.Password
 		return out, true
+	case domain.ProtocolHysteria2:
+		out["type"] = "hysteria2"
+		out["password"] = i.Password
+		if i.Obfs != "" {
+			if i.Obfs != "salamander" {
+				return nil, false
+			}
+			out["obfs"] = map[string]any{"type": "salamander", "password": i.ObfsPassword}
+		}
+		out["tls"] = quicSingBoxTLS(i, nil)
+		return out, true
+	case domain.ProtocolTUIC:
+		if i.UUID == "" || i.Password == "" {
+			return nil, false
+		}
+		out["type"] = "tuic"
+		out["uuid"] = i.UUID
+		out["password"] = i.Password
+		if cc := tuicCongestion(i.Congestion); cc != "" {
+			out["congestion_control"] = cc
+		}
+		out["tls"] = quicSingBoxTLS(i, []string{"h3"})
+		return out, true
 	default:
 		return nil, false
 	}
@@ -342,6 +389,54 @@ func firstNonEmpty(values ...string) string {
 		if strings.TrimSpace(value) != "" {
 			return value
 		}
+	}
+	return ""
+}
+
+// quicSingBoxTLS is the TLS block of a QUIC based (Hysteria2, TUIC) outbound.
+// These servers very often use self-signed certificates, so the link's
+// insecure flag is kept.
+func quicSingBoxTLS(i linkinfo.Info, defaultALPN []string) map[string]any {
+	tls := map[string]any{"enabled": true, "server_name": firstNonEmpty(i.SNI, i.Server)}
+	if i.Insecure {
+		tls["insecure"] = true
+	}
+	alpn := i.ALPN
+	if len(alpn) == 0 {
+		alpn = defaultALPN
+	}
+	if len(alpn) > 0 {
+		tls["alpn"] = alpn
+	}
+	return tls
+}
+
+func quicClashTLS(m map[string]any, i linkinfo.Info, defaultALPN []string) {
+	if sni := firstNonEmpty(i.SNI); sni != "" {
+		m["sni"] = sni
+	}
+	if i.Insecure {
+		m["skip-cert-verify"] = true
+	}
+	alpn := i.ALPN
+	if len(alpn) == 0 {
+		alpn = defaultALPN
+	}
+	if len(alpn) > 0 {
+		m["alpn"] = alpn
+	}
+}
+
+// tuicCongestion maps a link's congestion control to the values clients
+// accept ("" keeps the client default).
+func tuicCongestion(value string) string {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "bbr":
+		return "bbr"
+	case "cubic":
+		return "cubic"
+	case "new_reno", "newreno", "new-reno":
+		return "new_reno"
 	}
 	return ""
 }

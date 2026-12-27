@@ -1,0 +1,433 @@
+// Package site builds the static GitHub Pages site: one Persian (RTL) page
+// that lists the subscription links by need, with raw / jsDelivr / Pages
+// mirrors, copy buttons, QR codes drawn at build time and a client-side
+// filter. It reads only the committed output/ files and never touches the
+// network, so it runs the same in CI, in the Pages workflow and locally.
+package site
+
+import (
+	"bytes"
+	"encoding/base64"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/linkinfo"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/qr"
+)
+
+// DefaultRepository is used when GITHUB_REPOSITORY is not set.
+const DefaultRepository = "ramin00542/GO_V2rayCollector_V2"
+
+// Options configure a build.
+type Options struct {
+	Root       string // project root (contains output/)
+	OutDir     string // where the site is written; replaced on every build
+	Repository string // owner/name
+	Branch     string
+	PagesURL   string // with a trailing slash; derived from Repository when empty
+	Now        time.Time
+}
+
+// Link is one subscription file on the page.
+type Link struct {
+	ID       string
+	Title    string
+	Note     string
+	Path     string // repository path, e.g. output/best/best_50_base64.txt
+	Count    int    // configs (or IPs); -1 when unknown
+	Raw      string
+	JSDelivr string
+	Pages    string
+	QR       []QRImage
+	Search   string
+}
+
+// QRImage is one pre-rendered QR code.
+type QRImage struct {
+	Label string
+	File  string // relative to the site root
+}
+
+// Section groups links for one need.
+type Section struct {
+	ID    string
+	Icon  string
+	Title string
+	Intro string
+	Links []Link
+}
+
+// CleanIP is one row of the Cloudflare clean-IP table.
+type CleanIP struct {
+	IP      string `json:"ip"`
+	Latency int    `json:"latency_ms"`
+}
+
+// Page is the template's data.
+type Page struct {
+	UpdatedFa    string
+	UpdatedISO   string
+	Repository   string
+	RepoURL      string
+	PagesURL     string
+	Sections     []Section
+	CleanIPs     []CleanIP
+	CleanIPsText string
+	Empty        bool
+}
+
+// Result summarizes a build.
+type Result struct {
+	Links   int
+	Files   int // subscription files mirrored into the site
+	Updated time.Time
+}
+
+// Build writes the site into opts.OutDir.
+func Build(opts Options) (Result, error) {
+	if opts.Root == "" {
+		opts.Root = "."
+	}
+	if opts.OutDir == "" {
+		opts.OutDir = filepath.Join(opts.Root, "site")
+	}
+	if opts.Repository == "" {
+		opts.Repository = DefaultRepository
+	}
+	if opts.Branch == "" {
+		opts.Branch = "main"
+	}
+	if opts.PagesURL == "" {
+		opts.PagesURL = PagesURL(opts.Repository)
+	}
+	if !strings.HasSuffix(opts.PagesURL, "/") {
+		opts.PagesURL += "/"
+	}
+	if opts.Now.IsZero() {
+		opts.Now = time.Now()
+	}
+	output := filepath.Join(opts.Root, "output")
+	b := &builder{opts: opts, output: output, files: map[string][]byte{}}
+	sections := b.sections()
+
+	updated := latestGeneratedAt(output)
+	if updated.IsZero() {
+		updated = opts.Now
+	}
+	page := Page{
+		UpdatedFa:  FormatTehran(updated),
+		UpdatedISO: updated.UTC().Format(time.RFC3339),
+		Repository: opts.Repository,
+		RepoURL:    "https://github.com/" + opts.Repository,
+		PagesURL:   opts.PagesURL,
+		Sections:   sections,
+		CleanIPs:   readCleanIPs(filepath.Join(output, "cdn_clean", "ips.json"), 10),
+	}
+	if raw, err := os.ReadFile(filepath.Join(output, "cdn_clean", "ips.txt")); err == nil {
+		page.CleanIPsText = strings.TrimSpace(string(raw))
+	}
+	links := 0
+	for _, section := range sections {
+		links += len(section.Links)
+	}
+	page.Empty = links == 0
+
+	var html bytes.Buffer
+	if err := pageTemplate.Execute(&html, page); err != nil {
+		return Result{}, fmt.Errorf("render: %w", err)
+	}
+	b.files["index.html"] = html.Bytes()
+	b.files[".nojekyll"] = nil
+	if err := b.commit(); err != nil {
+		return Result{}, err
+	}
+	return Result{Links: links, Files: b.mirrored, Updated: updated}, nil
+}
+
+// PagesURL is the project site URL for owner/name.
+func PagesURL(repository string) string {
+	owner, name, _ := strings.Cut(repository, "/")
+	return "https://" + strings.ToLower(owner) + ".github.io/" + name + "/"
+}
+
+type builder struct {
+	opts     Options
+	output   string
+	files    map[string][]byte // site-relative path -> content
+	mirrored int
+	ids      map[string]int
+}
+
+// link adds the output file rel (relative to output/) if it exists.
+func (b *builder) link(rel, title, note string) (Link, bool) {
+	full := filepath.Join(b.output, filepath.FromSlash(rel))
+	content, err := os.ReadFile(full)
+	if err != nil || len(bytes.TrimSpace(content)) == 0 {
+		return Link{}, false
+	}
+	repoPath := "output/" + rel
+	id := b.uniqueID(strings.TrimSuffix(strings.NewReplacer("/", "-", "_", "-", ".", "-").Replace(rel), "-txt"))
+	l := Link{
+		ID:       id,
+		Title:    title,
+		Note:     note,
+		Path:     repoPath,
+		Count:    countConfigs(full, content),
+		Raw:      "https://raw.githubusercontent.com/" + b.opts.Repository + "/" + b.opts.Branch + "/" + repoPath,
+		JSDelivr: "https://cdn.jsdelivr.net/gh/" + b.opts.Repository + "@" + b.opts.Branch + "/" + repoPath,
+		Pages:    b.opts.PagesURL + "sub/" + rel,
+	}
+	b.files["sub/"+rel] = content
+	b.mirrored++
+	for _, mirror := range []struct{ label, kind, url string }{{"GitHub Pages", "pages", l.Pages}, {"raw", "raw", l.Raw}, {"jsDelivr", "jsdelivr", l.JSDelivr}} {
+		code, err := qr.Encode([]byte(mirror.url))
+		if err != nil {
+			continue
+		}
+		file := "qr/" + id + "-" + mirror.kind + ".svg"
+		b.files[file] = []byte(code.SVG(176))
+		l.QR = append(l.QR, QRImage{Label: mirror.label, File: file})
+	}
+	l.Search = strings.ToLower(strings.Join([]string{title, note, rel}, " "))
+	return l, true
+}
+
+func (b *builder) uniqueID(id string) string {
+	if b.ids == nil {
+		b.ids = map[string]int{}
+	}
+	b.ids[id]++
+	if n := b.ids[id]; n > 1 {
+		return id + "-" + strconv.Itoa(n)
+	}
+	return id
+}
+
+func (b *builder) add(section *Section, rel, title, note string) {
+	if l, ok := b.link(rel, title, note); ok {
+		section.Links = append(section.Links, l)
+	}
+}
+
+var bestFile = regexp.MustCompile(`^best_(\d+)_base64\.txt$`)
+
+func (b *builder) sections() []Section {
+	var out []Section
+	push := func(s Section) {
+		if len(s.Links) > 0 {
+			out = append(out, s)
+		}
+	}
+
+	best := Section{ID: "best", Icon: "⭐", Title: "بهترین کانفیگ‌ها", Intro: "اگر نمی‌دانید کدام را بردارید، همین را بردارید: کانفیگ‌های برتر بر اساس پایداری، سرعت و تازگی، با سهم متعادل از هر پروتکل."}
+	var sizes []int
+	for _, name := range listDir(filepath.Join(b.output, "best")) {
+		if m := bestFile.FindStringSubmatch(name); m != nil {
+			n, _ := strconv.Atoi(m[1])
+			sizes = append(sizes, n)
+		}
+	}
+	sort.Ints(sizes)
+	for _, n := range sizes {
+		b.add(&best, fmt.Sprintf("best/best_%d_base64.txt", n), fmt.Sprintf("%s کانفیگ برتر", Digits(strconv.Itoa(n))), "best top")
+	}
+	b.add(&best, "working/all_base64.txt", "همه‌ی کانفیگ‌های سالم", "all working")
+	push(best)
+
+	low := Section{ID: "low-ping", Icon: "⚡", Title: "کم‌ترین پینگ", Intro: "مرتب‌شده بر اساس تأخیر از سرورهای گیت‌هاب."}
+	b.add(&low, "best/low_ping_base64.txt", "کم‌پینگ‌ترین‌ها", "low ping latency")
+	push(low)
+
+	home := Section{ID: "residential", Icon: "🏠", Title: "آی‌پی خانگی و تمیز", Intro: "آی‌پی خروجی واقعی هر کانفیگ از داخل تونل خوانده می‌شود. «خانگی» یعنی اینترنت خانگی یا موبایل (نه دیتاسنتر) که در هیچ لیست سیاهی نیست."}
+	b.add(&home, "residential/configs_base64.txt", "خانگی + تمیز", "residential clean")
+	b.add(&home, "clean_ip/clean_configs_base64.txt", "آی‌پی تمیز (شامل دیتاسنتر)", "clean ip datacenter")
+	push(home)
+
+	ai := Section{ID: "ai", Icon: "🤖", Title: "مناسب هوش مصنوعی", Intro: "کانفیگ‌هایی که ChatGPT، Claude و Gemini از داخل همان تونل «منطقه‌ی مسدود» تشخیص ندادند (فقط درخواست ناشناس). تضمینی نیست؛ اگر یکی کار نکرد، بعدی را امتحان کنید."}
+	b.add(&ai, "ai/configs_base64.txt", "مناسب ChatGPT / Gemini / Claude", "ai chatgpt gemini claude openai")
+	push(ai)
+
+	cdn := Section{ID: "cdn-clean", Icon: "☁️", Title: "آی‌پی تمیز Cloudflare", Intro: "کانفیگ‌های پشت Cloudflare که روی سریع‌ترین آی‌پی‌های Cloudflare تست شده‌اند. بهترین آی‌پی تمیز به اپراتور اینترنت شما بستگی دارد و این اسکن از سرورهای خارج از ایران انجام شده؛ چند آی‌پی را روی اینترنت خودتان امتحان کنید."}
+	b.add(&cdn, "cdn_clean/configs_base64.txt", "کانفیگ‌های CDN با آی‌پی تمیز", "cdn cloudflare clean ip")
+	b.add(&cdn, "cdn_clean/ips.txt", "لیست آی‌پی‌های تمیز Cloudflare", "cloudflare ips list")
+	push(cdn)
+
+	clients := Section{ID: "clients", Icon: "📱", Title: "پروفایل Clash و sing-box", Intro: "این لینک‌ها را در برنامه به‌عنوان پروفایل (نه اشتراک v2ray) اضافه کنید."}
+	b.add(&clients, "clash/best.yaml", "Clash Meta / Mihomo / Clash Verge", "clash mihomo yaml")
+	b.add(&clients, "singbox/best.json", "sing-box / Hiddify / NekoBox", "sing-box singbox hiddify json")
+	push(clients)
+
+	countries := Section{ID: "countries", Icon: "🌍", Title: "بر اساس کشور", Intro: "کشور بر اساس آی‌پی خروجی هر کانفیگ."}
+	for _, code := range filesWithSuffix(filepath.Join(b.output, "working", "countries"), "_base64.txt") {
+		name := CountryName(code)
+		b.add(&countries, "working/countries/"+code+"_base64.txt", linkinfo.Flag(code)+" "+name, code+" country "+strings.ToLower(code))
+		b.add(&countries, "residential/countries/"+code+"_base64.txt", linkinfo.Flag(code)+" "+name+" — فقط خانگی", code+" residential")
+	}
+	push(countries)
+
+	protocols := Section{ID: "protocols", Icon: "🧩", Title: "بر اساس پروتکل", Intro: "کانفیگ‌های سالم هر پروتکل. Hysteria2 و TUIC با sing-box تست می‌شوند."}
+	for _, protocol := range filesWithSuffix(filepath.Join(b.output, "working", "protocols"), "_base64.txt") {
+		b.add(&protocols, "working/protocols/"+protocol+"_base64.txt", protocol, "protocol "+protocol)
+	}
+	push(protocols)
+
+	raw := Section{ID: "untested", Icon: "📦", Title: "همه‌ی جمع‌آوری‌شده‌ها (تست‌نشده)", Intro: "خروجی خام بدون تست اتصال؛ برای کسانی که خودشان تست می‌کنند."}
+	b.add(&raw, "temporary/telegram_all.txt", "همه‌ی کانفیگ‌های تلگرام", "untested telegram all")
+	b.add(&raw, "temporary/subscription_all.txt", "همه‌ی کانفیگ‌های اشتراک‌ها", "untested subscription all")
+	push(raw)
+	return out
+}
+
+func (b *builder) commit() error {
+	out := filepath.Clean(b.opts.OutDir)
+	if out == "." || out == "/" || out == filepath.Clean(b.opts.Root) {
+		return fmt.Errorf("refusing to replace %q", out)
+	}
+	next := out + ".next"
+	if err := os.RemoveAll(next); err != nil {
+		return err
+	}
+	for name, content := range b.files {
+		target := filepath.Join(next, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(target, content, 0644); err != nil {
+			return err
+		}
+	}
+	if err := os.RemoveAll(out); err != nil {
+		return err
+	}
+	return os.Rename(next, out)
+}
+
+func listDir(dir string) []string {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil
+	}
+	names := make([]string, 0, len(entries))
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			names = append(names, entry.Name())
+		}
+	}
+	sort.Strings(names)
+	return names
+}
+
+func filesWithSuffix(dir, suffix string) []string {
+	var out []string
+	for _, name := range listDir(dir) {
+		if strings.HasSuffix(name, suffix) {
+			out = append(out, strings.TrimSuffix(name, suffix))
+		}
+	}
+	return out
+}
+
+// countConfigs counts configs in a published file: lines of the plain
+// sibling for *_base64.txt (or the decoded content), proxies in a Clash or
+// sing-box profile, otherwise non-empty lines. -1 when unknown.
+func countConfigs(full string, content []byte) int {
+	switch {
+	case strings.HasSuffix(full, "_base64.txt"):
+		if plain, err := os.ReadFile(strings.TrimSuffix(full, "_base64.txt") + ".txt"); err == nil {
+			return countLines(plain)
+		}
+		decoded, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(content)))
+		if err != nil {
+			return -1
+		}
+		return countLines(decoded)
+	case strings.HasSuffix(full, ".yaml"):
+		count := 0
+		inProxies := false
+		for _, line := range strings.Split(string(content), "\n") {
+			switch {
+			case line == "proxies:":
+				inProxies = true
+			case inProxies && strings.HasPrefix(line, "  - {"):
+				count++
+			case inProxies && line != "" && !strings.HasPrefix(line, " "):
+				inProxies = false
+			}
+		}
+		return count
+	case strings.HasSuffix(full, ".json"):
+		var doc struct {
+			Outbounds []struct {
+				Server string `json:"server"`
+			} `json:"outbounds"`
+		}
+		if json.Unmarshal(content, &doc) != nil {
+			return -1
+		}
+		count := 0
+		for _, outbound := range doc.Outbounds {
+			if outbound.Server != "" {
+				count++
+			}
+		}
+		return count
+	default:
+		return countLines(content)
+	}
+}
+
+func countLines(content []byte) int {
+	count := 0
+	for _, line := range bytes.Split(content, []byte("\n")) {
+		if len(bytes.TrimSpace(line)) > 0 {
+			count++
+		}
+	}
+	return count
+}
+
+// latestGeneratedAt returns the newest generated_at among the JSON files
+// the quality phase writes, or zero.
+func latestGeneratedAt(output string) time.Time {
+	var latest time.Time
+	for _, rel := range []string{"clean_ip/clean_ips.json", "residential/ips.json", "ai/status.json", "cdn_clean/ips.json"} {
+		file, err := os.Open(filepath.Join(output, filepath.FromSlash(rel)))
+		if err != nil {
+			continue
+		}
+		var doc struct {
+			GeneratedAt time.Time `json:"generated_at"`
+		}
+		err = json.NewDecoder(io.LimitReader(file, 8<<20)).Decode(&doc)
+		file.Close()
+		if err == nil && doc.GeneratedAt.After(latest) {
+			latest = doc.GeneratedAt
+		}
+	}
+	return latest
+}
+
+func readCleanIPs(path string, limit int) []CleanIP {
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	var doc struct {
+		IPs []CleanIP `json:"ips"`
+	}
+	if json.Unmarshal(content, &doc) != nil {
+		return nil
+	}
+	if len(doc.IPs) > limit {
+		doc.IPs = doc.IPs[:limit]
+	}
+	return doc.IPs
+}

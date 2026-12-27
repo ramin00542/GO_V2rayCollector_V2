@@ -8,11 +8,13 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/linkinfo"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/proxy"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/repository"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/singbox"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/state"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/xray"
 )
@@ -26,8 +28,8 @@ type Candidate struct {
 	LastSeen time.Time
 }
 
-// testable lists the protocols the pipeline tracks. Hysteria2 and TUIC are
-// kept for split outputs but cannot be probed (QUIC).
+// tracked lists the protocols the pipeline tracks. Hysteria2 and TUIC are
+// probed through sing-box when it is installed.
 var tracked = map[domain.Protocol]bool{
 	domain.ProtocolVLESS: true, domain.ProtocolVMess: true, domain.ProtocolTrojan: true,
 	domain.ProtocolShadowsocks: true, domain.ProtocolHysteria2: true, domain.ProtocolTUIC: true,
@@ -98,28 +100,54 @@ type Prober interface {
 	Probe(ctx context.Context, value string, info linkinfo.Info) Outcome
 }
 
-// XrayProbeFunc matches (*xray.Runner).Probe; it is a field so tests can
-// replace it.
-type XrayProbeFunc func(ctx context.Context, info linkinfo.Info) (time.Duration, error)
+// XrayProbeFunc matches (*xray.Runner).ProbeTunnel; it is a field so tests
+// can replace it.
+type XrayProbeFunc func(ctx context.Context, info linkinfo.Info, fn xray.TunnelFunc) (time.Duration, error)
+
+// TunnelProber is a Prober that can run extra requests through the tunnel
+// of a config that passed its test (fn is only called on success).
+type TunnelProber interface {
+	Prober
+	ProbeTunnel(ctx context.Context, value string, info linkinfo.Info, fn xray.TunnelFunc) Outcome
+}
 
 // AutoProber prefers Xray and falls back to the built-in Go dialers for
-// links Xray cannot run (or when Xray is not installed).
+// links Xray cannot run (or when Xray is not installed). Hysteria2 and TUIC
+// (QUIC) go to sing-box when it is installed.
 type AutoProber struct {
 	Xray      XrayProbeFunc // nil when xray is unavailable or disabled
+	SingBox   XrayProbeFunc // nil when sing-box is unavailable
 	Native    bool
 	ProbeURLs []string
 	Timeout   time.Duration
 }
 
+// QUICProtocols are tested only through sing-box.
+func isQUIC(protocol domain.Protocol) bool { return singbox.Supported(protocol) }
+
+// Testable reports whether this prober can test the protocol at all, so
+// the selection never spends slots on links that would only be skipped.
+func (p *AutoProber) Testable(protocol domain.Protocol) bool {
+	if isQUIC(protocol) {
+		return p.SingBox != nil
+	}
+	return Probeable(protocol)
+}
+
 // NewProber builds the prober for the configured mode.
-func NewProber(settings domain.TesterSettings, workDir string) (*AutoProber, string) {
+func NewProber(settings domain.TesterSettings, workDir string) (prober *AutoProber, description string) {
 	timeout := time.Duration(settings.TimeoutSeconds) * time.Second
-	prober := &AutoProber{ProbeURLs: settings.ProbeURLs, Timeout: timeout, Native: settings.Mode != "xray"}
-	description := "native"
+	prober = &AutoProber{ProbeURLs: settings.ProbeURLs, Timeout: timeout, Native: settings.Mode != "xray"}
+	description = "native"
+	if binary := singbox.FindBinary(settings.SingBoxPath); binary != "" && settings.Mode != "native" {
+		runner := &singbox.Runner{Binary: binary, ProbeURLs: settings.ProbeURLs, Timeout: timeout, WorkDir: workDir}
+		prober.SingBox = runner.ProbeTunnel
+		defer func() { description += " + sing-box for hysteria2/tuic" }()
+	}
 	if settings.Mode != "native" {
 		if binary := xray.FindBinary(settings.XrayPath); binary != "" {
 			runner := &xray.Runner{Binary: binary, ProbeURLs: settings.ProbeURLs, Timeout: timeout, WorkDir: workDir}
-			prober.Xray = runner.Probe
+			prober.Xray = runner.ProbeTunnel
 			description = "xray (" + binary + ")"
 			if prober.Native {
 				description += " + native fallback"
@@ -135,9 +163,28 @@ func NewProber(settings domain.TesterSettings, workDir string) (*AutoProber, str
 
 // Probe implements Prober.
 func (p *AutoProber) Probe(ctx context.Context, value string, info linkinfo.Info) Outcome {
+	return p.ProbeTunnel(ctx, value, info, nil)
+}
+
+// ProbeTunnel implements TunnelProber.
+func (p *AutoProber) ProbeTunnel(ctx context.Context, value string, info linkinfo.Info, fn xray.TunnelFunc) Outcome {
+	if isQUIC(info.Protocol) {
+		if p.SingBox == nil {
+			return Outcome{Unsupported: "sing-box not available for " + string(info.Protocol)}
+		}
+		latency, err := p.SingBox(ctx, info, fn)
+		if err == nil {
+			return Outcome{OK: true, Latency: latency, Engine: "sing-box"}
+		}
+		var unsupported *xray.UnsupportedError
+		if errors.As(err, &unsupported) {
+			return Outcome{Unsupported: unsupported.Error()}
+		}
+		return Outcome{Err: err.Error(), Engine: "sing-box"}
+	}
 	reason := ""
 	if p.Xray != nil {
-		latency, err := p.Xray(ctx, info)
+		latency, err := p.Xray(ctx, info, fn)
 		if err == nil {
 			return Outcome{OK: true, Latency: latency, Engine: "xray"}
 		}
@@ -166,6 +213,9 @@ func (p *AutoProber) Probe(ctx context.Context, value string, info linkinfo.Info
 	if err != nil {
 		return Outcome{Err: err.Error(), Engine: "native"}
 	}
+	if fn != nil {
+		fn(ctx, xray.TunnelClient(transport, p.Timeout))
+	}
 	return Outcome{OK: true, Latency: latency, Engine: "native"}
 }
 
@@ -174,12 +224,18 @@ func (p *AutoProber) Probe(ctx context.Context, value string, info linkinfo.Info
 // fresh), then never-tested configs, then failing ones. Removed configs
 // are only retested after the cool-down.
 func SelectForTesting(store *Store, keys []string, now time.Time, settings domain.QualitySettings) []string {
+	return SelectForTestingWith(store, keys, now, settings, Probeable)
+}
+
+// SelectForTestingWith is SelectForTesting with the prober's own view of
+// which protocols it can test (Hysteria2/TUIC need sing-box).
+func SelectForTestingWith(store *Store, keys []string, now time.Time, settings domain.QualitySettings, testable func(domain.Protocol) bool) []string {
 	limit := settings.Tester.MaxTestsPerRun
 	cooldown := time.Duration(settings.History.RetestRemovedHours) * time.Hour
 	var good, fresh, failing []string
 	for _, key := range keys {
 		record := store.Data.Records[key]
-		if record == nil || !Probeable(record.Protocol) {
+		if record == nil || !testable(record.Protocol) {
 			continue
 		}
 		if record.Unsupported != "" && now.Sub(record.UnsupportedAt) < 24*time.Hour {
@@ -270,12 +326,29 @@ type TestStats struct {
 	Unsupported int
 	Skipped     int // not reached before the time budget ran out
 	Duration    time.Duration
+	ExitChecked int // exit IP lookups attempted through working tunnels
+	ExitFound   int
+}
+
+// ExitPlan enables exit IP detection during the tests: up to Budget configs
+// whose exit IP is older than TTL get one extra request through their tunnel.
+type ExitPlan struct {
+	Detector *ExitDetector
+	Budget   int
+	TTL      time.Duration
 }
 
 // RunTests probes the selected records with bounded concurrency and an overall
 // time budget. Results are written back to the store.
 func RunTests(ctx context.Context, store *Store, infos map[string]linkinfo.Info, order []string, prober Prober, settings domain.QualitySettings, now func() time.Time) TestStats {
+	return RunTestsWithExit(ctx, store, infos, order, prober, settings, now, nil)
+}
+
+// RunTestsWithExit is RunTests that also records exit IPs per the plan.
+func RunTestsWithExit(ctx context.Context, store *Store, infos map[string]linkinfo.Info, order []string, prober Prober, settings domain.QualitySettings, now func() time.Time, exit *ExitPlan) TestStats {
 	stats := TestStats{Planned: len(order)}
+	tunnel, _ := prober.(TunnelProber)
+	exitUsed := 0
 	started := time.Now()
 	budget := time.Duration(settings.Tester.BudgetSeconds) * time.Second
 	ctx, cancel := context.WithTimeout(ctx, budget)
@@ -295,7 +368,29 @@ func RunTests(ctx context.Context, store *Store, infos map[string]linkinfo.Info,
 		go func() {
 			defer wg.Done()
 			for item := range jobs {
-				outcome := prober.Probe(ctx, item.value, item.info)
+				wantExit := false
+				if exit != nil && exit.Detector != nil && tunnel != nil {
+					mu.Lock()
+					record := store.Data.Records[item.key]
+					if exitUsed < exit.Budget && (record.ExitAt.IsZero() || now().Sub(record.ExitAt) >= exit.TTL) {
+						exitUsed++
+						wantExit = true
+					}
+					mu.Unlock()
+				}
+				var outcome Outcome
+				var found *ExitInfo
+				exitTried := false
+				if wantExit {
+					outcome = tunnel.ProbeTunnel(ctx, item.value, item.info, func(ctx context.Context, client *http.Client) {
+						exitTried = true
+						if info, err := exit.Detector.Detect(ctx, client); err == nil {
+							found = &info
+						}
+					})
+				} else {
+					outcome = prober.Probe(ctx, item.value, item.info)
+				}
 				if ctx.Err() != nil && !outcome.OK {
 					// The budget expired mid-test: do not count it as a failure.
 					mu.Lock()
@@ -318,6 +413,15 @@ func RunTests(ctx context.Context, store *Store, infos map[string]linkinfo.Info,
 					stats.Tested++
 					if outcome.OK {
 						stats.Working++
+					}
+					if exitTried {
+						stats.ExitChecked++
+					}
+					if outcome.OK && found != nil {
+						record.ExitIP = found.IP
+						record.ExitLoc = found.Loc
+						record.ExitAt = now()
+						stats.ExitFound++
 					}
 				}
 				mu.Unlock()
@@ -346,6 +450,10 @@ func truncate(value string, limit int) string {
 	value = strings.TrimSpace(value)
 	if len(value) <= limit {
 		return value
+	}
+	// Step back to a rune boundary so the saved text stays valid UTF-8.
+	for limit > 0 && !utf8.RuneStart(value[limit]) {
+		limit--
 	}
 	return value[:limit]
 }

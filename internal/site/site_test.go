@@ -1,0 +1,175 @@
+package site
+
+import (
+	"encoding/base64"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+func write(t *testing.T, root, rel, content string) {
+	t.Helper()
+	full := filepath.Join(root, "output", filepath.FromSlash(rel))
+	if err := os.MkdirAll(filepath.Dir(full), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(full, []byte(content), 0644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func subscription(t *testing.T, root, rel string, lines ...string) {
+	t.Helper()
+	plain := strings.Join(lines, "\n")
+	write(t, root, rel+".txt", plain+"\n")
+	write(t, root, rel+"_base64.txt", base64.StdEncoding.EncodeToString([]byte(plain))+"\n")
+}
+
+func fixture(t *testing.T) string {
+	t.Helper()
+	root := t.TempDir()
+	subscription(t, root, "best/best_50", "vless://a", "vless://b", "trojan://c")
+	subscription(t, root, "best/best_200", "vless://a", "vless://b", "trojan://c", "ss://d")
+	subscription(t, root, "best/low_ping", "vless://a")
+	subscription(t, root, "working/all", "vless://a", "vless://b", "trojan://c", "ss://d")
+	subscription(t, root, "working/countries/DE", "vless://a", "vless://b")
+	subscription(t, root, "working/countries/XX", "ss://d")
+	subscription(t, root, "working/protocols/vless", "vless://a", "vless://b")
+	subscription(t, root, "residential/configs", "vless://a")
+	subscription(t, root, "residential/countries/DE", "vless://a")
+	subscription(t, root, "ai/configs", "vless://b")
+	subscription(t, root, "cdn_clean/configs", "vless://cf1", "vless://cf2")
+	write(t, root, "cdn_clean/ips.txt", "104.16.0.1\n104.16.0.2\n")
+	write(t, root, "cdn_clean/ips.json", `{"generated_at":"2026-12-26T23:09:00Z","ips":[{"ip":"104.16.0.1","latency_ms":12},{"ip":"104.16.0.2","latency_ms":30}]}`)
+	write(t, root, "residential/ips.json", `{"generated_at":"2026-12-26T22:00:00Z","ips":[]}`)
+	write(t, root, "clash/best.yaml", "mixed-port: 7890\n\nproxies:\n  - {\"name\":\"a\"}\n  - {\"name\":\"b\"}\n\nproxy-groups:\n  - name: \"x\"\n")
+	write(t, root, "singbox/best.json", `{"outbounds":[{"type":"selector"},{"type":"vless","server":"1.2.3.4"},{"type":"direct"}]}`)
+	write(t, root, "temporary/telegram_all.txt", "vless://a\nvless://b\n")
+	return root
+}
+
+func TestBuild(t *testing.T) {
+	root := fixture(t)
+	out := filepath.Join(t.TempDir(), "site")
+	result, err := Build(Options{Root: root, OutDir: out, Repository: "Owner/Repo", Branch: "main", Now: time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// best_50, best_200, all, low_ping, residential, ai, cdn configs+ips,
+	// clash, singbox, DE + DE residential, XX, vless, telegram_all.
+	if result.Links != 15 || result.Files != 15 {
+		t.Fatalf("unexpected result %+v", result)
+	}
+	if want := time.Date(2026, 12, 26, 23, 9, 0, 0, time.UTC); !result.Updated.Equal(want) {
+		t.Fatalf("updated must come from the newest generated_at, got %s", result.Updated)
+	}
+	page, err := os.ReadFile(filepath.Join(out, "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(page)
+	for _, tag := range []string{"section", "article", "div", "details", "table", "script", "style"} {
+		if open, closed := strings.Count(text, "<"+tag+">")+strings.Count(text, "<"+tag+" "), strings.Count(text, "</"+tag+">"); open != closed {
+			t.Fatalf("<%s> opened %d times, closed %d times", tag, open, closed)
+		}
+	}
+	for _, want := range []string{
+		`<html lang="fa" dir="rtl">`,
+		"https://raw.githubusercontent.com/Owner/Repo/main/output/best/best_50_base64.txt",
+		"https://cdn.jsdelivr.net/gh/Owner/Repo@main/output/best/best_50_base64.txt",
+		"https://owner.github.io/Repo/sub/best/best_50_base64.txt",
+		"۵۰ کانفیگ برتر", "۲۰۰ کانفیگ برتر",
+		"۳ مورد",                        // best_50 count from the plain sibling
+		"🇩🇪 آلمان", "آلمان — فقط خانگی", // countries in Persian with flags
+		"XX",                          // unknown code falls back to the code
+		"104.16.0.1", "۱۲ میلی‌ثانیه", // clean-IP table
+		"اپراتور", // ISP note on the Cloudflare section
+		"۶ دی ۱۴۰۵، ساعت ۰۲:۳۹ به وقت تهران", // 2026-12-26 23:09 UTC in Tehran
+		`id="filter"`, `data-copy=`, `src="qr/best-best-50-base64-raw.svg"`,
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("page misses %q", want)
+		}
+	}
+	// Section order follows the need: best first, untested last.
+	if strings.Index(text, `id="best"`) > strings.Index(text, `id="cdn-clean"`) || strings.Index(text, `id="cdn-clean"`) > strings.Index(text, `id="untested"`) {
+		t.Fatal("sections are out of order")
+	}
+	// Counts for client profiles.
+	for _, want := range []string{"Clash Meta / Mihomo / Clash Verge</span><span class=\"badge\">۲ مورد", "sing-box / Hiddify / NekoBox</span><span class=\"badge\">۱ مورد"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("profile count missing: %q", want)
+		}
+	}
+	// Mirrored subscription files are byte-identical.
+	original, _ := os.ReadFile(filepath.Join(root, "output", "best", "best_50_base64.txt"))
+	mirror, err := os.ReadFile(filepath.Join(out, "sub", "best", "best_50_base64.txt"))
+	if err != nil || string(mirror) != string(original) {
+		t.Fatalf("mirror differs: %v", err)
+	}
+	svg, err := os.ReadFile(filepath.Join(out, "qr", "best-best-50-base64-pages.svg"))
+	if err != nil || !strings.HasPrefix(string(svg), "<svg") {
+		t.Fatalf("qr svg: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(out, ".nojekyll")); err != nil {
+		t.Fatal(err)
+	}
+	// A rebuild replaces the directory (no stale files).
+	if err := os.Remove(filepath.Join(root, "output", "ai", "configs_base64.txt")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Build(Options{Root: root, OutDir: out, Repository: "Owner/Repo"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(out, "sub", "ai", "configs_base64.txt")); !os.IsNotExist(err) {
+		t.Fatal("stale mirror left behind")
+	}
+}
+
+func TestBuildWithoutOutputs(t *testing.T) {
+	root := t.TempDir()
+	out := filepath.Join(root, "site")
+	now := time.Date(2026, 3, 20, 20, 30, 0, 0, time.UTC) // Nowruz 1405 starts at midnight Tehran
+	result, err := Build(Options{Root: root, OutDir: out, Now: now})
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, _ := os.ReadFile(filepath.Join(out, "index.html"))
+	if result.Links != 0 || !strings.Contains(string(page), "هنوز خروجی‌ای ساخته نشده") || !strings.Contains(string(page), "۱ فروردین ۱۴۰۵، ساعت ۰۰:۰۰") {
+		t.Fatalf("empty build: %+v\n%s", result, page)
+	}
+	if !strings.Contains(string(page), "github.com/"+DefaultRepository) {
+		t.Fatal("default repository missing")
+	}
+}
+
+func TestBuildRefusesDangerousOutDir(t *testing.T) {
+	root := t.TempDir()
+	for _, out := range []string{root, "/", "."} {
+		if _, err := Build(Options{Root: root, OutDir: out}); err == nil {
+			t.Fatalf("out dir %q must be refused", out)
+		}
+	}
+}
+
+func TestJalali(t *testing.T) {
+	for _, c := range []struct{ gy, gm, gd, jy, jm, jd int }{
+		{2026, 12, 27, 1405, 10, 6},
+		{2026, 3, 21, 1405, 1, 1},
+		{2025, 3, 20, 1403, 12, 30},
+		{2024, 3, 20, 1403, 1, 1},
+		{1979, 2, 11, 1357, 11, 22},
+	} {
+		if jy, jm, jd := Jalali(c.gy, c.gm, c.gd); jy != c.jy || jm != c.jm || jd != c.jd {
+			t.Errorf("%d-%d-%d: got %d/%d/%d, want %d/%d/%d", c.gy, c.gm, c.gd, jy, jm, jd, c.jy, c.jm, c.jd)
+		}
+	}
+}
+
+func TestPagesURL(t *testing.T) {
+	if got := PagesURL("ramin00542/GO_V2rayCollector_V2"); got != "https://ramin00542.github.io/GO_V2rayCollector_V2/" {
+		t.Fatal(got)
+	}
+}

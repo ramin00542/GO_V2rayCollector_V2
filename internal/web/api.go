@@ -535,8 +535,20 @@ func (h *APIHandler) ServeReport(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "report not found")
 		return
 	}
+	// Serve regular files only (no directory listings) and refuse symlinks
+	// that resolve outside the reports directory.
+	root, rootErr := filepath.EvalSymlinks(h.paths.ReportsDir)
+	resolved, err := filepath.EvalSymlinks(path)
+	if rootErr != nil || err != nil || !strings.HasPrefix(resolved, root+string(filepath.Separator)) {
+		writeError(w, http.StatusNotFound, "report not found")
+		return
+	}
+	if info, err := os.Stat(resolved); err != nil || !info.Mode().IsRegular() {
+		writeError(w, http.StatusNotFound, "report not found")
+		return
+	}
 
-	http.ServeFile(w, r, path)
+	http.ServeFile(w, r, resolved)
 }
 
 // loadTargetSites loads the configured target sites, falling back to the

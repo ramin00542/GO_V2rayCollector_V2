@@ -282,7 +282,7 @@ func canonicalTelegramProxy(parsed *url.URL, protocol domain.Protocol) (string, 
 	query := parsed.Query()
 	server := strings.ToLower(strings.TrimSpace(query.Get("server")))
 	if server == "" {
-		return "", fmt.Errorf("Telegram proxy missing server")
+		return "", fmt.Errorf("telegram proxy missing server")
 	}
 	query.Set("server", server)
 	port := query.Get("port")

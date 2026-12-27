@@ -20,3 +20,7 @@ bin/
 
 # Go command binary created by go build ./cmd/v2collector
 /v2collector
+
+# Local GitHub Pages builds (v2collector build-site)
+/site/
+/site.next/

@@ -73,8 +73,6 @@ type vmessDialer struct {
 	tls      *tlsOptions
 	wsPath   string
 	wsHost   string
-	httpHost []string
-	httpPath string
 }
 
 // NewVMessDialer builds a dialer for `vmess://` links.
@@ -114,6 +112,11 @@ func NewVMessDialer(link string) (Dialer, error) {
 	}
 	if network != "tcp" && network != "ws" {
 		return nil, &UnsupportedError{Protocol: "vmess", Reason: fmt.Sprintf("transport %q is not implemented", network)}
+	}
+	if network == "tcp" && strings.EqualFold(strings.TrimSpace(parsed.Type), "http") {
+		// HTTP header obfuscation is not implemented; dialing plain TCP
+		// would report a working server as dead.
+		return nil, &UnsupportedError{Protocol: "vmess", Reason: "tcp http header obfuscation is not implemented"}
 	}
 
 	d := &vmessDialer{
@@ -165,11 +168,14 @@ func (d *vmessDialer) DialContext(ctx context.Context, network, addr string) (ne
 	}
 
 	if d.network == "ws" {
-		conn, err = wsHandshake(ctx, conn, wsOptions{Host: d.wsHost, Path: d.wsPath})
+		wsConn, err := wsHandshake(ctx, conn, wsOptions{Host: d.wsHost, Path: d.wsPath})
 		if err != nil {
+			// wsHandshake returns a nil conn on failure: close the
+			// underlying one (closing the nil result used to panic).
 			conn.Close()
 			return nil, err
 		}
+		conn = wsConn
 	}
 
 	wrapped, err := newVMessConn(conn, d.cmdKey, d.security, target)

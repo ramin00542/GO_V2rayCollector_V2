@@ -4,11 +4,13 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net/http"
 	"os"
 	"path/filepath"
 	"sort"
 	"time"
 
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/cdnscan"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/config"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/health"
@@ -32,6 +34,10 @@ type Options struct {
 	Getenv          func(string) string
 	TelegramAPIBase string
 	Logf            func(format string, args ...any)
+	// CDNScanner and CDNHTTPClient replace the Cloudflare scan's network
+	// access in tests.
+	CDNScanner    *cdnscan.Scanner
+	CDNHTTPClient *http.Client
 }
 
 // Run executes the quality pipeline over the collected state. Every network
@@ -47,6 +53,10 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 	if !domain.On(q.Enabled) {
 		return summary, nil
 	}
+	// One deadline for every network stage: whatever is left when it runs
+	// out is skipped, and the outputs are still written from what is known.
+	netCtx, cancelNet := context.WithTimeout(ctx, time.Duration(q.TotalBudgetSeconds)*time.Second)
+	defer cancelNet()
 	stateDir := filepath.Join(opts.Paths.DataDir, "state")
 	store, err := OpenStore(filepath.Join(stateDir, "quality.json"))
 	if err != nil {
@@ -98,16 +108,28 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 		}
 		auto, description := NewProber(q.Tester, workDir)
 		prober, summary.Engine = auto, description
-		if auto.Xray == nil && !auto.Native {
+		if auto.Xray == nil && !auto.Native && auto.SingBox == nil {
 			summary.Notes = append(summary.Notes, "Xray was required (mode=xray) but not found: tests skipped.")
 			prober = nil
 		}
 	}
 	logf("test engine: %s", summary.Engine)
 	if prober != nil {
-		order := SelectForTesting(store, currentKeys, now, q)
-		summary.Tests = RunTests(ctx, store, infos, order, prober, q, time.Now)
-		logf("tested=%d working=%d unsupported=%d skipped=%d in %s", summary.Tests.Tested, summary.Tests.Working, summary.Tests.Unsupported, summary.Tests.Skipped, summary.Tests.Duration.Round(time.Second))
+		testable := Probeable
+		if typed, ok := prober.(interface{ Testable(domain.Protocol) bool }); ok {
+			testable = typed.Testable
+		}
+		order := SelectForTestingWith(store, currentKeys, now, q, testable)
+		var plan *ExitPlan
+		if domain.On(q.ExitIP.Enabled) {
+			plan = &ExitPlan{
+				Detector: &ExitDetector{URLs: q.ExitIP.URLs, Timeout: time.Duration(q.ExitIP.TimeoutSeconds) * time.Second},
+				Budget:   q.ExitIP.MaxPerRun,
+				TTL:      time.Duration(q.ExitIP.CacheTTLHours) * time.Hour,
+			}
+		}
+		summary.Tests = RunTestsWithExit(netCtx, store, infos, order, prober, q, time.Now, plan)
+		logf("tested=%d working=%d unsupported=%d skipped=%d exit_ip=%d/%d in %s", summary.Tests.Tested, summary.Tests.Working, summary.Tests.Unsupported, summary.Tests.Skipped, summary.Tests.ExitFound, summary.Tests.ExitChecked, summary.Tests.Duration.Round(time.Second))
 	}
 	for _, record := range store.Data.Records {
 		if !record.RemovedAt.IsZero() {
@@ -142,7 +164,7 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 			hosts = append(hosts, server)
 		}
 	}
-	resolveCtx, cancelResolve := context.WithTimeout(ctx, 90*time.Second)
+	resolveCtx, cancelResolve := context.WithTimeout(netCtx, 90*time.Second)
 	resolved := intel.ResolveHosts(resolveCtx, hosts, lookupIP, 6*time.Hour, now)
 	cancelResolve()
 	for _, record := range store.Data.Records {
@@ -154,23 +176,32 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 		ttl := time.Duration(q.GeoIP.CacheTTLHours) * time.Hour
 		seen := map[string]bool{}
 		var pending []string
-		for _, key := range keys {
-			ip := store.Data.Records[key].IP
+		addPending := func(ip string) {
 			if ip == "" || seen[ip] {
-				continue
+				return
 			}
 			seen[ip] = true
-			if info := intel.Data.IPs[ip]; info != nil && now.Sub(info.GeoCheckedAt) < ttl {
-				continue
+			if info := intel.Data.IPs[ip]; info != nil && now.Sub(info.GeoCheckedAt) < ttl && info.GeoV >= geoFieldsVersion {
+				return
 			}
 			pending = append(pending, ip)
+		}
+		// Exit IPs of working configs first: they decide country,
+		// residential class and the AI check.
+		for _, key := range keys {
+			if record := store.Data.Records[key]; record.Working(now, maxAge) {
+				addPending(record.ExitIP)
+			}
+		}
+		for _, key := range keys {
+			addPending(store.Data.Records[key].IP)
 		}
 		spacing := opts.GeoSpacing
 		if spacing == 0 {
 			spacing = 4 * time.Second
 		}
 		client := &GeoClient{Endpoint: q.GeoIP.Endpoint, MaxBatches: q.GeoIP.MaxBatchesPerRun, Spacing: spacing}
-		geoCtx, cancelGeo := context.WithTimeout(ctx, 2*time.Minute)
+		geoCtx, cancelGeo := context.WithTimeout(netCtx, 2*time.Minute)
 		done, err := client.Lookup(geoCtx, intel, pending, now)
 		cancelGeo()
 		summary.GeoLookups = done
@@ -191,7 +222,7 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 			lookupHost = DefaultLookupHost
 		}
 		checker := &DNSBLChecker{Zones: q.CleanIP.DNSBL, Timeout: time.Duration(q.CleanIP.TimeoutMillis) * time.Millisecond, Lookup: lookupHost}
-		dnsblCtx, cancelDNSBL := context.WithTimeout(ctx, 2*time.Minute)
+		dnsblCtx, cancelDNSBL := context.WithTimeout(netCtx, 2*time.Minute)
 		zones = checker.WorkingZones(dnsblCtx)
 		if len(zones) < len(q.CleanIP.DNSBL) {
 			note := fmt.Sprintf("DNSBL: %d of %d zones answered their test entry and were used.", len(zones), len(q.CleanIP.DNSBL))
@@ -203,11 +234,12 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 			var ips []string
 			for _, key := range keys {
 				record := store.Data.Records[key]
-				if !record.Working(now, maxAge) || record.IP == "" || seen[record.IP] {
+				ip := record.ReputationIP()
+				if !record.Working(now, maxAge) || ip == "" || seen[ip] {
 					continue
 				}
-				seen[record.IP] = true
-				ips = append(ips, record.IP)
+				seen[ip] = true
+				ips = append(ips, ip)
 			}
 			summary.DNSBLChecked = checker.CheckAll(dnsblCtx, intel, ips, zones, time.Duration(q.CleanIP.CacheTTLHours)*time.Hour, now, q.CleanIP.MaxChecks)
 		}
@@ -215,14 +247,60 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 		summary.DNSBLZones = zones
 	}
 
+	// 5b. AI-readiness through the best unflagged tunnels.
+	if domain.On(q.AICheck.Enabled) {
+		if tunnel, ok := prober.(TunnelProber); ok && prober != nil {
+			selected := selectForAI(store, intel, now, maxAge, q.AICheck, q.Residential.DatacenterKeywords)
+			if len(selected) > 0 {
+				summary.AI = RunAIChecks(netCtx, store, infos, selected, tunnel, q.AICheck, now)
+				logf("ai check: planned=%d checked=%d ok=%d blocked=%d unknown=%d failed=%d skipped=%d", summary.AI.Planned, summary.AI.Checked, summary.AI.OK, summary.AI.Blocked, summary.AI.Unknown, summary.AI.Failed, summary.AI.Skipped)
+			}
+		} else {
+			summary.Notes = append(summary.Notes, "AI check skipped: the test engine cannot keep a tunnel open.")
+		}
+	}
+
 	// 6. Rank and write outputs.
-	ranked := rank(store, intel, infos, now, maxAge, len(zones) > 0, now.Add(-24*time.Hour))
+	ranked := rank(store, intel, infos, now, maxAge, len(zones) > 0, now.Add(-24*time.Hour), q)
 	outputs, err := WriteOutputs(opts.Paths.OutputDir, ranked, q, zones, now)
 	if err != nil {
 		return summary, fmt.Errorf("write quality outputs: %w", err)
 	}
 	summary.Outputs = outputs
 	summary.TopCountries = topCountries(ranked, 8)
+
+	// 6b. Cloudflare clean IPs and CDN config variants (bounded; skipped
+	// when the shared network budget is already spent, keeping the last
+	// published files).
+	if domain.On(q.CDNClean.Enabled) {
+		if netCtx.Err() != nil {
+			summary.Notes = append(summary.Notes, "CDN clean-IP scan skipped: the quality time budget was used up.")
+		} else {
+			bestWorking := make([]Ranked, 0)
+			for _, item := range ranked {
+				if item.Working {
+					bestWorking = append(bestWorking, item)
+				}
+			}
+			sortBest(bestWorking)
+			cdnOpts := CDNOptions{Settings: q.CDNClean, Prober: prober, Probers: q.Tester.Concurrency, Now: now}
+			if opts.CDNScanner != nil {
+				cdnOpts.Scanner = opts.CDNScanner
+			}
+			if opts.CDNHTTPClient != nil {
+				cdnOpts.HTTPClient = opts.CDNHTTPClient
+			}
+			stats, err := RunCDNClean(netCtx, opts.Paths.OutputDir, bestWorking, cdnOpts)
+			summary.CDN = stats
+			if err != nil {
+				logf("cdn clean: %v", err)
+			}
+			logf("cdn clean: sampled=%d clean=%d bases=%d variants=%d working=%d in %s", stats.Sampled, stats.Clean, stats.Bases, stats.Variants, stats.Working, stats.Duration.Round(time.Second))
+			if stats.RangesNote != "" {
+				summary.Notes = append(summary.Notes, stats.RangesNote)
+			}
+		}
+	}
 
 	// 7. Channel scoring.
 	if domain.On(q.ChannelScoring.Enabled) {
@@ -294,18 +372,30 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 	return summary, nil
 }
 
-func rank(store *Store, intel *IntelStore, infos map[string]linkinfo.Info, now time.Time, maxAge time.Duration, dnsblAvailable bool, currentSince time.Time) []Ranked {
+func rank(store *Store, intel *IntelStore, infos map[string]linkinfo.Info, now time.Time, maxAge time.Duration, dnsblAvailable bool, currentSince time.Time, q domain.QualitySettings) []Ranked {
 	ranked := make([]Ranked, 0, len(store.Data.Records))
+	aiTTL := time.Duration(q.AICheck.CacheTTLHours) * time.Hour
+	exitTTL := 2 * time.Duration(q.ExitIP.CacheTTLHours) * time.Hour
+	requireDNSBL := dnsblAvailable && domain.On(q.Residential.RequireDNSBL)
 	for key, record := range store.Data.Records {
 		info := infos[key]
-		item := Ranked{Key: key, Info: info, Protocol: record.Protocol, IP: record.IP, Working: record.Working(now, maxAge), Current: !record.LastSeen.Before(currentSince)}
-		if record.IP != "" {
-			if ipInfo := intel.Data.IPs[record.IP]; ipInfo != nil {
+		item := Ranked{Key: key, Info: info, Protocol: record.Protocol, IP: record.IP, Working: record.Working(now, maxAge), Current: !record.LastSeen.Before(currentSince), Class: ClassUnknown}
+		exitKnown := item.Working && record.ExitIP != "" && now.Sub(record.ExitAt) <= exitTTL
+		reputationIP := record.IP
+		if exitKnown {
+			reputationIP = record.ExitIP
+			item.ExitIP = record.ExitIP
+		}
+		if reputationIP != "" {
+			if ipInfo := intel.Data.IPs[reputationIP]; ipInfo != nil {
 				item.IPInfo = ipInfo
 				if ipInfo.GeoOK {
 					item.Country = ipInfo.Country
 				}
 			}
+		}
+		if item.Country == "" && exitKnown {
+			item.Country = record.ExitLoc
 		}
 		if item.Working {
 			item.Latency = record.LatencyMillis()
@@ -316,7 +406,20 @@ func rank(store *Store, intel *IntelStore, infos map[string]linkinfo.Info, now t
 		}
 		item.Clean = item.Working && dnsblAvailable && item.IPInfo != nil && item.IPInfo.GeoOK && !item.IPInfo.Proxy &&
 			item.IPInfo.DNSBLComplete && len(item.IPInfo.Listed) == 0
-		renamed, err := linkinfo.Rename(record.Value, linkinfo.Remark(item.Country, record.Protocol, item.Latency))
+		if exitKnown {
+			item.Class = Classify(item.IPInfo, q.Residential.DatacenterKeywords...)
+			item.Residential = domain.On(q.Residential.Enabled) && item.Class == ClassResidential &&
+				(!requireDNSBL || item.IPInfo.DNSBLComplete)
+		}
+		item.AIOK = item.Working && record.AIStatus == AIOK && now.Sub(record.AIAt) <= 2*aiTTL
+		remark := linkinfo.Remark(item.Country, record.Protocol, item.Latency)
+		if item.Residential {
+			remark += " | 🏠"
+		}
+		if item.AIOK {
+			remark += " | 🤖AI"
+		}
+		renamed, err := linkinfo.Rename(record.Value, remark)
 		if err != nil {
 			renamed = record.Value
 		}

@@ -17,6 +17,7 @@ type Summary struct {
 	Engine       string
 	Candidates   int
 	Tests        TestStats
+	AI           AIStats
 	Outputs      OutputStats
 	GeoLookups   int
 	GeoNote      string
@@ -28,6 +29,7 @@ type Summary struct {
 	Posted       bool
 	Notes        []string
 	TopCountries []string
+	CDN          CDNStats
 }
 
 // WriteReport writes reports/quality.md.
@@ -58,7 +60,7 @@ func WriteReport(path string, s Summary, clean []CleanEntry) error {
 	}
 	sort.Ints(sizes)
 	for _, size := range sizes {
-		b.WriteString(fmt.Sprintf("| best_%d entries | `%d` |\n", size, s.Outputs.Best[size]))
+		b.WriteString(fmt.Sprintf("| best_%d entries | `%d` %s |\n", size, s.Outputs.Best[size], formatMix(s.Outputs.BestByProtocol[size])))
 	}
 	if len(s.TopCountries) > 0 {
 		b.WriteString("\nTop countries among working configs: " + strings.Join(s.TopCountries, ", ") + "\n")
@@ -83,6 +85,38 @@ func WriteReport(path string, s Summary, clean []CleanEntry) error {
 				kind = "hosting"
 			}
 			b.WriteString(fmt.Sprintf("| `%s` | %s %s | %s | `%dms` | %s |\n", entry.IP, linkinfo.Flag(entry.Country), entry.Country, sanitize(entry.ISP), entry.LatencyMs, kind))
+		}
+	}
+
+	b.WriteString("\n## 🏠 Exit IP, Residential and AI\n\n")
+	b.WriteString("Country and reputation use the exit IP seen through each tunnel (not the server or CDN address).\n\n")
+	b.WriteString("| Metric | Value |\n|---|---:|\n")
+	for _, row := range [][2]string{
+		{"Exit IP lookups this run", fmt.Sprintf("%d of %d", s.Tests.ExitFound, s.Tests.ExitChecked)},
+		{"Working configs with a known exit IP", fmt.Sprint(s.Outputs.ExitKnown)},
+		{"Residential exits", fmt.Sprint(s.Outputs.Classes[ClassResidential])},
+		{"Datacenter exits", fmt.Sprint(s.Outputs.Classes[ClassDatacenter])},
+		{"Flagged exits (proxy/DNSBL)", fmt.Sprint(s.Outputs.Classes[ClassFlagged])},
+		{"Clean residential configs", fmt.Sprintf("%d on %d IPs", s.Outputs.Residential, s.Outputs.ResidentialIPs)},
+		{"AI checks this run", fmt.Sprintf("%d (ok %d, blocked %d, unknown %d, tunnel failed %d, not reached %d)", s.AI.Checked, s.AI.OK, s.AI.Blocked, s.AI.Unknown, s.AI.Failed, s.AI.Skipped)},
+		{"ai_ok configs", fmt.Sprint(s.Outputs.AIOK)},
+		{"Low ping list", fmt.Sprint(s.Outputs.LowPing)},
+	} {
+		b.WriteString(fmt.Sprintf("| %s | `%s` |\n", row[0], row[1]))
+	}
+
+	if s.CDN.Ran {
+		b.WriteString("\n## ☁️ Cloudflare Clean IPs\n\n")
+		b.WriteString("Scanned from GitHub's servers outside Iran: the best clean IP depends on your ISP, so test a few on your own connection.\n\n")
+		b.WriteString("| Metric | Value |\n|---|---:|\n")
+		for _, row := range [][2]string{
+			{"IPs sampled", fmt.Sprint(s.CDN.Sampled)},
+			{"Clean IPs kept", fmt.Sprint(s.CDN.Clean)},
+			{"CDN-fronted base configs", fmt.Sprint(s.CDN.Bases)},
+			{"Variants tested / working", fmt.Sprintf("%d / %d", s.CDN.Variants, s.CDN.Working)},
+			{"Duration", s.CDN.Duration.Round(time.Second).String()},
+		} {
+			b.WriteString(fmt.Sprintf("| %s | `%s` |\n", row[0], row[1]))
 		}
 	}
 
@@ -112,4 +146,26 @@ func WriteReport(path string, s Summary, clean []CleanEntry) error {
 		return err
 	}
 	return os.WriteFile(path, []byte(b.String()), 0644)
+}
+
+// formatMix renders a protocol mix as "(vless 13, ss 8, ...)".
+func formatMix(counts map[string]int) string {
+	if len(counts) == 0 {
+		return ""
+	}
+	protocols := make([]string, 0, len(counts))
+	for protocol := range counts {
+		protocols = append(protocols, protocol)
+	}
+	sort.Slice(protocols, func(i, j int) bool {
+		if counts[protocols[i]] != counts[protocols[j]] {
+			return counts[protocols[i]] > counts[protocols[j]]
+		}
+		return protocols[i] < protocols[j]
+	})
+	parts := make([]string, 0, len(protocols))
+	for _, protocol := range protocols {
+		parts = append(parts, fmt.Sprintf("%s %d", protocol, counts[protocol]))
+	}
+	return "(" + strings.Join(parts, ", ") + ")"
 }

@@ -42,6 +42,57 @@ type DiscoveryPolicy struct {
 	PromotionMinIntervalHrs int `json:"promotion_min_interval_hours"`
 	CandidateExpiryDays     int `json:"candidate_expiry_days"`
 	DormantAfterDays        int `json:"dormant_after_days"`
+	// MaxNewCandidatesPerRun caps how many never-seen candidates one run may
+	// add to the queue (0 = 500).
+	MaxNewCandidatesPerRun int `json:"max_new_candidates_per_run,omitempty"`
+	// SourceMinConfigs is how many valid configs a candidate subscription
+	// must return to count as a success (0 = 3).
+	SourceMinConfigs int `json:"source_min_configs,omitempty"`
+	// Mentions turns plain @channel mentions in posts into channel candidates.
+	Mentions         *bool              `json:"mentions,omitempty"`
+	GitHubCodeSearch CodeSearchSettings `json:"github_code_search"`
+}
+
+// CodeSearchSettings controls the optional GitHub code search for public
+// subscription files. It needs a token (GITHUB_TOKEN in Actions) and is
+// skipped without one. One query runs per collection, in rotation.
+type CodeSearchSettings struct {
+	Enabled    bool     `json:"enabled"`
+	Queries    []string `json:"queries,omitempty"`
+	MaxResults int      `json:"max_results,omitempty"`
+	TokenEnv   string   `json:"token_env,omitempty"`
+}
+
+// DefaultCodeSearchQueries are used when none are configured.
+var DefaultCodeSearchQueries = []string{
+	"vless reality extension:txt",
+	"vmess vless trojan extension:txt path:sub",
+	"vless trojan filename:sub",
+	"vless hysteria2 extension:txt",
+}
+
+// WithDefaults fills the optional discovery values.
+func (d DiscoveryPolicy) WithDefaults() DiscoveryPolicy {
+	if d.MaxNewCandidatesPerRun <= 0 {
+		d.MaxNewCandidatesPerRun = 500
+	}
+	if d.SourceMinConfigs <= 0 {
+		d.SourceMinConfigs = 3
+	}
+	c := &d.GitHubCodeSearch
+	if len(c.Queries) == 0 {
+		c.Queries = append([]string(nil), DefaultCodeSearchQueries...)
+	}
+	if c.MaxResults <= 0 {
+		c.MaxResults = 30
+	}
+	if c.MaxResults > 100 {
+		c.MaxResults = 100
+	}
+	if c.TokenEnv == "" {
+		c.TokenEnv = "GITHUB_TOKEN"
+	}
+	return d
 }
 
 type CollectorSettings struct {

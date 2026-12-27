@@ -135,3 +135,44 @@ func TestFlag(t *testing.T) {
 		t.Fatal("unexpected flags")
 	}
 }
+
+func TestWithAddressKeepsHostAndSNI(t *testing.T) {
+	vless := "vless://11111111-1111-1111-1111-111111111111@cdn.example.com:443?security=tls&type=ws&path=%2Fws#name"
+	out, err := WithAddress(vless, "104.16.1.2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	info, err := Parse(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Server != "104.16.1.2" || info.HostHeader != "cdn.example.com" || info.SNI != "cdn.example.com" || info.Path != "/ws" || info.Port != 443 {
+		t.Fatalf("rewritten vless = %+v (%s)", info, out)
+	}
+	vmess := "vmess://" + base64.StdEncoding.EncodeToString([]byte(`{"add":"cdn.example.com","port":"8443","id":"11111111-1111-1111-1111-111111111111","net":"ws","path":"/v","tls":"tls"}`))
+	out, err = WithAddress(vmess, "172.64.0.9")
+	if err != nil {
+		t.Fatal(err)
+	}
+	info, err = Parse(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Server != "172.64.0.9" || info.HostHeader != "cdn.example.com" || info.SNI != "cdn.example.com" || info.Port != 8443 {
+		t.Fatalf("rewritten vmess = %+v", info)
+	}
+	trojan := "trojan://pw@cdn.example.com:2053?type=grpc&serviceName=g&sni=front.example.com"
+	out, err = WithAddress(trojan, "104.17.0.1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info, _ = Parse(out); info.Server != "104.17.0.1" || info.SNI != "front.example.com" || info.Port != 2053 {
+		t.Fatalf("rewritten trojan = %+v", info)
+	}
+	if _, err := WithAddress("ss://YWVzLTI1Ni1nY206cGFzcw@1.2.3.4:8388", "1.1.1.1"); err == nil {
+		t.Fatal("ss links are not rewritten")
+	}
+	if _, err := WithAddress(vless, "not-an-ip"); err == nil {
+		t.Fatal("the new address must be an IP")
+	}
+}

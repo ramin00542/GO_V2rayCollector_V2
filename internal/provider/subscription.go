@@ -35,13 +35,29 @@ func (p *SubscriptionProvider) Fetch(ctx context.Context, source domain.Source) 
 	}
 	result.HTTPStatus = response.StatusCode
 	result.BytesRead = len(response.Body)
-	result.Discovered = DiscoverPublicLinks(string(response.Body))
-	configs, rejected := parser.Extract(string(response.Body), p.keepUnknown)
+	body := string(response.Body)
+	result.Discovered = DiscoverPublicLinks(body)
+	configs, rejected := parser.Extract(body, p.keepUnknown)
 	// Base64 is a fallback only. A normal source is never replaced merely because
 	// its raw text happens to also be valid base64.
 	if len(configs) == 0 {
-		if decoded, ok := parser.DecodeBase64Text(strings.TrimSpace(string(response.Body))); ok {
+		if decoded, ok := parser.DecodeBase64Text(strings.TrimSpace(body)); ok {
 			configs, rejected = parser.Extract(decoded, p.keepUnknown)
+			result.Discovered = mergeLinks(result.Discovered, DiscoverPublicLinks(decoded))
+		}
+	}
+	// Deep extraction (code blocks, embedded or line-wrapped base64) only
+	// adds configs a plain parse missed.
+	if deep, _ := parser.ExtractDeep(body, p.keepUnknown); len(deep) > len(configs) {
+		seen := map[string]bool{}
+		for _, config := range configs {
+			seen[config.Fingerprint] = true
+		}
+		for _, config := range deep {
+			if !seen[config.Fingerprint] {
+				seen[config.Fingerprint] = true
+				configs = append(configs, config)
+			}
 		}
 	}
 	result.Configs = configs
@@ -49,4 +65,16 @@ func (p *SubscriptionProvider) Fetch(ctx context.Context, source domain.Source) 
 	result.Extracted = len(configs) + len(rejected)
 	result.Rejected = len(rejected)
 	return result
+}
+
+func mergeLinks(left, right []domain.DiscoveredLink) []domain.DiscoveredLink {
+	seen := map[domain.DiscoveredLink]bool{}
+	out := make([]domain.DiscoveredLink, 0, len(left)+len(right))
+	for _, link := range append(append([]domain.DiscoveredLink{}, left...), right...) {
+		if !seen[link] {
+			seen[link] = true
+			out = append(out, link)
+		}
+	}
+	return out
 }

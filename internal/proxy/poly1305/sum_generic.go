@@ -25,18 +25,6 @@ import "encoding/binary"
 // All the complexity is about doing performant constant-time math on numbers
 // larger than any available numeric type.
 
-func sumGeneric(out *[TagSize]byte, msg []byte, key *[32]byte) {
-	h := newMACGeneric(key)
-	h.Write(msg)
-	h.Sum(out)
-}
-
-func newMACGeneric(key *[32]byte) macGeneric {
-	m := macGeneric{}
-	initialize(key, &m.macState)
-	return m
-}
-
 // macState holds numbers in saturated 64-bit little-endian limbs. That is,
 // the value of [x0, x1, x2] is x[0] + x[1] * 2⁶⁴ + x[2] * 2¹²⁸.
 type macState struct {

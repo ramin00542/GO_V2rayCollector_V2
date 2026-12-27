@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"os"
 	"path"
+	"regexp"
 	"strings"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
@@ -34,6 +35,7 @@ func LoadCollectorSettings(pathname string) (domain.CollectorSettings, error) {
 		return settings, err
 	}
 	settings.Quality = settings.Quality.WithDefaults()
+	settings.Discovery = settings.Discovery.WithDefaults()
 	return settings, nil
 }
 
@@ -127,6 +129,95 @@ func validateQuality(q domain.QualitySettings) error {
 	}
 	if q.ChannelScoring.MinWorkingRatio < 0 || q.ChannelScoring.MinWorkingRatio > 1 {
 		return fmt.Errorf("quality.channel_scoring.min_working_ratio must be between 0 and 1")
+	}
+	for _, raw := range q.ExitIP.URLs {
+		if parsed, err := url.Parse(raw); err != nil || parsed.Scheme != "https" || parsed.Host == "" {
+			return fmt.Errorf("invalid quality.exit_ip.urls entry %q (HTTPS required)", raw)
+		}
+	}
+	switch q.AICheck.Scope {
+	case "", "clean", "clean_residential", "working":
+	default:
+		return fmt.Errorf("quality.ai_check.scope must be clean, clean_residential or working")
+	}
+	if q.AICheck.MaxPerRun > 500 {
+		return fmt.Errorf("quality.ai_check.max_per_run must be at most 500")
+	}
+	if q.AICheck.BudgetSeconds > 300 {
+		return fmt.Errorf("quality.ai_check.budget_seconds must be at most 300 to fit the workflow timeout")
+	}
+	names := map[string]bool{}
+	for _, probe := range q.AICheck.Probes {
+		parsed, err := url.Parse(probe.URL)
+		if err != nil || parsed.Scheme != "https" || parsed.Host == "" || strings.TrimSpace(probe.Name) == "" {
+			return fmt.Errorf("invalid quality.ai_check.probes entry %q", probe.Name)
+		}
+		if names[probe.Name] {
+			return fmt.Errorf("duplicate quality.ai_check.probes name %q", probe.Name)
+		}
+		names[probe.Name] = true
+		if probe.CountryPattern != "" {
+			pattern, err := regexp.Compile(probe.CountryPattern)
+			if err != nil || pattern.NumSubexp() < 1 {
+				return fmt.Errorf("quality.ai_check.probes %q: country_pattern must be a valid regexp with one capture group", probe.Name)
+			}
+		}
+		switch strings.ToUpper(probe.Method) {
+		case "", "GET", "HEAD":
+		default:
+			return fmt.Errorf("quality.ai_check.probes %q: only GET and HEAD are allowed", probe.Name)
+		}
+	}
+	sum := 0.0
+	for protocol, share := range q.BestBalance.MinShare {
+		if share < 0 || share > 1 {
+			return fmt.Errorf("quality.best_balance.min_share[%q] must be between 0 and 1", protocol)
+		}
+		sum += share
+	}
+	if sum > 1 {
+		return fmt.Errorf("quality.best_balance.min_share values add up to more than 1")
+	}
+	for protocol, share := range q.BestBalance.MaxShare {
+		if share < 0 || share > 1 {
+			return fmt.Errorf("quality.best_balance.max_share[%q] must be between 0 and 1", protocol)
+		}
+		if minimum := q.BestBalance.MinShare[protocol]; share > 0 && minimum > share {
+			return fmt.Errorf("quality.best_balance: min_share[%q] is larger than its max_share", protocol)
+		}
+	}
+	if q.TotalBudgetSeconds > 960 {
+		return fmt.Errorf("quality.total_budget_seconds must be at most 960 to fit the workflow timeout")
+	}
+	c := q.CDNClean
+	if c.RangesURL != "" {
+		if parsed, err := url.Parse(c.RangesURL); err != nil || parsed.Scheme != "https" || parsed.Host == "" {
+			return fmt.Errorf("quality.cdn_clean.ranges_url must be an HTTPS URL")
+		}
+	}
+	if c.SampleSize > 2000 {
+		return fmt.Errorf("quality.cdn_clean.sample_size must be at most 2000")
+	}
+	if c.ScanSeconds > 60 {
+		return fmt.Errorf("quality.cdn_clean.scan_seconds must be at most 60")
+	}
+	if c.TestSeconds > 120 {
+		return fmt.Errorf("quality.cdn_clean.test_seconds must be at most 120")
+	}
+	if c.Concurrency > 256 || c.KeepTop > 200 || c.MaxBaseConfigs > 50 || c.VariantsPerConfig > 20 {
+		return fmt.Errorf("quality.cdn_clean: concurrency<=256, keep_top<=200, max_base_configs<=50, variants_per_config<=20")
+	}
+	if c.Port < 0 || c.Port > 65535 {
+		return fmt.Errorf("quality.cdn_clean.port is invalid")
+	}
+	if domain.On(c.Enabled) {
+		// The scan and the variant tests share the quality budget; they
+		// must fit in it with room left for the connectivity tests.
+		effective := q.WithDefaults()
+		need := effective.CDNClean.ScanSeconds + effective.CDNClean.TestSeconds + 10
+		if need*2 > effective.TotalBudgetSeconds {
+			return fmt.Errorf("quality.cdn_clean: scan_seconds + test_seconds (+10s for the range list) = %ds must be at most half of quality.total_budget_seconds (%ds)", need, effective.TotalBudgetSeconds)
+		}
 	}
 	for _, zone := range q.CleanIP.DNSBL {
 		if strings.TrimSpace(zone) == "" || strings.ContainsAny(zone, " /:") {

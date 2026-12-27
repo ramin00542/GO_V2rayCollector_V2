@@ -25,6 +25,8 @@ type IPInfo struct {
 	AS           string    `json:"as,omitempty"`
 	Proxy        bool      `json:"proxy,omitempty"`
 	Hosting      bool      `json:"hosting,omitempty"`
+	Mobile       bool      `json:"mobile,omitempty"`
+	GeoV         int       `json:"geo_v,omitempty"`
 	GeoOK        bool      `json:"geo_ok,omitempty"`
 	GeoCheckedAt time.Time `json:"geo_at,omitempty"`
 
@@ -191,6 +193,7 @@ type ipAPIRow struct {
 	AS          string `json:"as"`
 	Proxy       bool   `json:"proxy"`
 	Hosting     bool   `json:"hosting"`
+	Mobile      bool   `json:"mobile"`
 	Query       string `json:"query"`
 }
 
@@ -231,6 +234,7 @@ func (c *GeoClient) Lookup(ctx context.Context, store *IntelStore, ips []string,
 			}
 			info.GeoCheckedAt = now
 			info.GeoOK = row.Status == "success"
+			info.GeoV = geoFieldsVersion
 			if info.GeoOK {
 				info.Country = strings.ToUpper(row.CountryCode)
 				info.ISP = row.ISP
@@ -238,6 +242,7 @@ func (c *GeoClient) Lookup(ctx context.Context, store *IntelStore, ips []string,
 				info.AS = row.AS
 				info.Proxy = row.Proxy
 				info.Hosting = row.Hosting
+				info.Mobile = row.Mobile
 			}
 			done++
 		}
@@ -255,7 +260,7 @@ func (c *GeoClient) Lookup(ctx context.Context, store *IntelStore, ips []string,
 
 func (c *GeoClient) query(ctx context.Context, ips []string) ([]ipAPIRow, int, int, error) {
 	body, _ := json.Marshal(ips)
-	endpoint := c.Endpoint + "?fields=status,message,countryCode,isp,org,as,proxy,hosting,query"
+	endpoint := c.Endpoint + "?fields=status,message,countryCode,isp,org,as,proxy,hosting,mobile,query"
 	request, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
 	if err != nil {
 		return nil, 0, 0, err

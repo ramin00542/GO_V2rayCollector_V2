@@ -2,6 +2,7 @@ package fetch
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -9,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -21,6 +23,47 @@ type Config struct {
 	ProxyURL       string
 	Retries        int
 	RetryBaseDelay time.Duration
+	// PublicOnly refuses connections to loopback, private, link-local and
+	// other non-public addresses. Collection fetches URLs found in public
+	// posts, so a crafted link must not reach the runner's own network
+	// (for example a cloud metadata endpoint). It is ignored when an
+	// explicit or environment proxy is used.
+	PublicOnly bool
+}
+
+// ErrNonPublicAddress is returned when PublicOnly blocks a connection.
+var ErrNonPublicAddress = errors.New("refusing to connect to a non-public address")
+
+// publicOnlyControl rejects dials to non-public IPs after DNS resolution, so
+// a public hostname that resolves to a private address is caught too.
+func publicOnlyControl(network, address string, _ syscall.RawConn) error {
+	host, _, err := net.SplitHostPort(address)
+	if err != nil {
+		return err
+	}
+	ip := net.ParseIP(host)
+	if ip == nil || !IsPublicIP(ip) {
+		return fmt.Errorf("%w: %s", ErrNonPublicAddress, host)
+	}
+	return nil
+}
+
+// IsPublicIP reports whether ip is a globally routable unicast address.
+func IsPublicIP(ip net.IP) bool {
+	if ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() ||
+		ip.IsMulticast() || ip.IsUnspecified() || ip.IsInterfaceLocalMulticast() {
+		return false
+	}
+	if v4 := ip.To4(); v4 != nil {
+		// 100.64.0.0/10 carrier-grade NAT, 0.0.0.0/8, 192.0.0.0/24, benchmark
+		// 198.18.0.0/15 and 240.0.0.0/4 are not public either.
+		switch {
+		case v4[0] == 0, v4[0] == 100 && v4[1]&0xc0 == 64, v4[0] == 192 && v4[1] == 0 && v4[2] == 0,
+			v4[0] == 198 && v4[1]&0xfe == 18, v4[0] >= 240:
+			return false
+		}
+	}
+	return true
 }
 
 type Response struct {
@@ -64,9 +107,13 @@ func NewClient(cfg Config) (*Client, error) {
 	if cfg.UserAgent == "" {
 		return nil, fmt.Errorf("user agent is required")
 	}
+	dialer := &net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}
+	if cfg.PublicOnly && cfg.ProxyURL == "" && os.Getenv("HTTPS_PROXY") == "" && os.Getenv("https_proxy") == "" {
+		dialer.Control = publicOnlyControl
+	}
 	transport := &http.Transport{
 		Proxy:                 http.ProxyFromEnvironment,
-		DialContext:           (&net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
+		DialContext:           dialer.DialContext,
 		MaxIdleConns:          50,
 		MaxIdleConnsPerHost:   10,
 		IdleConnTimeout:       90 * time.Second,
@@ -116,6 +163,12 @@ func (c *Client) Get(ctx context.Context, rawURL string, limiter *Limiter) (Resp
 	}
 	var lastErr error
 	for attempt := 0; attempt <= c.retries; attempt++ {
+		if attempt > 0 && limiter != nil {
+			// Retries respect the per-host politeness limit too.
+			if err := limiter.Wait(ctx); err != nil {
+				return Response{}, err
+			}
+		}
 		response, retry, err := c.getOnce(ctx, rawURL)
 		if err == nil {
 			return response, nil
@@ -180,7 +233,7 @@ func (c *Client) getOnce(ctx context.Context, rawURL string) (Response, bool, er
 				}
 			}
 		}
-		return Response{}, true, err
+		return Response{}, !errors.Is(err, ErrNonPublicAddress), err
 	}
 	defer response.Body.Close()
 

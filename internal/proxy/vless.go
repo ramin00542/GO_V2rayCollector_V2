@@ -68,6 +68,9 @@ func validateVLESSParams(parsed *Link) error {
 	if flow := strings.ToLower(parsed.param("flow")); flow != "" {
 		return &UnsupportedError{Protocol: "vless", Reason: fmt.Sprintf("flow %q (XTLS) is not implemented", flow)}
 	}
+	if network != "ws" && strings.EqualFold(parsed.param("headerType"), "http") {
+		return &UnsupportedError{Protocol: "vless", Reason: "tcp http header obfuscation is not implemented"}
+	}
 	return nil
 }
 
@@ -114,11 +117,14 @@ func (d *vlessDialer) DialContext(ctx context.Context, network, addr string) (ne
 	}
 
 	if d.network == "ws" {
-		conn, err = wsHandshake(ctx, conn, wsOptions{Host: d.wsHost, Path: d.wsPath})
+		wsConn, err := wsHandshake(ctx, conn, wsOptions{Host: d.wsHost, Path: d.wsPath})
 		if err != nil {
+			// wsHandshake returns a nil conn on failure: close the
+			// underlying one (closing the nil result used to panic).
 			conn.Close()
 			return nil, err
 		}
+		conn = wsConn
 	}
 
 	if err := d.writeRequest(ctx, conn, addr); err != nil {

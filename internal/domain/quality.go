@@ -18,13 +18,150 @@ type QualitySettings struct {
 	ClientFormats  ClientFormatSettings  `json:"client_formats"`
 	TelegramPost   TelegramPostSettings  `json:"telegram_post"`
 	Telegram       TelegramFetchSettings `json:"telegram"`
+	ExitIP         ExitIPSettings        `json:"exit_ip"`
+	Residential    ResidentialSettings   `json:"residential"`
+	AICheck        AICheckSettings       `json:"ai_check"`
+	LowPingSize    int                   `json:"low_ping_size,omitempty"`
+	// BestBalance keeps one protocol (usually Shadowsocks) from filling
+	// the best_N lists and the Clash / sing-box profiles.
+	BestBalance BalanceSettings `json:"best_balance"`
+	// TotalBudgetSeconds bounds all network stages of the quality phase
+	// together (tests, IP lookups, DNSBL, AI checks, CDN scan), so the
+	// collect job always finishes within its workflow timeout. Outputs are
+	// still written when it runs out.
+	TotalBudgetSeconds int `json:"total_budget_seconds,omitempty"`
+	// CDNClean scans Cloudflare IPs and rewrites working CDN-fronted
+	// configs to the fastest ones.
+	CDNClean CDNCleanSettings `json:"cdn_clean"`
+}
+
+// BalanceSettings reserves a minimum share of each best list for some
+// protocols and caps others. Shares are fractions of the list size (0-1),
+// keyed by short protocol name: vless, vmess, trojan, ss, hysteria2, tuic.
+type BalanceSettings struct {
+	Enabled  *bool              `json:"enabled,omitempty"`
+	MinShare map[string]float64 `json:"min_share,omitempty"`
+	MaxShare map[string]float64 `json:"max_share,omitempty"`
+}
+
+// CDNCleanSettings controls the Cloudflare clean-IP scanner.
+type CDNCleanSettings struct {
+	Enabled *bool `json:"enabled,omitempty"`
+	// RangesURL lists Cloudflare IPv4 ranges (one CIDR per line); a built-in
+	// copy is used when it cannot be fetched.
+	RangesURL string `json:"ranges_url,omitempty"`
+	// SampleSize is how many random IPs are scanned (max 2000).
+	SampleSize int `json:"sample_size,omitempty"`
+	// SNI is the server name sent in the TLS handshake (a Cloudflare
+	// fronted host).
+	SNI            string `json:"sni,omitempty"`
+	Port           int    `json:"port,omitempty"`
+	Concurrency    int    `json:"concurrency,omitempty"`
+	TimeoutMillis  int    `json:"timeout_ms,omitempty"`
+	ScanSeconds    int    `json:"scan_seconds,omitempty"` // max 60
+	KeepTop        int    `json:"keep_top,omitempty"`
+	MaxBaseConfigs int    `json:"max_base_configs,omitempty"`
+	// VariantsPerConfig is how many clean IPs each base config is tried with.
+	VariantsPerConfig int `json:"variants_per_config,omitempty"`
+	TestSeconds       int `json:"test_seconds,omitempty"`
+}
+
+// ExitIPSettings controls exit IP detection: after a config passes its
+// connectivity test, one extra request through the same tunnel reads the
+// real exit address (which may differ from the server or CDN address).
+type ExitIPSettings struct {
+	Enabled        *bool    `json:"enabled,omitempty"`
+	URLs           []string `json:"urls,omitempty"`
+	TimeoutSeconds int      `json:"timeout_seconds,omitempty"`
+	MaxPerRun      int      `json:"max_per_run,omitempty"`
+	CacheTTLHours  int      `json:"cache_ttl_hours,omitempty"`
+}
+
+// ResidentialSettings controls the residential / datacenter / flagged
+// classification of exit IPs and the output/residential files.
+type ResidentialSettings struct {
+	Enabled *bool `json:"enabled,omitempty"`
+	// DatacenterKeywords (case-insensitive, matched in ISP, org and AS)
+	// classify an IP as datacenter even without ip-api's hosting flag.
+	DatacenterKeywords []string `json:"datacenter_keywords,omitempty"`
+	// RequireDNSBL keeps an IP out of the residential output until every
+	// answering DNSBL zone was checked (when at least one zone answers).
+	RequireDNSBL *bool `json:"require_dnsbl,omitempty"`
+}
+
+// AIProbe is one anonymous request that reveals whether an AI service
+// accepts the exit IP's region. No credentials are ever sent.
+type AIProbe struct {
+	Name   string `json:"name"`
+	URL    string `json:"url"`
+	Method string `json:"method,omitempty"` // GET (default) or HEAD
+	// TraceLoc parses "loc=XX" from a Cloudflare /cdn-cgi/trace body; the
+	// probe is ok unless the country is in BlockedCountries.
+	TraceLoc bool `json:"trace_loc,omitempty"`
+	// CountryPattern is a regular expression whose first group captures the
+	// country (alpha-2 or alpha-3) the service detected in its page; the
+	// probe is ok unless it is in BlockedCountries.
+	CountryPattern   string   `json:"country_pattern,omitempty"`
+	BlockedCountries []string `json:"blocked_countries,omitempty"`
+	OKStatus         []int    `json:"ok_status,omitempty"`
+	BlockedStatus    []int    `json:"blocked_status,omitempty"`
+	// OKContains / BlockedContains match the body or the Location header.
+	OKContains      []string `json:"ok_contains,omitempty"`
+	BlockedContains []string `json:"blocked_contains,omitempty"`
+}
+
+// AICheckSettings controls the AI-readiness check that runs through the
+// best working, unflagged tunnels (residential first).
+type AICheckSettings struct {
+	Enabled        *bool     `json:"enabled,omitempty"`
+	Scope          string    `json:"scope,omitempty"` // clean (default), clean_residential or working
+	MaxPerRun      int       `json:"max_per_run,omitempty"`
+	Concurrency    int       `json:"concurrency,omitempty"`
+	TimeoutSeconds int       `json:"timeout_seconds,omitempty"`
+	BudgetSeconds  int       `json:"budget_seconds,omitempty"`
+	CacheTTLHours  int       `json:"cache_ttl_hours,omitempty"`
+	MinOK          int       `json:"min_ok,omitempty"`
+	Probes         []AIProbe `json:"probes,omitempty"`
+}
+
+// DefaultAIBlockedCountries are regions the major AI services are known not
+// to serve. Override per probe with blocked_countries.
+var DefaultAIBlockedCountries = []string{"IR", "CN", "HK", "MO", "RU", "KP", "SY", "CU", "BY"}
+
+// DefaultAIBlockedCountries3 is the same list as alpha-3 codes (Gemini
+// reports the detected country this way).
+var DefaultAIBlockedCountries3 = []string{"IRN", "CHN", "HKG", "MAC", "RUS", "PRK", "SYR", "CUB", "BLR"}
+
+// DefaultDatacenterKeywords mark an ISP/org/AS name as a hosting provider
+// even when ip-api.com does not set its hosting flag.
+var DefaultDatacenterKeywords = []string{
+	"hosting", "host ", "gthost", "datacamp", "data center", "datacenter", "data centre", "cloud", "server", "vps",
+	"dedicated", "colocation", "colo ", "virtual machine", "amazon", "aws", "google llc", "microsoft", "azure",
+	"digitalocean", "linode", "akamai", "ovh", "hetzner", "contabo", "vultr", "choopa", "leaseweb", "m247",
+	"oracle", "alibaba", "tencent", "cloudflare", "fastly", "zenlayer", "cdn77", "datapacket", "g-core", "gcore",
+	"stark industries", "aeza", "pq hosting", "hostinger", "ionos", "scaleway", "upcloud", "kamatera", "racknerd",
+	"buyvm", "frantech", "psychz", "quadranet", "dedipath", "sharktech", "servers.com", "multacom", "packethub",
+	"hostkey", "selectel", "timeweb", "aruba", "netcup", "worldstream", "i3d", "tzulo", "clouvider", "cdn",
+}
+
+// DefaultAIProbes are anonymous, credential-free region checks.
+func DefaultAIProbes() []AIProbe {
+	return []AIProbe{
+		{Name: "chatgpt", URL: "https://chatgpt.com/cdn-cgi/trace", TraceLoc: true},
+		{Name: "openai_api", URL: "https://api.openai.com/v1/models", OKStatus: []int{401}, BlockedContains: []string{"unsupported_country"}},
+		{Name: "claude", URL: "https://claude.ai/cdn-cgi/trace", TraceLoc: true},
+		{Name: "gemini", URL: "https://gemini.google.com/", CountryPattern: `,2,1,200,"([A-Z]{3})"`, BlockedCountries: append([]string(nil), DefaultAIBlockedCountries3...)},
+	}
 }
 
 type TesterSettings struct {
 	// Mode is "auto" (Xray when available, otherwise the built-in Go
 	// dialers), "xray" (Xray only) or "native" (built-in dialers only).
-	Mode            string   `json:"mode,omitempty"`
-	XrayPath        string   `json:"xray_path,omitempty"`
+	Mode     string `json:"mode,omitempty"`
+	XrayPath string `json:"xray_path,omitempty"`
+	// SingBoxPath is the sing-box binary used for Hysteria2 and TUIC
+	// (default: $SING_BOX_PATH, then sing-box on PATH; absent = untested).
+	SingBoxPath     string   `json:"sing_box_path,omitempty"`
 	ProbeURLs       []string `json:"probe_urls,omitempty"`
 	Concurrency     int      `json:"concurrency,omitempty"`
 	TimeoutSeconds  int      `json:"timeout_seconds,omitempty"`
@@ -170,6 +307,102 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 	}
 	if q.Telegram.MaxPageAgeHrs <= 0 {
 		q.Telegram.MaxPageAgeHrs = 24
+	}
+	e := &q.ExitIP
+	if len(e.URLs) == 0 {
+		e.URLs = []string{"https://www.cloudflare.com/cdn-cgi/trace", "https://api.ipify.org"}
+	}
+	if e.TimeoutSeconds <= 0 {
+		e.TimeoutSeconds = 6
+	}
+	if e.MaxPerRun <= 0 {
+		e.MaxPerRun = 400
+	}
+	if e.CacheTTLHours <= 0 {
+		e.CacheTTLHours = 12
+	}
+	if len(q.Residential.DatacenterKeywords) == 0 {
+		q.Residential.DatacenterKeywords = append([]string(nil), DefaultDatacenterKeywords...)
+	}
+	a := &q.AICheck
+	if a.Scope == "" {
+		a.Scope = "clean"
+	}
+	if a.MaxPerRun <= 0 {
+		a.MaxPerRun = 100
+	}
+	if a.Concurrency <= 0 {
+		a.Concurrency = 8
+	}
+	if a.TimeoutSeconds <= 0 {
+		a.TimeoutSeconds = 10
+	}
+	if a.BudgetSeconds <= 0 {
+		a.BudgetSeconds = 120
+	}
+	if a.CacheTTLHours <= 0 {
+		a.CacheTTLHours = 12
+	}
+	if len(a.Probes) == 0 {
+		a.Probes = DefaultAIProbes()
+	}
+	if a.MinOK <= 0 {
+		a.MinOK = 2
+	}
+	if a.MinOK > len(a.Probes) {
+		a.MinOK = len(a.Probes)
+	}
+	for index := range a.Probes {
+		if a.Probes[index].TraceLoc && len(a.Probes[index].BlockedCountries) == 0 {
+			a.Probes[index].BlockedCountries = append([]string(nil), DefaultAIBlockedCountries...)
+		}
+	}
+	if q.LowPingSize <= 0 {
+		q.LowPingSize = 100
+	}
+	b := &q.BestBalance
+	if b.MinShare == nil {
+		b.MinShare = map[string]float64{"vless": 0.25, "vmess": 0.15, "trojan": 0.15}
+	}
+	if b.MaxShare == nil {
+		b.MaxShare = map[string]float64{"ss": 0.4}
+	}
+	if q.TotalBudgetSeconds <= 0 {
+		q.TotalBudgetSeconds = 720
+	}
+	d := &q.CDNClean
+	if d.RangesURL == "" {
+		d.RangesURL = "https://www.cloudflare.com/ips-v4"
+	}
+	if d.SampleSize <= 0 {
+		d.SampleSize = 800
+	}
+	if d.SNI == "" {
+		d.SNI = "speed.cloudflare.com"
+	}
+	if d.Port <= 0 {
+		d.Port = 443
+	}
+	if d.Concurrency <= 0 {
+		d.Concurrency = 64
+	}
+	if d.TimeoutMillis <= 0 {
+		d.TimeoutMillis = 1500
+	}
+	if d.ScanSeconds <= 0 {
+		d.ScanSeconds = 30
+	}
+	if d.KeepTop <= 0 {
+		d.KeepTop = 20
+	}
+	if d.MaxBaseConfigs <= 0 {
+		d.MaxBaseConfigs = 8
+	}
+	if d.VariantsPerConfig <= 0 {
+		d.VariantsPerConfig = 5
+	}
+	if d.TestSeconds <= 0 {
+		d.TestSeconds = 60
 	}
 	return q
 }

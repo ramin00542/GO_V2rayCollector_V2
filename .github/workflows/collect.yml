@@ -11,54 +11,72 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    # Budget (minutes): setup+validate ~3, tools 1, collect <=16 (quality
+    # stages are bounded by quality.total_budget_seconds), commit 1.
+    timeout-minutes: 22
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
-          go-version: '1.22.x'
+          go-version: '1.26.x'
       - name: Synchronize before collecting
+        timeout-minutes: 2
         run: git pull --rebase origin "${GITHUB_REF_NAME}"
       - name: Validate project
+        timeout-minutes: 5
         run: |
           go mod download
           test -z "$(gofmt -l $(find . -name '*.go' -not -path './vendor/*'))"
           go vet ./...
           go test ./...
-          go build ./cmd/v2collector
-          go run ./cmd/v2collector check-config
+          go build -o "$RUNNER_TEMP/v2collector" ./cmd/v2collector
+          "$RUNNER_TEMP/v2collector" check-config
       - name: Install Xray-core for real connectivity tests
         # Optional: if the download fails the collector falls back to its
         # built-in Go dialers, so this step never blocks a collection.
         continue-on-error: true
+        timeout-minutes: 2
         env:
           XRAY_VERSION: v26.11.9
           XRAY_SHA256: b651f7e1d9966ee2c1b1ee1bf8b52c72771824d3065dce96bbc8bcc19ed95f82
         run: |
           set -euo pipefail
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xray.zip" "https://github.com/XTLS/Xray-core/releases/download/${XRAY_VERSION}/Xray-linux-64.zip"
+          curl -fsSL --retry 3 --max-time 60 -o "$RUNNER_TEMP/xray.zip" "https://github.com/XTLS/Xray-core/releases/download/${XRAY_VERSION}/Xray-linux-64.zip"
           echo "${XRAY_SHA256}  $RUNNER_TEMP/xray.zip" | sha256sum -c -
           unzip -q -o "$RUNNER_TEMP/xray.zip" xray -d "$RUNNER_TEMP/xray"
           chmod +x "$RUNNER_TEMP/xray/xray"
           "$RUNNER_TEMP/xray/xray" version | head -n 1
           echo "XRAY_PATH=$RUNNER_TEMP/xray/xray" >> "$GITHUB_ENV"
+      - name: Install sing-box for Hysteria2 and TUIC tests
+        # Optional as well: without it Hysteria2/TUIC stay untested.
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          SING_BOX_VERSION: 1.14.11
+          SING_BOX_SHA256: 4ee312005becc6cdb9315508f42238d2908eac62cde895d2000aa278ec7feeec
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/sing-box.tar.gz"
+          curl -fsSL --retry 3 --max-time 60 -o "$archive" "https://github.com/SagerNet/sing-box/releases/download/v${SING_BOX_VERSION}/sing-box-${SING_BOX_VERSION}-linux-amd64.tar.gz"
+          echo "${SING_BOX_SHA256}  $archive" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/sing-box"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/sing-box" --strip-components=1
+          chmod +x "$RUNNER_TEMP/sing-box/sing-box"
+          "$RUNNER_TEMP/sing-box/sing-box" version | head -n 1
+          echo "SING_BOX_PATH=$RUNNER_TEMP/sing-box/sing-box" >> "$GITHUB_ENV"
       - name: Collect and publish local snapshots
+        timeout-minutes: 16
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Only used when quality.telegram_post.enabled is true in config/collector.json.
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: go run ./cmd/v2collector collect
+        run: '"$RUNNER_TEMP/v2collector" collect'
       - name: Commit only approved generated paths
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add config/channels.csv config/sources.json data/state/ output/ archive/ reports/
-          if git diff --staged --quiet; then
-            echo 'No generated changes to commit.'
-          else
-            git commit -m "chore: refresh collected public sources"
-            git push origin "${GITHUB_REF_NAME}"
-          fi
+        if: ${{ !cancelled() }}
+        timeout-minutes: 3
+        run: >-
+          bash .github/scripts/commit-and-push.sh "chore: refresh collected public sources"
+          config/channels.csv config/sources.json data/state/ output/ archive/ reports/

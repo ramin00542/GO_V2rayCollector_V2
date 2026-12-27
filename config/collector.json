@@ -15,7 +15,21 @@
     "promotion_success_count": 3,
     "promotion_min_interval_hours": 6,
     "candidate_expiry_days": 14,
-    "dormant_after_days": 365
+    "dormant_after_days": 365,
+    "max_new_candidates_per_run": 500,
+    "source_min_configs": 3,
+    "mentions": true,
+    "github_code_search": {
+      "enabled": true,
+      "token_env": "GITHUB_TOKEN",
+      "max_results": 30,
+      "queries": [
+        "vless reality extension:txt",
+        "vmess vless trojan extension:txt path:sub",
+        "vless trojan filename:sub",
+        "vless hysteria2 extension:txt"
+      ]
+    }
   },
   "testing": {
     "enabled": true,
@@ -38,7 +52,8 @@
       "timeout_seconds": 8,
       "budget_seconds": 480,
       "max_tests_per_run": 1000,
-      "working_max_age_hours": 6
+      "working_max_age_hours": 6,
+      "sing_box_path": ""
     },
     "history": {
       "size": 10,
@@ -86,6 +101,95 @@
     "telegram": {
       "extra_pages": 0,
       "max_page_age_hours": 24
+    },
+    "low_ping_size": 100,
+    "exit_ip": {
+      "enabled": true,
+      "urls": [
+        "https://www.cloudflare.com/cdn-cgi/trace",
+        "https://api.ipify.org"
+      ],
+      "timeout_seconds": 6,
+      "max_per_run": 400,
+      "cache_ttl_hours": 12
+    },
+    "residential": {
+      "enabled": true,
+      "require_dnsbl": true
+    },
+    "ai_check": {
+      "enabled": true,
+      "scope": "clean",
+      "max_per_run": 100,
+      "concurrency": 8,
+      "timeout_seconds": 10,
+      "budget_seconds": 90,
+      "cache_ttl_hours": 12,
+      "min_ok": 2,
+      "probes": [
+        {
+          "name": "chatgpt",
+          "url": "https://chatgpt.com/cdn-cgi/trace",
+          "trace_loc": true
+        },
+        {
+          "name": "openai_api",
+          "url": "https://api.openai.com/v1/models",
+          "ok_status": [
+            401
+          ],
+          "blocked_contains": [
+            "unsupported_country"
+          ]
+        },
+        {
+          "name": "claude",
+          "url": "https://claude.ai/cdn-cgi/trace",
+          "trace_loc": true
+        },
+        {
+          "name": "gemini",
+          "url": "https://gemini.google.com/",
+          "country_pattern": ",2,1,200,\"([A-Z]{3})\"",
+          "blocked_countries": [
+            "IRN",
+            "CHN",
+            "HKG",
+            "MAC",
+            "RUS",
+            "PRK",
+            "SYR",
+            "CUB",
+            "BLR"
+          ]
+        }
+      ]
+    },
+    "total_budget_seconds": 720,
+    "best_balance": {
+      "enabled": true,
+      "min_share": {
+        "vless": 0.25,
+        "vmess": 0.15,
+        "trojan": 0.15
+      },
+      "max_share": {
+        "ss": 0.4
+      }
+    },
+    "cdn_clean": {
+      "enabled": true,
+      "ranges_url": "https://www.cloudflare.com/ips-v4",
+      "sample_size": 800,
+      "sni": "speed.cloudflare.com",
+      "port": 443,
+      "concurrency": 64,
+      "timeout_ms": 1500,
+      "scan_seconds": 30,
+      "keep_top": 20,
+      "max_base_configs": 8,
+      "variants_per_config": 5,
+      "test_seconds": 60
     }
   }
 }

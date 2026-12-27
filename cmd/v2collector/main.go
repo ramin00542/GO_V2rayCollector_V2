@@ -7,9 +7,11 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
+	_ "time/tzdata" // Tehran times stay correct on hosts without a zoneinfo database
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/app"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/cdn"
@@ -20,6 +22,7 @@ import (
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/notification"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/quality"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/repository"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/site"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/tester"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/updater"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/web"
@@ -79,9 +82,26 @@ func main() {
 		runCompare(paths, flag.Args()[1:])
 	case "upload-cdn":
 		runCDNUpload(paths)
+	case "build-site":
+		buildSite(paths, flag.Args()[1:])
 	default:
 		usage()
 	}
+}
+
+// buildSite writes the static GitHub Pages site from the committed outputs.
+func buildSite(paths config.Paths, args []string) {
+	flags := flag.NewFlagSet("build-site", flag.ExitOnError)
+	out := flags.String("out", filepath.Join(paths.Root, "site"), "directory to write the site into (replaced)")
+	repo := flags.String("repo", os.Getenv("GITHUB_REPOSITORY"), "owner/name used in the raw and jsDelivr links")
+	branch := flags.String("branch", "main", "branch used in the raw and jsDelivr links")
+	pagesURL := flags.String("pages-url", "", "public URL of the site (default https://<owner>.github.io/<name>/)")
+	_ = flags.Parse(args)
+	result, err := site.Build(site.Options{Root: paths.Root, OutDir: *out, Repository: *repo, Branch: *branch, PagesURL: *pagesURL, Now: time.Now()})
+	if err != nil {
+		exitError(err)
+	}
+	fmt.Printf("site built: %s links=%d mirrored_files=%d updated=%s\n", *out, result.Links, result.Files, result.Updated.UTC().Format(time.RFC3339))
 }
 
 func checkConfig(paths config.Paths) {
@@ -130,6 +150,7 @@ func printQuality(s quality.Summary) {
 		return
 	}
 	fmt.Printf("quality: engine=%s candidates=%d tested=%d working_now=%d working_total=%d clean=%d clean_ips=%d countries=%d\n", s.Engine, s.Candidates, s.Tests.Tested, s.Tests.Working, s.Outputs.Working, s.Outputs.Clean, s.Outputs.CleanIPs, s.Outputs.Countries)
+	fmt.Printf("phase3: exit_ip=%d/%d residential=%d (ips=%d) ai_checked=%d ai_ok_total=%d low_ping=%d\n", s.Tests.ExitFound, s.Tests.ExitChecked, s.Outputs.Residential, s.Outputs.ResidentialIPs, s.AI.Checked, s.Outputs.AIOK, s.Outputs.LowPing)
 }
 
 func reenableChannels(paths config.Paths) {
@@ -192,7 +213,8 @@ Commands:
   web               Start the web dashboard (use -host and -port flags)
   update            Run subscription updater
   compare           Compare test reports
-  upload-cdn        Upload configs to CDN`)
+  upload-cdn        Upload configs to CDN
+  build-site        Build the GitHub Pages site from output/ (-out DIR, default site/)`)
 	os.Exit(2)
 }
 func exitError(err error) { fmt.Fprintln(os.Stderr, "error:", err); os.Exit(1) }
@@ -288,7 +310,7 @@ func runCompare(paths config.Paths, args []string) {
 
 		// Save comparison
 		timestamp := time.Now().Format("20060102_150405")
-		comparisonPath := filepath.Join(paths.ReportsDir, fmt.Sprintf("comparison_%s_%s_%s.md", args[0], args[1], timestamp))
+		comparisonPath := filepath.Join(paths.ReportsDir, fmt.Sprintf("comparison_%s_%s_%s.md", sanitizeFilename(filepath.Base(args[0])), sanitizeFilename(filepath.Base(args[1])), timestamp))
 		if err := comparator.SaveComparison(comparison, comparisonPath); err != nil {
 			fmt.Fprintf(os.Stderr, "warning: failed to save comparison: %v\n", err)
 		} else {
@@ -453,7 +475,11 @@ func testConfigs(paths config.Paths, args ...string) {
 	// Determine max configs to test based on arguments
 	maxConfigs := 0 // 0 means test all
 	if len(args) > 0 {
-		fmt.Sscanf(args[0], "%d", &maxConfigs)
+		n, err := strconv.Atoi(args[0])
+		if err != nil || n < 0 {
+			exitError(fmt.Errorf("test-configs: limit must be a non-negative number, got %q", args[0]))
+		}
+		maxConfigs = n
 	}
 
 	// Test configs
@@ -710,8 +736,8 @@ func sanitizeFilename(input string) string {
 	input = strings.ReplaceAll(input, "<", "_")
 	input = strings.ReplaceAll(input, ">", "_")
 	input = strings.ReplaceAll(input, "|", "_")
-	if len(input) > 100 {
-		input = input[:100]
+	if runes := []rune(input); len(runes) > 100 {
+		input = string(runes[:100]) // never cut a UTF-8 character in half
 	}
 	input = strings.TrimSpace(input)
 	input = strings.Trim(input, ".")

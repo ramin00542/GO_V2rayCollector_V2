@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -198,7 +199,7 @@ func (n *WebhookNotifier) Send(ctx context.Context, message string, details map[
 
 	// Check response
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		body, _ := io.ReadAll(resp.Body)
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<10))
 		return fmt.Errorf("webhook returned status %d: %s", resp.StatusCode, string(body))
 	}
 
@@ -223,10 +224,10 @@ func NewTelegramNotifier(options map[string]string) (*TelegramNotifier, error) {
 	chatID := options["chat_id"]
 
 	if botToken == "" {
-		return nil, fmt.Errorf("Telegram bot token is required")
+		return nil, fmt.Errorf("telegram bot token is required")
 	}
 	if chatID == "" {
-		return nil, fmt.Errorf("Telegram chat ID is required")
+		return nil, fmt.Errorf("telegram chat ID is required")
 	}
 
 	parseMode := options["parse_mode"]
@@ -292,17 +293,19 @@ func (n *TelegramNotifier) Send(ctx context.Context, message string, details map
 	// Set headers
 	req.Header.Set("Content-Type", "application/json")
 
-	// Send request
+	// Send request. Transport errors embed the request URL, which carries
+	// the bot token: redact it so it can never reach logs or the committed
+	// reports.
 	resp, err := n.client.Do(req)
 	if err != nil {
-		return err
+		return errors.New(redact(err.Error(), n.botToken))
 	}
 	defer resp.Body.Close()
 
 	// Check response
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		body, _ := io.ReadAll(resp.Body)
-		return fmt.Errorf("Telegram API returned status %d: %s", resp.StatusCode, string(body))
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<10))
+		return fmt.Errorf("telegram API returned status %d: %s", resp.StatusCode, redact(string(body), n.botToken))
 	}
 
 	return nil
@@ -466,4 +469,12 @@ func (b *NotificationMessageBuilder) BuildWithDetails() (string, map[string]inte
 	// For now, return empty details
 	// In a more complete implementation, you could extract structured data
 	return message, map[string]interface{}{}
+}
+
+// redact removes a secret from a message.
+func redact(message, secret string) string {
+	if secret == "" {
+		return message
+	}
+	return strings.ReplaceAll(message, secret, "[REDACTED]")
 }

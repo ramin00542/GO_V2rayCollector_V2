@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -18,6 +20,7 @@ import (
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/report"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/repository"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/state"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/userreport"
 )
 
 type RunResult struct {
@@ -27,6 +30,45 @@ type RunResult struct {
 	ProviderResults []domain.ProviderResult
 	Summary         provider.Summary
 	Quality         quality.Summary
+	Discovery       DiscoveryStats
+}
+
+// DiscoveryStats summarizes this run's candidate discovery.
+type DiscoveryStats struct {
+	NewCandidates     int
+	SkippedByCap      int
+	ChannelsChecked   int
+	SourcesChecked    int
+	ChannelsPromoted  []string
+	SourcesPromoted   []string
+	CodeSearchQuery   string
+	CodeSearchResults int
+	CodeSearchNote    string
+}
+
+// observer adds discovered links to the candidate queue, letting at most
+// limit never-seen candidates in per run.
+type observer struct {
+	store *state.CandidateStore
+	now   time.Time
+	limit int
+	stats *DiscoveryStats
+}
+
+func (o *observer) observe(result domain.ProviderResult, origin string) {
+	for _, link := range result.Discovered {
+		o.add(link, origin)
+	}
+}
+
+func (o *observer) add(link domain.DiscoveredLink, origin string) {
+	if !o.store.Known(link.Kind, link.Value) && o.stats.NewCandidates >= o.limit {
+		o.stats.SkippedByCap++
+		return
+	}
+	if o.store.Observe(link.Kind, link.Value, origin, o.now) {
+		o.stats.NewCandidates++
+	}
 }
 
 func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult, error) {
@@ -59,7 +101,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 		return result, err
 	}
 
-	client, err := fetch.NewClient(fetch.DefaultConfig())
+	client, err := fetch.NewClient(publicFetchConfig())
 	if err != nil {
 		return result, err
 	}
@@ -76,6 +118,8 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 
 	telegramProvider := provider.NewTelegramProvider(client, telegramLimiter, settings.Output.KeepUnknown)
 	telegramProvider.SetHistory(settings.Quality.Telegram.ExtraPages, time.Duration(settings.Quality.Telegram.MaxPageAgeHrs)*time.Hour)
+	telegramProvider.SetMentions(domain.On(settings.Discovery.Mentions))
+	obs := &observer{store: candidates, now: now.UTC(), limit: settings.Discovery.MaxNewCandidatesPerRun, stats: &result.Discovery}
 	subscriptionProvider := provider.NewSubscriptionProvider(client, sourceLimiter, settings.Output.KeepUnknown)
 
 	// Use worker pool for concurrent fetching
@@ -106,24 +150,26 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	// Wait for all channel fetches to complete
 	channelPool.Wait()
 
-	// Process channel results
+	// Workers finish in any order; sort so first-seen attribution and the
+	// generated files do not change from run to run for the same input.
+	sortResults(channelResults)
 	for _, item := range channelResults {
 		result.ProviderResults = append(result.ProviderResults, item)
-		result.NewConfigs += addConfigs(store, item, item.SourceURL, now.UTC())
-		// Extract channel name from URL for candidate observation
-		channelName := ""
-		if len(item.SourceURL) > 0 {
-			channelName = filepath.Base(item.SourceURL)
-		}
-		observeCandidates(candidates, item, "telegram:"+channelName, now.UTC())
+		// Observations and per-channel folders use the plain channel name,
+		// never the URL (which produced output/.../channels/https:/t.me/...).
+		channelName := domain.NormalizeChannelName(item.SourceURL)
+		result.NewConfigs += addConfigs(store, item, channelName, now.UTC())
+		obs.observe(item, "telegram:"+channelName)
 	}
 
 	// Process GitHub discovery if enabled
 	if githubSettings.Enabled {
 		discovery := provider.NewGitHubDiscoverer(client, sourceLimiter)
+		// Fork discovery is best effort: a GitHub API hiccup (rate limit,
+		// outage) must not throw away the channels already collected.
 		discovered, err := discovery.Discover(ctx, githubSettings)
 		if err != nil {
-			return result, err
+			fmt.Fprintln(os.Stderr, "github discovery skipped:", err)
 		}
 		sources = append(sources, discovered...)
 	}
@@ -155,14 +201,36 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	// Wait for all source fetches to complete
 	sourcePool.Wait()
 
-	// Process source results
+	sortResults(sourceResults)
 	for _, item := range sourceResults {
 		result.ProviderResults = append(result.ProviderResults, item)
 		result.NewConfigs += addConfigs(store, item, "", now.UTC())
-		observeCandidates(candidates, item, "source:"+item.SourceURL, now.UTC())
+		obs.observe(item, "source:"+item.SourceURL)
 	}
 
-	if err := validateCandidates(ctx, candidates, channels, sources, telegramProvider, subscriptionProvider, paths, settings, now.UTC()); err != nil {
+	// Optional GitHub code search for public subscription files (one query
+	// per run, rotating; needs a token, skipped without one).
+	if search := settings.Discovery.GitHubCodeSearch; search.Enabled {
+		token := os.Getenv(search.TokenEnv)
+		query := provider.PickQuery(search.Queries, now.UTC())
+		result.Discovery.CodeSearchQuery = query
+		if token == "" {
+			result.Discovery.CodeSearchNote = "skipped: no " + search.TokenEnv
+		} else {
+			searchCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
+			links, err := (&provider.CodeSearcher{Token: token}).Search(searchCtx, query, search.MaxResults)
+			cancel()
+			if err != nil {
+				result.Discovery.CodeSearchNote = "skipped: " + err.Error()
+			}
+			result.Discovery.CodeSearchResults = len(links)
+			for _, link := range links {
+				obs.add(link, "github-search")
+			}
+		}
+	}
+
+	if err := validateCandidates(ctx, candidates, channels, sources, telegramProvider, subscriptionProvider, paths, settings, now.UTC(), &result.Discovery); err != nil {
 		return result, err
 	}
 	if err := candidates.Save(); err != nil {
@@ -188,7 +256,31 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	if err := report.Write(paths, report.RunResult{StartedAt: result.StartedAt, FinishedAt: result.FinishedAt, NewConfigs: result.NewConfigs, Requests: result.Summary.Requests, Succeeded: result.Summary.Succeeded, Failed: result.Summary.Failed, Accepted: result.Summary.Accepted, Rejected: result.Summary.Rejected, BytesRead: result.Summary.BytesRead}, candidates.Data()); err != nil {
 		return result, err
 	}
+	d := result.Discovery
+	writeUserReport(paths, result.FinishedAt, result.Quality, result.ProviderResults, &userreport.Discovery{
+		NewCandidates: d.NewCandidates, ChannelsChecked: d.ChannelsChecked, SourcesChecked: d.SourcesChecked,
+		ChannelsPromoted: d.ChannelsPromoted, SourcesPromoted: d.SourcesPromoted, CodeSearchNote: d.CodeSearchNote,
+	})
 	return result, nil
+}
+
+func sortResults(results []domain.ProviderResult) {
+	sort.SliceStable(results, func(i, j int) bool { return results[i].SourceURL < results[j].SourceURL })
+}
+
+// writeUserReport refreshes reports/README.md. It never fails the run.
+func writeUserReport(paths config.Paths, now time.Time, summary quality.Summary, providers []domain.ProviderResult, discovery *userreport.Discovery) {
+	if summary.Engine == "" {
+		return // quality phase disabled or skipped: keep the previous page
+	}
+	branch := os.Getenv("GITHUB_REF_NAME")
+	if branch == "" || strings.Contains(branch, "/") {
+		branch = "main"
+	}
+	in := userreport.Input{GeneratedAt: now, Repository: os.Getenv("GITHUB_REPOSITORY"), Branch: branch, Quality: summary, Providers: providers, Discovery: discovery}
+	if err := userreport.Write(filepath.Join(paths.ReportsDir, "README.md"), in); err != nil {
+		fmt.Fprintln(os.Stderr, "user report:", err)
+	}
 }
 
 func rollover(store *state.Store, paths config.Paths, settings domain.CollectorSettings, now time.Time) error {
@@ -230,13 +322,7 @@ func publish(data state.Data, paths config.Paths, settings domain.CollectorSetti
 	return output.PublishRolling(paths.ArchiveDir, output.SortedEntries(data), now, settings.Retention.RollingDays, options)
 }
 
-func observeCandidates(store *state.CandidateStore, result domain.ProviderResult, origin string, now time.Time) {
-	for _, link := range result.Discovered {
-		store.Observe(link.Kind, link.Value, origin, now)
-	}
-}
-
-func validateCandidates(ctx context.Context, candidates *state.CandidateStore, channels []domain.Channel, sources []domain.Source, telegram *provider.TelegramProvider, subscription *provider.SubscriptionProvider, paths config.Paths, settings domain.CollectorSettings, now time.Time) error {
+func validateCandidates(ctx context.Context, candidates *state.CandidateStore, channels []domain.Channel, sources []domain.Source, telegram *provider.TelegramProvider, subscription *provider.SubscriptionProvider, paths config.Paths, settings domain.CollectorSettings, now time.Time, stats *DiscoveryStats) error {
 	knownChannels := map[string]bool{}
 	for _, channel := range channels {
 		knownChannels[channel.Name] = true
@@ -248,7 +334,8 @@ func validateCandidates(ctx context.Context, candidates *state.CandidateStore, c
 	interval := time.Duration(settings.Discovery.PromotionMinIntervalHrs) * time.Hour
 
 	// Process channel candidates with concurrency
-	channelCandidates := candidates.EligibleAll(domain.DiscoveryChannel, now, settings.Discovery.CandidateExpiryDays)
+	// Bounded per run: the best-scoring candidates first.
+	channelCandidates := candidates.Eligible(domain.DiscoveryChannel, now, settings.Discovery.ChannelFetchBudget, settings.Discovery.CandidateExpiryDays)
 
 	// Use worker pool for concurrent candidate validation
 	candidatePool := concurrency.NewWorkerPool(5) // 5 concurrent candidate checks
@@ -274,10 +361,14 @@ func validateCandidates(ctx context.Context, candidates *state.CandidateStore, c
 				return
 			}
 			item := telegram.Fetch(ctx, domain.Channel{URL: "https://t.me/s/" + cand.Value, Name: cand.Value, Enabled: true})
-			status := candidateStatus(item)
+			status := candidateStatus(item, 1)
 			updated := candidates.Result(cand.ID, status, now, settings.Discovery.PromotionSuccessCount, interval)
+			candidateMu.Lock()
+			stats.ChannelsChecked++
+			candidateMu.Unlock()
 			if updated.Status == state.CandidatePromoted {
 				candidateMu.Lock()
+				stats.ChannelsPromoted = append(stats.ChannelsPromoted, cand.Value)
 				if err := repository.AddChannel(paths.ChannelsFile(), cand.Value); err != nil {
 					candidateErr = err
 				}
@@ -295,7 +386,7 @@ func validateCandidates(ctx context.Context, candidates *state.CandidateStore, c
 	}
 
 	// Process source candidates with concurrency
-	sourceCandidates := candidates.EligibleAll(domain.DiscoverySource, now, settings.Discovery.CandidateExpiryDays)
+	sourceCandidates := candidates.Eligible(domain.DiscoverySource, now, settings.Discovery.SourceFetchBudget, settings.Discovery.CandidateExpiryDays)
 
 	sourcePool := concurrency.NewWorkerPool(10) // 10 concurrent source candidate checks
 	sourcePool.Start()
@@ -320,10 +411,14 @@ func validateCandidates(ctx context.Context, candidates *state.CandidateStore, c
 				return
 			}
 			item := subscription.Fetch(ctx, domain.Source{URL: cand.Value, Enabled: true, Kind: domain.SourceSubscription, Name: "auto-discovered"})
-			status := candidateStatus(item)
+			status := candidateStatus(item, settings.Discovery.SourceMinConfigs)
 			updated := candidates.Result(cand.ID, status, now, settings.Discovery.PromotionSuccessCount, interval)
+			sourceMu.Lock()
+			stats.SourcesChecked++
+			sourceMu.Unlock()
 			if updated.Status == state.CandidatePromoted {
 				sourceMu.Lock()
+				stats.SourcesPromoted = append(stats.SourcesPromoted, cand.Value)
 				if err := repository.AddSource(paths.SourcesFile(), domain.Source{URL: cand.Value, Enabled: true, Name: "auto-discovered", Kind: domain.SourceSubscription}); err != nil {
 					sourceErr = err
 				}
@@ -346,14 +441,19 @@ func validateCandidates(ctx context.Context, candidates *state.CandidateStore, c
 	return nil
 }
 
-func candidateStatus(result domain.ProviderResult) state.CandidateStatus {
+// candidateStatus judges one candidate fetch: it qualifies only when it
+// really yields at least minConfigs valid configs.
+func candidateStatus(result domain.ProviderResult, minConfigs int) state.CandidateStatus {
 	if result.Error != "" {
 		if result.HTTPStatus == 404 {
 			return state.CandidateNotFound
 		}
 		return state.CandidateUnknown
 	}
-	if result.Accepted > 0 {
+	if minConfigs < 1 {
+		minConfigs = 1
+	}
+	if result.Accepted >= minConfigs {
 		return state.CandidateQualified
 	}
 	return state.CandidateNoConfig
@@ -369,5 +469,17 @@ func Quality(ctx context.Context, paths config.Paths, now time.Time) (quality.Su
 	if err != nil {
 		return quality.Summary{}, err
 	}
-	return quality.Run(ctx, store.Data(), quality.Options{Paths: paths, Settings: settings, Now: now.UTC()})
+	summary, err := quality.Run(ctx, store.Data(), quality.Options{Paths: paths, Settings: settings, Now: now.UTC()})
+	if err == nil {
+		writeUserReport(paths, time.Now().UTC(), summary, nil, nil)
+	}
+	return summary, err
+}
+
+// publicFetchConfig is the default fetch configuration restricted to public
+// addresses: every URL fetched here may come from a public post.
+func publicFetchConfig() fetch.Config {
+	cfg := fetch.DefaultConfig()
+	cfg.PublicOnly = true
+	return cfg
 }

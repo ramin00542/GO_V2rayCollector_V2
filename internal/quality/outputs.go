@@ -29,6 +29,11 @@ type Ranked struct {
 	Current  bool // collected within the last 24 hours
 	Clean    bool
 	IPInfo   *IPInfo
+	// Phase 3: exit IP, its class and the AI-readiness tag.
+	ExitIP      string
+	Class       string
+	Residential bool // working + residential exit + not flagged
+	AIOK        bool
 }
 
 // CleanEntry is one row of output/clean_ip/clean_ips.json.
@@ -64,7 +69,10 @@ func (d *dirWriter) lines(name string, values []string) {
 }
 
 // subscription writes the plain list and its base64 subscription twin.
+// Links are de-duplicated by identity (same server and credential), so no
+// output file ever lists one config twice.
 func (d *dirWriter) subscription(name string, values []string) {
+	values = UniqueLinks(values)
 	d.lines(name+".txt", values)
 	d.files[name+"_base64.txt"] = []byte(base64.StdEncoding.EncodeToString([]byte(strings.Join(values, "\n"))) + "\n")
 }
@@ -100,22 +108,53 @@ func values(items []Ranked) []string {
 	return out
 }
 
+// UniqueLinks drops links whose identity was already listed; see
+// linkinfo.UniqueLinks.
+func UniqueLinks(values []string) []string { return linkinfo.UniqueLinks(values) }
+
+// ResidentialEntry is one row of output/residential/ips.json.
+type ResidentialEntry struct {
+	ExitIP    string   `json:"exit_ip"`
+	Country   string   `json:"country"`
+	ISP       string   `json:"isp,omitempty"`
+	Org       string   `json:"org,omitempty"`
+	ASN       string   `json:"asn,omitempty"`
+	Mobile    bool     `json:"mobile"`
+	LatencyMs int      `json:"latency_ms"`
+	Protocols []string `json:"protocols"`
+	Configs   int      `json:"configs"`
+	AIOK      bool     `json:"ai_ok"`
+}
+
 // OutputStats summarizes the written outputs.
 type OutputStats struct {
-	Best        map[int]int
-	Working     int
-	Split       int
-	Countries   int
-	Clean       int
-	CleanIPs    int
-	ClashCount  int
-	SingBoxSize int
+	Best map[int]int
+	// BestByProtocol is the protocol mix of each best_N list.
+	BestByProtocol map[int]map[string]int
+	LowPing        int
+	Working        int
+	// Phase 3 counters, all over de-duplicated working configs.
+	ExitKnown            int
+	Residential          int
+	ResidentialIPs       int
+	AIOK                 int
+	Classes              map[string]int
+	WorkingByCountry     map[string]int
+	WorkingByProtocol    map[string]int
+	ResidentialByCountry map[string]int
+	AIByCountry          map[string]int
+	Split                int
+	Countries            int
+	Clean                int
+	CleanIPs             int
+	ClashCount           int
+	SingBoxSize          int
 }
 
 // WriteOutputs writes best/, working/, split/, clean_ip/, clash/ and
 // singbox/ under outputDir.
 func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySettings, cleanZones []string, now time.Time) (OutputStats, error) {
-	stats := OutputStats{Best: map[int]int{}}
+	stats := OutputStats{Best: map[int]int{}, BestByProtocol: map[int]map[string]int{}, Classes: map[string]int{}, WorkingByCountry: map[string]int{}, WorkingByProtocol: map[string]int{}, ResidentialByCountry: map[string]int{}, AIByCountry: map[string]int{}}
 	working := make([]Ranked, 0)
 	for _, item := range all {
 		if item.Working {
@@ -134,15 +173,49 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 	stats.Working = len(working)
 
 	best := newDir(filepath.Join(outputDir, "best"))
+	// best_N: identity-unique first (UniqueLinks would otherwise shrink a
+	// balanced list), then balanced across protocols.
+	uniqueWorking := uniqueRanked(working)
 	for _, size := range settings.BestSizes {
-		top := working
-		if len(top) > size {
-			top = top[:size]
-		}
+		top := BalancedTop(uniqueWorking, size, settings.BestBalance)
 		best.subscription(fmt.Sprintf("best_%d", size), values(top))
 		stats.Best[size] = len(top)
+		stats.BestByProtocol[size] = protocolCounts(top)
 	}
+	lowPing := make([]Ranked, 0, len(working))
+	for _, item := range working {
+		if item.Latency > 0 {
+			lowPing = append(lowPing, item)
+		}
+	}
+	sort.SliceStable(lowPing, func(i, j int) bool {
+		if lowPing[i].Latency != lowPing[j].Latency {
+			return lowPing[i].Latency < lowPing[j].Latency
+		}
+		return lowPing[i].Key < lowPing[j].Key
+	})
+	if len(lowPing) > settings.LowPingSize {
+		lowPing = lowPing[:settings.LowPingSize]
+	}
+	best.subscription("low_ping", values(lowPing))
+	stats.LowPing = len(lowPing)
 	if err := best.commit(); err != nil {
+		return stats, err
+	}
+	for _, item := range working {
+		stats.WorkingByProtocol[linkinfo.ShortProtocol(item.Protocol)]++
+		if len(item.Country) == 2 {
+			stats.WorkingByCountry[item.Country]++
+		}
+		if item.ExitIP != "" {
+			stats.ExitKnown++
+			stats.Classes[item.Class]++
+		}
+	}
+	if err := writeResidential(outputDir, working, settings, now, &stats); err != nil {
+		return stats, err
+	}
+	if err := writeAI(outputDir, working, settings, now, &stats); err != nil {
 		return stats, err
 	}
 
@@ -246,10 +319,7 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 	if domain.On(settings.ClientFormats.Enabled) {
 		limit := settings.ClientFormats.MaxProxies
 		proxies := make([]clientfmt.Proxy, 0, limit)
-		for _, item := range working {
-			if len(proxies) >= limit {
-				break
-			}
+		for _, item := range BalancedTop(uniqueWorking, limit, settings.BestBalance) {
 			proxies = append(proxies, clientfmt.Proxy{Name: linkinfo.Remark(item.Country, item.Protocol, item.Latency), Info: item.Info})
 		}
 		clash, count := clientfmt.Clash(proxies)
@@ -271,6 +341,32 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 		stats.SingBoxSize = singCount
 	}
 	return stats, nil
+}
+
+// uniqueRanked keeps the first item of each link identity.
+func uniqueRanked(items []Ranked) []Ranked {
+	seen := make(map[string]bool, len(items))
+	out := make([]Ranked, 0, len(items))
+	for _, item := range items {
+		key := item.Value
+		if info, err := linkinfo.Parse(item.Value); err == nil {
+			key = info.IdentityKey()
+		}
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, item)
+	}
+	return out
+}
+
+func protocolCounts(items []Ranked) map[string]int {
+	counts := map[string]int{}
+	for _, item := range items {
+		counts[linkinfo.ShortProtocol(item.Protocol)]++
+	}
+	return counts
 }
 
 func group(items []Ranked) (map[string][]Ranked, map[string][]Ranked) {
@@ -302,4 +398,112 @@ func sanitize(value string) string {
 		return "-"
 	}
 	return value
+}
+
+func writeResidential(outputDir string, working []Ranked, settings domain.QualitySettings, now time.Time, stats *OutputStats) error {
+	if !domain.On(settings.Residential.Enabled) {
+		return nil
+	}
+	dir := newDir(filepath.Join(outputDir, "residential"))
+	var items []Ranked
+	perIP := map[string]*ResidentialEntry{}
+	for _, item := range working {
+		if !item.Residential || item.IPInfo == nil {
+			continue
+		}
+		items = append(items, item)
+		entry := perIP[item.ExitIP]
+		if entry == nil {
+			entry = &ResidentialEntry{ExitIP: item.ExitIP, Country: item.Country, ISP: item.IPInfo.ISP, Org: item.IPInfo.Org, ASN: item.IPInfo.AS, Mobile: item.IPInfo.Mobile, LatencyMs: item.Latency}
+			perIP[item.ExitIP] = entry
+		}
+		entry.Configs++
+		entry.AIOK = entry.AIOK || item.AIOK
+		if item.Latency > 0 && (entry.LatencyMs == 0 || item.Latency < entry.LatencyMs) {
+			entry.LatencyMs = item.Latency
+		}
+		if protocol := linkinfo.ShortProtocol(item.Protocol); !contains(entry.Protocols, protocol) {
+			entry.Protocols = append(entry.Protocols, protocol)
+		}
+	}
+	dir.subscription("configs", values(items))
+	byCountry := map[string][]Ranked{}
+	for _, item := range items {
+		if len(item.Country) == 2 {
+			byCountry[item.Country] = append(byCountry[item.Country], item)
+		}
+	}
+	for country, list := range byCountry {
+		dir.subscription("countries/"+country, values(list))
+		stats.ResidentialByCountry[country] = len(UniqueLinks(values(list)))
+	}
+	entries := make([]ResidentialEntry, 0, len(perIP))
+	for _, entry := range perIP {
+		sort.Strings(entry.Protocols)
+		entries = append(entries, *entry)
+	}
+	sort.Slice(entries, func(i, j int) bool {
+		if entries[i].LatencyMs != entries[j].LatencyMs {
+			return entries[i].LatencyMs < entries[j].LatencyMs
+		}
+		return entries[i].ExitIP < entries[j].ExitIP
+	})
+	document := map[string]any{
+		"generated_at": now.UTC().Format(time.RFC3339),
+		"definition":   "working (real test) + exit IP seen through the tunnel is residential (ip-api: mobile, or neither hosting nor proxy) + not flagged (ip-api proxy or DNSBL listing)",
+		"note":         "Classification comes from public databases and checks run from GitHub Actions servers outside Iran; results inside Iran may differ.",
+		"ips":          entries,
+	}
+	encoded, err := json.MarshalIndent(document, "", "  ")
+	if err != nil {
+		return err
+	}
+	dir.files["ips.json"] = append(encoded, '\n')
+	stats.Residential = len(UniqueLinks(values(items)))
+	stats.ResidentialIPs = len(entries)
+	return dir.commit()
+}
+
+func writeAI(outputDir string, working []Ranked, settings domain.QualitySettings, now time.Time, stats *OutputStats) error {
+	if !domain.On(settings.AICheck.Enabled) {
+		return nil
+	}
+	dir := newDir(filepath.Join(outputDir, "ai"))
+	var items []Ranked
+	for _, item := range working {
+		if item.AIOK {
+			items = append(items, item)
+		}
+	}
+	// Residential exits first: AI services are most tolerant of them.
+	sort.SliceStable(items, func(i, j int) bool {
+		if items[i].Residential != items[j].Residential {
+			return items[i].Residential
+		}
+		return false
+	})
+	dir.subscription("configs", values(items))
+	for _, item := range items {
+		if len(item.Country) == 2 {
+			stats.AIByCountry[item.Country]++
+		}
+	}
+	probes := make([]string, 0, len(settings.AICheck.Probes))
+	for _, probe := range settings.AICheck.Probes {
+		probes = append(probes, probe.Name)
+	}
+	document := map[string]any{
+		"generated_at": now.UTC().Format(time.RFC3339),
+		"definition":   fmt.Sprintf("working + no probe answered 'region blocked' + at least %d of the probes answered ok, through the config's own tunnel", settings.AICheck.MinOK),
+		"probes":       probes,
+		"note":         "Anonymous requests only (no login, no account). Passing does not guarantee a service will accept the IP; checks run outside Iran.",
+		"configs":      len(UniqueLinks(values(items))),
+	}
+	encoded, err := json.MarshalIndent(document, "", "  ")
+	if err != nil {
+		return err
+	}
+	dir.files["status.json"] = append(encoded, '\n')
+	stats.AIOK = len(UniqueLinks(values(items)))
+	return dir.commit()
 }

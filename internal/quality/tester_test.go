@@ -1,8 +1,11 @@
 package quality
 
 import (
+	"bufio"
 	"context"
 	"errors"
+	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"sync/atomic"
@@ -156,7 +159,7 @@ func TestAutoProberFallsBackToNative(t *testing.T) {
 	defer server.Close()
 	xrayCalls := 0
 	prober := &AutoProber{
-		Xray: func(ctx context.Context, info linkinfo.Info) (time.Duration, error) {
+		Xray: func(ctx context.Context, info linkinfo.Info, fn xray.TunnelFunc) (time.Duration, error) {
 			xrayCalls++
 			return 0, &xray.UnsupportedError{Reason: "test"}
 		},
@@ -164,13 +167,16 @@ func TestAutoProberFallsBackToNative(t *testing.T) {
 		ProbeURLs: []string{server.URL},
 		Timeout:   2 * time.Second,
 	}
-	// An http:// proxy link pointing at the test server: the server answers
-	// the proxied GET itself, which is enough for the probe.
-	outcome := prober.Probe(context.Background(), "http://"+server.Listener.Addr().String(), linkinfo.Info{})
+	// An http:// proxy link pointing at a minimal CONNECT proxy in front of
+	// the test server.
+	proxyAddress := connectProxy(t)
+	outcome := prober.Probe(context.Background(), "http://"+proxyAddress, linkinfo.Info{})
 	if !outcome.OK || outcome.Engine != "native" || xrayCalls != 1 {
 		t.Fatalf("expected native fallback success, got %+v (xray calls %d)", outcome, xrayCalls)
 	}
-	prober.Xray = func(ctx context.Context, info linkinfo.Info) (time.Duration, error) { return 0, errors.New("timeout") }
+	prober.Xray = func(ctx context.Context, info linkinfo.Info, fn xray.TunnelFunc) (time.Duration, error) {
+		return 0, errors.New("timeout")
+	}
 	if outcome := prober.Probe(context.Background(), "http://127.0.0.1:1", linkinfo.Info{}); outcome.OK || outcome.Engine != "xray" {
 		t.Fatalf("a real xray failure must not fall back: %+v", outcome)
 	}
@@ -179,6 +185,44 @@ func TestAutoProberFallsBackToNative(t *testing.T) {
 	if outcome := prober.Probe(context.Background(), "http://127.0.0.1:1", linkinfo.Info{}); outcome.Unsupported == "" {
 		t.Fatalf("no engine means unsupported: %+v", outcome)
 	}
+}
+
+// connectProxy starts a tiny HTTP CONNECT proxy and returns its address.
+// It does not depend on how net/http's server treats CONNECT, which changed
+// between Go releases.
+func connectProxy(t *testing.T) string {
+	t.Helper()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { listener.Close() })
+	go func() {
+		for {
+			client, err := listener.Accept()
+			if err != nil {
+				return
+			}
+			go func() {
+				defer client.Close()
+				reader := bufio.NewReader(client)
+				request, err := http.ReadRequest(reader)
+				if err != nil || request.Method != http.MethodConnect {
+					return
+				}
+				upstream, err := net.Dial("tcp", request.Host)
+				if err != nil {
+					_, _ = client.Write([]byte("HTTP/1.1 502 Bad Gateway\r\n\r\n"))
+					return
+				}
+				defer upstream.Close()
+				_, _ = client.Write([]byte("HTTP/1.1 200 Connection established\r\n\r\n"))
+				go func() { _, _ = io.Copy(upstream, reader) }()
+				_, _ = io.Copy(client, upstream)
+			}()
+		}
+	}()
+	return listener.Addr().String()
 }
 
 func TestInterleaveByProtocol(t *testing.T) {
@@ -196,5 +240,56 @@ func TestInterleaveByProtocol(t *testing.T) {
 		if got[i] != want[i] {
 			t.Fatalf("got %v want %v", got, want)
 		}
+	}
+}
+
+func TestAutoProberRoutesQUICToSingBox(t *testing.T) {
+	info, err := linkinfo.Parse("hysteria2://pw@example.com:443")
+	if err != nil {
+		t.Fatal(err)
+	}
+	prober := &AutoProber{
+		Xray: func(ctx context.Context, info linkinfo.Info, fn xray.TunnelFunc) (time.Duration, error) {
+			t.Fatal("hysteria2 must not reach xray")
+			return 0, nil
+		},
+		Native: true,
+	}
+	if prober.Testable(domain.ProtocolHysteria2) || prober.Testable(domain.ProtocolTUIC) {
+		t.Fatal("without sing-box QUIC protocols are not testable")
+	}
+	if outcome := prober.Probe(context.Background(), "hysteria2://pw@example.com:443", info); outcome.Unsupported == "" {
+		t.Fatalf("no sing-box means unsupported, got %+v", outcome)
+	}
+	prober.SingBox = func(ctx context.Context, info linkinfo.Info, fn xray.TunnelFunc) (time.Duration, error) {
+		return 42 * time.Millisecond, nil
+	}
+	if !prober.Testable(domain.ProtocolTUIC) || !prober.Testable(domain.ProtocolVLESS) {
+		t.Fatal("sing-box makes TUIC testable and keeps VLESS testable")
+	}
+	if outcome := prober.Probe(context.Background(), "hysteria2://pw@example.com:443", info); !outcome.OK || outcome.Engine != "sing-box" {
+		t.Fatalf("outcome = %+v", outcome)
+	}
+	prober.SingBox = func(ctx context.Context, info linkinfo.Info, fn xray.TunnelFunc) (time.Duration, error) {
+		return 0, errors.New("handshake timeout")
+	}
+	if outcome := prober.Probe(context.Background(), "hysteria2://pw@example.com:443", info); outcome.OK || outcome.Err == "" || outcome.Engine != "sing-box" {
+		t.Fatalf("a sing-box failure is a failed test, got %+v", outcome)
+	}
+}
+
+func TestSelectForTestingWithIncludesQUICOnlyWhenTestable(t *testing.T) {
+	now := time.Now()
+	store := &Store{Data: Data{Records: map[string]*Record{
+		"hy": {Protocol: domain.ProtocolHysteria2, LastSeen: now},
+		"vl": {Protocol: domain.ProtocolVLESS, LastSeen: now},
+	}}}
+	settings := settingsForTest()
+	if got := SelectForTesting(store, []string{"hy", "vl"}, now, settings); len(got) != 1 || got[0] != "vl" {
+		t.Fatalf("default selection = %v", got)
+	}
+	withQUIC := func(p domain.Protocol) bool { return true }
+	if got := SelectForTestingWith(store, []string{"hy", "vl"}, now, settings, withQUIC); len(got) != 2 {
+		t.Fatalf("selection with sing-box = %v", got)
 	}
 }
