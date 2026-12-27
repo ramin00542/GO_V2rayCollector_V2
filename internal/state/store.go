@@ -101,6 +101,11 @@ func (s *Store) Data() Data               { return s.data }
 func (s *Store) SetCurrentDay(day string) { s.data.CurrentDay = day }
 
 func (s *Store) Upsert(config domain.ParsedConfig, kind domain.SourceKind, channel string, at time.Time) bool {
+	// Sightings only need day granularity (daily windows, retention).
+	// Full timestamps rewrote every seen entry on every run and bloated
+	// the repository history; a stable date keeps unchanged entries
+	// byte-identical between runs.
+	at = at.UTC().Truncate(24 * time.Hour)
 	entry, exists := s.data.Entries[config.Fingerprint]
 	if !exists {
 		entry = Entry{Value: config.Value, Protocol: config.Protocol, Fingerprint: config.Fingerprint, FirstSeenAt: at, Observations: make(map[string]Observation)}
@@ -128,7 +133,9 @@ func (s *Store) Save() error {
 	if err := os.MkdirAll(filepath.Dir(s.path), 0755); err != nil {
 		return fmt.Errorf("create state directory: %w", err)
 	}
-	content, err := json.MarshalIndent(s.data, "", "  ")
+	// Compact JSON: this file is rewritten and committed every run;
+	// indentation alone added ~1.2 MB of churn per commit.
+	content, err := json.Marshal(s.data)
 	if err != nil {
 		return fmt.Errorf("encode state: %w", err)
 	}
