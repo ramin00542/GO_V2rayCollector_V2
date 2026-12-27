@@ -25,8 +25,9 @@ type ServerConfig struct {
 	Port   int
 	Paths  Paths
 	Logger *logging.Logger
-	// Token protects the API and test endpoints. When empty, the value of
-	// the V2C_WEB_TOKEN environment variable is used.
+	// Token protects every route except /api/health. When empty, the value
+	// of the V2C_WEB_TOKEN environment variable is used. Binding a
+	// non-loopback host without a token is refused at Start.
 	Token string
 	// TestsPerMinute limits config tests per client (default 10).
 	TestsPerMinute int
@@ -112,7 +113,7 @@ func (s *Server) Handler() http.Handler {
 // be bound, for example when the port is already in use.
 func (s *Server) Start() error {
 	if !isLoopbackHost(s.host) && s.token == "" {
-		s.logger.Warn("Web server is reachable from the network without a token; set -token or " + TokenEnvVar)
+		return fmt.Errorf("refusing to bind %s without a token: set -token or %s, or bind a loopback host for local development", s.host, TokenEnvVar)
 	}
 
 	s.server = &http.Server{
