@@ -71,3 +71,36 @@ func TestBalancedTopDisabledIsPlainTop(t *testing.T) {
 		t.Fatal("a pool smaller than the list is returned whole")
 	}
 }
+
+func TestBalancedTopReservedSlotsRequireQualityFloor(t *testing.T) {
+	var protocols []domain.Protocol
+	for i := 0; i < 30; i++ {
+		protocols = append(protocols, domain.ProtocolShadowsocks)
+	}
+	protocols = append(protocols, domain.ProtocolTrojan, domain.ProtocolTrojan, domain.ProtocolTrojan)
+	ranked := rankedOf(protocols...)
+	// Trojan scores below the reserved floor: barely working.
+	for i := 30; i < len(ranked); i++ {
+		ranked[i].Score = 0.1
+	}
+	policy := domain.BalanceSettings{MinShare: map[string]float64{"trojan": 0.15}}
+	top := BalancedTop(ranked, 20, policy)
+	if mix(top)["trojan"] != 0 {
+		t.Fatalf("weak trojan must not fill reserved slots: %v", mix(top))
+	}
+	short := BalanceShortfalls(ranked, 20, policy)
+	if len(short) != 1 || short[0].Protocol != "trojan" || short[0].Reserved != 3 || short[0].Available != 0 {
+		t.Fatalf("shortfall not reported: %+v", short)
+	}
+}
+
+func TestBalanceShortfallsWhenPoolTooSmall(t *testing.T) {
+	ranked := rankedOf(domain.ProtocolTrojan, domain.ProtocolTrojan)
+	for i := range ranked {
+		ranked[i].Score = 0.9
+	}
+	short := BalanceShortfalls(ranked, 200, domain.BalanceSettings{MinShare: map[string]float64{"trojan": 0.15, "hysteria2": 0.05}})
+	if len(short) != 2 || short[0].Available != 0 || short[1].Reserved != 30 || short[1].Available != 2 {
+		t.Fatalf("unexpected shortfalls: %+v", short)
+	}
+}
