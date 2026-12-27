@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/config"
@@ -15,11 +16,13 @@ import (
 )
 
 type CheckResult struct {
-	Target     string
-	Status     Status
-	Accepted   int
-	HTTPStatus int
-	Error      string
+	Target      string
+	Status      Status
+	Accepted    int
+	HTTPStatus  int
+	Error       string
+	Quarantined bool
+	Reason      string
 }
 
 func CheckChannels(ctx context.Context, paths config.Paths, reviveOnly bool, now time.Time) ([]CheckResult, error) {
@@ -63,9 +66,11 @@ func CheckChannels(ctx context.Context, paths config.Paths, reviveOnly bool, now
 			return nil, err
 		}
 		item := telegram.Fetch(ctx, channel)
-		status := classify(item)
+		status := Classify(item)
 		store.UpdateChannel(channel.Name, status, item.Error, now.UTC())
-		results = append(results, CheckResult{Target: channel.Name, Status: status, Accepted: item.Accepted, HTTPStatus: item.HTTPStatus, Error: item.Error})
+		record, _ := store.Channel(channel.Name)
+		quarantined, reason := record.QuarantineReason(now.UTC())
+		results = append(results, CheckResult{Target: channel.Name, Status: status, Accepted: item.Accepted, HTTPStatus: item.HTTPStatus, Error: item.Error, Quarantined: quarantined, Reason: reason})
 	}
 	if err := store.Save(); err != nil {
 		return nil, err
@@ -110,9 +115,11 @@ func CheckSources(ctx context.Context, paths config.Paths, now time.Time) ([]Che
 			return nil, err
 		}
 		item := subscription.Fetch(ctx, source)
-		status := classify(item)
+		status := Classify(item)
 		store.UpdateSource(source.URL, status, item.Error, now.UTC())
-		results = append(results, CheckResult{Target: source.URL, Status: status, Accepted: item.Accepted, HTTPStatus: item.HTTPStatus, Error: item.Error})
+		record, _ := store.Source(source.URL)
+		quarantined, reason := record.QuarantineReason(now.UTC())
+		results = append(results, CheckResult{Target: source.URL, Status: status, Accepted: item.Accepted, HTTPStatus: item.HTTPStatus, Error: item.Error, Quarantined: quarantined, Reason: reason})
 	}
 	if err := store.Save(); err != nil {
 		return nil, err
@@ -121,7 +128,8 @@ func CheckSources(ctx context.Context, paths config.Paths, now time.Time) ([]Che
 	return results, nil
 }
 
-func classify(result domain.ProviderResult) Status {
+// Classify maps a fetch result to a health status.
+func Classify(result domain.ProviderResult) Status {
 	if result.Error != "" {
 		if result.HTTPStatus == 404 {
 			return StatusNotFound
@@ -148,7 +156,18 @@ func FormatReport(title string, results []CheckResult) string {
 			unknown++
 		}
 	}
-	return fmt.Sprintf("# %s\n\n- Checked: %d\n- Active: %d\n- Inactive: %d\n- Not found: %d\n- Unknown errors: %d\n", title, len(results), active, inactive, missing, unknown)
+	report := fmt.Sprintf("# %s\n\n- Checked: %d\n- Active: %d\n- Inactive: %d\n- Not found: %d\n- Unknown errors: %d\n", title, len(results), active, inactive, missing, unknown)
+	var quarantined []string
+	for _, result := range results {
+		if result.Quarantined {
+			quarantined = append(quarantined, fmt.Sprintf("- `%s` (%s)", result.Target, result.Reason))
+		}
+	}
+	if len(quarantined) > 0 {
+		sort.Strings(quarantined)
+		report += fmt.Sprintf("\n## Quarantined (%d)\n\nSkipped by the 20-minute scan, probed daily; a successful probe reactivates automatically.\n\n%s\n", len(quarantined), strings.Join(quarantined, "\n"))
+	}
+	return report
 }
 
 // publicFetchConfig is the default fetch configuration restricted to public

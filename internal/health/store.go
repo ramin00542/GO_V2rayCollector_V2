@@ -97,7 +97,9 @@ func update(previous Record, status Status, errorText string, at time.Time) Reco
 	next := Record{Status: status, LastCheckedAt: at, LastSuccessfulAt: previous.LastSuccessfulAt,
 		TestedConfigs: previous.TestedConfigs, WorkingConfigs: previous.WorkingConfigs, WorkingRatio: previous.WorkingRatio,
 		QualityCheckedAt: previous.QualityCheckedAt, AutoDisabledAt: previous.AutoDisabledAt}
-	if status == StatusUnknown {
+	if status != StatusActive {
+		// Every non-active outcome counts toward quarantine, not just
+		// unknown errors: a 404 source is as dead as a timing-out one.
 		next.ConsecutiveFailures = previous.ConsecutiveFailures + 1
 		next.LastError = errorText
 		return next
@@ -110,6 +112,42 @@ func update(previous Record, status Status, errorText string, at time.Time) Reco
 }
 
 func (s *Store) Data() Data { return s.data }
+
+// Quarantine policy: a source or channel that keeps failing, or a channel
+// whose tested configs never work, is skipped by the 20-minute collect
+// scan and probed once a day instead. A successful probe clears the
+// failure count, so recovery is automatic; nothing is deleted and the
+// config files keep listing the entry as enabled.
+const (
+	QuarantineFailureThreshold = 5
+	QuarantineProbeInterval    = 24 * time.Hour
+	ZeroYieldMinSamples        = 15
+)
+
+// QuarantineReason reports whether the record is quarantined and why.
+func (r Record) QuarantineReason(now time.Time) (bool, string) {
+	if r.ConsecutiveFailures >= QuarantineFailureThreshold {
+		return true, "consecutive failures"
+	}
+	// Already-dead entries (404 or no configs, no success in a week or
+	// ever) quarantine immediately instead of after five more scans;
+	// their daily probe still reactivates them if they return.
+	if (r.Status == StatusNotFound || r.Status == StatusInactive) &&
+		(r.LastSuccessfulAt.IsZero() || now.Sub(r.LastSuccessfulAt) > 7*24*time.Hour) {
+		return true, "dead: " + string(r.Status)
+	}
+	if r.TestedConfigs >= ZeroYieldMinSamples && r.WorkingConfigs == 0 {
+		return true, "zero working configs"
+	}
+	return false, ""
+}
+
+// SkipScan reports whether collect should skip this entry now: it is
+// quarantined and its daily probe is not due yet.
+func (r Record) SkipScan(now time.Time) bool {
+	quarantined, _ := r.QuarantineReason(now)
+	return quarantined && now.Sub(r.LastCheckedAt) < QuarantineProbeInterval
+}
 
 func ShouldDormant(record Record, now time.Time, days int) bool {
 	if record.Status == StatusDormant {

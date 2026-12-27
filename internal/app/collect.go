@@ -14,6 +14,7 @@ import (
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/config"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/fetch"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/health"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/output"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/provider"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/quality"
@@ -97,6 +98,14 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	if err != nil {
 		return result, err
 	}
+	healthStore, err := health.Open(filepath.Join(paths.DataDir, "state", "health.json"))
+	if err != nil {
+		return result, err
+	}
+	// Quarantine: entries that keep failing (or never yield a working
+	// config) are skipped by this scan and probed daily instead; a
+	// successful probe reactivates them automatically.
+	channels, sources = quarantineFilter(healthStore, channels, sources, now.UTC())
 	if err := rollover(store, paths, settings, now.UTC()); err != nil {
 		return result, err
 	}
@@ -154,6 +163,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	// generated files do not change from run to run for the same input.
 	sortResults(channelResults)
 	for _, item := range channelResults {
+		healthStore.UpdateChannel(domain.NormalizeChannelName(item.SourceURL), health.Classify(item), item.Error, now.UTC())
 		result.ProviderResults = append(result.ProviderResults, item)
 		// Observations and per-channel folders use the plain channel name,
 		// never the URL (which produced output/.../channels/https:/t.me/...).
@@ -203,9 +213,14 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 
 	sortResults(sourceResults)
 	for _, item := range sourceResults {
+		healthStore.UpdateSource(item.SourceURL, health.Classify(item), item.Error, now.UTC())
 		result.ProviderResults = append(result.ProviderResults, item)
 		result.NewConfigs += addConfigs(store, item, "", now.UTC())
 		obs.observe(item, "source:"+item.SourceURL)
+	}
+
+	if err := healthStore.Save(); err != nil {
+		fmt.Fprintln(os.Stderr, "health state:", err)
 	}
 
 	// Optional GitHub code search for public subscription files (one query
@@ -526,4 +541,29 @@ func publicFetchConfig() fetch.Config {
 	cfg := fetch.DefaultConfig()
 	cfg.PublicOnly = true
 	return cfg
+}
+
+// quarantineFilter drops quarantined channels and sources from this run's
+// scan unless their daily probe is due. Disabled entries pass through;
+// the providers already skip them.
+func quarantineFilter(store *health.Store, channels []domain.Channel, sources []domain.Source, now time.Time) ([]domain.Channel, []domain.Source) {
+	keptChannels := channels[:0]
+	for _, channel := range channels {
+		if record, ok := store.Channel(channel.Name); ok && channel.Enabled && record.SkipScan(now) {
+			_, reason := record.QuarantineReason(now.UTC())
+			fmt.Fprintf(os.Stderr, "quarantine: skipping channel %s (%s)\n", channel.Name, reason)
+			continue
+		}
+		keptChannels = append(keptChannels, channel)
+	}
+	keptSources := sources[:0]
+	for _, source := range sources {
+		if record, ok := store.Source(source.URL); ok && source.Enabled && record.SkipScan(now) {
+			_, reason := record.QuarantineReason(now.UTC())
+			fmt.Fprintf(os.Stderr, "quarantine: skipping source %s (%s)\n", source.URL, reason)
+			continue
+		}
+		keptSources = append(keptSources, source)
+	}
+	return keptChannels, keptSources
 }
