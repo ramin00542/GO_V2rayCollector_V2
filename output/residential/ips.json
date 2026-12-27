@@ -1,6 +1,6 @@
 {
   "definition": "working (real test) + exit IP seen through the tunnel is residential (ip-api: mobile, or neither hosting nor proxy) + not flagged (ip-api proxy or DNSBL listing)",
-  "generated_at": "2026-12-27T16:56:48Z",
+  "generated_at": "2026-12-27T17:23:11Z",
   "ips": [
     {
       "exit_ip": "140.174.60.5",
@@ -15,20 +15,6 @@
       ],
       "configs": 1,
       "ai_ok": false
-    },
-    {
-      "exit_ip": "185.122.131.6",
-      "country": "GB",
-      "isp": "Next Global Services L.P.",
-      "org": "Next Global Services",
-      "asn": "AS25335 NEXT GLOBAL SERVICES L.P.",
-      "mobile": false,
-      "latency_ms": 108,
-      "protocols": [
-        "ss"
-      ],
-      "configs": 1,
-      "ai_ok": true
     },
     {
       "exit_ip": "151.245.168.2",
@@ -74,32 +60,17 @@
       "ai_ok": true
     },
     {
-      "exit_ip": "173.249.164.151",
-      "country": "US",
-      "isp": "Atlas Networks Corporation",
-      "org": "Atlas Networks Corporation",
-      "asn": "AS21743 Atlas Networks Corporation",
-      "mobile": false,
-      "latency_ms": 158,
-      "protocols": [
-        "ss"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
       "exit_ip": "173.249.164.169",
       "country": "US",
       "isp": "Atlas Networks Corporation",
       "org": "Atlas Networks Corporation",
       "asn": "AS21743 Atlas Networks Corporation",
       "mobile": false,
-      "latency_ms": 162,
+      "latency_ms": 206,
       "protocols": [
-        "ss",
         "vless"
       ],
-      "configs": 2,
+      "configs": 1,
       "ai_ok": true
     },
     {
@@ -241,20 +212,6 @@
       "ai_ok": true
     },
     {
-      "exit_ip": "23.175.145.150",
-      "country": "US",
-      "isp": "Hop One Networks LLC",
-      "org": "Hop One Networks LLC",
-      "asn": "AS397391 Hop One Networks LLC",
-      "mobile": false,
-      "latency_ms": 598,
-      "protocols": [
-        "ss"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
       "exit_ip": "87.82.63.42",
       "country": "GB",
       "isp": "GTT",
@@ -383,20 +340,6 @@
       "latency_ms": 676,
       "protocols": [
         "ss"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "126.25.69.241",
-      "country": "JP",
-      "isp": "SoftBank Corp.",
-      "org": "SOFTBANK Corp",
-      "asn": "AS17676 SoftBank Corp.",
-      "mobile": false,
-      "latency_ms": 680,
-      "protocols": [
-        "vmess"
       ],
       "configs": 1,
       "ai_ok": true

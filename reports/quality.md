@@ -1,6 +1,6 @@
 # Quality Report
 
-Updated: `2026-12-27T16:56:48Z`
+Updated: `2026-12-27T17:23:11Z`
 
 > Tests run from GitHub Actions servers outside Iran. Results inside Iran may differ.
 
@@ -8,20 +8,20 @@ Updated: `2026-12-27T16:56:48Z`
 
 | Metric | Value |
 |---|---:|
-| Test engine | `xray (/home/runner/work/_temp/xray/xray) + native fallback + sing-box for hysteria2/tuic` |
-| De-duplicated configs (24h) | `3362` |
-| Tested this run | `1000` |
-| Working this run | `923` |
-| Unsupported (skipped) | `0` |
+| Test engine | `native (xray not found) + sing-box for hysteria2/tuic` |
+| De-duplicated configs (24h) | `3414` |
+| Tested this run | `643` |
+| Working this run | `14` |
+| Unsupported (skipped) | `357` |
 | Not reached (time budget) | `0` |
-| Test duration | `1m36s` |
-| Working configs (recent) | `2035` |
-| Removed after consecutive failures | `2042` |
+| Test duration | `4m40s` |
+| Working configs (recent) | `1460` |
+| Removed after consecutive failures | `2055` |
 | Countries | `71` |
 | best_50 entries | `50` (ss 20, vless 17, vmess 7, trojan 6) |
-| best_200 entries | `200` (vless 84, ss 80, vmess 30, trojan 6) |
+| best_200 entries | `200` (vless 88, ss 76, vmess 30, trojan 6) |
 
-Top countries among working configs: 🇺🇸 US (779), 🇳🇱 NL (189), 🇩🇪 DE (182), 🇬🇧 GB (105), 🇯🇵 JP (101), 🇫🇷 FR (80), 🇨🇭 CH (61), 🇸🇬 SG (54)
+Top countries among working configs: 🇺🇸 US (489), 🇳🇱 NL (181), 🇩🇪 DE (141), 🇬🇧 GB (75), 🇮🇹 IT (44), 🇯🇵 JP (44), 🇫🇷 FR (43), 🇸🇬 SG (43)
 
 ## 🧼 Clean IP
 
@@ -29,30 +29,30 @@ Clean = working + not listed on any checked DNSBL + not flagged as proxy/VPN by 
 
 DNSBL zones checked: `bl.spamcop.net`, `psbl.surriel.com`, `dnsbl.dronebl.org`, `b.barracudacentral.org`
 
-Clean configs: `827` on `770` IPs.
+Clean configs: `607` on `557` IPs.
 
 | IP | Country | ISP | Latency | Type |
 |---|---|---|---:|---|
 | `23.154.136.236` | 🇺🇸 US | GTHost | `21ms` | hosting |
-| `45.86.50.9` | 🇺🇸 US | GTHost | `34ms` | hosting |
-| `45.86.50.18` | 🇺🇸 US | GTHost | `41ms` | hosting |
-| `67.220.70.102` | 🇺🇸 US | GTHost | `41ms` | hosting |
-| `38.143.66.204` | 🇺🇸 US | GTHost | `56ms` | residential/business |
 | `45.43.192.25` | 🇺🇸 US | Datacamp Limited | `63ms` | hosting |
 | `140.174.60.5` | 🇺🇸 US | NTT DATA | `70ms` | residential/business |
 | `45.43.192.34` | 🇺🇸 US | Datacamp Limited | `77ms` | hosting |
-| `31.59.70.9` | 🇺🇸 US | Datacamp Limited | `98ms` | residential/business |
-| `31.59.70.18` | 🇺🇸 US | Datacamp Limited | `102ms` | residential/business |
-| `176.116.34.9` | 🇺🇸 US | Datacamp Limited | `105ms` | residential/business |
 | `67.220.95.197` | 🇺🇸 US | GTHost | `107ms` | hosting |
-| `176.116.34.18` | 🇺🇸 US | Datacamp Limited | `108ms` | residential/business |
-| `185.122.130.9` | 🇬🇧 GB | Next Global Services L.P. | `108ms` | residential/business |
 | `67.220.95.38` | 🇺🇸 US | GTHost | `109ms` | hosting |
 | `38.110.1.250` | 🇺🇸 US | GTHost | `111ms` | residential/business |
 | `172.111.38.60` | 🇺🇸 US | GTHost | `112ms` | hosting |
-| `173.232.182.117` | 🇺🇸 US | GTHost | `112ms` | hosting |
 | `23.154.136.233` | 🇺🇸 US | GTHost | `113ms` | hosting |
-| `173.232.182.180` | 🇺🇸 US | GTHost | `114ms` | hosting |
+| `167.88.61.6` | 🇺🇸 US | GlobalTeleHost Corp. | `119ms` | hosting |
+| `172.252.128.18` | 🇺🇸 US | GTHost | `119ms` | hosting |
+| `216.106.176.180` | 🇺🇸 US | GTHost | `124ms` | residential/business |
+| `169.197.142.83` | 🇺🇸 US | GTHost | `125ms` | hosting |
+| `172.252.128.45` | 🇺🇸 US | GTHost | `128ms` | hosting |
+| `176.116.34.7` | 🇺🇸 US | Datacamp Limited | `130ms` | residential/business |
+| `176.116.34.16` | 🇺🇸 US | Datacamp Limited | `132ms` | residential/business |
+| `185.215.132.7` | 🇺🇸 US | GTHost | `140ms` | hosting |
+| `23.108.41.82` | 🇺🇸 US | Leaseweb USA, Inc. | `140ms` | hosting |
+| `68.67.199.223` | 🇺🇸 US | GTHost | `140ms` | hosting |
+| `68.67.199.7` | 🇺🇸 US | GTHost | `141ms` | hosting |
 
 ## 🏠 Exit IP, Residential and AI
 
@@ -60,14 +60,14 @@ Country and reputation use the exit IP seen through each tunnel (not the server 
 
 | Metric | Value |
 |---|---:|
-| Exit IP lookups this run | `6 of 12` |
-| Working configs with a known exit IP | `2017` |
-| Residential exits | `125` |
-| Datacenter exits | `874` |
-| Flagged exits (proxy/DNSBL) | `1018` |
-| Clean residential configs | `119 on 73 IPs` |
-| AI checks this run | `5 (ok 4, blocked 0, unknown 1, tunnel failed 0, not reached 0)` |
-| ai_ok configs | `905` |
+| Exit IP lookups this run | `0 of 0` |
+| Working configs with a known exit IP | `1443` |
+| Residential exits | `120` |
+| Datacenter exits | `605` |
+| Flagged exits (proxy/DNSBL) | `718` |
+| Clean residential configs | `114 on 69 IPs` |
+| AI checks this run | `0 (ok 0, blocked 0, unknown 0, tunnel failed 0, not reached 0)` |
+| ai_ok configs | `638` |
 | Low ping list | `100` |
 
 ## ☁️ Cloudflare Clean IPs
@@ -79,23 +79,23 @@ Scanned from GitHub's servers outside Iran: the best clean IP depends on your IS
 | IPs sampled | `800` |
 | Clean IPs kept | `20` |
 | CDN-fronted base configs | `8` |
-| Variants tested / working | `40 / 21` |
+| Variants tested / working | `40 / 5` |
 | Duration | `27s` |
 
 ## 📡 Telegram Channel Quality
 
 | Channel | Enabled | Tested | Working | Ratio |
 |---|---|---:|---:|---:|
-| `v2raysaman` | yes | `95` | `76` | `80%` |
-| `gang_connect` | yes | `103` | `74` | `72%` |
-| `v2ray_alpha` | yes | `211` | `142` | `67%` |
+| `v2raysaman` | yes | `95` | `72` | `76%` |
 | `cybrix_network` | yes | `36` | `24` | `67%` |
-| `v2all` | yes | `245` | `160` | `65%` |
+| `gang_connect` | yes | `103` | `66` | `64%` |
 | `makbitvpn` | yes | `13` | `8` | `62%` |
-| `v2ray313` | yes | `124` | `51` | `41%` |
-| `configx2ray` | yes | `85` | `33` | `39%` |
-| `vpn_ete` | yes | `107` | `19` | `18%` |
-| `prrofile_purple` | yes | `144` | `15` | `10%` |
+| `v2ray_alpha` | yes | `215` | `114` | `53%` |
+| `v2all` | yes | `251` | `120` | `48%` |
+| `v2ray313` | yes | `124` | `43` | `35%` |
+| `configx2ray` | yes | `85` | `21` | `25%` |
+| `vpn_ete` | yes | `107` | `17` | `16%` |
+| `prrofile_purple` | yes | `144` | `9` | `6%` |
 | `cybrix_official` | yes | `0` | `0` | `0%` |
 | `cybrixdev` | yes | `0` | `0` | `0%` |
 | `freev2rays` | yes | `19` | `0` | `0%` |
