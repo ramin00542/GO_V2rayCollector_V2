@@ -202,6 +202,13 @@ func TestMapAndClosedSections(t *testing.T) {
 			t.Errorf("map misses %q", want)
 		}
 	}
+	// On mobile the filter chips and section nav collapse behind one
+	// compact row; the panel and its toggle must both be present.
+	for _, want := range []string{`id="tools-toggle"`, `id="tools-panel"`, `id="active-filter"`, ".tools{display:none"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("mobile filter panel misses %q", want)
+		}
+	}
 	if strings.Contains(text, "(XX):") {
 		t.Error("unknown country XX must not be drawn on the map")
 	}
