@@ -62,6 +62,12 @@ func WriteReport(path string, s Summary, clean []CleanEntry) error {
 	for _, size := range sizes {
 		b.WriteString(fmt.Sprintf("| best_%d entries | `%d` %s |\n", size, s.Outputs.Best[size], formatMix(s.Outputs.BestByProtocol[size])))
 	}
+	if len(s.Outputs.WorkingByProtocol) > 0 {
+		b.WriteString(fmt.Sprintf("| Working protocol mix | `%d` %s |\n", s.Outputs.Working, formatMix(s.Outputs.WorkingByProtocol)))
+	}
+	for _, note := range s.Outputs.BalanceNotes {
+		b.WriteString(fmt.Sprintf("| Protocol balance | %s |\n", note))
+	}
 	if len(s.TopCountries) > 0 {
 		b.WriteString("\nTop countries among working configs: " + strings.Join(s.TopCountries, ", ") + "\n")
 	}
