@@ -107,6 +107,7 @@ func WriteReport(path string, s Summary, clean []CleanEntry) error {
 		{"AI checks this run", fmt.Sprintf("%d (ok %d, blocked %d, unknown %d, tunnel failed %d, not reached %d)", s.AI.Checked, s.AI.OK, s.AI.Blocked, s.AI.Unknown, s.AI.Failed, s.AI.Skipped)},
 		{"ai_ok configs", fmt.Sprint(s.Outputs.AIOK)},
 		{"Low ping list", fmt.Sprint(s.Outputs.LowPing)},
+		{"Iran tier (estimated reachability)", fmt.Sprintf("%d published of %d eligible", s.Outputs.Iran, s.Outputs.IranEligible)},
 	} {
 		b.WriteString(fmt.Sprintf("| %s | `%s` |\n", row[0], row[1]))
 	}

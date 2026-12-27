@@ -269,6 +269,12 @@ func (b *builder) sections() []Section {
 	b.add(&best, "working/all_base64.txt", "همه‌ی کانفیگ‌های سالم", "all working")
 	push(best)
 
+	iran := Section{ID: "iran", Icon: "shield", Title: "سطح ایران", Intro: "کانفیگ‌های سالمی که شکل ترافیکشان، مثل Reality با دامنه‌ی معتبر یا TLS پشت CDN روی پورت ۴۴۳، احتمال ماندن و دسترسی از داخل ایران را بیشتر می‌کند. این برآورد بر اساس ویژگی خود کانفیگ است؛ تست‌ها از سرورهای خارج از ایران انجام می‌شوند و اندازه‌گیری از داخل ایران نیست، پس اگر یکی کار نکرد بعدی را امتحان کنید."}
+	b.add(&iran, "best/iran_base64.txt", "کانفیگ‌های سطح ایران", "iran tehran access reality cdn")
+	b.add(&iran, "clash/iran.yaml", "سطح ایران برای Clash", "iran clash mihomo yaml")
+	b.add(&iran, "singbox/iran.json", "سطح ایران برای sing-box", "iran sing-box singbox hiddify json")
+	push(iran)
+
 	low := Section{ID: "low-ping", Icon: "gauge", Title: "کم‌ترین پینگ", Intro: "مرتب‌شده بر اساس تأخیر از سرورهای گیت‌هاب."}
 	b.add(&low, "best/low_ping_base64.txt", "کم‌پینگ‌ترین‌ها", "low ping latency")
 	push(low)
