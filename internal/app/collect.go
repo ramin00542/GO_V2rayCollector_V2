@@ -420,6 +420,7 @@ func validateCandidates(ctx context.Context, candidates *state.CandidateStore, c
 				return
 			}
 			item := telegram.Fetch(ctx, domain.Channel{URL: "https://t.me/s/" + cand.Value, Name: cand.Value, Enabled: true})
+			candidates.RecordRareYield(cand.ID, rareYield(item))
 			status := candidateStatus(item, 1)
 			updated := candidates.Result(cand.ID, status, now, settings.Discovery.PromotionSuccessCount, interval)
 			candidateMu.Lock()
@@ -470,6 +471,7 @@ func validateCandidates(ctx context.Context, candidates *state.CandidateStore, c
 				return
 			}
 			item := subscription.Fetch(ctx, domain.Source{URL: cand.Value, Enabled: true, Kind: domain.SourceSubscription, Name: "auto-discovered"})
+			candidates.RecordRareYield(cand.ID, rareYield(item))
 			status := candidateStatus(item, settings.Discovery.SourceMinConfigs)
 			updated := candidates.Result(cand.ID, status, now, settings.Discovery.PromotionSuccessCount, interval)
 			sourceMu.Lock()
@@ -498,6 +500,18 @@ func validateCandidates(ctx context.Context, candidates *state.CandidateStore, c
 	candidates.Prune(now.AddDate(0, 0, -settings.Discovery.CandidateExpiryDays*2), settings.Discovery.CandidateExpiryDays)
 
 	return nil
+}
+
+// rareYield counts scarce-protocol configs in one candidate fetch.
+func rareYield(result domain.ProviderResult) int {
+	count := 0
+	for _, config := range result.Configs {
+		switch config.Protocol {
+		case domain.ProtocolTrojan, domain.ProtocolHysteria2, domain.ProtocolTUIC:
+			count++
+		}
+	}
+	return count
 }
 
 // candidateStatus judges one candidate fetch: it qualifies only when it
