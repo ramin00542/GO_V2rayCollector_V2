@@ -237,6 +237,27 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 	best.subscription("secure", values(secureTop))
 	stats.Secure = len(secureTop)
 	stats.SecureEligible = secureEligible
+	// top.json: the highest-scored working configs with their measured
+	// latency, for the site's top-configs table. No speed is published:
+	// none is measured, and a fabricated number would mislead.
+	type topEntry struct {
+		Link      string  `json:"link"`
+		Country   string  `json:"country"`
+		Protocol  string  `json:"protocol"`
+		LatencyMs int     `json:"latency_ms"`
+		Score     float64 `json:"score"`
+	}
+	top := uniqueWorking
+	if len(top) > 20 {
+		top = top[:20]
+	}
+	entries := make([]topEntry, 0, len(top))
+	for _, item := range top {
+		entries = append(entries, topEntry{Link: item.Value, Country: item.Country, Protocol: linkinfo.ShortProtocol(item.Protocol), LatencyMs: item.Latency, Score: item.Score})
+	}
+	if encoded, err := json.MarshalIndent(map[string]any{"generated_at": now.UTC().Format(time.RFC3339), "configs": entries}, "", "  "); err == nil {
+		best.files["top.json"] = append(encoded, '\n')
+	}
 	if err := best.commit(); err != nil {
 		return stats, err
 	}

@@ -72,6 +72,18 @@ type MTProxyRow struct {
 	Latency int    `json:"latency_ms"`
 }
 
+// TopConfig is one row of the top-configs table (output/best/top.json):
+// a highest-scored working config with its measured latency. Speed is
+// not measured anywhere in the pipeline, so none is shown.
+type TopConfig struct {
+	Link      string  `json:"link"`
+	Country   string  `json:"country"`
+	Protocol  string  `json:"protocol"`
+	LatencyMs int     `json:"latency_ms"`
+	Score     float64 `json:"score"`
+	Name      string  `json:"-"`
+}
+
 // CleanIP is one row of the Cloudflare clean-IP table.
 type CleanIP struct {
 	IP      string `json:"ip"`
@@ -89,6 +101,7 @@ type Page struct {
 	Map          []MapCountry
 	MapList      []MapCountry
 	MTProxies    []MTProxyRow
+	TopConfigs   []TopConfig
 	CleanIPs     []CleanIP
 	CleanIPsText string
 	Empty        bool
@@ -161,6 +174,7 @@ func Build(opts Options) (Result, error) {
 		PagesURL:   opts.PagesURL,
 		Sections:   sections,
 		MTProxies:  readMTProxies(filepath.Join(output, "mtproto", "proxies.json"), 30),
+		TopConfigs: readTopConfigs(filepath.Join(output, "best", "top.json"), 20),
 		CleanIPs:   readCleanIPs(filepath.Join(output, "cdn_clean", "ips.json"), 10),
 	}
 	if raw, err := os.ReadFile(filepath.Join(output, "cdn_clean", "ips.txt")); err == nil {
@@ -506,4 +520,30 @@ func readMTProxies(path string, limit int) []MTProxyRow {
 		doc.Proxies = doc.Proxies[:limit]
 	}
 	return doc.Proxies
+}
+
+// readTopConfigs reads output/best/top.json for the top-configs table.
+func readTopConfigs(path string, limit int) []TopConfig {
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	var doc struct {
+		Configs []TopConfig `json:"configs"`
+	}
+	if json.Unmarshal(content, &doc) != nil {
+		return nil
+	}
+	out := doc.Configs[:0]
+	for _, c := range doc.Configs {
+		if c.Link == "" {
+			continue
+		}
+		c.Name = CountryName(c.Country)
+		out = append(out, c)
+		if len(out) >= limit {
+			break
+		}
+	}
+	return out
 }
