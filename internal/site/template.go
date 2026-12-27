@@ -217,7 +217,17 @@ td.ip{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,mono
 /* world map of working configs by exit country */
 .map-box{background:var(--ocean);border:1px solid var(--line-strong);border-radius:var(--radius);
   overflow:hidden}
-.map-box svg{display:block;width:100%;height:auto}
+.map-box{position:relative;overflow:hidden}
+.map-box svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.map-box.zoomed svg{cursor:grab}
+.map-box.zoomed svg:active{cursor:grabbing}
+.map-zoom{position:absolute;inset-inline-end:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.map-zoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line-strong);
+  background:var(--panel);color:var(--ink);font-size:1.15rem;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center}
+.map-zoom button:hover{border-color:var(--signal);color:var(--signal)}
+.map-zoom button:disabled{opacity:.4;cursor:default}
+.top-table td.num,.top-table th.num{text-align:end;font-variant-numeric:tabular-nums}
 .map-country{stroke:var(--map-stroke);stroke-width:.8;stroke-linejoin:round}
 .map-country.none{fill:var(--land-none)}
 .map-country.has{cursor:pointer;transition:filter .15s}
@@ -361,7 +371,7 @@ footer .sep{opacity:.5}
       <button type="button" class="chip" data-query="ai chatgpt" aria-pressed="false">هوش مصنوعی</button>
       <button type="button" class="chip" data-query="country" aria-pressed="false">کشورها</button>
       <button type="button" class="chip" data-query="protocol" aria-pressed="false">پروتکل‌ها</button>
-      <nav>{{if .MapList}}<a href="#map"><svg class="ic"><use href="#i-globe"/></svg>نقشه‌ی کشورها</a>{{end}}{{range .Sections}}<a href="#{{.ID}}"><svg class="ic"><use href="#i-{{.Icon}}"/></svg>{{.Title}}</a>{{end}}</nav>
+      <nav>{{if .TopConfigs}}<a href="#top"><svg class="ic"><use href="#i-gauge"/></svg>برترین‌ها با پینگ</a>{{end}}{{if .MapList}}<a href="#map"><svg class="ic"><use href="#i-globe"/></svg>نقشه‌ی کشورها</a>{{end}}{{range .Sections}}<a href="#{{.ID}}"><svg class="ic"><use href="#i-{{.Icon}}"/></svg>{{.Title}}</a>{{end}}</nav>
       <button type="button" class="chip" id="toggle-all" aria-pressed="false">باز کردن همه‌ی بخش‌ها</button>
       <button type="button" class="chip sort-btn" id="sort" aria-pressed="false"><svg class="ic"><use href="#i-sort"/></svg>مرتب‌سازی بر اساس تعداد کانفیگ</button>
     </div>
@@ -380,14 +390,38 @@ footer .sep{opacity:.5}
         <span class="sec-meta">{{fa (len .MapList)}} کشور<svg class="ic chev"><use href="#i-chev"/></svg></span>
       </summary>
       <div class="sec-body">
-        <div class="map-box">
-        <svg viewBox="0 0 1010 666" role="img" aria-label="نقشه‌ی جهان با تعداد کانفیگ سالم هر کشور">
+        <div class="map-box" id="map-box">
+        <div class="map-zoom">
+          <button type="button" id="map-zoom-in" aria-label="بزرگ‌نمایی نقشه">+</button>
+          <button type="button" id="map-zoom-out" aria-label="کوچک‌نمایی نقشه" disabled>−</button>
+          <button type="button" id="map-zoom-reset" aria-label="بازنشانی نقشه" disabled><svg class="ic"><use href="#i-globe"/></svg></button>
+        </div>
+        <svg id="map-svg" viewBox="0 0 1010 666" preserveAspectRatio="xMidYMid meet" role="img" aria-label="نقشه‌ی جهان با تعداد کانفیگ سالم هر کشور">
+          <g id="map-viewport">
           {{range .Map}}{{if .Count}}<a href="#{{.Anchor}}" aria-label="{{.Name}}: {{fa .Count}} کانفیگ سالم"><title>{{.Name}} ({{.Code}}): {{fa .Count}} کانفیگ</title><path class="map-country has b{{.Bin}}" d="{{.Path}}"/></a>{{else}}<path class="map-country none" d="{{.Path}}"><title>{{.Name}} ({{.Code}})</title></path>{{end}}
           {{end}}
+          </g>
         </svg>
         </div>
         <p class="map-legend"><span>تعداد کانفیگ سالم:</span><span class="sw"><i class="b1"></i>۱</span><span class="sw"><i class="b2"></i>۲ تا ۹</span><span class="sw"><i class="b3"></i>۱۰ تا ۴۹</span><span class="sw"><i class="b4"></i>۵۰ تا ۱۹۹</span><span class="sw"><i class="b5"></i>۲۰۰ به بالا</span><span class="sw"><i class="none"></i>بدون کانفیگ سالم</span></p>
         <div class="map-list">{{range .MapList}}<a href="#{{.Anchor}}">{{.Name}} <b>{{fa .Count}}</b></a>{{end}}</div>
+      </div>
+    </details>
+  </section>
+  {{end}}
+  {{if .TopConfigs}}
+  <section id="top" data-search="top best ping latency برتر پینگ سرعت {{range .TopConfigs}}{{.Country}} {{.Name}} {{.Protocol}} {{end}}">
+    <details class="sec">
+      <summary class="sec-head">
+        <span class="sec-ic"><svg><use href="#i-gauge"/></svg></span>
+        <span class="grow"><h2>برترین کانفیگ‌ها با پینگ</h2>
+        <p class="intro">بیست کانفیگ با بالاترین امتیاز پایداری و سرعت پاسخ در تست اخیر. پینگ از سرورهای خارج از ایران سنجیده شده و سرعت دانلود اندازه‌گیری نمی‌شود، پس عددی برایش نشان نمی‌دهیم. هر کانفیگ را جداگانه می‌توانید کپی کنید.</p></span>
+        <span class="sec-meta">{{fa (len .TopConfigs)}} کانفیگ<svg class="ic chev"><use href="#i-chev"/></svg></span>
+      </summary>
+      <div class="sec-body">
+        <div class="table-wrap"><table class="top-table"><thead><tr><th>کشور خروجی</th><th>پروتکل</th><th class="num">پینگ</th><th>کپی کانفیگ</th></tr></thead><tbody>
+        {{range .TopConfigs}}<tr><td>{{.Name}}{{if .Country}} ({{.Country}}){{end}}</td><td class="mono" dir="ltr">{{.Protocol}}</td><td class="num">{{if .LatencyMs}}{{fa .LatencyMs}} میلی‌ثانیه{{else}}—{{end}}</td><td><button type="button" data-copy="{{.Link}}"><svg class="ic"><use href="#i-copy"/></svg>کپی</button></td></tr>{{end}}
+        </tbody></table></div>
       </div>
     </details>
   </section>
@@ -511,13 +545,70 @@ footer .sep{opacity:.5}
     if(event.target.matches('.mirror input')){event.target.select()}
   });
 
+
+  /* world map zoom and pan: buttons zoom around the centre, dragging
+     pans while zoomed. touch-action stays pan-y so the page still
+     scrolls vertically on touch screens. */
+  (function(){
+    var box=document.getElementById('map-box'),svg=document.getElementById('map-svg'),
+        vp=document.getElementById('map-viewport');
+    if(!box||!svg||!vp){return}
+    var W=1010,H=666,scale=1,tx=0,ty=0;
+    var btnIn=document.getElementById('map-zoom-in'),
+        btnOut=document.getElementById('map-zoom-out'),
+        btnReset=document.getElementById('map-zoom-reset');
+    function clamp(){
+      scale=Math.max(1,Math.min(6,scale));
+      tx=Math.min(0,Math.max(W-W*scale,tx));
+      ty=Math.min(0,Math.max(H-H*scale,ty));
+      if(scale===1){tx=0;ty=0}
+    }
+    function apply(){
+      clamp();
+      vp.setAttribute('transform','translate('+tx+' '+ty+') scale('+scale+')');
+      box.classList.toggle('zoomed',scale>1);
+      if(btnOut){btnOut.disabled=scale<=1}
+      if(btnReset){btnReset.disabled=scale<=1}
+      if(btnIn){btnIn.disabled=scale>=6}
+    }
+    function zoom(factor,cx,cy){
+      var next=Math.max(1,Math.min(6,scale*factor));
+      if(cx===undefined){cx=W/2;cy=H/2}
+      tx=cx-(cx-tx)*(next/scale);ty=cy-(cy-ty)*(next/scale);
+      scale=next;apply();
+    }
+    if(btnIn){btnIn.addEventListener('click',function(){zoom(1.5)})}
+    if(btnOut){btnOut.addEventListener('click',function(){zoom(1/1.5)})}
+    if(btnReset){btnReset.addEventListener('click',function(){scale=1;tx=0;ty=0;apply()})}
+    var drag=null,moved=false;
+    svg.addEventListener('pointerdown',function(e){
+      if(scale<=1){return}
+      drag={x:e.clientX,y:e.clientY,tx:tx,ty:ty};moved=false;
+      svg.setPointerCapture(e.pointerId);
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(!drag){return}
+      var r=svg.getBoundingClientRect(),k=W/r.width;
+      var dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;
+      if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>4){moved=true}
+      tx=drag.tx+dx;ty=drag.ty+dy;apply();
+    });
+    function endDrag(){drag=null}
+    svg.addEventListener('pointerup',endDrag);
+    svg.addEventListener('pointercancel',endDrag);
+    svg.addEventListener('click',function(e){
+      if(moved){e.preventDefault();e.stopPropagation();moved=false}
+    },true);
+    apply();
+  })();
+
   var filter=document.getElementById('filter');
   if(!filter){return}
   function applyFilter(){
     var query=filter.value.trim().toLowerCase(),any=false;
     document.querySelectorAll('main section').forEach(function(section){
       var details=section.querySelector('details.sec');
-      if(section.id==='map'){
+      if(section.id==='map'||section.id==='top'){
         var mapText=(section.getAttribute('data-search')||'').toLowerCase();
         var mapMatch=!query||mapText.indexOf(query)>=0;
         section.classList.toggle('hidden',!mapMatch);
