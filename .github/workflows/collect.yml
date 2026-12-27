@@ -80,3 +80,27 @@ jobs:
         run: >-
           bash .github/scripts/commit-and-push.sh "chore: refresh collected public sources"
           config/channels.csv config/sources.json data/state/ output/ archive/ reports/ README.md
+      - name: Publish configs to the public repository
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        env:
+          PUBLIC_REPO: ramin00542/v2ray-configs
+          PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+          V2COLLECTOR_BIN: ${{ runner.temp }}/v2collector
+        run: bash deploy/publish-public.sh
+      - name: Deploy the site to Cloudflare
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          "$RUNNER_TEMP/v2collector" build-site -out "$RUNNER_TEMP/site" \
+            -repo ramin00542/v2ray-configs -branch main
+          cat > "$RUNNER_TEMP/site/wrangler.toml" <<'TOML'
+          name = "v2collector"
+          compatibility_date = "2026-12-01"
+          [assets]
+          directory = "."
+          TOML
+          cd "$RUNNER_TEMP/site" && npx --yes wrangler@4 deploy
