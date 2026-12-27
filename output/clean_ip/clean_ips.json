@@ -1,0 +1,2833 @@
+{
+  "definition": "working (real connectivity test) + not listed on any checked DNSBL + not flagged as proxy/VPN by ip-api.com; hosting/datacenter IPs are allowed and reported",
+  "dnsbl_zones": [
+    "bl.spamcop.net",
+    "psbl.surriel.com",
+    "dnsbl.dronebl.org",
+    "b.barracudacentral.org"
+  ],
+  "generated_at": "2026-12-27T07:46:20Z",
+  "ips": [
+    {
+      "ip": "173.232.201.27",
+      "country": "US",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 37,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 1,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "15.204.109.149",
+      "country": "US",
+      "isp": "OVH SAS",
+      "org": "OVH US LLC",
+      "as": "AS16276 OVH SAS",
+      "hosting": true,
+      "latency_ms": 69,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 1,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "15.204.108.116",
+      "country": "US",
+      "isp": "OVH SAS",
+      "org": "OVH US LLC",
+      "as": "AS16276 OVH SAS",
+      "hosting": true,
+      "latency_ms": 70,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 1,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "167.88.61.6",
+      "country": "US",
+      "isp": "GlobalTeleHost Corp.",
+      "org": "GlobalTeleHost Corp.",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 119,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9984,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "169.197.142.83",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 129,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9975,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "173.232.182.153",
+      "country": "US",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 184,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9928,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "173.232.182.36",
+      "country": "US",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 184,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9928,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "173.232.182.45",
+      "country": "US",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 184,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9928,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "173.232.182.72",
+      "country": "US",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 184,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9928,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "173.232.182.9",
+      "country": "US",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 184,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9928,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "173.232.182.90",
+      "country": "US",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 184,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9928,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "185.122.130.15",
+      "country": "GB",
+      "isp": "Next Global Services L.P.",
+      "org": "Next Global Services",
+      "as": "AS25335 NEXT GLOBAL SERVICES L.P.",
+      "hosting": false,
+      "latency_ms": 184,
+      "protocols": [
+        "vmess"
+      ],
+      "configs": 1,
+      "best_score": 0.9928,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "167.88.62.7",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 185,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9927,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "173.232.182.99",
+      "country": "US",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 185,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9927,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "173.232.182.54",
+      "country": "US",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 187,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9925,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "173.232.182.81",
+      "country": "US",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 187,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9925,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "173.232.182.108",
+      "country": "US",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 188,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9924,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "167.88.62.39",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 189,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9923,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "173.232.182.162",
+      "country": "US",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 191,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9922,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "173.232.182.180",
+      "country": "US",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 191,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9922,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "173.232.182.117",
+      "country": "US",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 192,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9921,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "162.251.60.45",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 212,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9903,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "162.251.61.109",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 212,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9903,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "162.251.60.26",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 218,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9898,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "162.251.60.11",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 220,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9897,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "162.251.61.239",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 220,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9897,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "162.251.60.93",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 221,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9896,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "173.232.182.80",
+      "country": "US",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 242,
+      "protocols": [
+        "vmess"
+      ],
+      "configs": 1,
+      "best_score": 0.9878,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "167.88.63.15",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 248,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9872,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "139.64.165.174",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": false,
+      "latency_ms": 249,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9872,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.111.36.163",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GLOBALTELEHOST Corp",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 249,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9872,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.111.38.103",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GLOBALTELEHOST Corp",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 250,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9871,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.111.38.112",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GLOBALTELEHOST Corp",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 250,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9871,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "139.64.164.90",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 251,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.987,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.111.36.156",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GLOBALTELEHOST Corp",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 251,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.987,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "139.64.165.6",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": false,
+      "latency_ms": 252,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9869,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.111.38.161",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GLOBALTELEHOST Corp",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 252,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9869,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.111.38.206",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GLOBALTELEHOST Corp",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 252,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9869,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.111.38.143",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GLOBALTELEHOST Corp",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 253,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9868,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.111.38.129",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GLOBALTELEHOST Corp",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 254,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9867,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.111.38.241",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GLOBALTELEHOST Corp",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 254,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9867,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "139.64.165.116",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": false,
+      "latency_ms": 256,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9866,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "142.202.49.80",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 256,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9866,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.111.38.133",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GLOBALTELEHOST Corp",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 256,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9866,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.111.38.114",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GLOBALTELEHOST Corp",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 257,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9865,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "142.202.49.108",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 260,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9862,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.111.38.69",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GLOBALTELEHOST Corp",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 261,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9861,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "169.197.141.74",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 263,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9859,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "142.202.48.23",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 268,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9855,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "169.197.141.96",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 268,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9855,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.111.36.9",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GLOBALTELEHOST Corp",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 268,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9855,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "157.254.251.18",
+      "country": "US",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 269,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9854,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "169.197.141.94",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 276,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9848,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "167.17.69.214",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": false,
+      "latency_ms": 278,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9847,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "169.197.141.141",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 278,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9847,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "169.197.141.210",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 279,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9846,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "169.197.141.29",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 281,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9844,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "104.17.189.171",
+      "country": "US",
+      "isp": "Cloudflare, Inc.",
+      "org": "Cloudflare, Inc.",
+      "as": "AS13335 Cloudflare, Inc.",
+      "hosting": true,
+      "latency_ms": 282,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9843,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "169.197.141.238",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 282,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9843,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "109.104.152.52",
+      "country": "US",
+      "isp": "BrainStorm Network, Inc",
+      "org": "Oneprovider.com",
+      "as": "AS136258 BrainStorm Network, Inc",
+      "hosting": false,
+      "latency_ms": 306,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9822,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "109.104.152.88",
+      "country": "US",
+      "isp": "BrainStorm Network, Inc",
+      "org": "Oneprovider.com",
+      "as": "AS136258 BrainStorm Network, Inc",
+      "hosting": false,
+      "latency_ms": 309,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.982,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "104.247.222.16",
+      "country": "US",
+      "isp": "Datacamp Limited",
+      "as": "AS212238 Datacamp Limited",
+      "hosting": false,
+      "latency_ms": 312,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9817,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "169.197.140.160",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 313,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9816,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "104.17.136.107",
+      "country": "US",
+      "isp": "Cloudflare, Inc.",
+      "org": "Cloudflare, Inc.",
+      "as": "AS13335 Cloudflare, Inc.",
+      "hosting": true,
+      "latency_ms": 314,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9816,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "162.251.62.63",
+      "country": "US",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 324,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9807,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "140.174.186.5",
+      "country": "US",
+      "isp": "Psychz Networks",
+      "org": "Psychz Networks",
+      "as": "AS40676 Psychz Networks",
+      "hosting": false,
+      "latency_ms": 338,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9795,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "157.254.25.9",
+      "country": "HK",
+      "isp": "Ipxo LLC",
+      "org": "Ipxo LLC",
+      "as": "AS207019 Clouvider Limited",
+      "hosting": false,
+      "latency_ms": 350,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9784,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "149.88.105.194",
+      "country": "US",
+      "isp": "Datacamp Limited",
+      "org": "DataCamp Limited",
+      "as": "AS212238 Datacamp Limited",
+      "hosting": true,
+      "latency_ms": 351,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9784,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "157.254.25.18",
+      "country": "HK",
+      "isp": "Ipxo LLC",
+      "org": "Ipxo LLC",
+      "as": "AS207019 Clouvider Limited",
+      "hosting": false,
+      "latency_ms": 351,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9784,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "74.0.60.46",
+      "country": "US",
+      "isp": "GTT Americas",
+      "as": "AS402162 Benthost LLC",
+      "hosting": true,
+      "latency_ms": 407,
+      "protocols": [
+        "hysteria2"
+      ],
+      "configs": 1,
+      "best_score": 0.9735,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "152.233.17.88",
+      "country": "US",
+      "isp": "Datacamp Limited",
+      "org": "DataCamp Limited",
+      "as": "AS212238 Datacamp Limited",
+      "hosting": true,
+      "latency_ms": 422,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9722,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "163.5.165.6",
+      "country": "US",
+      "isp": "Nutraver-AS",
+      "org": "InterLIR Marketplace",
+      "as": "AS218439 NUTRAVER LLC",
+      "hosting": false,
+      "latency_ms": 441,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9706,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "13.184.124.113",
+      "country": "US",
+      "isp": "Amazon.com, Inc.",
+      "org": "AWS EC2 (us-east-2)",
+      "as": "AS16509 Amazon.com, Inc.",
+      "hosting": true,
+      "latency_ms": 459,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9691,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "15.175.80.35",
+      "country": "CA",
+      "isp": "Amazon.com, Inc.",
+      "org": "AWS EC2 (ca-central-1)",
+      "as": "AS16509 Amazon.com, Inc.",
+      "hosting": false,
+      "latency_ms": 469,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9682,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "217.142.138.61",
+      "country": "KR",
+      "isp": "Oracle Corporation",
+      "org": "Oracle Cloud Infrastructure (ap-seoul-1)",
+      "as": "AS31898 Oracle Corporation",
+      "hosting": true,
+      "latency_ms": 498,
+      "protocols": [
+        "vmess"
+      ],
+      "configs": 1,
+      "best_score": 0.9657,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "104.224.80.123",
+      "country": "ME",
+      "isp": "Colocation America Corporation",
+      "org": "Globalit DOO",
+      "as": "AS199834 IP Solus Inc",
+      "hosting": false,
+      "latency_ms": 580,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 2,
+      "best_score": 0.9586,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "136.176.124.9",
+      "country": "RU",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 593,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9575,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.99.190.64",
+      "country": "GB",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": false,
+      "latency_ms": 598,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9571,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.104.155.224",
+      "country": "DE",
+      "isp": "Akamai Technologies",
+      "org": "Linode",
+      "as": "AS63949 Akamai Connected Cloud",
+      "hosting": true,
+      "latency_ms": 607,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 2,
+      "best_score": 0.9563,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "142.202.51.113",
+      "country": "GB",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": true,
+      "latency_ms": 620,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9552,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "155.117.215.18",
+      "country": "SG",
+      "hosting": false,
+      "latency_ms": 631,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9542,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "158.247.233.85",
+      "country": "KR",
+      "isp": "The Constant Company, LLC",
+      "org": "The Constant Company, LLC",
+      "as": "AS20473 The Constant Company, LLC",
+      "hosting": true,
+      "latency_ms": 633,
+      "protocols": [
+        "ss",
+        "vless"
+      ],
+      "configs": 2,
+      "best_score": 0.9541,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "141.164.37.134",
+      "country": "KR",
+      "isp": "KOR VULTR",
+      "as": "AS20473 The Constant Company, LLC",
+      "hosting": true,
+      "latency_ms": 634,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.954,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "155.117.215.9",
+      "country": "SG",
+      "hosting": false,
+      "latency_ms": 634,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.954,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.99.189.13",
+      "country": "FR",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": false,
+      "latency_ms": 637,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9537,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.99.189.49",
+      "country": "FR",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": false,
+      "latency_ms": 641,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9534,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "167.17.64.104",
+      "country": "FR",
+      "isp": "GTHost",
+      "org": "GLOBALTELEHOST Corp",
+      "as": "AS63023 GTHost",
+      "hosting": false,
+      "latency_ms": 650,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9526,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "151.247.44.18",
+      "country": "HK",
+      "isp": "Datacamp Limited",
+      "as": "AS212238 Datacamp Limited",
+      "hosting": false,
+      "latency_ms": 658,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9519,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "151.247.44.9",
+      "country": "HK",
+      "isp": "Datacamp Limited",
+      "as": "AS212238 Datacamp Limited",
+      "hosting": false,
+      "latency_ms": 658,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9519,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.99.189.35",
+      "country": "FR",
+      "isp": "GTHost",
+      "org": "GTHost",
+      "as": "AS63023 GTHost",
+      "hosting": false,
+      "latency_ms": 669,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9509,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "152.233.3.33",
+      "country": "MY",
+      "isp": "Datacamp Limited",
+      "org": "DataCamp Limited",
+      "as": "AS212238 Datacamp Limited",
+      "hosting": true,
+      "latency_ms": 705,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9478,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "109.66.98.46",
+      "country": "NL",
+      "isp": "Global Connectivity Solutions LLP",
+      "org": "Global Connectivity Solutions LLP",
+      "as": "AS215540 GLOBAL CONNECTIVITY SOLUTIONS LLP",
+      "hosting": false,
+      "latency_ms": 732,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 2,
+      "best_score": 0.9455,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "95.155.131.87",
+      "country": "NL",
+      "isp": "GTHost",
+      "as": "AS30088 GTHost",
+      "hosting": true,
+      "latency_ms": 733,
+      "protocols": [
+        "vmess"
+      ],
+      "configs": 1,
+      "best_score": 0.9454,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "193.122.106.29",
+      "country": "KR",
+      "isp": "Oracle Corporation",
+      "org": "Oracle Cloud Infrastructure (ap-seoul-1)",
+      "as": "AS31898 Oracle Corporation",
+      "hosting": true,
+      "latency_ms": 742,
+      "protocols": [
+        "hysteria2"
+      ],
+      "configs": 1,
+      "best_score": 0.9447,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "188.191.111.56",
+      "country": "BE",
+      "isp": "Datacamp Limited",
+      "as": "AS212238 Datacamp Limited",
+      "hosting": false,
+      "latency_ms": 745,
+      "protocols": [
+        "vmess"
+      ],
+      "configs": 1,
+      "best_score": 0.9444,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "188.191.111.48",
+      "country": "BE",
+      "isp": "Datacamp Limited",
+      "as": "AS212238 Datacamp Limited",
+      "hosting": false,
+      "latency_ms": 759,
+      "protocols": [
+        "vmess"
+      ],
+      "configs": 1,
+      "best_score": 0.9432,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "149.102.239.195",
+      "country": "RO",
+      "isp": "Datacamp Limited",
+      "org": "Datacamp Limited",
+      "as": "AS212238 Datacamp Limited",
+      "hosting": true,
+      "latency_ms": 761,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.943,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "141.147.61.235",
+      "country": "DE",
+      "isp": "Oracle Corporation",
+      "org": "Oracle Cloud Infrastructure (eu-frankfurt-1)",
+      "as": "AS31898 Oracle Corporation",
+      "hosting": true,
+      "latency_ms": 769,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9423,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "104.164.82.74",
+      "country": "FR",
+      "isp": "OVH SAS",
+      "org": "OVH",
+      "as": "AS16276 OVH SAS",
+      "hosting": true,
+      "latency_ms": 777,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9416,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "156.224.78.11",
+      "country": "HK",
+      "isp": "Akile LTD",
+      "org": "Akile LTD",
+      "as": "AS61112 AkileCloud Network",
+      "hosting": true,
+      "latency_ms": 778,
+      "protocols": [
+        "hysteria2"
+      ],
+      "configs": 1,
+      "best_score": 0.9416,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "188.191.111.38",
+      "country": "BE",
+      "isp": "Datacamp Limited",
+      "as": "AS212238 Datacamp Limited",
+      "hosting": false,
+      "latency_ms": 783,
+      "protocols": [
+        "vmess"
+      ],
+      "configs": 1,
+      "best_score": 0.9411,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "151.244.213.54",
+      "country": "BR",
+      "isp": "IPXO",
+      "org": "IPXO",
+      "hosting": false,
+      "latency_ms": 788,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "best_score": 0.9407,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "132.243.221.139",
+      "country": "NL",
+      "isp": "Andris Jakovlevs",
+      "org": "Andris Jakovlevs",
+      "as": "AS218731 Andris Jakovlevs",
+      "hosting": false,
+      "latency_ms": 817,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9382,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "147.90.31.25",
+      "country": "NL",
+      "isp": "Datacamp Limited",
+      "as": "AS212238 Datacamp Limited",
+      "hosting": false,
+      "latency_ms": 820,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9379,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "147.90.31.8",
+      "country": "NL",
+      "isp": "Datacamp Limited",
+      "as": "AS212238 Datacamp Limited",
+      "hosting": false,
+      "latency_ms": 822,
+      "protocols": [
+        "vmess"
+      ],
+      "configs": 1,
+      "best_score": 0.9378,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "45.135.228.80",
+      "country": "SG",
+      "isp": "G-Core Labs S.A.",
+      "org": "GCL",
+      "as": "AS199524 G-Core Labs S.A.",
+      "hosting": false,
+      "latency_ms": 823,
+      "protocols": [
+        "trojan"
+      ],
+      "configs": 1,
+      "best_score": 0.9377,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "143.203.216.2",
+      "country": "NL",
+      "isp": "Dedik Services Limited",
+      "org": "Spuze LLC",
+      "as": "AS207043 DEDIK SERVICES LIMITED",
+      "hosting": false,
+      "latency_ms": 826,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9374,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "144.31.129.48",
+      "country": "AL",
+      "isp": "H2nexus Cloud Services - Fzco",
+      "org": "H2nexus",
+      "as": "AS215730 H2NEXUS CLOUD SERVICES - FZCO",
+      "hosting": true,
+      "latency_ms": 850,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9353,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "147.90.31.16",
+      "country": "NL",
+      "isp": "Datacamp Limited",
+      "as": "AS212238 Datacamp Limited",
+      "hosting": false,
+      "latency_ms": 850,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9353,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "132.243.212.124",
+      "country": "PL",
+      "isp": "Andris Jakovlevs",
+      "org": "Andris Jakovlevs",
+      "as": "AS218731 Andris Jakovlevs",
+      "hosting": false,
+      "latency_ms": 875,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9332,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "82.110.60.89",
+      "country": "AT",
+      "isp": "Datacamp Limited",
+      "as": "AS212238 Datacamp Limited",
+      "hosting": false,
+      "latency_ms": 881,
+      "protocols": [
+        "vmess"
+      ],
+      "configs": 1,
+      "best_score": 0.9327,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "109.66.98.175",
+      "country": "PL",
+      "isp": "Paul Sagov",
+      "org": "Mevspace SP Z O O",
+      "as": "AS219095 Astra VPS - astravps.co",
+      "hosting": true,
+      "latency_ms": 899,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9311,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "66.90.116.144",
+      "country": "SG",
+      "isp": "FDCservers.net",
+      "org": "FDCservers.net",
+      "as": "AS30058 FDCservers.net",
+      "hosting": true,
+      "latency_ms": 903,
+      "protocols": [
+        "hysteria2"
+      ],
+      "configs": 1,
+      "best_score": 0.9308,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "45.159.13.6",
+      "country": "SE",
+      "isp": "Datacamp Limited",
+      "as": "AS212238 Datacamp Limited",
+      "hosting": false,
+      "latency_ms": 904,
+      "protocols": [
+        "vmess"
+      ],
+      "configs": 1,
+      "best_score": 0.9307,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "62.93.166.169",
+      "country": "SE",
+      "isp": "Datacamp Limited",
+      "org": "Cdnext STO",
+      "as": "AS212238 Datacamp Limited",
+      "hosting": true,
+      "latency_ms": 922,
+      "protocols": [
+        "vmess"
+      ],
+      "configs": 1,
+      "best_score": 0.9291,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.64.80.1",
+      "country": "US",
+      "isp": "Cloudflare, Inc.",
+      "org": "Cloudflare, Inc.",
+      "as": "AS13335 Cloudflare, Inc.",
+      "hosting": true,
+      "latency_ms": 940,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9276,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "132.243.65.36",
+      "country": "EE",
+      "isp": "Andris Jakovlevs",
+      "org": "Andris Jakovlevs",
+      "as": "AS218731 Andris Jakovlevs",
+      "hosting": false,
+      "latency_ms": 952,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9266,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "132.243.65.76",
+      "country": "EE",
+      "isp": "Andris Jakovlevs",
+      "org": "Andris Jakovlevs",
+      "as": "AS218731 Andris Jakovlevs",
+      "hosting": false,
+      "latency_ms": 954,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9264,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "13.63.18.7",
+      "country": "SE",
+      "isp": "Amazon.com, Inc.",
+      "org": "AWS EC2 (eu-north-1)",
+      "as": "AS16509 Amazon.com, Inc.",
+      "hosting": true,
+      "latency_ms": 1029,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9199,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "48.102.166.185",
+      "country": "SE",
+      "isp": "Play2go International Limited",
+      "as": "AS215439 PLAY2GO INTERNATIONAL LIMITED",
+      "hosting": true,
+      "latency_ms": 1069,
+      "protocols": [
+        "hysteria2"
+      ],
+      "configs": 1,
+      "best_score": 0.9165,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "13.63.224.148",
+      "country": "SE",
+      "isp": "Amazon.com, Inc.",
+      "org": "AWS EC2 (eu-north-1)",
+      "as": "AS16509 Amazon.com, Inc.",
+      "hosting": true,
+      "latency_ms": 1086,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.915,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "13.61.204.146",
+      "country": "SE",
+      "isp": "Amazon.com, Inc.",
+      "org": "AWS EC2 (eu-north-1)",
+      "as": "AS16509 Amazon.com, Inc.",
+      "hosting": true,
+      "latency_ms": 1095,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.9142,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "138.124.242.87",
+      "country": "PL",
+      "isp": "prefixlabs-mnt",
+      "org": "Intezio Networks Warsaw",
+      "as": "AS218664 PrefixLabs DOO",
+      "hosting": false,
+      "latency_ms": 1279,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.8984,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "104.21.13.111",
+      "country": "US",
+      "isp": "Cloudflare, Inc.",
+      "org": "Cloudflare, Inc.",
+      "as": "AS13335 Cloudflare, Inc.",
+      "hosting": true,
+      "latency_ms": 1348,
+      "protocols": [
+        "trojan"
+      ],
+      "configs": 1,
+      "best_score": 0.8924,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.67.190.164",
+      "country": "US",
+      "isp": "HostPapa",
+      "org": "ColoCrossing",
+      "as": "AS36352 HostPapa",
+      "hosting": true,
+      "latency_ms": 1402,
+      "protocols": [
+        "vmess"
+      ],
+      "configs": 1,
+      "best_score": 0.8878,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "152.234.218.131",
+      "country": "FI",
+      "isp": "Nekobyte International Limited",
+      "org": "Nekobyte International Limited",
+      "as": "AS206134 NEKOBYTE INTERNATIONAL LIMITED",
+      "hosting": false,
+      "latency_ms": 1406,
+      "protocols": [
+        "hysteria2"
+      ],
+      "configs": 1,
+      "best_score": 0.8874,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "31.76.19.245",
+      "country": "FI",
+      "isp": "Nekobyte International Limited",
+      "org": "Nekobyte International Limited",
+      "as": "AS206134 NEKOBYTE INTERNATIONAL LIMITED",
+      "hosting": false,
+      "latency_ms": 1466,
+      "protocols": [
+        "hysteria2"
+      ],
+      "configs": 1,
+      "best_score": 0.8822,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "102.209.116.7",
+      "country": "ZA",
+      "isp": "Hostafrica",
+      "as": "AS329184 Host Africa (Pty) Ltd",
+      "hosting": true,
+      "latency_ms": 1582,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.8722,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.67.156.147",
+      "country": "US",
+      "isp": "Cloudflare, Inc.",
+      "org": "Cloudflare, Inc.",
+      "as": "AS13335 Cloudflare, Inc.",
+      "hosting": true,
+      "latency_ms": 1628,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.8683,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "153.56.228.241",
+      "country": "DE",
+      "isp": "dataforest GmbH",
+      "org": "Dataforest Cloud",
+      "as": "AS58212 dataforest GmbH",
+      "hosting": true,
+      "latency_ms": 1731,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.8594,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "31.56.184.37",
+      "country": "SG",
+      "isp": "First Server Limited",
+      "org": "FIRST SERVER, SOCIEDAD LIMITADA",
+      "as": "AS200740 FIRST SERVER, SOCIEDAD LIMITADA",
+      "hosting": true,
+      "latency_ms": 1734,
+      "protocols": [
+        "hysteria2"
+      ],
+      "configs": 1,
+      "best_score": 0.8591,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.67.217.240",
+      "country": "US",
+      "isp": "Cloudflare, Inc.",
+      "org": "Cloudflare, Inc.",
+      "as": "AS13335 Cloudflare, Inc.",
+      "hosting": true,
+      "latency_ms": 2118,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.826,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "156.226.168.118",
+      "country": "HK",
+      "isp": "Akile LTD",
+      "org": "Akile LTD",
+      "as": "AS61112 AkileCloud Network",
+      "hosting": true,
+      "latency_ms": 3100,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.75,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "109.66.98.63",
+      "country": "DE",
+      "isp": "dataforest GmbH",
+      "org": "Dataforest Cloud",
+      "as": "AS58212 dataforest GmbH",
+      "hosting": true,
+      "latency_ms": 3552,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.75,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.104.58.226",
+      "country": "SG",
+      "isp": "Akamai Technologies",
+      "org": "Linode",
+      "as": "AS63949 Akamai Connected Cloud",
+      "hosting": true,
+      "latency_ms": 3760,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.75,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "13.141.37.181",
+      "country": "NL",
+      "isp": "H1cloud LTD",
+      "org": "H1cloud LTD",
+      "as": "AS218736 H1CLOUD LTD",
+      "hosting": true,
+      "latency_ms": 4280,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.75,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "104.17.145.43",
+      "country": "US",
+      "isp": "Cloudflare, Inc.",
+      "org": "Cloudflare, Inc.",
+      "as": "AS13335 Cloudflare, Inc.",
+      "hosting": true,
+      "latency_ms": 4557,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.75,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "13.141.37.243",
+      "country": "NL",
+      "isp": "H1cloud LTD",
+      "org": "H1cloud LTD",
+      "as": "AS218736 H1CLOUD LTD",
+      "hosting": true,
+      "latency_ms": 4832,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.75,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "84.38.185.57",
+      "country": "KZ",
+      "isp": "Scalaxy B.V.",
+      "org": "3NT SOLUTIONS LLP",
+      "as": "AS58061 Scalaxy B.V.",
+      "hosting": true,
+      "latency_ms": 5089,
+      "protocols": [
+        "hysteria2"
+      ],
+      "configs": 1,
+      "best_score": 0.75,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "109.66.98.195",
+      "country": "DE",
+      "isp": "dataforest GmbH",
+      "org": "Dataforest Cloud",
+      "as": "AS58212 dataforest GmbH",
+      "hosting": true,
+      "latency_ms": 5388,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 2,
+      "best_score": 0.75,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "172.67.159.162",
+      "country": "US",
+      "isp": "Cloudflare, Inc.",
+      "org": "Cloudflare, Inc.",
+      "as": "AS13335 Cloudflare, Inc.",
+      "hosting": true,
+      "latency_ms": 7054,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.75,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "162.159.249.219",
+      "country": "US",
+      "isp": "Cloudflare, Inc.",
+      "org": "Cloudflare, Inc.",
+      "as": "AS13335 Cloudflare, Inc.",
+      "hosting": true,
+      "latency_ms": 7159,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.75,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    },
+    {
+      "ip": "155.212.128.59",
+      "country": "RU",
+      "isp": "BEGET",
+      "as": "AS198610 Beget LLC",
+      "hosting": false,
+      "latency_ms": 7808,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "best_score": 0.75,
+      "dnsbl_checked": [
+        "bl.spamcop.net",
+        "psbl.surriel.com",
+        "dnsbl.dronebl.org",
+        "b.barracudacentral.org"
+      ]
+    }
+  ],
+  "note": "Checks run from GitHub Actions servers outside Iran; reachability inside Iran may differ."
+}

@@ -1,0 +1,91 @@
+{
+  "base_configs": 8,
+  "definition": "random sample of 800 Cloudflare IPv4 addresses; kept the 20 fastest TCP+TLS handshakes to port 443 with SNI speed.cloudflare.com",
+  "generated_at": "2026-12-27T07:46:20Z",
+  "ips": [
+    {
+      "ip": "104.17.39.254",
+      "latency_ms": 18
+    },
+    {
+      "ip": "104.19.38.240",
+      "latency_ms": 18
+    },
+    {
+      "ip": "104.24.38.2",
+      "latency_ms": 18
+    },
+    {
+      "ip": "104.16.110.87",
+      "latency_ms": 19
+    },
+    {
+      "ip": "104.16.250.98",
+      "latency_ms": 19
+    },
+    {
+      "ip": "104.17.101.77",
+      "latency_ms": 19
+    },
+    {
+      "ip": "104.18.234.196",
+      "latency_ms": 19
+    },
+    {
+      "ip": "104.19.112.174",
+      "latency_ms": 19
+    },
+    {
+      "ip": "104.19.148.205",
+      "latency_ms": 19
+    },
+    {
+      "ip": "104.19.173.92",
+      "latency_ms": 19
+    },
+    {
+      "ip": "104.19.54.156",
+      "latency_ms": 19
+    },
+    {
+      "ip": "104.19.9.140",
+      "latency_ms": 19
+    },
+    {
+      "ip": "104.20.11.189",
+      "latency_ms": 19
+    },
+    {
+      "ip": "104.21.102.95",
+      "latency_ms": 19
+    },
+    {
+      "ip": "104.21.208.139",
+      "latency_ms": 19
+    },
+    {
+      "ip": "104.21.208.22",
+      "latency_ms": 19
+    },
+    {
+      "ip": "104.21.41.34",
+      "latency_ms": 19
+    },
+    {
+      "ip": "104.21.70.221",
+      "latency_ms": 19
+    },
+    {
+      "ip": "104.24.202.232",
+      "latency_ms": 19
+    },
+    {
+      "ip": "104.24.235.85",
+      "latency_ms": 19
+    }
+  ],
+  "note": "Scanned from GitHub Actions servers outside Iran. The best clean IP depends on your ISP inside Iran: test a few from this list on your own connection.",
+  "ranges_note": "",
+  "variants": 40,
+  "working": 24
+}
