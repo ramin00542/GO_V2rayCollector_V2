@@ -1,91 +1,91 @@
 {
   "base_configs": 8,
   "definition": "random sample of 800 Cloudflare IPv4 addresses; kept the 20 fastest TCP+TLS handshakes to port 443 with SNI speed.cloudflare.com",
-  "generated_at": "2026-12-27T20:45:02Z",
+  "generated_at": "2026-12-27T21:03:41Z",
   "ips": [
     {
-      "ip": "104.18.172.111",
-      "latency_ms": 19
+      "ip": "104.16.122.13",
+      "latency_ms": 7
     },
     {
-      "ip": "104.25.152.142",
-      "latency_ms": 19
+      "ip": "104.16.34.100",
+      "latency_ms": 7
     },
     {
-      "ip": "104.16.11.229",
-      "latency_ms": 20
+      "ip": "104.17.124.44",
+      "latency_ms": 7
     },
     {
-      "ip": "104.16.119.160",
-      "latency_ms": 20
+      "ip": "104.17.231.212",
+      "latency_ms": 7
     },
     {
-      "ip": "104.16.136.25",
-      "latency_ms": 20
+      "ip": "104.18.244.118",
+      "latency_ms": 7
     },
     {
-      "ip": "104.16.136.50",
-      "latency_ms": 20
+      "ip": "104.19.174.8",
+      "latency_ms": 7
     },
     {
-      "ip": "104.16.9.63",
-      "latency_ms": 20
+      "ip": "104.21.44.249",
+      "latency_ms": 7
     },
     {
-      "ip": "104.17.251.246",
-      "latency_ms": 20
+      "ip": "104.24.214.23",
+      "latency_ms": 7
     },
     {
-      "ip": "104.17.31.240",
-      "latency_ms": 20
+      "ip": "104.27.197.80",
+      "latency_ms": 7
     },
     {
-      "ip": "104.18.148.135",
-      "latency_ms": 20
+      "ip": "104.27.26.3",
+      "latency_ms": 7
     },
     {
-      "ip": "104.18.162.105",
-      "latency_ms": 20
+      "ip": "172.67.249.248",
+      "latency_ms": 7
     },
     {
-      "ip": "104.18.56.78",
-      "latency_ms": 20
+      "ip": "198.41.197.216",
+      "latency_ms": 7
     },
     {
-      "ip": "104.18.72.68",
-      "latency_ms": 20
+      "ip": "104.16.105.235",
+      "latency_ms": 8
     },
     {
-      "ip": "104.20.2.169",
-      "latency_ms": 20
+      "ip": "104.16.108.32",
+      "latency_ms": 8
     },
     {
-      "ip": "104.20.20.138",
-      "latency_ms": 20
+      "ip": "104.16.199.33",
+      "latency_ms": 8
     },
     {
-      "ip": "104.20.63.204",
-      "latency_ms": 20
+      "ip": "104.16.222.57",
+      "latency_ms": 8
     },
     {
-      "ip": "104.21.115.28",
-      "latency_ms": 20
+      "ip": "104.16.248.195",
+      "latency_ms": 8
     },
     {
-      "ip": "104.21.121.103",
-      "latency_ms": 20
+      "ip": "104.19.81.14",
+      "latency_ms": 8
     },
     {
-      "ip": "104.21.237.203",
-      "latency_ms": 20
+      "ip": "104.19.91.144",
+      "latency_ms": 8
     },
     {
-      "ip": "104.21.30.195",
-      "latency_ms": 20
+      "ip": "104.20.62.47",
+      "latency_ms": 8
     }
   ],
   "note": "Scanned from GitHub Actions servers outside Iran. The best clean IP depends on your ISP inside Iran: test a few from this list on your own connection.",
   "ranges_note": "",
   "variants": 40,
-  "working": 18
+  "working": 21
 }
