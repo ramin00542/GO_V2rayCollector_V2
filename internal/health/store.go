@@ -82,7 +82,7 @@ func (s *Store) Save() error {
 	if err := os.MkdirAll(filepath.Dir(s.path), 0755); err != nil {
 		return err
 	}
-	content, err := json.MarshalIndent(s.data, "", "  ")
+	content, err := json.Marshal(s.data)
 	if err != nil {
 		return err
 	}
