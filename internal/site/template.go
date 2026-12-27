@@ -61,6 +61,7 @@ const pageHTML = `<!doctype html>
 <meta name="description" content="لینک‌های اشتراک V2Ray، Clash و sing-box که هر ۲۰ دقیقه تست و به‌روز می‌شوند.">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1c26'/%3E%3Ccircle cx='16' cy='20' r='2.6' fill='%2335b6c9'/%3E%3Cpath d='M8.5 15.5a10 10 0 0 1 15 0M5 11a15.5 15.5 0 0 1 22 0' stroke='%2335b6c9' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
 <style>
 :root{
@@ -69,12 +70,16 @@ const pageHTML = `<!doctype html>
   --signal-soft:#12313d;--ok:#4cc38a;--amber:#e3b341;--amber-bg:#2b2410;
   --topbar:#071118;--topbar-ink:#e8f1f4;--topbar-muted:#8fa9b4;--pulse:#35b6c9;
   --radius:10px;
+  --ocean:#102f3f;--land-none:#3d5a68;--map-stroke:#0a1e29;
+  --bin1:#1b6d7c;--bin2:#1f93a5;--bin3:#2cb3c6;--bin4:#5fd3e0;--bin5:#a8edf4;
 }
 @media (prefers-color-scheme:light){:root{
   --paper:#e9edef;--panel:#f7f9fa;--panel2:#eef3f4;--ink:#10242e;--muted:#55676f;
   --line:#ccd7db;--line-strong:#a9bcc2;--signal:#0b7285;--signal-ink:#fff;
   --signal-soft:#dceef0;--ok:#1e7b4f;--amber:#8a5a00;--amber-bg:#f7ecd2;
   --topbar:#0e2a38;--topbar-ink:#e8f1f4;--topbar-muted:#9db8c2;--pulse:#2fb3c4;
+  --ocean:#cfe4ea;--land-none:#a7bcc2;--map-stroke:#eef5f6;
+  --bin1:#8fc9d2;--bin2:#4fa9b8;--bin3:#23889b;--bin4:#12697a;--bin5:#074a58;
 }}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -89,7 +94,7 @@ a{color:var(--signal)}
 /* status bar */
 .topbar{position:sticky;top:0;z-index:20;background:var(--topbar);color:var(--topbar-ink);
   border-bottom:1px solid var(--line)}
-.topbar-in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.topbar-in{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.02rem;letter-spacing:-.01em}
 .brand .mark{width:30px;height:30px;border:1px solid #2c4a58;border-radius:8px;display:grid;place-items:center;color:var(--pulse)}
 .brand .mark svg{width:19px;height:19px}
@@ -101,7 +106,7 @@ a{color:var(--signal)}
 @keyframes ping{0%{transform:scale(.45);opacity:.7}70%{transform:scale(1.15);opacity:0}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.dot::after{animation:none}html{scroll-behavior:auto}}
 
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(14px,3vw,28px)}
 
 /* status ledger strip */
 .ledger-strip{margin-top:22px;background:var(--panel);border:1px solid var(--line);
@@ -142,13 +147,13 @@ h1{font-size:clamp(1.7rem,4.4vw,2.5rem);line-height:1.35;margin:0 0 10px;font-we
 .search{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line-strong);
   border-radius:var(--radius);padding:0 14px}
 .search svg{color:var(--muted)}
-.search input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;padding:10px 0;outline:none}
+.search input{flex:1;min-width:0;font-size:16px;border:0;background:none;color:var(--ink);font:inherit;padding:10px 0;outline:none}
 .search kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 7px;
   font-size:.75rem;color:var(--muted);background:var(--panel2)}
 .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
 nav{display:contents}
 nav a,.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);
-  border-radius:999px;padding:3px 13px;color:var(--ink);text-decoration:none;font-size:.88rem;
+  border-radius:999px;padding:6px 14px;min-height:38px;color:var(--ink);text-decoration:none;font-size:.88rem;
   font-family:inherit;cursor:pointer}
 nav a svg{color:var(--signal)}
 nav a:hover,.chip:hover{border-color:var(--signal)}
@@ -188,7 +193,7 @@ details.sec[open] .sec-meta .chev{transform:rotate(180deg)}
 .mirror input{flex:1;min-width:0;border:0;background:none;color:var(--muted);direction:ltr;text-align:left;
   font:11.5px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:8px 9px;outline:none}
 .mirror button{display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;font:inherit;
-  font-size:.84rem;font-weight:700;padding:0 14px;background:var(--signal);color:var(--signal-ink);white-space:nowrap}
+  font-size:.84rem;font-weight:700;padding:0 14px;min-height:44px;background:var(--signal);color:var(--signal-ink);white-space:nowrap}
 .mirror button:hover{filter:brightness(1.09)}
 .mirror button.done{background:var(--ok);color:#fff}
 .link details{margin-top:10px}
@@ -197,7 +202,8 @@ details.sec[open] .sec-meta .chev{transform:rotate(180deg)}
 .qrs{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
 figure{margin:0;text-align:center;font-size:.8rem;color:var(--muted)}
 figure img{display:block;width:172px;height:172px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px}
-table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:12px}
+.table-wrap{overflow-x:auto;border-radius:var(--radius);margin-bottom:12px}
+table{border-collapse:collapse;min-width:340px;width:100%;background:var(--panel);border:1px solid var(--line);overflow:hidden}
 td,th{padding:8px 16px;border-bottom:1px solid var(--line);text-align:right;font-size:.94rem}
 thead th{color:var(--muted);font-weight:600;font-size:.84rem;background:var(--panel2)}
 tbody tr:last-child td{border-bottom:0}
@@ -209,23 +215,40 @@ td.ip{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,mono
   font-weight:700;border-radius:8px;padding:8px 16px;background:var(--signal);color:var(--signal-ink)}
 .copyall.done{background:var(--ok);color:#fff}
 /* world map of working configs by exit country */
-.map-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-  padding:10px 6px 2px;overflow:hidden}
+.map-box{background:var(--ocean);border:1px solid var(--line-strong);border-radius:var(--radius);
+  overflow:hidden}
 .map-box svg{display:block;width:100%;height:auto}
-.map-country{stroke:var(--paper);stroke-width:.7;stroke-linejoin:round}
-.map-country.none{fill:var(--signal-soft);opacity:.55}
-.map-country.has{fill:var(--signal);cursor:pointer;transition:filter .15s}
-a:hover .map-country.has,a:focus-visible .map-country.has{filter:brightness(1.35)}
-.map-legend{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.82rem;margin-top:8px}
-.map-legend .scale{flex:0 0 150px;height:8px;border-radius:4px;
-  background:linear-gradient(to left,var(--signal),color-mix(in srgb,var(--signal) 22%,transparent))}
-.map-list{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
-.map-list a{display:inline-flex;gap:6px;align-items:baseline;background:var(--panel);
-  border:1px solid var(--line);border-radius:999px;padding:2px 12px;color:var(--ink);
-  text-decoration:none;font-size:.88rem}
+.map-country{stroke:var(--map-stroke);stroke-width:.8;stroke-linejoin:round}
+.map-country.none{fill:var(--land-none)}
+.map-country.has{cursor:pointer;transition:filter .15s}
+.map-country.b1{fill:var(--bin1)}.map-country.b2{fill:var(--bin2)}
+.map-country.b3{fill:var(--bin3)}.map-country.b4{fill:var(--bin4)}
+.map-country.b5{fill:var(--bin5)}
+a:hover .map-country.has,a:focus-visible .map-country.has{filter:brightness(1.3) saturate(1.2)}
+.map-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;color:var(--muted);
+  font-size:.84rem;margin:10px 2px 0}
+.map-legend .sw{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.map-legend i{width:18px;height:12px;border-radius:3px;border:1px solid var(--line-strong);display:inline-block}
+.map-legend .b1{background:var(--bin1)}.map-legend .b2{background:var(--bin2)}
+.map-legend .b3{background:var(--bin3)}.map-legend .b4{background:var(--bin4)}
+.map-legend .b5{background:var(--bin5)}.map-legend .none{background:var(--land-none)}
+.map-list{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 2px}
+.map-list a{display:inline-flex;gap:7px;align-items:center;min-height:38px;background:var(--panel);
+  border:1px solid var(--line);border-radius:999px;padding:5px 14px;color:var(--ink);
+  text-decoration:none;font-size:.9rem}
 .map-list a:hover{border-color:var(--signal)}
 .map-list b{color:var(--signal);font-variant-numeric:tabular-nums}
-@media (max-width:640px){.sec-head{padding:12px 14px}.sec-head .intro{display:none}}
+@media (max-width:640px){
+  body{font-size:15.5px}
+  .sec-head{padding:12px 14px;gap:10px}.sec-head .intro{display:none}
+  .sec-ic{width:36px;height:36px;border-radius:9px}.sec-head h2{font-size:1.12rem}
+  .sec-meta{font-size:.8rem}
+  .cell{padding:11px 13px}.cell .num{font-size:1.4rem}
+  .map-list a{font-size:.86rem;padding:5px 12px}
+  figure img{width:148px;height:148px}
+  .mirror .tag{padding:0 8px}
+  footer .wrap{flex-direction:column;align-items:flex-start}
+}
 .empty{background:var(--panel);border:1.5px dashed var(--line-strong);border-radius:var(--radius);
   padding:26px;text-align:center;color:var(--muted)}
 footer{border-top:1px solid var(--line);margin-top:44px;padding:20px 0 38px;color:var(--muted);font-size:.88rem}
@@ -240,6 +263,7 @@ footer .sep{opacity:.5}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}.cycle-bar i{transition:none}}
 .hidden{display:none!important}
 @media (max-width:820px){
+  .topbar{position:static}
   .intro-grid{grid-template-columns:1fr;gap:18px;padding-top:22px}
   .mirrors{grid-template-columns:1fr}
   .toolbar{top:0}
@@ -355,11 +379,11 @@ footer .sep{opacity:.5}
       <div class="sec-body">
         <div class="map-box">
         <svg viewBox="0 0 1010 666" role="img" aria-label="نقشه‌ی جهان با تعداد کانفیگ سالم هر کشور">
-          {{range .Map}}{{if .Count}}<a href="#{{.Anchor}}" aria-label="{{.Name}}: {{fa .Count}} کانفیگ سالم"><title>{{.Name}} ({{.Code}}): {{fa .Count}} کانفیگ</title><path class="map-country has" fill-opacity="{{printf "%.2f" .Intensity}}" d="{{.Path}}"/></a>{{else}}<path class="map-country none" d="{{.Path}}"><title>{{.Name}} ({{.Code}})</title></path>{{end}}
+          {{range .Map}}{{if .Count}}<a href="#{{.Anchor}}" aria-label="{{.Name}}: {{fa .Count}} کانفیگ سالم"><title>{{.Name}} ({{.Code}}): {{fa .Count}} کانفیگ</title><path class="map-country has b{{.Bin}}" d="{{.Path}}"/></a>{{else}}<path class="map-country none" d="{{.Path}}"><title>{{.Name}} ({{.Code}})</title></path>{{end}}
           {{end}}
         </svg>
         </div>
-        <p class="map-legend"><span>کم</span><span class="scale" aria-hidden="true"></span><span>زیاد</span><span>— کشور خاکستری کانفیگ سالمی ندارد</span></p>
+        <p class="map-legend"><span>تعداد کانفیگ سالم:</span><span class="sw"><i class="b1"></i>۱</span><span class="sw"><i class="b2"></i>۲ تا ۹</span><span class="sw"><i class="b3"></i>۱۰ تا ۴۹</span><span class="sw"><i class="b4"></i>۵۰ تا ۱۹۹</span><span class="sw"><i class="b5"></i>۲۰۰ به بالا</span><span class="sw"><i class="none"></i>بدون کانفیگ سالم</span></p>
         <div class="map-list">{{range .MapList}}<a href="#{{.Anchor}}">{{.Name}} <b>{{fa .Count}}</b></a>{{end}}</div>
       </div>
     </details>
@@ -375,9 +399,9 @@ footer .sep{opacity:.5}
       </summary>
       <div class="sec-body">
     {{if and (eq $s.ID "cdn-clean") $.CleanIPs}}
-    <table><thead><tr><th>آی‌پی تمیز</th><th>تأخیر دست‌دادن TLS</th></tr></thead><tbody>
+    <div class="table-wrap"><table><thead><tr><th>آی‌پی تمیز</th><th>تأخیر دست‌دادن TLS</th></tr></thead><tbody>
     {{range $.CleanIPs}}<tr><td class="ip">{{.IP}}</td><td><span class="lat">{{fa .Latency}} میلی‌ثانیه<span class="lat-bar" aria-hidden="true"><i style="width:min(100%,{{.Latency}}%)"></i></span></span></td></tr>{{end}}
-    </tbody></table>
+    </tbody></table></div>
     {{if $.CleanIPsText}}<p><button type="button" class="copyall" data-copy="{{$.CleanIPsText}}"><svg class="ic"><use href="#i-copy"/></svg>کپی همه‌ی آی‌پی‌ها</button></p>{{end}}
     {{end}}
     <div class="ledger">

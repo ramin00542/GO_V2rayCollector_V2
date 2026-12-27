@@ -196,7 +196,7 @@ func TestMapAndClosedSections(t *testing.T) {
 	// The choropleth colours DE (has configs) and links it to its
 	// subscription row; countries without configs stay neutral and the
 	// unknown XX code is not drawn.
-	for _, want := range []string{`id="map"`, "نقشه‌ی کانفیگ‌های سالم", `class="map-country has"`, `class="map-country none"`, "آلمان (DE): ۲ کانفیگ"} {
+	for _, want := range []string{`id="map"`, "نقشه‌ی کانفیگ‌های سالم", `class="map-country has b2"`, `class="map-country none"`, "آلمان (DE): ۲ کانفیگ"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("map misses %q", want)
 		}
@@ -211,7 +211,12 @@ func TestMapAndClosedSections(t *testing.T) {
 	if len(withConfigs) != 1 || withConfigs[0].Code != "DE" || withConfigs[0].Count != 2 {
 		t.Fatalf("coloured countries = %+v, want only DE with 2", withConfigs)
 	}
-	if withConfigs[0].Intensity <= 0 || withConfigs[0].Intensity > 1 || withConfigs[0].Path == "" {
-		t.Fatalf("DE intensity/path = %v/%q", withConfigs[0].Intensity, withConfigs[0].Path)
+	if withConfigs[0].Bin != 2 || withConfigs[0].Path == "" {
+		t.Fatalf("DE bin/path = %v/%q", withConfigs[0].Bin, withConfigs[0].Path)
+	}
+	for count, want := range map[int]int{0: 0, 1: 1, 9: 2, 10: 3, 49: 3, 50: 4, 199: 4, 200: 5, 900: 5} {
+		if got := mapBin(count); got != want {
+			t.Errorf("mapBin(%d) = %d, want %d", count, got, want)
+		}
 	}
 }
