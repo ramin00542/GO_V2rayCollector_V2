@@ -4,24 +4,24 @@
 
 | Metric | Value |
 |---|---:|
-| Started (UTC) | `2026-12-27T17:41:40Z` |
-| Finished (UTC) | `2026-12-27T17:45:39Z` |
-| New fingerprints | `31` |
+| Started (UTC) | `2026-12-27T18:01:40Z` |
+| Finished (UTC) | `2026-12-27T18:05:15Z` |
+| New fingerprints | `1` |
 | Requests | `33` |
 | Successful requests | `23` |
 | Failed requests | `10` |
 | Accepted configs | `3707` |
 | Rejected candidates | `2818` |
-| Bytes read | `6746074` |
+| Bytes read | `6745619` |
 
 ## Discovery Queue
 
 | Status | Count |
 |---|---:|
 | pending | `0` |
-| qualified | `95` |
+| qualified | `96` |
 | promoted | `40` |
-| no_config | `138` |
+| no_config | `140` |
 | not_found | `952` |
 | unknown_error | `12` |
 | expired | `1179` |
