@@ -150,7 +150,9 @@ h1{font-size:clamp(1.7rem,4.4vw,2.5rem);line-height:1.35;margin:0 0 10px;font-we
 .search input{flex:1;min-width:0;font-size:16px;border:0;background:none;color:var(--ink);font:inherit;padding:10px 0;outline:none}
 .search kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 7px;
   font-size:.75rem;color:var(--muted);background:var(--panel2)}
-.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.tools{display:none;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+.tools.open{display:flex}
+.tools .sort-btn{display:none}
 nav{display:contents}
 nav a,.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);
   border-radius:999px;padding:6px 14px;min-height:38px;color:var(--ink);text-decoration:none;font-size:.88rem;
@@ -159,7 +161,9 @@ nav a svg{color:var(--signal)}
 nav a:hover,.chip:hover{border-color:var(--signal)}
 .chip[aria-pressed="true"]{background:var(--signal);color:var(--signal-ink);border-color:var(--signal);font-weight:700}
 .sort-btn{margin-inline-start:auto}
-.tool-row{display:none}
+.tool-row{display:flex;gap:6px;margin-top:8px}
+.tool-row .chip{min-height:40px;padding:6px 14px}
+#tools-toggle{justify-content:center}
 #tools-toggle .chev{transition:transform .2s}
 #tools-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
 #tools-toggle.has-active{background:var(--signal);color:var(--signal-ink);border-color:var(--signal);font-weight:700}
@@ -292,13 +296,10 @@ footer .sep{opacity:.5}
   .toolbar{padding:10px 0 8px}
   .search{padding:0 12px}
   .search input{padding:8px 0}
-  .tool-row{display:flex;gap:6px;margin-top:8px}
-  .tool-row .chip{min-height:40px;padding:6px 12px;font-size:.86rem}
-  #tools-toggle{flex:1;justify-content:center}
-  .tools{display:none;margin-top:8px;max-height:46vh;overflow-y:auto;padding:2px 2px 6px}
-  .tools.open{display:flex}
+  .tool-row .chip{padding:6px 12px;font-size:.86rem}
+  #tools-toggle{flex:1}
+  .tools{max-height:46vh;overflow-y:auto;padding:10px}
   .tools .chip,.tools nav a{min-height:38px;padding:5px 12px;font-size:.86rem}
-  .tools .sort-btn{display:none}
 }
 </style>
 </head>
@@ -703,7 +704,7 @@ footer .sep{opacity:.5}
   var toolsPanel=document.getElementById('tools-panel');
   var activeFilter=document.getElementById('active-filter');
   function closeTools(){
-    if(window.innerWidth<=820&&toolsPanel){
+    if(toolsPanel){
       toolsPanel.classList.remove('open');
       if(toolsToggle){toolsToggle.setAttribute('aria-expanded','false')}
     }
