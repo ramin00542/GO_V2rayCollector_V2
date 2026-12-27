@@ -48,10 +48,10 @@
         "https://www.gstatic.com/generate_204",
         "https://cp.cloudflare.com/generate_204"
       ],
-      "concurrency": 16,
+      "concurrency": 24,
       "timeout_seconds": 8,
       "budget_seconds": 480,
-      "max_tests_per_run": 1000,
+      "max_tests_per_run": 3000,
       "working_max_age_hours": 6,
       "sing_box_path": ""
     },
@@ -110,7 +110,7 @@
         "https://api.ipify.org"
       ],
       "timeout_seconds": 6,
-      "max_per_run": 400,
+      "max_per_run": 800,
       "cache_ttl_hours": 12
     },
     "residential": {

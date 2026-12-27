@@ -348,7 +348,14 @@ func RunTests(ctx context.Context, store *Store, infos map[string]linkinfo.Info,
 func RunTestsWithExit(ctx context.Context, store *Store, infos map[string]linkinfo.Info, order []string, prober Prober, settings domain.QualitySettings, now func() time.Time, exit *ExitPlan) TestStats {
 	stats := TestStats{Planned: len(order)}
 	tunnel, _ := prober.(TunnelProber)
-	exitUsed := 0
+	// Reserve the exit-IP budget up front for the configs that need it
+	// most: working configs with no known exit IP first, then the
+	// stalest known ones. Spending it in test order wasted lookups on
+	// fresh records while unknown ones stayed unknown run after run.
+	var exitWanted map[string]bool
+	if exit != nil && exit.Detector != nil && tunnel != nil {
+		exitWanted = exitPriority(store, order, exit.Budget, exit.TTL, now())
+	}
 	started := time.Now()
 	budget := time.Duration(settings.Tester.BudgetSeconds) * time.Second
 	ctx, cancel := context.WithTimeout(ctx, budget)
@@ -368,16 +375,7 @@ func RunTestsWithExit(ctx context.Context, store *Store, infos map[string]linkin
 		go func() {
 			defer wg.Done()
 			for item := range jobs {
-				wantExit := false
-				if exit != nil && exit.Detector != nil && tunnel != nil {
-					mu.Lock()
-					record := store.Data.Records[item.key]
-					if exitUsed < exit.Budget && (record.ExitAt.IsZero() || now().Sub(record.ExitAt) >= exit.TTL) {
-						exitUsed++
-						wantExit = true
-					}
-					mu.Unlock()
-				}
+				wantExit := exitWanted[item.key]
 				var outcome Outcome
 				var found *ExitInfo
 				exitTried := false
@@ -456,4 +454,45 @@ func truncate(value string, limit int) string {
 		limit--
 	}
 	return value[:limit]
+}
+
+// exitPriority picks which of the ordered records get an exit-IP lookup
+// this run: unknown exit IP first (oldest test first), then known exit
+// IPs older than the TTL, stalest first. At most budget records.
+func exitPriority(store *Store, order []string, budget int, ttl time.Duration, now time.Time) map[string]bool {
+	if budget <= 0 {
+		return nil
+	}
+	var unknown, stale []string
+	for _, key := range order {
+		record := store.Data.Records[key]
+		if record == nil {
+			continue
+		}
+		switch {
+		case record.ExitIP == "" || record.ExitAt.IsZero():
+			unknown = append(unknown, key)
+		case now.Sub(record.ExitAt) >= ttl:
+			stale = append(stale, key)
+		}
+	}
+	byExitAt := func(list []string) {
+		sort.SliceStable(list, func(i, j int) bool {
+			a, b := store.Data.Records[list[i]].ExitAt, store.Data.Records[list[j]].ExitAt
+			if !a.Equal(b) {
+				return a.Before(b)
+			}
+			return list[i] < list[j]
+		})
+	}
+	byExitAt(unknown)
+	byExitAt(stale)
+	wanted := make(map[string]bool, budget)
+	for _, key := range append(unknown, stale...) {
+		if len(wanted) >= budget {
+			break
+		}
+		wanted[key] = true
+	}
+	return wanted
 }

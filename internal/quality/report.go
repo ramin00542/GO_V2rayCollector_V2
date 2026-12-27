@@ -49,7 +49,7 @@ func WriteReport(path string, s Summary, clean []CleanEntry) error {
 		{"Test duration", s.Tests.Duration.Round(time.Second).String()},
 		{"Working configs (recent)", fmt.Sprint(s.Outputs.Working)},
 		{"Removed after consecutive failures", fmt.Sprint(s.Removed)},
-		{"Countries", fmt.Sprint(s.Outputs.Countries)},
+		{"Countries (working, by exit IP)", fmt.Sprint(s.Outputs.Countries)},
 	}
 	for _, row := range rows {
 		b.WriteString(fmt.Sprintf("| %s | `%s` |\n", row[0], row[1]))
