@@ -60,26 +60,26 @@ const pageHTML = `<!doctype html>
 <title>لینک‌های اشتراک V2Ray تست‌شده</title>
 <meta name="description" content="لینک‌های اشتراک V2Ray، Clash و sing-box که هر ۲۰ دقیقه تست و به‌روز می‌شوند.">
 <meta name="color-scheme" content="dark light">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1c26'/%3E%3Ccircle cx='16' cy='20' r='2.6' fill='%2335b6c9'/%3E%3Cpath d='M8.5 15.5a10 10 0 0 1 15 0M5 11a15.5 15.5 0 0 1 22 0' stroke='%2335b6c9' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171616'/%3E%3Ccircle cx='16' cy='20' r='2.6' fill='%2335b6c9'/%3E%3Cpath d='M8.5 15.5a10 10 0 0 1 15 0M5 11a15.5 15.5 0 0 1 22 0' stroke='%2335b6c9' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
 <style>
 :root{
-  --paper:#0a141b;--panel:#101f29;--panel2:#0d1a23;--ink:#e8f1f4;--muted:#93a7b0;
-  --line:#1f3542;--line-strong:#2e4a5a;--signal:#35b6c9;--signal-ink:#052630;
-  --signal-soft:#12313d;--ok:#4cc38a;--amber:#e3b341;--amber-bg:#2b2410;
-  --topbar:#071118;--topbar-ink:#e8f1f4;--topbar-muted:#8fa9b4;--pulse:#35b6c9;
+  --paper:#171716;--panel:#201f1e;--panel2:#1b1b1a;--ink:#eceae5;--muted:#aaa59b;
+  --line:#33322f;--line-strong:#4c4a44;--signal:#35b6c9;--signal-ink:#052630;
+  --signal-soft:#2a2f2e;--ok:#4cc38a;--amber:#e3b341;--amber-bg:#2b2410;
+  --topbar:#111110;--topbar-ink:#eceae5;--topbar-muted:#aaa59b;--pulse:#35b6c9;
   --radius:10px;
-  --ocean:#102f3f;--land-none:#3d5a68;--map-stroke:#0a1e29;
-  --bin1:#1b6d7c;--bin2:#1f93a5;--bin3:#2cb3c6;--bin4:#5fd3e0;--bin5:#a8edf4;
+  --ocean:#242422;--land-none:#45433d;--map-stroke:#171716;
+  --bin1:#1d6675;--bin2:#23879a;--bin3:#2faabd;--bin4:#67cbd9;--bin5:#b5e8ee;
 }
 @media (prefers-color-scheme:light){:root{
-  --paper:#e9edef;--panel:#f7f9fa;--panel2:#eef3f4;--ink:#10242e;--muted:#55676f;
-  --line:#ccd7db;--line-strong:#a9bcc2;--signal:#0b7285;--signal-ink:#fff;
-  --signal-soft:#dceef0;--ok:#1e7b4f;--amber:#8a5a00;--amber-bg:#f7ecd2;
-  --topbar:#0e2a38;--topbar-ink:#e8f1f4;--topbar-muted:#9db8c2;--pulse:#2fb3c4;
-  --ocean:#cfe4ea;--land-none:#a7bcc2;--map-stroke:#eef5f6;
-  --bin1:#8fc9d2;--bin2:#4fa9b8;--bin3:#23889b;--bin4:#12697a;--bin5:#074a58;
+  --paper:#f3f1ec;--panel:#fbfaf7;--panel2:#edeae3;--ink:#23211d;--muted:#5f5b52;
+  --line:#d8d3c8;--line-strong:#b3ac9d;--signal:#0b7285;--signal-ink:#fff;
+  --signal-soft:#e4e7e1;--ok:#1e7b4f;--amber:#8a5a00;--amber-bg:#f7ecd2;
+  --topbar:#26241f;--topbar-ink:#f3f1ec;--topbar-muted:#bdb6a7;--pulse:#4fc3d4;
+  --ocean:#e4e1d9;--land-none:#c2bba9;--map-stroke:#f7f5f0;
+  --bin1:#93c7cf;--bin2:#52a7b6;--bin3:#25899c;--bin4:#136a7b;--bin5:#074a58;
 }}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -96,7 +96,7 @@ a{color:var(--signal)}
   border-bottom:1px solid var(--line)}
 .topbar-in{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.02rem;letter-spacing:-.01em}
-.brand .mark{width:30px;height:30px;border:1px solid #2c4a58;border-radius:8px;display:grid;place-items:center;color:var(--pulse)}
+.brand .mark{width:30px;height:30px;border:1px solid #4c4a44;border-radius:8px;display:grid;place-items:center;color:var(--pulse)}
 .brand .mark svg{width:19px;height:19px}
 .brand small{display:block;font-weight:400;font-size:.72rem;color:var(--topbar-muted);line-height:1.4}
 .readout{margin-inline-start:auto;display:flex;align-items:center;gap:9px;font-size:.86rem;color:var(--topbar-muted);flex-wrap:wrap}
@@ -113,7 +113,7 @@ a{color:var(--signal)}
   border-radius:var(--radius);display:grid;grid-template-columns:repeat(4,1fr) 1.6fr;overflow:hidden}
 .cell{padding:14px 18px;border-inline-end:1px solid var(--line)}
 .cell:last-child{border-inline-end:0}
-.cell .num{display:block;font-size:1.65rem;font-weight:900;line-height:1.25;color:var(--signal);
+.cell .num{display:block;font-size:1.65rem;font-weight:900;line-height:1.25;color:var(--ink);
   font-variant-numeric:tabular-nums}
 .cell .lbl{display:block;font-size:.8rem;color:var(--muted)}
 .cell.cycle .num{font-size:1.3rem;color:var(--ink)}
@@ -185,7 +185,7 @@ details.sec[open] .sec-meta .chev{transform:rotate(180deg)}
 .link-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:9px}
 .link-top h3{font-size:1.04rem;margin:0;font-weight:700}
 .count{margin-inline-start:auto;display:flex;align-items:baseline;gap:6px;color:var(--muted);font-size:.82rem;white-space:nowrap}
-.count b{font-size:1.3rem;color:var(--signal);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.count b{font-size:1.3rem;color:var(--ink);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
 .mirrors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mirror{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel2)}
 .mirror .tag{display:grid;place-items:center;padding:0 10px;font-size:.72rem;color:var(--muted);
@@ -237,7 +237,7 @@ a:hover .map-country.has,a:focus-visible .map-country.has{filter:brightness(1.3)
   border:1px solid var(--line);border-radius:999px;padding:5px 14px;color:var(--ink);
   text-decoration:none;font-size:.9rem}
 .map-list a:hover{border-color:var(--signal)}
-.map-list b{color:var(--signal);font-variant-numeric:tabular-nums}
+.map-list b{color:var(--ink);font-variant-numeric:tabular-nums}
 @media (max-width:640px){
   body{font-size:15.5px}
   .sec-head{padding:12px 14px;gap:10px}.sec-head .intro{display:none}
