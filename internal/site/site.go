@@ -275,6 +275,18 @@ func (b *builder) sections() []Section {
 	b.add(&iran, "singbox/iran.json", "سطح ایران برای sing-box", "iran sing-box singbox hiddify json")
 	push(iran)
 
+	fast := Section{ID: "fast", Icon: "gauge", Title: "سطح سریع", Intro: "کانفیگ‌های سالمی که کمترین تأخیر اندازه‌گیری‌شده و سابقه‌ی پایدار دارند. تأخیر از سرورهای گیت‌هاب خارج از ایران سنجیده شده، پس سرعت داخل ایران ممکن است فرق کند."}
+	b.add(&fast, "best/fast_base64.txt", "کانفیگ‌های سطح سریع", "fast low latency speed")
+	b.add(&fast, "clash/fast.yaml", "سطح سریع برای Clash", "fast clash mihomo yaml")
+	b.add(&fast, "singbox/fast.json", "سطح سریع برای sing-box", "fast sing-box singbox hiddify json")
+	push(fast)
+
+	secure := Section{ID: "secure", Icon: "lock", Title: "سطح امن", Intro: "فقط کانفیگ‌هایی با Reality یا TLS با گواهی قابل‌بررسی؛ هیچ‌کدام allowInsecure ندارند، یعنی بررسی گواهی خاموش نیست و کسی وسط راه نمی‌تواند خودش را جای سرور جا بزند. «امن‌تر» یعنی همین، نه بیشتر: این‌ها کانفیگ رایگان عمومی‌اند و صاحب سرور، مثل هر ارائه‌دهنده‌ی VPN، ترافیکی را که از سرورش بیرون می‌رود می‌بیند؛ برای کار حساس روی هیچ کانفیگ رایگانی حساب نکنید."}
+	b.add(&secure, "best/secure_base64.txt", "کانفیگ‌های سطح امن", "secure tls reality verified")
+	b.add(&secure, "clash/secure.yaml", "سطح امن برای Clash", "secure clash mihomo yaml")
+	b.add(&secure, "singbox/secure.json", "سطح امن برای sing-box", "secure sing-box singbox hiddify json")
+	push(secure)
+
 	low := Section{ID: "low-ping", Icon: "gauge", Title: "کم‌ترین پینگ", Intro: "مرتب‌شده بر اساس تأخیر از سرورهای گیت‌هاب."}
 	b.add(&low, "best/low_ping_base64.txt", "کم‌پینگ‌ترین‌ها", "low ping latency")
 	push(low)

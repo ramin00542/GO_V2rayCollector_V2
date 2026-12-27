@@ -108,6 +108,10 @@ func WriteReport(path string, s Summary, clean []CleanEntry) error {
 		{"ai_ok configs", fmt.Sprint(s.Outputs.AIOK)},
 		{"Low ping list", fmt.Sprint(s.Outputs.LowPing)},
 		{"Iran tier (estimated reachability)", fmt.Sprintf("%d published of %d eligible", s.Outputs.Iran, s.Outputs.IranEligible)},
+		{"Fast tier (latency <= 250ms, stable)", fmt.Sprintf("%d published of %d eligible", s.Outputs.Fast, s.Outputs.FastEligible)},
+		{"Secure tier (verified TLS/Reality, no allowInsecure)", fmt.Sprintf("%d published of %d eligible", s.Outputs.Secure, s.Outputs.SecureEligible)},
+		{"Clash profile validation", profileValidation(s.Outputs, "clash")},
+		{"sing-box profile validation", profileValidation(s.Outputs, "singbox")},
 	} {
 		b.WriteString(fmt.Sprintf("| %s | `%s` |\n", row[0], row[1]))
 	}
@@ -175,4 +179,13 @@ func formatMix(counts map[string]int) string {
 		parts = append(parts, fmt.Sprintf("%s %d", protocol, counts[protocol]))
 	}
 	return "(" + strings.Join(parts, ", ") + ")"
+}
+
+// profileValidation describes whether the real client binary validated
+// the profiles this run and how many configs it rejected.
+func profileValidation(outputs OutputStats, format string) string {
+	if !outputs.ProfileValidated[format] {
+		return "not run (client binary not available)"
+	}
+	return fmt.Sprintf("validated with the real client binary, %d config(s) dropped", outputs.ProfileDropped[format])
 }
