@@ -18,8 +18,17 @@ import (
 //  3. only if slots are still empty (not enough other protocols) the cap
 //     is relaxed, so a list is never shorter than the working pool allows.
 //
+// Reserved slots additionally require a minimum quality score, so a
+// barely-working config never enters a best list just to fill a
+// protocol quota; unfilled reservations are reported by
+// BalanceShortfalls instead. The fill phase is unaffected.
+//
 // The result keeps the global best-first order. Protocols are the short
 // names used in file names (vless, vmess, trojan, ss, hysteria2, tuic).
+// reservedScoreFloor is the minimum quality score (0..1, see
+// Record.Score) a config needs to claim a reserved protocol slot.
+const reservedScoreFloor = 0.35
+
 func BalancedTop(ranked []Ranked, size int, policy domain.BalanceSettings) []Ranked {
 	if size <= 0 {
 		return nil
@@ -58,7 +67,7 @@ func BalancedTop(ranked []Ranked, size int, policy domain.BalanceSettings) []Ran
 			if total >= size || counts[protocol] >= reserved {
 				break
 			}
-			if !chosen[index] && linkinfo.ShortProtocol(ranked[index].Protocol) == protocol {
+			if !chosen[index] && ranked[index].Score >= reservedScoreFloor && linkinfo.ShortProtocol(ranked[index].Protocol) == protocol {
 				take(index)
 			}
 		}
@@ -101,5 +110,44 @@ func BalancedTop(ranked []Ranked, size int, policy domain.BalanceSettings) []Ran
 			out = append(out, item)
 		}
 	}
+	return out
+}
+
+// BalanceShortfall explains one protocol whose reserved share could
+// not be filled in a best list.
+type BalanceShortfall struct {
+	Protocol  string
+	Reserved  int // slots the policy wanted
+	Available int // working configs of the protocol above the quality floor
+}
+
+// BalanceShortfalls reports, for a best list of the given size, every
+// minimum-share protocol that cannot fill its reservation from the
+// working pool, so the quality report can say why the mix is skewed
+// instead of silently shipping it.
+func BalanceShortfalls(ranked []Ranked, size int, policy domain.BalanceSettings) []BalanceShortfall {
+	if size <= 0 || !domain.On(policy.Enabled) {
+		return nil
+	}
+	var out []BalanceShortfall
+	for protocol, share := range policy.MinShare {
+		if share <= 0 {
+			continue
+		}
+		reserved := int(math.Floor(share * float64(size)))
+		if reserved < 1 {
+			reserved = 1
+		}
+		available := 0
+		for _, item := range ranked {
+			if item.Score >= reservedScoreFloor && linkinfo.ShortProtocol(item.Protocol) == protocol {
+				available++
+			}
+		}
+		if available < reserved {
+			out = append(out, BalanceShortfall{Protocol: protocol, Reserved: reserved, Available: available})
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Protocol < out[j].Protocol })
 	return out
 }

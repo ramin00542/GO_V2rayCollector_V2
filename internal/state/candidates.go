@@ -34,6 +34,11 @@ type Candidate struct {
 	LastCheckedAt time.Time            `json:"last_checked_at,omitempty"`
 	LastSuccessAt time.Time            `json:"last_success_at,omitempty"`
 	Successes     int                  `json:"successes"`
+	// RareYield counts scarce-protocol configs (trojan, hysteria2,
+	// tuic) this candidate has yielded; it lifts the candidate in
+	// the validation queue so rare-protocol sources are promoted
+	// sooner. Quality criteria are unchanged.
+	RareYield     int                  `json:"rare_yield,omitempty"`
 	NoConfigCount int                  `json:"no_config_count"`
 	NotFoundCount int                  `json:"not_found_count"`
 	Origins       map[string]time.Time `json:"origins"`
@@ -160,7 +165,24 @@ func (s *CandidateStore) Prune(before time.Time, expiryDays int) {
 	}
 }
 func score(c Candidate) int {
-	return c.Successes*100 + len(c.Origins)*20 - int(c.NoConfigCount)*30 - int(c.NotFoundCount)*50 + int(c.LastSeenAt.Unix()%17)
+	rare := c.RareYield
+	if rare > 10 {
+		rare = 10
+	}
+	return c.Successes*100 + len(c.Origins)*20 + rare*15 - int(c.NoConfigCount)*30 - int(c.NotFoundCount)*50 + int(c.LastSeenAt.Unix()%17)
+}
+
+// RecordRareYield adds scarce-protocol configs seen in a candidate
+// fetch to its promotion priority.
+func (s *CandidateStore) RecordRareYield(id string, count int) {
+	if count <= 0 {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	c := s.data.Candidates[id]
+	c.RareYield += count
+	s.data.Candidates[id] = c
 }
 func (s *CandidateStore) Result(id string, status CandidateStatus, now time.Time, minSuccess int, minInterval time.Duration) Candidate {
 	s.mu.Lock()
