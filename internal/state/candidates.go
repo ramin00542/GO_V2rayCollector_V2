@@ -76,6 +76,9 @@ func (s *CandidateStore) Observe(kind domain.DiscoveryKind, value, origin string
 	if !ok {
 		c = Candidate{ID: id, Kind: kind, Value: value, Status: CandidatePending, FirstSeenAt: now, Origins: map[string]time.Time{}}
 	}
+	// Day granularity, as in the config store: sighting timestamps must
+	// not rewrite the whole state file on every run.
+	now = now.UTC().Truncate(24 * time.Hour)
 	c.LastSeenAt = now
 	if c.Origins == nil {
 		c.Origins = map[string]time.Time{}
@@ -135,13 +138,22 @@ func (s *CandidateStore) EligibleAll(kind domain.DiscoveryKind, now time.Time, e
 	return out
 }
 
-// Prune removes expired candidates from the store
+// Prune removes dead candidates from the store: expired ones, and
+// not-found / no-config / unknown-error ones that have not been seen
+// again within the expiry window. Keeping every dead record forever
+// made this file grow without bound; a candidate that reappears is
+// simply observed as new.
 func (s *CandidateStore) Prune(before time.Time, expiryDays int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for id, c := range s.data.Candidates {
-		if c.Status == CandidateExpired {
+		switch c.Status {
+		case CandidateExpired:
 			if before.Sub(c.FirstSeenAt) > time.Duration(expiryDays)*24*time.Hour {
+				delete(s.data.Candidates, id)
+			}
+		case CandidateNotFound, CandidateNoConfig, CandidateUnknown:
+			if c.LastSeenAt.Before(before) {
 				delete(s.data.Candidates, id)
 			}
 		}
@@ -154,6 +166,7 @@ func (s *CandidateStore) Result(id string, status CandidateStatus, now time.Time
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	c := s.data.Candidates[id]
+	now = now.UTC().Truncate(time.Hour)
 	c.LastCheckedAt = now
 	c.Status = status
 	if status == CandidateQualified {
@@ -191,7 +204,7 @@ func (s *CandidateStore) Save() error {
 	if e := os.MkdirAll(filepath.Dir(s.path), 0755); e != nil {
 		return e
 	}
-	b, e := json.MarshalIndent(s.data, "", "  ")
+	b, e := json.Marshal(s.data)
 	if e != nil {
 		return e
 	}
