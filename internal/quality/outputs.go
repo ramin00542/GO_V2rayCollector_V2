@@ -134,6 +134,10 @@ type OutputStats struct {
 	// BalanceNotes explains unfilled protocol reservations per best_N.
 	BalanceNotes []string
 	LowPing      int
+	// Iran is the size of the published Iran tier; IranEligible is how
+	// many working configs cleared the IranScore threshold in total.
+	Iran         int
+	IranEligible int
 	Working      int
 	// Phase 3 counters, all over de-duplicated working configs.
 	ExitKnown            int
@@ -204,6 +208,13 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 	}
 	best.subscription("low_ping", values(lowPing))
 	stats.LowPing = len(lowPing)
+	// Iran tier: working configs whose shape is most likely to stay
+	// reachable from inside Iran (see IranScore; an estimate from config
+	// properties, not an in-Iran measurement). Capped like best_200.
+	iranTop, iranEligible := IranTop(uniqueWorking, 200)
+	best.subscription("iran", values(iranTop))
+	stats.Iran = len(iranTop)
+	stats.IranEligible = iranEligible
 	if err := best.commit(); err != nil {
 		return stats, err
 	}
@@ -334,6 +345,12 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 		clash, count := clientfmt.Clash(proxies)
 		clashDir := newDir(filepath.Join(outputDir, "clash"))
 		clashDir.files["best.yaml"] = clash
+		iranProxies := make([]clientfmt.Proxy, 0, len(iranTop))
+		for _, item := range iranTop {
+			iranProxies = append(iranProxies, clientfmt.Proxy{Name: linkinfo.Remark(item.Country, item.Protocol, item.Latency), Info: item.Info})
+		}
+		iranClash, _ := clientfmt.Clash(iranProxies)
+		clashDir.files["iran.yaml"] = iranClash
 		if err := clashDir.commit(); err != nil {
 			return stats, err
 		}
@@ -344,6 +361,9 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 		}
 		singDir := newDir(filepath.Join(outputDir, "singbox"))
 		singDir.files["best.json"] = append(singbox, '\n')
+		if iranSingbox, _, err := clientfmt.SingBox(iranProxies); err == nil {
+			singDir.files["iran.json"] = append(iranSingbox, '\n')
+		}
 		if err := singDir.commit(); err != nil {
 			return stats, err
 		}
