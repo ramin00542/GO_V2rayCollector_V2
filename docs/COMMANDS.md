@@ -19,7 +19,8 @@ All commands run as `v2collector [-root PATH] <command> [args]` (or `go run ./cm
 | `update` | Runs the subscription updater (`config/updater.json`) | – |
 | `compare` | Compares saved test reports | `<report> [report…]` |
 | `upload-cdn` | Uploads outputs to the CDN configured in `config/cdn.json` | – |
-| `build-site` | Builds the static GitHub Pages site from `output/` (no network): Persian page, copy buttons, QR codes, filter, mirrored files under `sub/` | `-out DIR` (default `site/`), `-repo owner/name`, `-branch`, `-pages-url` |
+| `build-site` | Builds the static GitHub Pages site from `output/` (no network): Persian page, copy buttons, QR codes, filter, mirrored files under `sub/` | `-out DIR` (default `site/`), `-repo owner/name` (default `PUBLIC_REPO` or `ramin00542/v2ray-configs`), `-branch`, `-pages-url` |
+| `public-readme` | Writes the README of the public configs repository from `output/`: Persian-first page with every existing file (raw / jsDelivr / Pages), counts, last update in Tehran time, short English and Russian sections | `-out FILE`, `-repo`, `-branch`, `-pages-url` |
 
 ## Common examples
 
@@ -43,6 +44,12 @@ XRAY_PATH=/usr/local/bin/xray ./v2collector quality   # use a specific Xray bina
 
 ## What `collect` writes
 
+`output/`, `reports/` and `archive/` are git-ignored in this repository and
+published only to the public repository `ramin00542/v2ray-configs`
+(see `docs/PUBLIC-SPLIT.md`). Every generated link points there; set
+`PUBLIC_REPO` (and optionally `PUBLIC_BRANCH`, `PUBLIC_PAGES_URL`,
+`PUBLIC_SITE_URL`) to target another repository.
+
 | Path | Content |
 |---|---|
 | `data/state/configs.json` | every collected config with first/last seen and where it was seen |
@@ -51,13 +58,12 @@ XRAY_PATH=/usr/local/bin/xray ./v2collector quality   # use a specific Xray bina
 | `data/state/ipintel.json` | DNS, GeoIP, DNSBL cache |
 | `data/state/health.json` | channel and source health |
 | `output/temporary/` | today's raw collection (by source and protocol) |
-| `output/best`, `working`, `split`, `residential`, `ai`, `clean_ip`, `clash`, `singbox` | quality outputs, see the README |
+| `output/best`, `working`, `split`, `residential`, `ai`, `clean_ip`, `clash`, `singbox` | quality outputs, see the public repository's README |
 | `output/cdn_clean/` | `ips.txt` / `ips.json` (fastest Cloudflare IPs with handshake latency) and `configs.txt` / `configs_base64.txt` (working CDN-fronted configs rewritten to those IPs) |
 | `archive/daily/<date>/`, `archive/all/` | daily snapshots (30 days) and a 7-day rolling snapshot |
 | `reports/README.md` | the user page (Persian RTL + short English): every subscription file that exists after the run, with counts, raw / jsDelivr / GitHub Pages links and sample configs |
-| `README.md` (block between `<!-- LINKS:START -->` and `<!-- LINKS:END -->`) | the link tables, rewritten by every `collect` from the files that exist; do not edit by hand |
 | `reports/quality.md`, `collector_stats.md` (run + discovery queue), `history.csv` (last 1000 runs) | technical reports written by `collect` |
-| `reports/channels-health.md`, `sources-health.md` | written by `scan-channels` / `check-sources` |
+| `reports/channels-health.md`, `sources-health.md` | written by `scan-channels` / `check-sources`; the health workflows keep a copy in `data/reports/`, which the publish step copies into the public `reports/` |
 
 Every `collect` rebuilds each output folder atomically (a country or protocol that disappeared loses its file), deletes folders under `output/` that the current settings no longer produce, prunes `archive/daily/` to `retention.daily_days`, and deletes the legacy reports `links.md`, `manifest.json`, `channels_report.md`, `sources_report.md` and `discovery_report.md`.
 
