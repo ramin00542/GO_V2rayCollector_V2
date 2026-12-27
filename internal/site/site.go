@@ -19,7 +19,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ramin00542/GO_V2rayCollector_V2/internal/linkinfo"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/qr"
 )
 
@@ -252,7 +251,7 @@ func (b *builder) sections() []Section {
 		}
 	}
 
-	best := Section{ID: "best", Icon: "⭐", Title: "بهترین کانفیگ‌ها", Intro: "اگر نمی‌دانید کدام را بردارید، همین را بردارید: کانفیگ‌های برتر بر اساس پایداری، سرعت و تازگی، با سهم متعادل از هر پروتکل."}
+	best := Section{ID: "best", Icon: "star", Title: "بهترین کانفیگ‌ها", Intro: "اگر نمی‌دانید کدام را بردارید، همین را بردارید: کانفیگ‌های برتر بر اساس پایداری، سرعت و تازگی، با سهم متعادل از هر پروتکل."}
 	var sizes []int
 	for _, name := range listDir(filepath.Join(b.output, "best")) {
 		if m := bestFile.FindStringSubmatch(name); m != nil {
@@ -267,44 +266,44 @@ func (b *builder) sections() []Section {
 	b.add(&best, "working/all_base64.txt", "همه‌ی کانفیگ‌های سالم", "all working")
 	push(best)
 
-	low := Section{ID: "low-ping", Icon: "⚡", Title: "کم‌ترین پینگ", Intro: "مرتب‌شده بر اساس تأخیر از سرورهای گیت‌هاب."}
+	low := Section{ID: "low-ping", Icon: "gauge", Title: "کم‌ترین پینگ", Intro: "مرتب‌شده بر اساس تأخیر از سرورهای گیت‌هاب."}
 	b.add(&low, "best/low_ping_base64.txt", "کم‌پینگ‌ترین‌ها", "low ping latency")
 	push(low)
 
-	home := Section{ID: "residential", Icon: "🏠", Title: "آی‌پی خانگی و تمیز", Intro: "آی‌پی خروجی واقعی هر کانفیگ از داخل تونل خوانده می‌شود. «خانگی» یعنی اینترنت خانگی یا موبایل (نه دیتاسنتر) که در هیچ لیست سیاهی نیست."}
+	home := Section{ID: "residential", Icon: "home", Title: "آی‌پی خانگی و تمیز", Intro: "آی‌پی خروجی واقعی هر کانفیگ از داخل تونل خوانده می‌شود. «خانگی» یعنی اینترنت خانگی یا موبایل (نه دیتاسنتر) که در هیچ لیست سیاهی نیست."}
 	b.add(&home, "residential/configs_base64.txt", "خانگی + تمیز", "residential clean")
 	b.add(&home, "clean_ip/clean_configs_base64.txt", "آی‌پی تمیز (شامل دیتاسنتر)", "clean ip datacenter")
 	push(home)
 
-	ai := Section{ID: "ai", Icon: "🤖", Title: "مناسب هوش مصنوعی", Intro: "کانفیگ‌هایی که ChatGPT، Claude و Gemini از داخل همان تونل «منطقه‌ی مسدود» تشخیص ندادند (فقط درخواست ناشناس). تضمینی نیست؛ اگر یکی کار نکرد، بعدی را امتحان کنید."}
+	ai := Section{ID: "ai", Icon: "cpu", Title: "مناسب هوش مصنوعی", Intro: "کانفیگ‌هایی که ChatGPT، Claude و Gemini از داخل همان تونل «منطقه‌ی مسدود» تشخیص ندادند (فقط درخواست ناشناس). تضمینی نیست؛ اگر یکی کار نکرد، بعدی را امتحان کنید."}
 	b.add(&ai, "ai/configs_base64.txt", "مناسب ChatGPT / Gemini / Claude", "ai chatgpt gemini claude openai")
 	push(ai)
 
-	cdn := Section{ID: "cdn-clean", Icon: "☁️", Title: "آی‌پی تمیز Cloudflare", Intro: "کانفیگ‌های پشت Cloudflare که روی سریع‌ترین آی‌پی‌های Cloudflare تست شده‌اند. بهترین آی‌پی تمیز به اپراتور اینترنت شما بستگی دارد و این اسکن از سرورهای خارج از ایران انجام شده؛ چند آی‌پی را روی اینترنت خودتان امتحان کنید."}
+	cdn := Section{ID: "cdn-clean", Icon: "cloud", Title: "آی‌پی تمیز Cloudflare", Intro: "کانفیگ‌های پشت Cloudflare که روی سریع‌ترین آی‌پی‌های Cloudflare تست شده‌اند. بهترین آی‌پی تمیز به اپراتور اینترنت شما بستگی دارد و این اسکن از سرورهای خارج از ایران انجام شده؛ چند آی‌پی را روی اینترنت خودتان امتحان کنید."}
 	b.add(&cdn, "cdn_clean/configs_base64.txt", "کانفیگ‌های CDN با آی‌پی تمیز", "cdn cloudflare clean ip")
 	b.add(&cdn, "cdn_clean/ips.txt", "لیست آی‌پی‌های تمیز Cloudflare", "cloudflare ips list")
 	push(cdn)
 
-	clients := Section{ID: "clients", Icon: "📱", Title: "پروفایل Clash و sing-box", Intro: "این لینک‌ها را در برنامه به‌عنوان پروفایل (نه اشتراک v2ray) اضافه کنید."}
+	clients := Section{ID: "clients", Icon: "phone", Title: "پروفایل Clash و sing-box", Intro: "این لینک‌ها را در برنامه به‌عنوان پروفایل (نه اشتراک v2ray) اضافه کنید."}
 	b.add(&clients, "clash/best.yaml", "Clash Meta / Mihomo / Clash Verge", "clash mihomo yaml")
 	b.add(&clients, "singbox/best.json", "sing-box / Hiddify / NekoBox", "sing-box singbox hiddify json")
 	push(clients)
 
-	countries := Section{ID: "countries", Icon: "🌍", Title: "بر اساس کشور", Intro: "کشور بر اساس آی‌پی خروجی هر کانفیگ."}
+	countries := Section{ID: "countries", Icon: "globe", Title: "بر اساس کشور", Intro: "کشور بر اساس آی‌پی خروجی هر کانفیگ."}
 	for _, code := range filesWithSuffix(filepath.Join(b.output, "working", "countries"), "_base64.txt") {
 		name := CountryName(code)
-		b.add(&countries, "working/countries/"+code+"_base64.txt", linkinfo.Flag(code)+" "+name, code+" country "+strings.ToLower(code))
-		b.add(&countries, "residential/countries/"+code+"_base64.txt", linkinfo.Flag(code)+" "+name+" — فقط خانگی", code+" residential")
+		b.add(&countries, "working/countries/"+code+"_base64.txt", name+" ("+code+")", code+" country "+strings.ToLower(code))
+		b.add(&countries, "residential/countries/"+code+"_base64.txt", name+" ("+code+") — فقط خانگی", code+" residential")
 	}
 	push(countries)
 
-	protocols := Section{ID: "protocols", Icon: "🧩", Title: "بر اساس پروتکل", Intro: "کانفیگ‌های سالم هر پروتکل. Hysteria2 و TUIC با sing-box تست می‌شوند."}
+	protocols := Section{ID: "protocols", Icon: "layers", Title: "بر اساس پروتکل", Intro: "کانفیگ‌های سالم هر پروتکل. Hysteria2 و TUIC با sing-box تست می‌شوند."}
 	for _, protocol := range filesWithSuffix(filepath.Join(b.output, "working", "protocols"), "_base64.txt") {
 		b.add(&protocols, "working/protocols/"+protocol+"_base64.txt", protocol, "protocol "+protocol)
 	}
 	push(protocols)
 
-	raw := Section{ID: "untested", Icon: "📦", Title: "همه‌ی جمع‌آوری‌شده‌ها (تست‌نشده)", Intro: "خروجی خام بدون تست اتصال؛ برای کسانی که خودشان تست می‌کنند."}
+	raw := Section{ID: "untested", Icon: "package", Title: "همه‌ی جمع‌آوری‌شده‌ها (تست‌نشده)", Intro: "خروجی خام بدون تست اتصال؛ برای کسانی که خودشان تست می‌کنند."}
 	b.add(&raw, "temporary/telegram_all.txt", "همه‌ی کانفیگ‌های تلگرام", "untested telegram all")
 	b.add(&raw, "temporary/subscription_all.txt", "همه‌ی کانفیگ‌های اشتراک‌ها", "untested subscription all")
 	push(raw)
