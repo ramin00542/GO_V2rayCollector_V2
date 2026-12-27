@@ -490,6 +490,7 @@ footer .sep{opacity:.5}
   }
 })();
 </script>
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "be1aed3cc3a543a89655192b9ac6e029"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
 `
