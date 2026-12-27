@@ -14,9 +14,15 @@ bin/
 .vscode/
 .DS_Store
 
-# Generated collector state/output is intentionally committed by the allowlisted
-# GitHub Actions workflows so users can access current results and archives.
-# Do not add secrets, private inputs, or local proxy credentials to these paths.
+# Generated configs, subscription links, reports and archives are published
+# only to the public repository ramin00542/v2ray-configs
+# (deploy/publish-public.sh); this source repository never stores them.
+# data/state/ and config/ (state the collector needs between runs) stay
+# committed by the allowlisted workflows. Never put secrets there.
+/output/
+/reports/
+/archive/
+/public-README.md
 
 # Go command binary created by go build ./cmd/v2collector
 /v2collector
