@@ -10,8 +10,8 @@ import (
 )
 
 // TokenEnvVar is the environment variable read when no token is configured
-// explicitly. When a token is set, every /api/ route except /api/health and
-// every POST to a page require it.
+// explicitly. When a token is set, every route except /api/health requires
+// it, pages included.
 const TokenEnvVar = "V2C_WEB_TOKEN"
 
 // isLoopbackHost reports whether host only accepts local connections.
@@ -23,29 +23,27 @@ func isLoopbackHost(host string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
-// requestToken extracts a token from the Authorization header (Bearer),
-// the X-API-Token header, or the token query parameter.
+// requestToken extracts a token from the Authorization header (Bearer or
+// Basic, with the token as the password so browsers can prompt for it) or
+// the X-API-Token header. Query-string tokens are deliberately not
+// accepted: they leak into logs, history and referrers.
 func requestToken(r *http.Request) string {
 	if auth := r.Header.Get("Authorization"); auth != "" {
 		if strings.HasPrefix(strings.ToLower(auth), "bearer ") {
 			return strings.TrimSpace(auth[len("bearer "):])
 		}
 	}
-	if token := r.Header.Get("X-API-Token"); token != "" {
-		return token
+	if _, password, ok := r.BasicAuth(); ok && password != "" {
+		return password
 	}
-	return r.URL.Query().Get("token")
+	return r.Header.Get("X-API-Token")
 }
 
-// needsAuth reports whether a request must carry the token.
+// needsAuth reports whether a request must carry the token. Everything is
+// protected when a token is set, pages and reports included; only the
+// health probe stays public so orchestrators can check liveness.
 func needsAuth(r *http.Request) bool {
-	if r.URL.Path == "/api/health" {
-		return false
-	}
-	if strings.HasPrefix(r.URL.Path, "/api/") {
-		return true
-	}
-	return r.Method == http.MethodPost
+	return r.URL.Path != "/api/health"
 }
 
 // authMiddleware rejects requests without the expected token. An empty token
@@ -59,7 +57,8 @@ func authMiddleware(token string, next http.Handler) http.Handler {
 		if needsAuth(r) {
 			got := []byte(requestToken(r))
 			if subtle.ConstantTimeCompare(got, expected) != 1 {
-				w.Header().Set("WWW-Authenticate", `Bearer realm="v2collector"`)
+				w.Header().Add("WWW-Authenticate", `Bearer realm="v2collector"`)
+				w.Header().Add("WWW-Authenticate", `Basic realm="v2collector", charset="UTF-8"`)
 				writeError(w, http.StatusUnauthorized, "unauthorized")
 				return
 			}
