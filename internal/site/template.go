@@ -46,6 +46,8 @@ var pageTemplate = template.Must(template.New("page").Funcs(template.FuncMap{
 		return Digits(strconv.Itoa(n))
 	},
 	"stats": statsOf,
+	"f1":    func(v float64) string { return strconv.FormatFloat(v, 'f', 1, 64) },
+	"above": func(r float64) float64 { return -(r + 5) },
 }).Parse(pageHTML))
 
 // The page is a signal station, not a card gallery: a dark status bar and
@@ -156,8 +158,19 @@ nav a:hover,.chip:hover{border-color:var(--signal)}
 .sort-btn{margin-inline-start:auto}
 
 /* sections as ledgers */
-section{margin:34px 0;scroll-margin-top:160px}
-.sec-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}
+section{margin:14px 0;scroll-margin-top:160px}
+details.sec>summary{cursor:pointer;list-style:none}
+details.sec>.link summary::-webkit-details-marker{display:none}
+.sec-head{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 18px;align-items:center}
+.sec-head:hover{border-color:var(--line-strong)}
+.sec-head .grow{flex:1;min-width:0}
+.sec-meta{display:flex;align-items:center;gap:10px;flex:none;color:var(--muted);font-size:.85rem}
+.sec-meta .chev{transition:transform .2s;color:var(--signal)}
+details.sec[open] .sec-meta .chev{transform:rotate(180deg)}
+.sec-body{margin-top:12px}
+@media (prefers-reduced-motion:reduce){.sec-meta .chev{transition:none}}
+.sec-head{display:flex;gap:14px}
 .sec-ic{width:42px;height:42px;flex:none;border:1.5px solid var(--line-strong);border-radius:11px;
   display:grid;place-items:center;color:var(--signal);background:var(--panel)}
 .sec-ic svg{width:22px;height:22px}
@@ -180,9 +193,9 @@ section{margin:34px 0;scroll-margin-top:160px}
   font-size:.84rem;font-weight:700;padding:0 14px;background:var(--signal);color:var(--signal-ink);white-space:nowrap}
 .mirror button:hover{filter:brightness(1.09)}
 .mirror button.done{background:var(--ok);color:#fff}
-details{margin-top:10px}
-summary{cursor:pointer;color:var(--signal);font-size:.9rem;font-weight:600;display:inline-flex;align-items:center;gap:7px;list-style:none}
-summary::-webkit-details-marker{display:none}
+.link details{margin-top:10px}
+.link summary{cursor:pointer;color:var(--signal);font-size:.9rem;font-weight:600;display:inline-flex;align-items:center;gap:7px;list-style:none}
+.link summary::-webkit-details-marker{display:none}
 .qrs{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
 figure{margin:0;text-align:center;font-size:.8rem;color:var(--muted)}
 figure img{display:block;width:172px;height:172px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px}
@@ -197,6 +210,24 @@ td.ip{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,mono
 .copyall{display:inline-flex;align-items:center;gap:7px;border:0;cursor:pointer;font:inherit;font-size:.88rem;
   font-weight:700;border-radius:8px;padding:8px 16px;background:var(--signal);color:var(--signal-ink)}
 .copyall.done{background:var(--ok);color:#fff}
+/* world map of working configs by exit country */
+.map-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:10px 6px 2px;overflow:hidden}
+.map-box svg{display:block;width:100%;height:auto}
+.map-land{fill:var(--signal-soft);stroke:var(--line-strong);stroke-width:1;opacity:.85}
+.map-grid{stroke:var(--line);stroke-width:.6;fill:none}
+.map-pt circle{fill:var(--signal);fill-opacity:.72;stroke:var(--panel);stroke-width:1.4;
+  transform-box:fill-box;transform-origin:center;transition:transform .15s,fill-opacity .15s}
+.map-pt:hover circle,.map-pt:focus-visible circle{fill-opacity:1;transform:scale(1.25)}
+.map-pt text{fill:var(--ink);font-size:13px;font-weight:700;text-anchor:middle;
+  paint-order:stroke;stroke:var(--panel);stroke-width:3px}
+.map-list{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+.map-list a{display:inline-flex;gap:6px;align-items:baseline;background:var(--panel);
+  border:1px solid var(--line);border-radius:999px;padding:2px 12px;color:var(--ink);
+  text-decoration:none;font-size:.88rem}
+.map-list a:hover{border-color:var(--signal)}
+.map-list b{color:var(--signal);font-variant-numeric:tabular-nums}
+@media (max-width:640px){.map-pt text{font-size:17px}.sec-head{padding:12px 14px}.sec-head .intro{display:none}}
 .empty{background:var(--panel);border:1.5px dashed var(--line-strong);border-radius:var(--radius);
   padding:26px;text-align:center;color:var(--muted)}
 footer{border-top:1px solid var(--line);margin-top:44px;padding:20px 0 38px;color:var(--muted);font-size:.88rem}
@@ -243,6 +274,7 @@ footer .sep{opacity:.5}
 <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
 <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></symbol>
 <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h13a1 1 0 0 1 1 1v15H6a2 2 0 0 1-2-2z"/><path d="M5 16a2 2 0 0 1 2-2h12"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></symbol>
 <symbol id="i-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M7 17l-3.5-3.5M7 17l3.5-3.5M17 20V7M17 7l-3.5 3.5M17 7l3.5 3.5"/></symbol>
 </defs>
 </svg>
@@ -304,7 +336,8 @@ footer .sep{opacity:.5}
       <button type="button" class="chip" data-query="ai chatgpt" aria-pressed="false">هوش مصنوعی</button>
       <button type="button" class="chip" data-query="country" aria-pressed="false">کشورها</button>
       <button type="button" class="chip" data-query="protocol" aria-pressed="false">پروتکل‌ها</button>
-      <nav>{{range .Sections}}<a href="#{{.ID}}"><svg class="ic"><use href="#i-{{.Icon}}"/></svg>{{.Title}}</a>{{end}}</nav>
+      <nav>{{if .Map}}<a href="#map"><svg class="ic"><use href="#i-globe"/></svg>نقشه‌ی کشورها</a>{{end}}{{range .Sections}}<a href="#{{.ID}}"><svg class="ic"><use href="#i-{{.Icon}}"/></svg>{{.Title}}</a>{{end}}</nav>
+      <button type="button" class="chip" id="toggle-all" aria-pressed="false">باز کردن همه‌ی بخش‌ها</button>
       <button type="button" class="chip sort-btn" id="sort" aria-pressed="false"><svg class="ic"><use href="#i-sort"/></svg>مرتب‌سازی بر اساس تعداد کانفیگ</button>
     </div>
   </div>
@@ -312,20 +345,53 @@ footer .sep{opacity:.5}
 
   <main>
   {{if .Empty}}<p class="empty">هنوز خروجی‌ای ساخته نشده است. بعد از اجرای بعدی Collect این صفحه پر می‌شود.</p>{{end}}
-  {{range .Sections}}
-  <section id="{{.ID}}">
-    <div class="sec-head">
-      <span class="sec-ic"><svg><use href="#i-{{.Icon}}"/></svg></span>
-      <div><h2>{{.Title}}</h2><p class="intro">{{.Intro}}</p></div>
-    </div>
-    {{if and (eq .ID "cdn-clean") $.CleanIPs}}
+  {{if .Map}}
+  <section id="map" data-search="map country نقشه کشور {{range .Map}}{{.Code}} {{.Name}} {{end}}">
+    <details class="sec">
+      <summary class="sec-head">
+        <span class="sec-ic"><svg><use href="#i-globe"/></svg></span>
+        <span class="grow"><h2>نقشه‌ی کانفیگ‌های سالم</h2>
+        <p class="intro">هر حباب یک کشور است و اندازه‌اش با تعداد کانفیگ سالمِ آن کشور متناسب است. روی کشور بزنید تا به اشتراک همان کشور بروید.</p></span>
+        <span class="sec-meta">{{fa (len .Map)}} کشور<svg class="ic chev"><use href="#i-chev"/></svg></span>
+      </summary>
+      <div class="sec-body">
+        <div class="map-box">
+        <svg viewBox="0 0 1000 500" role="img" aria-label="نقشه‌ی جهان با تعداد کانفیگ سالم هر کشور">
+          <path class="map-grid" d="M100 0V500M200 0V500M300 0V500M400 0V500M500 0V500M600 0V500M700 0V500M800 0V500M900 0V500M0 83H1000M0 166H1000M0 250H1000M0 333H1000M0 416H1000"/>
+          <g class="map-land">
+            <path d="M60 95 120 70 200 55 280 60 330 80 350 110 320 130 300 150 285 175 260 200 240 215 225 245 205 260 190 240 175 215 150 205 130 180 105 165 80 140 55 120Z"/>
+            <path d="M300 55 345 45 360 70 330 90 305 80Z"/>
+            <path d="M235 270 275 260 305 285 315 330 295 390 270 440 255 455 245 400 235 340 225 300Z"/>
+            <path d="M455 190 520 175 575 190 600 230 585 300 555 360 530 395 510 360 490 300 465 250 450 215Z"/>
+            <path d="M440 120 470 95 540 70 650 55 780 60 880 80 920 115 880 150 840 165 820 200 790 235 760 260 735 300 715 265 690 240 660 250 640 215 610 200 585 215 560 195 540 160 510 150 485 165 460 150 445 135Z"/>
+            <path d="M790 330 850 315 895 340 885 385 830 400 795 375Z"/>
+          </g>
+          {{range .Map}}<a class="map-pt" href="#{{.Anchor}}" aria-label="{{.Name}}: {{fa .Count}} کانفیگ سالم"><title>{{.Name}} ({{.Code}}): {{fa .Count}} کانفیگ</title><g transform="translate({{f1 .X}} {{f1 .Y}})"><circle r="{{f1 .R}}"/>{{if .Label}}<text y="{{f1 (above .R)}}">{{.Name}}</text>{{end}}</g></a>
+          {{end}}
+        </svg>
+        </div>
+        <div class="map-list">{{range .Map}}<a href="#{{.Anchor}}">{{.Name}} <b>{{fa .Count}}</b></a>{{end}}</div>
+      </div>
+    </details>
+  </section>
+  {{end}}
+  {{range $i, $s := .Sections}}
+  <section id="{{$s.ID}}"{{if eq $i 0}} data-default-open="1"{{end}}>
+    <details class="sec"{{if eq $i 0}} open{{end}}>
+      <summary class="sec-head">
+        <span class="sec-ic"><svg><use href="#i-{{$s.Icon}}"/></svg></span>
+        <span class="grow"><h2>{{$s.Title}}</h2><p class="intro">{{$s.Intro}}</p></span>
+        <span class="sec-meta">{{fa (len $s.Links)}} لینک<svg class="ic chev"><use href="#i-chev"/></svg></span>
+      </summary>
+      <div class="sec-body">
+    {{if and (eq $s.ID "cdn-clean") $.CleanIPs}}
     <table><thead><tr><th>آی‌پی تمیز</th><th>تأخیر دست‌دادن TLS</th></tr></thead><tbody>
     {{range $.CleanIPs}}<tr><td class="ip">{{.IP}}</td><td><span class="lat">{{fa .Latency}} میلی‌ثانیه<span class="lat-bar" aria-hidden="true"><i style="width:min(100%,{{.Latency}}%)"></i></span></span></td></tr>{{end}}
     </tbody></table>
     {{if $.CleanIPsText}}<p><button type="button" class="copyall" data-copy="{{$.CleanIPsText}}"><svg class="ic"><use href="#i-copy"/></svg>کپی همه‌ی آی‌پی‌ها</button></p>{{end}}
     {{end}}
     <div class="ledger">
-    {{range .Links}}
+    {{range $s.Links}}
     <article class="link" id="{{.ID}}" data-search="{{.Search}}" data-count="{{.Count}}">
       <div class="link-top">
         <h3>{{.Title}}</h3>
@@ -341,6 +407,8 @@ footer .sep{opacity:.5}
     </article>
     {{end}}
     </div>
+      </div>
+    </details>
   </section>
   {{end}}
   <p id="no-results" class="empty hidden">چیزی با این جستجو پیدا نشد. واژه‌ی دیگری امتحان کنید، مثلاً نام کشور یا پروتکل.</p>
@@ -426,6 +494,15 @@ footer .sep{opacity:.5}
   function applyFilter(){
     var query=filter.value.trim().toLowerCase(),any=false;
     document.querySelectorAll('main section').forEach(function(section){
+      var details=section.querySelector('details.sec');
+      if(section.id==='map'){
+        var mapText=(section.getAttribute('data-search')||'').toLowerCase();
+        var mapMatch=!query||mapText.indexOf(query)>=0;
+        section.classList.toggle('hidden',!mapMatch);
+        if(details){details.open=!!query&&mapMatch}
+        if(mapMatch){any=true}
+        return;
+      }
       var shown=0;
       section.querySelectorAll('.link').forEach(function(link){
         var text=(link.getAttribute('data-search')+' '+link.querySelector('h3').textContent).toLowerCase();
@@ -434,9 +511,40 @@ footer .sep{opacity:.5}
         if(match){shown++}
       });
       section.classList.toggle('hidden',shown===0);
+      if(details){
+        details.open=query?shown>0:section.getAttribute('data-default-open')==='1';
+      }
       if(shown){any=true}
     });
     document.getElementById('no-results').classList.toggle('hidden',any);
+  }
+
+  /* anchor jumps (nav, map bubbles, country list) open the target section */
+  function openTarget(hash){
+    if(!hash||hash.length<2){return}
+    var target=document.getElementById(decodeURIComponent(hash.slice(1)));
+    if(!target){return}
+    var details=target.matches('details.sec')?target:
+      (target.querySelector?target.querySelector('details.sec'):null)||
+      target.closest('details.sec');
+    if(details){details.open=true}
+  }
+  document.addEventListener('click',function(event){
+    var anchor=event.target.closest('a[href^="#"]');
+    if(anchor){openTarget(anchor.getAttribute('href'))}
+  });
+  openTarget(window.location.hash);
+
+  var toggleAll=document.getElementById('toggle-all'),allOpen=false;
+  if(toggleAll){
+    toggleAll.addEventListener('click',function(){
+      allOpen=!allOpen;
+      toggleAll.setAttribute('aria-pressed',allOpen?'true':'false');
+      toggleAll.textContent=allOpen?'بستن همه‌ی بخش‌ها':'باز کردن همه‌ی بخش‌ها';
+      document.querySelectorAll('details.sec').forEach(function(details){
+        details.open=allOpen;
+      });
+    });
   }
   filter.addEventListener('input',function(){
     document.querySelectorAll('.chip[data-query]').forEach(function(chip){
