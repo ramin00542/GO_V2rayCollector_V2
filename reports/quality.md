@@ -1,6 +1,6 @@
 # Quality Report
 
-Updated: `2026-12-27T15:02:29Z`
+Updated: `2026-12-27T15:22:40Z`
 
 > Tests run from GitHub Actions servers outside Iran. Results inside Iran may differ.
 
@@ -9,19 +9,19 @@ Updated: `2026-12-27T15:02:29Z`
 | Metric | Value |
 |---|---:|
 | Test engine | `xray (/home/runner/work/_temp/xray/xray) + native fallback + sing-box for hysteria2/tuic` |
-| De-duplicated configs (24h) | `4142` |
+| De-duplicated configs (24h) | `4143` |
 | Tested this run | `1000` |
-| Working this run | `515` |
+| Working this run | `502` |
 | Unsupported (skipped) | `0` |
 | Not reached (time budget) | `0` |
-| Test duration | `2m37s` |
-| Working configs (recent) | `2021` |
-| Removed after consecutive failures | `270` |
+| Test duration | `2m56s` |
+| Working configs (recent) | `2023` |
+| Removed after consecutive failures | `750` |
 | Countries | `74` |
 | best_50 entries | `50` (ss 20, vless 17, vmess 7, trojan 6) |
 | best_200 entries | `200` (vless 84, ss 80, vmess 30, trojan 6) |
 
-Top countries among working configs: 🇺🇸 US (769), 🇩🇪 DE (188), 🇳🇱 NL (185), 🇬🇧 GB (100), 🇯🇵 JP (98), 🇫🇷 FR (79), 🇨🇭 CH (61), 🇸🇬 SG (54)
+Top countries among working configs: 🇺🇸 US (770), 🇩🇪 DE (187), 🇳🇱 NL (187), 🇬🇧 GB (100), 🇯🇵 JP (97), 🇫🇷 FR (78), 🇨🇭 CH (61), 🇸🇬 SG (52)
 
 ## 🧼 Clean IP
 
@@ -29,7 +29,7 @@ Clean = working + not listed on any checked DNSBL + not flagged as proxy/VPN by 
 
 DNSBL zones checked: `bl.spamcop.net`, `psbl.surriel.com`, `dnsbl.dronebl.org`, `b.barracudacentral.org`
 
-Clean configs: `833` on `773` IPs.
+Clean configs: `831` on `772` IPs.
 
 | IP | Country | ISP | Latency | Type |
 |---|---|---|---:|---|
@@ -60,13 +60,13 @@ Country and reputation use the exit IP seen through each tunnel (not the server 
 
 | Metric | Value |
 |---|---:|
-| Exit IP lookups this run | `23 of 30` |
-| Working configs with a known exit IP | `1965` |
+| Exit IP lookups this run | `9 of 16` |
+| Working configs with a known exit IP | `1971` |
 | Residential exits | `117` |
 | Datacenter exits | `861` |
-| Flagged exits (proxy/DNSBL) | `987` |
+| Flagged exits (proxy/DNSBL) | `993` |
 | Clean residential configs | `112 on 72 IPs` |
-| AI checks this run | `14 (ok 10, blocked 1, unknown 3, tunnel failed 4, not reached 0)` |
+| AI checks this run | `7 (ok 4, blocked 2, unknown 1, tunnel failed 1, not reached 0)` |
 | ai_ok configs | `883` |
 | Low ping list | `100` |
 
@@ -79,23 +79,23 @@ Scanned from GitHub's servers outside Iran: the best clean IP depends on your IS
 | IPs sampled | `800` |
 | Clean IPs kept | `20` |
 | CDN-fronted base configs | `8` |
-| Variants tested / working | `40 / 19` |
-| Duration | `27s` |
+| Variants tested / working | `40 / 22` |
+| Duration | `24s` |
 
 ## 📡 Telegram Channel Quality
 
 | Channel | Enabled | Tested | Working | Ratio |
 |---|---|---:|---:|---:|
-| `v2raysaman` | yes | `92` | `74` | `80%` |
-| `gang_connect` | yes | `103` | `73` | `71%` |
+| `v2raysaman` | yes | `96` | `77` | `80%` |
+| `gang_connect` | yes | `103` | `74` | `72%` |
 | `cybrix_network` | yes | `35` | `24` | `69%` |
-| `v2ray_alpha` | yes | `213` | `142` | `67%` |
+| `v2ray_alpha` | yes | `213` | `143` | `67%` |
 | `v2all` | yes | `196` | `126` | `64%` |
 | `makbitvpn` | yes | `13` | `8` | `62%` |
 | `configx2ray` | yes | `88` | `37` | `42%` |
 | `v2ray313` | yes | `124` | `49` | `40%` |
 | `vpn_ete` | yes | `107` | `19` | `18%` |
-| `prrofile_purple` | yes | `144` | `16` | `11%` |
+| `prrofile_purple` | yes | `144` | `17` | `12%` |
 | `cybrix_official` | yes | `0` | `0` | `0%` |
 | `cybrixdev` | yes | `0` | `0` | `0%` |
 | `freev2rays` | yes | `19` | `0` | `0%` |
