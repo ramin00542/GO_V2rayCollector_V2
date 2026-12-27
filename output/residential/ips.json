@@ -1,7 +1,21 @@
 {
   "definition": "working (real test) + exit IP seen through the tunnel is residential (ip-api: mobile, or neither hosting nor proxy) + not flagged (ip-api proxy or DNSBL listing)",
-  "generated_at": "2026-12-27T12:02:07Z",
+  "generated_at": "2026-12-27T12:42:20Z",
   "ips": [
+    {
+      "exit_ip": "185.122.131.6",
+      "country": "GB",
+      "isp": "Next Global Services L.P.",
+      "org": "Next Global Services",
+      "asn": "AS25335 NEXT GLOBAL SERVICES L.P.",
+      "mobile": false,
+      "latency_ms": 66,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
     {
       "exit_ip": "109.104.152.88",
       "country": "US",
@@ -37,7 +51,7 @@
       "org": "Atlas Networks Corporation",
       "asn": "AS21743 Atlas Networks Corporation",
       "mobile": false,
-      "latency_ms": 172,
+      "latency_ms": 217,
       "protocols": [
         "ss"
       ],
@@ -51,7 +65,7 @@
       "org": "Atlas Networks Corporation",
       "asn": "AS21743 Atlas Networks Corporation",
       "mobile": false,
-      "latency_ms": 180,
+      "latency_ms": 219,
       "protocols": [
         "ss"
       ],
@@ -73,15 +87,169 @@
       "ai_ok": true
     },
     {
-      "exit_ip": "185.122.131.6",
-      "country": "GB",
-      "isp": "Next Global Services L.P.",
-      "org": "Next Global Services",
-      "asn": "AS25335 NEXT GLOBAL SERVICES L.P.",
+      "exit_ip": "147.45.50.220",
+      "country": "NL",
+      "isp": "Global Connectivity Solutions LLP",
+      "org": "Global Connectivity Solutions LLP",
+      "asn": "AS215540 GLOBAL CONNECTIVITY SOLUTIONS LLP",
       "mobile": false,
-      "latency_ms": 303,
+      "latency_ms": 561,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 15,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.33",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 561,
       "protocols": [
         "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.42",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 561,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.15",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 563,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.87",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 567,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.78",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 578,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.96",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 581,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.6",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 584,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.114",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 597,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.24",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 597,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.51",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 599,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "126.25.69.241",
+      "country": "JP",
+      "isp": "SoftBank Corp.",
+      "org": "SOFTBANK Corp",
+      "asn": "AS17676 SoftBank Corp.",
+      "mobile": false,
+      "latency_ms": 617,
+      "protocols": [
+        "vmess"
       ],
       "configs": 1,
       "ai_ok": true
@@ -93,25 +261,11 @@
       "org": "Hop One Networks LLC",
       "asn": "AS397391 Hop One Networks LLC",
       "mobile": false,
-      "latency_ms": 410,
+      "latency_ms": 620,
       "protocols": [
         "ss"
       ],
       "configs": 1,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "147.45.50.220",
-      "country": "NL",
-      "isp": "Global Connectivity Solutions LLP",
-      "org": "Global Connectivity Solutions LLP",
-      "asn": "AS215540 GLOBAL CONNECTIVITY SOLUTIONS LLP",
-      "mobile": false,
-      "latency_ms": 472,
-      "protocols": [
-        "vless"
-      ],
-      "configs": 15,
       "ai_ok": true
     },
     {
@@ -128,18 +282,6 @@
       "ai_ok": true
     },
     {
-      "exit_ip": "109.66.98.68",
-      "country": "IL",
-      "isp": "NET",
-      "mobile": false,
-      "latency_ms": 648,
-      "protocols": [
-        "vless"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
       "exit_ip": "217.217.222.182",
       "country": "DE",
       "isp": "Catixs Ltd",
@@ -151,6 +293,17 @@
         "trojan"
       ],
       "configs": 2,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "91.124.168.133",
+      "country": "SG",
+      "mobile": false,
+      "latency_ms": 679,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
       "ai_ok": true
     },
     {
@@ -190,15 +343,13 @@
       "ai_ok": true
     },
     {
-      "exit_ip": "126.25.69.241",
-      "country": "JP",
-      "isp": "SoftBank Corp.",
-      "org": "SOFTBANK Corp",
-      "asn": "AS17676 SoftBank Corp.",
+      "exit_ip": "109.66.98.68",
+      "country": "IL",
+      "isp": "NET",
       "mobile": false,
-      "latency_ms": 865,
+      "latency_ms": 980,
       "protocols": [
-        "vmess"
+        "vless"
       ],
       "configs": 1,
       "ai_ok": true
@@ -233,12 +384,40 @@
       "ai_ok": false
     },
     {
+      "exit_ip": "136.148.173.156",
+      "country": "SE",
+      "isp": "Jisc Services Limited",
+      "org": "London South Bank University",
+      "asn": "AS786 Jisc Services Limited",
+      "mobile": false,
+      "latency_ms": 1258,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
       "exit_ip": "130.94.57.31",
       "country": "SA",
       "isp": "Light Node Limited",
       "asn": "AS154177 LIGHT NODE LIMITED",
       "mobile": false,
       "latency_ms": 1506,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "5.180.20.205",
+      "country": "KZ",
+      "isp": "NLS Kazakhstan LLC",
+      "org": "Beafort Limited",
+      "asn": "AS200590 NLS Kazakhstan LLC",
+      "mobile": false,
+      "latency_ms": 1691,
       "protocols": [
         "vless"
       ],
@@ -273,6 +452,34 @@
       "ai_ok": true
     },
     {
+      "exit_ip": "5.180.52.135",
+      "country": "KZ",
+      "isp": "NLS Kazakhstan LLC",
+      "org": "Beafort Limited",
+      "asn": "AS200590 NLS Kazakhstan LLC",
+      "mobile": false,
+      "latency_ms": 3224,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "153.52.92.43",
+      "country": "TR",
+      "isp": "Netlen Internet Hizmetleri Ltd. Sti.",
+      "org": "Netlen Internet Hizmetleri Ltd. Sti",
+      "asn": "AS44620 Netlen Internet Hizmetleri Ltd. Sti.",
+      "mobile": true,
+      "latency_ms": 3422,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "ai_ok": false
+    },
+    {
       "exit_ip": "143.203.216.2",
       "country": "NL",
       "isp": "Dedik Services Limited",
@@ -287,18 +494,18 @@
       "ai_ok": false
     },
     {
-      "exit_ip": "153.52.92.43",
-      "country": "TR",
-      "isp": "Netlen Internet Hizmetleri Ltd. Sti.",
-      "org": "Netlen Internet Hizmetleri Ltd. Sti",
-      "asn": "AS44620 Netlen Internet Hizmetleri Ltd. Sti.",
-      "mobile": true,
-      "latency_ms": 6150,
+      "exit_ip": "147.45.217.18",
+      "country": "LT",
+      "isp": "Global Connectivity Solutions LLP",
+      "org": "Global Connectivity Solutions LLP",
+      "asn": "AS215540 GLOBAL CONNECTIVITY SOLUTIONS LLP",
+      "mobile": false,
+      "latency_ms": 7325,
       "protocols": [
         "vless"
       ],
       "configs": 1,
-      "ai_ok": false
+      "ai_ok": true
     }
   ],
   "note": "Classification comes from public databases and checks run from GitHub Actions servers outside Iran; results inside Iran may differ."

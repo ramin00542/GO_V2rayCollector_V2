@@ -13,10 +13,10 @@
       "last_checked_at": "2026-12-27T09:07:21.740994012Z",
       "last_successful_at": "2026-12-27T09:07:21.740994012Z",
       "consecutive_failures": 0,
-      "tested_configs": 48,
-      "working_configs": 26,
-      "working_ratio": 0.5416666666666666,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "tested_configs": 80,
+      "working_configs": 41,
+      "working_ratio": 0.5125,
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "cybrix_network": {
@@ -24,10 +24,10 @@
       "last_checked_at": "2026-12-27T09:07:21.740994012Z",
       "last_successful_at": "2026-12-27T09:07:21.740994012Z",
       "consecutive_failures": 0,
-      "tested_configs": 20,
-      "working_configs": 15,
-      "working_ratio": 0.75,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "tested_configs": 33,
+      "working_configs": 25,
+      "working_ratio": 0.7575757575757576,
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "cybrix_official": {
@@ -35,7 +35,7 @@
       "last_checked_at": "2026-12-27T09:07:21.740994012Z",
       "last_successful_at": "2026-09-02T07:12:55.916492855Z",
       "consecutive_failures": 0,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "cybrixdev": {
@@ -43,7 +43,7 @@
       "last_checked_at": "2026-12-27T09:07:21.740994012Z",
       "last_successful_at": "2026-11-26T11:13:21.760835573Z",
       "consecutive_failures": 0,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "freev2rays": {
@@ -52,7 +52,7 @@
       "last_successful_at": "2026-12-27T09:07:21.740994012Z",
       "consecutive_failures": 0,
       "tested_configs": 19,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "gang_connect": {
@@ -60,10 +60,10 @@
       "last_checked_at": "2026-12-27T09:07:21.740994012Z",
       "last_successful_at": "2026-12-27T09:07:21.740994012Z",
       "consecutive_failures": 0,
-      "tested_configs": 68,
-      "working_configs": 53,
-      "working_ratio": 0.7794117647058824,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "tested_configs": 98,
+      "working_configs": 74,
+      "working_ratio": 0.7551020408163265,
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "kali_tnt": {
@@ -79,10 +79,10 @@
       "last_checked_at": "2026-12-27T09:07:21.740994012Z",
       "last_successful_at": "2026-12-27T09:07:21.740994012Z",
       "consecutive_failures": 0,
-      "tested_configs": 9,
+      "tested_configs": 11,
       "working_configs": 6,
-      "working_ratio": 0.6666666666666666,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "working_ratio": 0.5454545454545454,
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "metivip": {
@@ -107,7 +107,7 @@
       "last_successful_at": "2026-12-27T09:07:21.740994012Z",
       "consecutive_failures": 0,
       "tested_configs": 2,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "nullactive": {
@@ -131,7 +131,7 @@
       "last_checked_at": "2026-12-27T09:07:21.740994012Z",
       "last_successful_at": "2026-12-27T09:07:21.740994012Z",
       "consecutive_failures": 0,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "prrofile_purple": {
@@ -139,10 +139,10 @@
       "last_checked_at": "2026-12-27T09:07:21.740994012Z",
       "last_successful_at": "2026-12-27T09:07:21.740994012Z",
       "consecutive_failures": 0,
-      "tested_configs": 102,
-      "working_configs": 16,
-      "working_ratio": 0.1568627450980392,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "tested_configs": 118,
+      "working_configs": 19,
+      "working_ratio": 0.16101694915254236,
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "v2all": {
@@ -150,10 +150,10 @@
       "last_checked_at": "2026-12-27T09:07:21.740994012Z",
       "last_successful_at": "2026-12-27T09:07:21.740994012Z",
       "consecutive_failures": 0,
-      "tested_configs": 75,
-      "working_configs": 49,
-      "working_ratio": 0.6533333333333333,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "tested_configs": 108,
+      "working_configs": 75,
+      "working_ratio": 0.6944444444444444,
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "v2ray313": {
@@ -161,10 +161,10 @@
       "last_checked_at": "2026-12-27T09:07:21.740994012Z",
       "last_successful_at": "2026-12-27T09:07:21.740994012Z",
       "consecutive_failures": 0,
-      "tested_configs": 74,
-      "working_configs": 38,
-      "working_ratio": 0.5135135135135135,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "tested_configs": 100,
+      "working_configs": 48,
+      "working_ratio": 0.48,
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "v2ray_alpha": {
@@ -172,10 +172,10 @@
       "last_checked_at": "2026-12-27T09:07:21.740994012Z",
       "last_successful_at": "2026-12-27T09:07:21.740994012Z",
       "consecutive_failures": 0,
-      "tested_configs": 146,
-      "working_configs": 102,
-      "working_ratio": 0.6986301369863014,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "tested_configs": 192,
+      "working_configs": 132,
+      "working_ratio": 0.6875,
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "v2rayconfigamir": {
@@ -183,7 +183,7 @@
       "last_checked_at": "2026-12-27T09:07:21.740994012Z",
       "last_successful_at": "2026-09-24T07:42:37.645913964Z",
       "consecutive_failures": 0,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "v2rayenglish": {
@@ -199,10 +199,10 @@
       "last_checked_at": "2026-12-27T09:07:21.740994012Z",
       "last_successful_at": "2026-12-27T09:07:21.740994012Z",
       "consecutive_failures": 0,
-      "tested_configs": 31,
-      "working_configs": 26,
-      "working_ratio": 0.8387096774193549,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "tested_configs": 83,
+      "working_configs": 72,
+      "working_ratio": 0.8674698795180723,
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "vpn_ete": {
@@ -210,10 +210,10 @@
       "last_checked_at": "2026-12-27T09:07:21.740994012Z",
       "last_successful_at": "2026-12-27T09:07:21.740994012Z",
       "consecutive_failures": 0,
-      "tested_configs": 67,
-      "working_configs": 11,
-      "working_ratio": 0.16417910447761194,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "tested_configs": 92,
+      "working_configs": 19,
+      "working_ratio": 0.20652173913043478,
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "vynx_vpn": {
@@ -221,7 +221,7 @@
       "last_checked_at": "2026-12-27T09:07:21.740994012Z",
       "last_successful_at": "2026-11-19T10:33:37.835360454Z",
       "consecutive_failures": 0,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     },
     "webproxy": {
@@ -229,7 +229,7 @@
       "last_checked_at": "2026-12-27T09:07:21.740994012Z",
       "last_successful_at": "2026-12-27T09:07:21.740994012Z",
       "consecutive_failures": 0,
-      "quality_checked_at": "2026-12-27T12:02:07.582163354Z",
+      "quality_checked_at": "2026-12-27T12:42:20.755557179Z",
       "auto_disabled_at": "0001-01-01T00:00:00Z"
     }
   },
