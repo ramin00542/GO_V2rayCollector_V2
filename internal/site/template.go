@@ -3,7 +3,39 @@ package site
 import (
 	"html/template"
 	"strconv"
+	"strings"
 )
+
+// pageStats are the headline readouts of the status ledger, derived only
+// from the sections the builder actually published.
+type pageStats struct {
+	Links     int
+	Working   int // configs in working/all, -1 when absent
+	Countries int
+	Protocols int
+}
+
+func statsOf(sections []Section) pageStats {
+	stats := pageStats{Working: -1}
+	countries := map[string]bool{}
+	protocols := map[string]bool{}
+	for _, section := range sections {
+		for _, link := range section.Links {
+			stats.Links++
+			switch {
+			case link.Path == "output/working/all_base64.txt":
+				stats.Working = link.Count
+			case strings.HasPrefix(link.Path, "output/working/countries/"):
+				countries[strings.TrimSuffix(strings.TrimPrefix(link.Path, "output/working/countries/"), "_base64.txt")] = true
+			case strings.HasPrefix(link.Path, "output/working/protocols/"):
+				protocols[strings.TrimSuffix(strings.TrimPrefix(link.Path, "output/working/protocols/"), "_base64.txt")] = true
+			}
+		}
+	}
+	stats.Countries = len(countries)
+	stats.Protocols = len(protocols)
+	return stats
+}
 
 var pageTemplate = template.Must(template.New("page").Funcs(template.FuncMap{
 	"fa": func(n int) string { return Digits(strconv.Itoa(n)) },
@@ -13,11 +45,13 @@ var pageTemplate = template.Must(template.New("page").Funcs(template.FuncMap{
 		}
 		return Digits(strconv.Itoa(n))
 	},
+	"stats": statsOf,
 }).Parse(pageHTML))
 
-// The page is a signal-station readout, not a card gallery: a sticky status
-// bar, a help sequence, then each section as a ledger of subscription rows.
-// Icons are inline SVG symbols (stroke, currentColor); no emoji anywhere.
+// The page is a signal station, not a card gallery: a dark status bar and
+// ledger strip (last update, live 20-minute cycle countdown, headline
+// counts), a help sequence, then each section as a ledger of subscription
+// rows. Icons are inline SVG symbols (stroke, currentColor); no emoji.
 const pageHTML = `<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -25,22 +59,22 @@ const pageHTML = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لینک‌های اشتراک V2Ray تست‌شده</title>
 <meta name="description" content="لینک‌های اشتراک V2Ray، Clash و sing-box که هر ۲۰ دقیقه تست و به‌روز می‌شوند.">
-<meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e2a38'/%3E%3Ccircle cx='16' cy='20' r='2.6' fill='%232fb3c4'/%3E%3Cpath d='M8.5 15.5a10 10 0 0 1 15 0M5 11a15.5 15.5 0 0 1 22 0' stroke='%232fb3c4' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1c26'/%3E%3Ccircle cx='16' cy='20' r='2.6' fill='%2335b6c9'/%3E%3Cpath d='M8.5 15.5a10 10 0 0 1 15 0M5 11a15.5 15.5 0 0 1 22 0' stroke='%2335b6c9' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
 <style>
 :root{
+  --paper:#0a141b;--panel:#101f29;--panel2:#0d1a23;--ink:#e8f1f4;--muted:#93a7b0;
+  --line:#1f3542;--line-strong:#2e4a5a;--signal:#35b6c9;--signal-ink:#052630;
+  --signal-soft:#12313d;--ok:#4cc38a;--amber:#e3b341;--amber-bg:#2b2410;
+  --topbar:#071118;--topbar-ink:#e8f1f4;--topbar-muted:#8fa9b4;--pulse:#35b6c9;
+  --radius:10px;
+}
+@media (prefers-color-scheme:light){:root{
   --paper:#e9edef;--panel:#f7f9fa;--panel2:#eef3f4;--ink:#10242e;--muted:#55676f;
   --line:#ccd7db;--line-strong:#a9bcc2;--signal:#0b7285;--signal-ink:#fff;
   --signal-soft:#dceef0;--ok:#1e7b4f;--amber:#8a5a00;--amber-bg:#f7ecd2;
   --topbar:#0e2a38;--topbar-ink:#e8f1f4;--topbar-muted:#9db8c2;--pulse:#2fb3c4;
-  --radius:10px;
-}
-@media (prefers-color-scheme:dark){:root{
-  --paper:#0c161c;--panel:#12222b;--panel2:#0f1d25;--ink:#e6eef1;--muted:#93a7b0;
-  --line:#22363f;--line-strong:#33505c;--signal:#2fb3c4;--signal-ink:#06222a;
-  --signal-soft:#14333d;--ok:#4cc38a;--amber:#e3b341;--amber-bg:#2b2410;
-  --topbar:#08141b;--topbar-ink:#e8f1f4;--topbar-muted:#8fa9b4;--pulse:#2fb3c4;
 }}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -53,13 +87,14 @@ a{color:var(--signal)}
 :focus-visible{outline:2px solid var(--signal);outline-offset:2px;border-radius:4px}
 
 /* status bar */
-.topbar{position:sticky;top:0;z-index:20;background:var(--topbar);color:var(--topbar-ink)}
+.topbar{position:sticky;top:0;z-index:20;background:var(--topbar);color:var(--topbar-ink);
+  border-bottom:1px solid var(--line)}
 .topbar-in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.02rem;letter-spacing:-.01em}
 .brand .mark{width:30px;height:30px;border:1px solid #2c4a58;border-radius:8px;display:grid;place-items:center;color:var(--pulse)}
 .brand .mark svg{width:19px;height:19px}
 .brand small{display:block;font-weight:400;font-size:.72rem;color:var(--topbar-muted);line-height:1.4}
-.readout{margin-inline-start:auto;display:flex;align-items:center;gap:9px;font-size:.86rem;color:var(--topbar-muted)}
+.readout{margin-inline-start:auto;display:flex;align-items:center;gap:9px;font-size:.86rem;color:var(--topbar-muted);flex-wrap:wrap}
 .readout time{color:var(--topbar-ink);font-weight:600}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--pulse);position:relative;flex:none}
 .dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid var(--pulse);opacity:.55;animation:ping 2.4s ease-out infinite}
@@ -68,8 +103,22 @@ a{color:var(--signal)}
 
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 
+/* status ledger strip */
+.ledger-strip{margin-top:22px;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);display:grid;grid-template-columns:repeat(4,1fr) 1.6fr;overflow:hidden}
+.cell{padding:14px 18px;border-inline-end:1px solid var(--line)}
+.cell:last-child{border-inline-end:0}
+.cell .num{display:block;font-size:1.65rem;font-weight:900;line-height:1.25;color:var(--signal);
+  font-variant-numeric:tabular-nums}
+.cell .lbl{display:block;font-size:.8rem;color:var(--muted)}
+.cell.cycle .num{font-size:1.3rem;color:var(--ink)}
+.cycle-bar{height:5px;border-radius:3px;background:var(--signal-soft);margin-top:8px;overflow:hidden}
+.cycle-bar i{display:block;height:100%;width:0;background:var(--signal);border-radius:3px;
+  transition:width 1s linear}
+.cell .sub{display:block;font-size:.76rem;color:var(--muted);margin-top:5px}
+
 /* intro */
-.intro-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;padding:36px 0 8px;align-items:start}
+.intro-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;padding:30px 0 8px;align-items:start}
 h1{font-size:clamp(1.7rem,4.4vw,2.5rem);line-height:1.35;margin:0 0 10px;font-weight:900;letter-spacing:-.015em}
 .lede{color:var(--muted);margin:0;max-width:56ch}
 .lede b{color:var(--ink)}
@@ -88,20 +137,26 @@ h1{font-size:clamp(1.7rem,4.4vw,2.5rem);line-height:1.35;margin:0 0 10px;font-we
 .warn svg{color:var(--amber);margin-top:5px}
 
 /* toolbar */
-.toolbar{position:sticky;top:52px;z-index:15;background:var(--paper);padding:14px 0 10px;
+.toolbar{position:sticky;top:57px;z-index:15;background:var(--paper);padding:14px 0 10px;
   border-bottom:1px solid var(--line)}
 .search{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line-strong);
   border-radius:var(--radius);padding:0 14px}
 .search svg{color:var(--muted)}
 .search input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;padding:10px 0;outline:none}
-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-nav a{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);
-  border-radius:999px;padding:3px 13px;color:var(--ink);text-decoration:none;font-size:.88rem}
+.search kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 7px;
+  font-size:.75rem;color:var(--muted);background:var(--panel2)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+nav{display:contents}
+nav a,.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;padding:3px 13px;color:var(--ink);text-decoration:none;font-size:.88rem;
+  font-family:inherit;cursor:pointer}
 nav a svg{color:var(--signal)}
-nav a:hover{border-color:var(--signal)}
+nav a:hover,.chip:hover{border-color:var(--signal)}
+.chip[aria-pressed="true"]{background:var(--signal);color:var(--signal-ink);border-color:var(--signal);font-weight:700}
+.sort-btn{margin-inline-start:auto}
 
 /* sections as ledgers */
-section{margin:34px 0;scroll-margin-top:150px}
+section{margin:34px 0;scroll-margin-top:160px}
 .sec-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}
 .sec-ic{width:42px;height:42px;flex:none;border:1.5px solid var(--line-strong);border-radius:11px;
   display:grid;place-items:center;color:var(--signal);background:var(--panel)}
@@ -136,6 +191,9 @@ td,th{padding:8px 16px;border-bottom:1px solid var(--line);text-align:right;font
 thead th{color:var(--muted);font-weight:600;font-size:.84rem;background:var(--panel2)}
 tbody tr:last-child td{border-bottom:0}
 td.ip{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.lat{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.lat-bar{flex:1;max-width:180px;height:5px;border-radius:3px;background:var(--signal-soft);overflow:hidden}
+.lat-bar i{display:block;height:100%;background:var(--signal);border-radius:3px}
 .copyall{display:inline-flex;align-items:center;gap:7px;border:0;cursor:pointer;font:inherit;font-size:.88rem;
   font-weight:700;border-radius:8px;padding:8px 16px;background:var(--signal);color:var(--signal-ink)}
 .copyall.done{background:var(--ok);color:#fff}
@@ -144,13 +202,25 @@ td.ip{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,mono
 footer{border-top:1px solid var(--line);margin-top:44px;padding:20px 0 38px;color:var(--muted);font-size:.88rem}
 footer .wrap{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 footer .sep{opacity:.5}
+.toast{position:fixed;inset-inline:0;bottom:22px;z-index:40;display:flex;justify-content:center;
+  pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
+.toast.show{opacity:1;transform:none}
+.toast span{background:var(--topbar);color:var(--topbar-ink);border:1px solid var(--line-strong);
+  border-radius:999px;padding:7px 18px;font-size:.9rem;font-weight:600;display:inline-flex;gap:8px;align-items:center}
+.toast svg{color:var(--ok)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}.cycle-bar i{transition:none}}
 .hidden{display:none!important}
 @media (max-width:820px){
-  .intro-grid{grid-template-columns:1fr;gap:18px;padding-top:26px}
+  .intro-grid{grid-template-columns:1fr;gap:18px;padding-top:22px}
   .mirrors{grid-template-columns:1fr}
-  .toolbar{top:50px}
+  .toolbar{top:0}
   .readout{margin-inline-start:0}
   .link{padding:13px 14px}
+  .ledger-strip{grid-template-columns:repeat(2,1fr)}
+  .cell{border-bottom:1px solid var(--line)}
+  .cell.cycle{grid-column:1/-1;border-bottom:0}
+  .search kbd{display:none}
+  .sort-btn{margin-inline-start:0}
 }
 </style>
 </head>
@@ -173,6 +243,7 @@ footer .sep{opacity:.5}
 <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
 <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></symbol>
 <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h13a1 1 0 0 1 1 1v15H6a2 2 0 0 1-2-2z"/><path d="M5 16a2 2 0 0 1 2-2h12"/></symbol>
+<symbol id="i-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M7 17l-3.5-3.5M7 17l3.5-3.5M17 20V7M17 7l-3.5 3.5M17 7l3.5 3.5"/></symbol>
 </defs>
 </svg>
 
@@ -183,11 +254,27 @@ footer .sep{opacity:.5}
       <span>V2Ray Collector<small>اشتراک‌های تست‌شده، هر ۲۰ دقیقه تازه</small></span>
     </div>
     <p class="readout"><span class="dot" aria-hidden="true"></span>
-      آخرین به‌روزرسانی: <time datetime="{{.UpdatedISO}}">{{.UpdatedFa}}</time></p>
+      آخرین به‌روزرسانی: <time id="updated" datetime="{{.UpdatedISO}}">{{.UpdatedFa}}</time>
+      <span id="age"></span></p>
   </div>
 </header>
 
 <div class="wrap">
+  {{if not .Empty}}{{$s := stats .Sections}}
+  <div class="ledger-strip" aria-label="وضعیت ایستگاه">
+    <div class="cell"><span class="num">{{count $s.Working}}</span><span class="lbl">کانفیگ سالم تست‌شده</span></div>
+    <div class="cell"><span class="num">{{fa $s.Countries}}</span><span class="lbl">کشور</span></div>
+    <div class="cell"><span class="num">{{fa $s.Protocols}}</span><span class="lbl">پروتکل</span></div>
+    <div class="cell"><span class="num">{{fa $s.Links}}</span><span class="lbl">لینک اشتراک</span></div>
+    <div class="cell cycle">
+      <span class="num" id="countdown">—</span>
+      <span class="lbl">تا چرخه‌ی بعدی به‌روزرسانی (تقریبی)</span>
+      <div class="cycle-bar" aria-hidden="true"><i id="cycle-fill"></i></div>
+      <span class="sub">تست و انتشار هر ۲۰ دقیقه تکرار می‌شود</span>
+    </div>
+  </div>
+  {{end}}
+
   <div class="intro-grid">
     <div>
       <h1>لینک اشتراک را بردارید،<br>بقیه‌اش خودکار تازه می‌ماند</h1>
@@ -210,8 +297,16 @@ footer .sep{opacity:.5}
   {{if not .Empty}}
   <div class="toolbar">
     <label class="search"><svg class="ic"><use href="#i-search"/></svg>
-      <input id="filter" type="search" placeholder="جستجو: کشور، پروتکل، هوش مصنوعی، خانگی، Clash…" aria-label="جستجو"></label>
-    <nav>{{range .Sections}}<a href="#{{.ID}}"><svg class="ic"><use href="#i-{{.Icon}}"/></svg>{{.Title}}</a>{{end}}</nav>
+      <input id="filter" type="search" placeholder="جستجو: کشور، پروتکل، هوش مصنوعی، خانگی، Clash…" aria-label="جستجو"><kbd>/</kbd></label>
+    <div class="tools">
+      <button type="button" class="chip" data-query="" aria-pressed="true">همه</button>
+      <button type="button" class="chip" data-query="residential" aria-pressed="false">آی‌پی خانگی</button>
+      <button type="button" class="chip" data-query="ai chatgpt" aria-pressed="false">هوش مصنوعی</button>
+      <button type="button" class="chip" data-query="country" aria-pressed="false">کشورها</button>
+      <button type="button" class="chip" data-query="protocol" aria-pressed="false">پروتکل‌ها</button>
+      <nav>{{range .Sections}}<a href="#{{.ID}}"><svg class="ic"><use href="#i-{{.Icon}}"/></svg>{{.Title}}</a>{{end}}</nav>
+      <button type="button" class="chip sort-btn" id="sort" aria-pressed="false"><svg class="ic"><use href="#i-sort"/></svg>مرتب‌سازی بر اساس تعداد کانفیگ</button>
+    </div>
   </div>
   {{end}}
 
@@ -225,13 +320,13 @@ footer .sep{opacity:.5}
     </div>
     {{if and (eq .ID "cdn-clean") $.CleanIPs}}
     <table><thead><tr><th>آی‌پی تمیز</th><th>تأخیر دست‌دادن TLS</th></tr></thead><tbody>
-    {{range $.CleanIPs}}<tr><td class="ip">{{.IP}}</td><td>{{fa .Latency}} میلی‌ثانیه</td></tr>{{end}}
+    {{range $.CleanIPs}}<tr><td class="ip">{{.IP}}</td><td><span class="lat">{{fa .Latency}} میلی‌ثانیه<span class="lat-bar" aria-hidden="true"><i style="width:min(100%,{{.Latency}}%)"></i></span></span></td></tr>{{end}}
     </tbody></table>
     {{if $.CleanIPsText}}<p><button type="button" class="copyall" data-copy="{{$.CleanIPsText}}"><svg class="ic"><use href="#i-copy"/></svg>کپی همه‌ی آی‌پی‌ها</button></p>{{end}}
     {{end}}
     <div class="ledger">
     {{range .Links}}
-    <article class="link" id="{{.ID}}" data-search="{{.Search}}">
+    <article class="link" id="{{.ID}}" data-search="{{.Search}}" data-count="{{.Count}}">
       <div class="link-top">
         <h3>{{.Title}}</h3>
         <span class="count"><b>{{count .Count}}</b> کانفیگ</span>
@@ -261,16 +356,50 @@ footer .sep{opacity:.5}
   </div>
 </footer>
 
+<div class="toast" id="toast" role="status" aria-live="polite"><span><svg class="ic"><use href="#i-check"/></svg>لینک کپی شد</span></div>
+
 <script>
 (function(){
-  var copyIcon='<svg class="ic"><use href="#i-copy"/></svg>';
-  var checkIcon='<svg class="ic"><use href="#i-check"/></svg>';
+  var faDigits=function(s){return String(s).replace(/[0-9]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})};
+  var pad=function(n){return (n<10?'0':'')+n};
+
+  /* live 20-minute cycle countdown from the last update */
+  var updated=document.getElementById('updated');
+  var countdown=document.getElementById('countdown');
+  var fill=document.getElementById('cycle-fill');
+  var age=document.getElementById('age');
+  if(updated&&countdown){
+    var start=Date.parse(updated.getAttribute('datetime'));
+    var cycle=20*60*1000;
+    var tick=function(){
+      var now=Date.now(),elapsed=now-start;
+      if(isNaN(start)||elapsed<0){countdown.textContent='—';return}
+      var into=elapsed%cycle,left=cycle-into;
+      var m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
+      countdown.textContent=faDigits(pad(m)+':'+pad(s));
+      if(fill){fill.style.width=(into/cycle*100).toFixed(1)+'%'}
+      if(age){
+        var mins=Math.floor(elapsed/60000);
+        age.textContent=mins<1?'(همین حالا)':'('+faDigits(mins)+' دقیقه پیش)';
+      }
+    };
+    tick();setInterval(tick,1000);
+  }
+
+  var toast=document.getElementById('toast'),toastTimer=null;
+  function showToast(){
+    if(!toast){return}
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove('show')},1800);
+  }
   function copy(text, button){
     function done(){
       var old=button.innerHTML;
-      button.innerHTML=checkIcon+'کپی شد';
+      button.innerHTML='<svg class="ic"><use href="#i-check"/></svg>کپی شد';
       button.classList.add('done');
       setTimeout(function(){button.innerHTML=old;button.classList.remove('done')},1600);
+      showToast();
     }
     function fallback(){
       var area=document.createElement('textarea');
@@ -291,9 +420,10 @@ footer .sep{opacity:.5}
   document.addEventListener('focusin',function(event){
     if(event.target.matches('.mirror input')){event.target.select()}
   });
+
   var filter=document.getElementById('filter');
   if(!filter){return}
-  filter.addEventListener('input',function(){
+  function applyFilter(){
     var query=filter.value.trim().toLowerCase(),any=false;
     document.querySelectorAll('main section').forEach(function(section){
       var shown=0;
@@ -307,7 +437,57 @@ footer .sep{opacity:.5}
       if(shown){any=true}
     });
     document.getElementById('no-results').classList.toggle('hidden',any);
+  }
+  filter.addEventListener('input',function(){
+    document.querySelectorAll('.chip[data-query]').forEach(function(chip){
+      chip.setAttribute('aria-pressed',chip.getAttribute('data-query')===filter.value.trim()?'true':'false');
+    });
+    applyFilter();
   });
+  document.querySelectorAll('.chip[data-query]').forEach(function(chip){
+    chip.addEventListener('click',function(){
+      filter.value=chip.getAttribute('data-query');
+      document.querySelectorAll('.chip[data-query]').forEach(function(other){
+        other.setAttribute('aria-pressed',other===chip?'true':'false');
+      });
+      applyFilter();
+    });
+  });
+  document.addEventListener('keydown',function(event){
+    if(event.key==='/'&&document.activeElement!==filter&&
+       !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+      event.preventDefault();filter.focus();
+    }
+  });
+
+  /* sort subscription rows by config count, inside each section */
+  var sortBtn=document.getElementById('sort'),sorted=false;
+  if(sortBtn){
+    sortBtn.addEventListener('click',function(){
+      sorted=!sorted;
+      sortBtn.setAttribute('aria-pressed',sorted?'true':'false');
+      document.querySelectorAll('main .ledger').forEach(function(ledger){
+        var rows=Array.prototype.slice.call(ledger.querySelectorAll('.link'));
+        rows.sort(function(a,b){
+          var ca=parseInt(a.getAttribute('data-count'),10)||0;
+          var cb=parseInt(b.getAttribute('data-count'),10)||0;
+          return sorted?cb-ca:0;
+        });
+        if(!sorted){
+          rows.sort(function(a,b){
+            return (parseInt(a.getAttribute('data-order'),10)||0)-
+                   (parseInt(b.getAttribute('data-order'),10)||0);
+          });
+        }
+        rows.forEach(function(row){ledger.appendChild(row)});
+      });
+    });
+    document.querySelectorAll('main .ledger').forEach(function(ledger){
+      ledger.querySelectorAll('.link').forEach(function(row,index){
+        row.setAttribute('data-order',index);
+      });
+    });
+  }
 })();
 </script>
 </body>
