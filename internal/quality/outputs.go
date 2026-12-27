@@ -251,7 +251,11 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 		return stats, err
 	}
 	stats.Split = len(sorted)
-	stats.Countries = len(allCountries)
+	// One country count everywhere: distinct exit-IP countries among
+	// working configs (same basis as reports/README and the site).
+	// Counting the split output included untested/failing configs and
+	// disagreed with every other report.
+	stats.Countries = len(stats.WorkingByCountry)
 
 	if domain.On(settings.CleanIP.Enabled) {
 		clean := newDir(filepath.Join(outputDir, "clean_ip"))
