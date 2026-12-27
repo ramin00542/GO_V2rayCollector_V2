@@ -173,3 +173,42 @@ func TestPagesURL(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestMapPointsAndClosedSections(t *testing.T) {
+	root := fixture(t)
+	out := filepath.Join(t.TempDir(), "site")
+	if _, err := Build(Options{Root: root, OutDir: out, Repository: "Owner/Repo", Branch: "main"}); err != nil {
+		t.Fatal(err)
+	}
+	page, err := os.ReadFile(filepath.Join(out, "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(page)
+
+	// Only the first section starts open; the rest (map included) are
+	// closed <details> the reader expands.
+	if got := strings.Count(text, `<details class="sec" open>`); got != 1 {
+		t.Fatalf("open sections = %d, want exactly the first", got)
+	}
+	if got := strings.Count(text, `<details class="sec">`); got < 5 {
+		t.Fatalf("closed sections = %d, want the map and the rest", got)
+	}
+	// The map carries DE (known centroid) but not the unknown XX code,
+	// and its bubble links to the country's subscription row.
+	for _, want := range []string{`id="map"`, "نقشه‌ی کانفیگ‌های سالم", `class="map-pt"`, "آلمان (DE): ۲ کانفیگ"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("map misses %q", want)
+		}
+	}
+	if strings.Contains(text, "(XX):") {
+		t.Error("unknown country XX must not be drawn on the map")
+	}
+	points := mapPoints(Catalog(Options{Root: root, Repository: "Owner/Repo", Branch: "main"}))
+	if len(points) != 1 || points[0].Code != "DE" || points[0].Count != 2 {
+		t.Fatalf("map points = %+v, want only DE with 2", points)
+	}
+	if points[0].X < 500 || points[0].X > 560 || points[0].Y < 90 || points[0].Y > 130 {
+		t.Fatalf("DE projected to %.1f,%.1f, want central Europe", points[0].X, points[0].Y)
+	}
+}
