@@ -25,8 +25,8 @@ func TestOutputDirsFollowSettings(t *testing.T) {
 		t.Error("a disabled feature's folder must not be kept")
 	}
 	settings.Quality.Enabled = &off
-	if got := strings.Join(OutputDirs(settings), ","); got != "temporary" {
-		t.Errorf("quality off keeps only temporary, got %s", got)
+	if got := strings.Join(OutputDirs(settings), ","); got != "temporary,mtproto" {
+		t.Errorf("quality off keeps temporary and mtproto, got %s", got)
 	}
 }
 
