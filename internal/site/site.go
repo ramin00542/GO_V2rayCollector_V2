@@ -91,8 +91,8 @@ type Result struct {
 	Updated time.Time
 }
 
-// Build writes the site into opts.OutDir.
-func Build(opts Options) (Result, error) {
+// normalize fills the defaults of opts.
+func normalize(opts Options) Options {
 	if opts.Root == "" {
 		opts.Root = "."
 	}
@@ -114,6 +114,27 @@ func Build(opts Options) (Result, error) {
 	if opts.Now.IsZero() {
 		opts.Now = time.Now()
 	}
+	return opts
+}
+
+// Catalog lists the published subscription files by need, exactly as the
+// Pages site does, without writing anything. Only files that exist and are
+// not empty are listed, so every link it returns points to a real file.
+func Catalog(opts Options) []Section {
+	opts = normalize(opts)
+	b := &builder{opts: opts, output: filepath.Join(opts.Root, "output"), catalog: true}
+	return b.sections()
+}
+
+// LatestGeneratedAt is the newest generated_at among the quality outputs
+// under root/output, or zero.
+func LatestGeneratedAt(root string) time.Time {
+	return latestGeneratedAt(filepath.Join(root, "output"))
+}
+
+// Build writes the site into opts.OutDir.
+func Build(opts Options) (Result, error) {
+	opts = normalize(opts)
 	output := filepath.Join(opts.Root, "output")
 	b := &builder{opts: opts, output: output, files: map[string][]byte{}}
 	sections := b.sections()
@@ -164,6 +185,7 @@ type builder struct {
 	files    map[string][]byte // site-relative path -> content
 	mirrored int
 	ids      map[string]int
+	catalog  bool // list only: no mirrored files, no QR codes
 }
 
 // link adds the output file rel (relative to output/) if it exists.
@@ -185,6 +207,10 @@ func (b *builder) link(rel, title, note string) (Link, bool) {
 		JSDelivr: "https://cdn.jsdelivr.net/gh/" + b.opts.Repository + "@" + b.opts.Branch + "/" + repoPath,
 		Pages:    b.opts.PagesURL + "sub/" + rel,
 	}
+	l.Search = strings.ToLower(strings.Join([]string{title, note, rel}, " "))
+	if b.catalog {
+		return l, true
+	}
 	b.files["sub/"+rel] = content
 	b.mirrored++
 	for _, mirror := range []struct{ label, kind, url string }{{"GitHub Pages", "pages", l.Pages}, {"raw", "raw", l.Raw}, {"jsDelivr", "jsdelivr", l.JSDelivr}} {
@@ -196,7 +222,6 @@ func (b *builder) link(rel, title, note string) (Link, bool) {
 		b.files[file] = []byte(code.SVG(176))
 		l.QR = append(l.QR, QRImage{Label: mirror.label, File: file})
 	}
-	l.Search = strings.ToLower(strings.Join([]string{title, note, rel}, " "))
 	return l, true
 }
 

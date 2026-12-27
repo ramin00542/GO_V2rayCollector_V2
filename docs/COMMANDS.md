@@ -54,8 +54,12 @@ XRAY_PATH=/usr/local/bin/xray ./v2collector quality   # use a specific Xray bina
 | `output/best`, `working`, `split`, `residential`, `ai`, `clean_ip`, `clash`, `singbox` | quality outputs, see the README |
 | `output/cdn_clean/` | `ips.txt` / `ips.json` (fastest Cloudflare IPs with handshake latency) and `configs.txt` / `configs_base64.txt` (working CDN-fronted configs rewritten to those IPs) |
 | `archive/daily/<date>/`, `archive/all/` | daily snapshots (30 days) and a 7-day rolling snapshot |
-| `reports/README.md` | the user-friendly page (Persian + English) |
-| `reports/quality.md`, `collector_stats.md`, `discovery_report.md`, `channels_report.md`, `sources_report.md`, `links.md`, `manifest.json`, `history.csv` | technical reports |
+| `reports/README.md` | the user page (Persian RTL + short English): every subscription file that exists after the run, with counts, raw / jsDelivr / GitHub Pages links and sample configs |
+| `README.md` (block between `<!-- LINKS:START -->` and `<!-- LINKS:END -->`) | the link tables, rewritten by every `collect` from the files that exist; do not edit by hand |
+| `reports/quality.md`, `collector_stats.md` (run + discovery queue), `history.csv` (last 1000 runs) | technical reports written by `collect` |
+| `reports/channels-health.md`, `sources-health.md` | written by `scan-channels` / `check-sources` |
+
+Every `collect` rebuilds each output folder atomically (a country or protocol that disappeared loses its file), deletes folders under `output/` that the current settings no longer produce, prunes `archive/daily/` to `retention.daily_days`, and deletes the legacy reports `links.md`, `manifest.json`, `channels_report.md`, `sources_report.md` and `discovery_report.md`.
 
 ## Troubleshooting
 

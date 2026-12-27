@@ -79,4 +79,4 @@ jobs:
         timeout-minutes: 3
         run: >-
           bash .github/scripts/commit-and-push.sh "chore: refresh collected public sources"
-          config/channels.csv config/sources.json data/state/ output/ archive/ reports/
+          config/channels.csv config/sources.json data/state/ output/ archive/ reports/ README.md

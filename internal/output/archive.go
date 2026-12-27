@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/state"
@@ -68,4 +69,34 @@ func SortedEntries(data state.Data) []state.Entry {
 	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Fingerprint < entries[j].Fingerprint })
 	return entries
+}
+
+// PruneStale deletes everything directly under outputDir that is not in
+// keep: folders of features that are turned off, layouts older versions
+// wrote, and *.next leftovers of an interrupted atomic swap. Hidden files
+// (.gitkeep) are kept. It returns the names it removed.
+func PruneStale(outputDir string, keep []string) ([]string, error) {
+	items, err := os.ReadDir(outputDir)
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	allowed := make(map[string]bool, len(keep))
+	for _, name := range keep {
+		allowed[name] = true
+	}
+	var removed []string
+	for _, item := range items {
+		name := item.Name()
+		if allowed[name] || strings.HasPrefix(name, ".") {
+			continue
+		}
+		if err := os.RemoveAll(filepath.Join(outputDir, name)); err != nil {
+			return removed, err
+		}
+		removed = append(removed, name)
+	}
+	return removed, nil
 }
