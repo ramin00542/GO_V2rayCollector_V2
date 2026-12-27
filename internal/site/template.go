@@ -380,6 +380,24 @@ footer .sep{opacity:.5}
 
   <main>
   {{if .Empty}}<p class="empty">هنوز خروجی‌ای ساخته نشده است. بعد از اجرای بعدی Collect این صفحه پر می‌شود.</p>{{end}}
+  <section id="guide" data-search="guide start help v2rayng hiddify راهنما شروع آموزش تازه‌کار">
+    <details class="sec">
+      <summary class="sec-head">
+        <span class="sec-ic"><svg><use href="#i-star"/></svg></span>
+        <span class="grow"><h2>راهنمای شروع برای تازه‌کارها</h2>
+        <p class="intro">اگر اولین بار است، همین سه قدم کافی است؛ برنامه‌ی دیگری لازم نیست.</p></span>
+        <span class="sec-meta">۳ قدم<svg class="ic chev"><use href="#i-chev"/></svg></span>
+      </summary>
+      <div class="sec-body">
+        <ol class="guide-steps">
+          <li><b>برنامه را نصب کنید:</b> در اندروید v2rayNG یا Hiddify، در آیفون Streisand یا Hiddify، و در ویندوز v2rayN یا Hiddify را از منبع رسمی خودش بگیرید.</li>
+          <li><b>لینک اشتراک را کپی کنید:</b> از بخش «بسته‌ی سبک» برای شروع سریع یا «سطح ایران» برای احتمال دسترسی بیشتر، روی دکمه‌ی کپی کنار یکی از لینک‌ها بزنید.</li>
+          <li><b>در برنامه اضافه و وصل شوید:</b> در برنامه گزینه‌ی افزودن اشتراک (Subscription) را بزنید، لینک را بچسبانید، به‌روزرسانی کنید و یکی از کانفیگ‌ها را انتخاب و وصل شوید. اگر یکی کار نکرد، بعدی را امتحان کنید؛ کانفیگ‌ها هر ۲۰ دقیقه تازه می‌شوند و کافی است اشتراک را دوباره به‌روزرسانی کنید.</li>
+        </ol>
+        <p class="intro">برای Clash یا sing-box لینک پروفایل همان سطح را در بخش پروفایل برنامه اضافه کنید، نه در بخش اشتراک v2ray. این‌ها کانفیگ رایگان عمومی‌اند؛ برای کار حساس روی هیچ‌کدام حساب نکنید.</p>
+      </div>
+    </details>
+  </section>
   {{if .MapList}}
   <section id="map" data-search="map country نقشه کشور {{range .MapList}}{{.Code}} {{.Name}} {{end}}">
     <details class="sec">
