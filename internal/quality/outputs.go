@@ -138,7 +138,18 @@ type OutputStats struct {
 	// many working configs cleared the IranScore threshold in total.
 	Iran         int
 	IranEligible int
-	Working      int
+	// Fast/Secure are the published sizes of the fast and secure tiers;
+	// the Eligible counters are how many working configs qualified.
+	Fast           int
+	FastEligible   int
+	Secure         int
+	SecureEligible int
+	// ProfileDropped counts configs removed from Clash/sing-box profiles
+	// because the real client binary rejected them; ProfileValidated
+	// says which formats were actually binary-validated this run.
+	ProfileDropped   map[string]int
+	ProfileValidated map[string]bool
+	Working          int
 	// Phase 3 counters, all over de-duplicated working configs.
 	ExitKnown            int
 	Residential          int
@@ -160,7 +171,7 @@ type OutputStats struct {
 // WriteOutputs writes best/, working/, split/, clean_ip/, clash/ and
 // singbox/ under outputDir.
 func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySettings, cleanZones []string, now time.Time) (OutputStats, error) {
-	stats := OutputStats{Best: map[int]int{}, BestByProtocol: map[int]map[string]int{}, Classes: map[string]int{}, WorkingByCountry: map[string]int{}, WorkingByProtocol: map[string]int{}, ResidentialByCountry: map[string]int{}, AIByCountry: map[string]int{}}
+	stats := OutputStats{Best: map[int]int{}, BestByProtocol: map[int]map[string]int{}, Classes: map[string]int{}, WorkingByCountry: map[string]int{}, WorkingByProtocol: map[string]int{}, ResidentialByCountry: map[string]int{}, AIByCountry: map[string]int{}, ProfileDropped: map[string]int{}, ProfileValidated: map[string]bool{}}
 	working := make([]Ranked, 0)
 	for _, item := range all {
 		if item.Working {
@@ -215,6 +226,17 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 	best.subscription("iran", values(iranTop))
 	stats.Iran = len(iranTop)
 	stats.IranEligible = iranEligible
+	// Fast tier: lowest measured latency with a stable history (see
+	// FastTop). Secure tier: verified-TLS/Reality transports only, no
+	// allowInsecure (see SecureEligible). Both capped like best_200.
+	fastTop, fastEligible := FastTop(uniqueWorking, 200)
+	best.subscription("fast", values(fastTop))
+	stats.Fast = len(fastTop)
+	stats.FastEligible = fastEligible
+	secureTop, secureEligible := SecureTop(uniqueWorking, 200)
+	best.subscription("secure", values(secureTop))
+	stats.Secure = len(secureTop)
+	stats.SecureEligible = secureEligible
 	if err := best.commit(); err != nil {
 		return stats, err
 	}
@@ -338,36 +360,59 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 
 	if domain.On(settings.ClientFormats.Enabled) {
 		limit := settings.ClientFormats.MaxProxies
-		proxies := make([]clientfmt.Proxy, 0, limit)
-		for _, item := range BalancedTop(uniqueWorking, limit, settings.BestBalance) {
-			proxies = append(proxies, clientfmt.Proxy{Name: linkinfo.Remark(item.Country, item.Protocol, item.Latency), Info: item.Info})
+		toProxies := func(items []Ranked) []clientfmt.Proxy {
+			proxies := make([]clientfmt.Proxy, 0, len(items))
+			for _, item := range items {
+				proxies = append(proxies, clientfmt.Proxy{Name: linkinfo.Remark(item.Country, item.Protocol, item.Latency), Info: item.Info})
+			}
+			return proxies
 		}
-		clash, count := clientfmt.Clash(proxies)
+		profiles := []struct {
+			name    string
+			proxies []clientfmt.Proxy
+		}{
+			{"best", toProxies(BalancedTop(uniqueWorking, limit, settings.BestBalance))},
+			{"iran", toProxies(iranTop)},
+			{"fast", toProxies(fastTop)},
+			{"secure", toProxies(secureTop)},
+		}
+		// Validate each profile with the real client binary when one is
+		// available, dropping only the configs that break it; without a
+		// binary the profile is published as rendered.
+		validators := findValidators(settings)
+		stats.ProfileValidated["clash"] = validators.clash != nil
+		stats.ProfileValidated["singbox"] = validators.singbox != nil
 		clashDir := newDir(filepath.Join(outputDir, "clash"))
-		clashDir.files["best.yaml"] = clash
-		iranProxies := make([]clientfmt.Proxy, 0, len(iranTop))
-		for _, item := range iranTop {
-			iranProxies = append(iranProxies, clientfmt.Proxy{Name: linkinfo.Remark(item.Country, item.Protocol, item.Latency), Info: item.Info})
+		singDir := newDir(filepath.Join(outputDir, "singbox"))
+		for _, profile := range profiles {
+			clash, count, dropped := validatedProfile(profile.proxies, clientfmt.Clash, validators.clash)
+			clashDir.files[profile.name+".yaml"] = clash
+			stats.ProfileDropped["clash"] += dropped
+			if profile.name == "best" {
+				stats.ClashCount = count
+			}
+			singRender := func(proxies []clientfmt.Proxy) ([]byte, int) {
+				content, n, err := clientfmt.SingBox(proxies)
+				if err != nil {
+					return nil, 0
+				}
+				return append(content, '\n'), n
+			}
+			singbox, singCount, dropped := validatedProfile(profile.proxies, singRender, validators.singbox)
+			if singbox != nil {
+				singDir.files[profile.name+".json"] = singbox
+			}
+			stats.ProfileDropped["singbox"] += dropped
+			if profile.name == "best" {
+				stats.SingBoxSize = singCount
+			}
 		}
-		iranClash, _ := clientfmt.Clash(iranProxies)
-		clashDir.files["iran.yaml"] = iranClash
 		if err := clashDir.commit(); err != nil {
 			return stats, err
-		}
-		stats.ClashCount = count
-		singbox, singCount, err := clientfmt.SingBox(proxies)
-		if err != nil {
-			return stats, err
-		}
-		singDir := newDir(filepath.Join(outputDir, "singbox"))
-		singDir.files["best.json"] = append(singbox, '\n')
-		if iranSingbox, _, err := clientfmt.SingBox(iranProxies); err == nil {
-			singDir.files["iran.json"] = append(iranSingbox, '\n')
 		}
 		if err := singDir.commit(); err != nil {
 			return stats, err
 		}
-		stats.SingBoxSize = singCount
 	}
 	return stats, nil
 }

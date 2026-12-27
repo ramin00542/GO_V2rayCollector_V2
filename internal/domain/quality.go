@@ -202,6 +202,10 @@ type ChannelScoringPolicy struct {
 type ClientFormatSettings struct {
 	Enabled    *bool `json:"enabled,omitempty"`
 	MaxProxies int   `json:"max_proxies,omitempty"`
+	// ClashPath is the mihomo/clash binary used to validate the Clash
+	// profiles before publishing (default: $MIHOMO_PATH, $CLASH_PATH,
+	// then mihomo/clash-meta/clash on PATH; absent = publish unvalidated).
+	ClashPath string `json:"clash_path,omitempty"`
 }
 
 type TelegramPostSettings struct {
