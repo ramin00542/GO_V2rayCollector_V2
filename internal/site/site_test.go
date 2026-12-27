@@ -81,8 +81,8 @@ func TestBuild(t *testing.T) {
 		"https://cdn.jsdelivr.net/gh/Owner/Repo@main/output/best/best_50_base64.txt",
 		"https://owner.github.io/Repo/sub/best/best_50_base64.txt",
 		"۵۰ کانفیگ برتر", "۲۰۰ کانفیگ برتر",
-		"۳ مورد",                        // best_50 count from the plain sibling
-		"🇩🇪 آلمان", "آلمان — فقط خانگی", // countries in Persian with flags
+		"<b>۳</b> کانفیگ",                      // best_50 count from the plain sibling
+		"آلمان (DE)", "آلمان (DE) — فقط خانگی", // countries in Persian with ISO code, no flag emoji
 		"XX",                          // unknown code falls back to the code
 		"104.16.0.1", "۱۲ میلی‌ثانیه", // clean-IP table
 		"اپراتور", // ISP note on the Cloudflare section
@@ -98,7 +98,7 @@ func TestBuild(t *testing.T) {
 		t.Fatal("sections are out of order")
 	}
 	// Counts for client profiles.
-	for _, want := range []string{"Clash Meta / Mihomo / Clash Verge</span><span class=\"badge\">۲ مورد", "sing-box / Hiddify / NekoBox</span><span class=\"badge\">۱ مورد"} {
+	for _, want := range []string{"Clash Meta / Mihomo / Clash Verge", "<b>۲</b> کانفیگ", "sing-box / Hiddify / NekoBox", "<b>۱</b> کانفیگ"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("profile count missing: %q", want)
 		}
