@@ -1,0 +1,58 @@
+name: Freshness watchdog
+
+# Safety net for the Collect schedule. The primary trigger is the
+# external Cloudflare Worker in deploy/cloudflare-worker (see
+# docs/SCHEDULING.md), because GitHub schedule events are best-effort
+# and have been observed arriving hours late or not at all.
+#
+# This workflow only checks the age of the last successful Collect
+# run and dispatches a new one when the published data is stale.
+# It is itself schedule-triggered, so it can also be delayed; it is a
+# backstop, not the main clock.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '13,43 * * * *'
+
+permissions:
+  actions: write
+
+concurrency:
+  group: freshness-watchdog
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Dispatch Collect when the last success is older than this.
+      MAX_AGE_MINUTES: '50'
+    steps:
+      - name: Dispatch Collect if the data is stale
+        run: |
+          set -euo pipefail
+          runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/collect.yml/runs?per_page=10")"
+
+          active="$(jq '[.workflow_runs[] | select(.status == "queued" or .status == "in_progress" or .status == "waiting" or .status == "requested" or .status == "pending")] | length' <<<"$runs")"
+          if [ "$active" -gt 0 ]; then
+            echo "A Collect run is already active; nothing to do."
+            exit 0
+          fi
+
+          last_success="$(jq -r '[.workflow_runs[] | select(.conclusion == "success")] | first | .updated_at // empty' <<<"$runs")"
+          if [ -n "$last_success" ]; then
+            age_minutes=$(( ( $(date -u +%s) - $(date -u -d "$last_success" +%s) ) / 60 ))
+            echo "Last successful Collect: ${last_success} (${age_minutes} minutes ago, limit ${MAX_AGE_MINUTES})."
+            if [ "$age_minutes" -le "$MAX_AGE_MINUTES" ]; then
+              echo "Data is fresh enough; nothing to do."
+              exit 0
+            fi
+          else
+            echo "No successful Collect run found in the last 10 runs."
+          fi
+
+          echo "::warning::Collect data is stale; dispatching a new run."
+          gh workflow run collect.yml --repo "$GITHUB_REPOSITORY" --ref main
