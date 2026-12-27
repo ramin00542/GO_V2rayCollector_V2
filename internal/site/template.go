@@ -292,6 +292,7 @@ footer .sep{opacity:.5}
 <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5s1.2-6.2 3.6-8.5z"/></symbol>
 <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 9 4.7-9 4.7-9-4.7z"/><path d="m3.5 13 8.5 4.4 8.5-4.4"/><path d="m3.5 17.3 8.5 4.4 8.5-4.4" opacity=".45"/></symbol>
 <symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 3-9.5 9.5M21 3l-6.8 18-2.7-7.5L4 10.8z"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></symbol>
 <symbol id="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><path d="M13.5 13.5h3v3h-3zM20 17.5v2.5h-2.5M17 20h3"/></symbol>
@@ -405,6 +406,11 @@ footer .sep{opacity:.5}
     {{range $.CleanIPs}}<tr><td class="ip">{{.IP}}</td><td><span class="lat">{{fa .Latency}} میلی‌ثانیه<span class="lat-bar" aria-hidden="true"><i style="width:min(100%,{{.Latency}}%)"></i></span></span></td></tr>{{end}}
     </tbody></table></div>
     {{if $.CleanIPsText}}<p><button type="button" class="copyall" data-copy="{{$.CleanIPsText}}"><svg class="ic"><use href="#i-copy"/></svg>کپی همه‌ی آی‌پی‌ها</button></p>{{end}}
+    {{end}}
+    {{if and (eq $s.ID "mtproto") $.MTProxies}}
+    <div class="table-wrap"><table><thead><tr><th>سرور پروکسی</th><th>تأخیر</th><th>اتصال</th></tr></thead><tbody>
+    {{range $.MTProxies}}<tr><td class="ip">{{.Server}}:{{.Port}}</td><td><span class="lat">{{fa .Latency}} میلی‌ثانیه</span></td><td><a class="connect" href="{{.Link}}" rel="noopener"><svg class="ic"><use href="#i-send"/></svg>اتصال در تلگرام</a> <button type="button" data-copy="{{.Link}}"><svg class="ic"><use href="#i-copy"/></svg>کپی لینک</button></td></tr>{{end}}
+    </tbody></table></div>
     {{end}}
     <div class="ledger">
     {{range $s.Links}}

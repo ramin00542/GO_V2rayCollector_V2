@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/linkinfo"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/mtproxy"
 )
 
 // Summary is everything the quality report shows.
@@ -30,6 +31,7 @@ type Summary struct {
 	Notes        []string
 	TopCountries []string
 	CDN          CDNStats
+	MTProto      mtproxy.Stats
 }
 
 // WriteReport writes reports/quality.md.
@@ -112,6 +114,7 @@ func WriteReport(path string, s Summary, clean []CleanEntry) error {
 		{"Secure tier (verified TLS/Reality, no allowInsecure)", fmt.Sprintf("%d published of %d eligible", s.Outputs.Secure, s.Outputs.SecureEligible)},
 		{"Clash profile validation", profileValidation(s.Outputs, "clash")},
 		{"sing-box profile validation", profileValidation(s.Outputs, "singbox")},
+		{"Telegram MTProto proxies", fmt.Sprintf("%d working of %d tested (%d found)", s.MTProto.Working, s.MTProto.Tested, s.MTProto.Found)},
 	} {
 		b.WriteString(fmt.Sprintf("| %s | `%s` |\n", row[0], row[1]))
 	}

@@ -15,6 +15,7 @@ import (
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/fetch"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/health"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/mtproxy"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/output"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/provider"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/quality"
@@ -259,9 +260,30 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	if err := publish(store.Data(), paths, settings, now.UTC()); err != nil {
 		return result, err
 	}
+	// Telegram MTProto proxies found in the same public posts and sources:
+	// live-test each with a real handshake and publish only responders.
+	var foundProxies []domain.MTProxy
+	for _, item := range result.ProviderResults {
+		foundProxies = append(foundProxies, item.MTProxies...)
+	}
+	// Two public, continuously verified MTProto lists as extra sources.
+	// They are fetched through the same public-only client and rate
+	// limiter as subscription sources; a failure just skips the list.
+	for _, listURL := range mtproxy.PublicLists {
+		response, err := client.Get(ctx, listURL, sourceLimiter)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "mtproto list skipped:", err)
+			continue
+		}
+		foundProxies = append(foundProxies, mtproxy.Extract(string(response.Body), "list:"+listURL)...)
+	}
+	workingProxies, proxyStats := mtproxy.CheckAll(ctx, mtproxy.Dedupe(foundProxies), 300, 16)
+	if err := mtproxy.WriteOutput(filepath.Join(paths.OutputDir, "mtproto"), workingProxies, now.UTC()); err != nil {
+		fmt.Fprintln(os.Stderr, "mtproto output:", err)
+	}
 	// Phase 2: real connectivity tests, scoring, GeoIP, clean IP and the
 	// extra outputs. Failures here never fail the collection itself.
-	if summary, err := quality.Run(ctx, store.Data(), quality.Options{Paths: paths, Settings: settings, Now: time.Now().UTC()}); err != nil {
+	if summary, err := quality.Run(ctx, store.Data(), quality.Options{Paths: paths, Settings: settings, Now: time.Now().UTC(), MTProto: proxyStats}); err != nil {
 		fmt.Fprintln(os.Stderr, "quality: skipped:", err)
 	} else {
 		result.Quality = summary
@@ -283,7 +305,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 // OutputDirs are the folders under output/ the current settings produce.
 // Anything else there is stale and removed by pruneOutputs.
 func OutputDirs(settings domain.CollectorSettings) []string {
-	keep := []string{"temporary"}
+	keep := []string{"temporary", "mtproto"}
 	q := settings.Quality.WithDefaults()
 	if !domain.On(q.Enabled) {
 		return keep

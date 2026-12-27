@@ -15,6 +15,7 @@ import (
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/health"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/linkinfo"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/mtproxy"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/repository"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/state"
 )
@@ -36,6 +37,8 @@ type Options struct {
 	Logf            func(format string, args ...any)
 	// CDNScanner and CDNHTTPClient replace the Cloudflare scan's network
 	// access in tests.
+	// MTProto carries this run's Telegram proxy test counts for the report.
+	MTProto       mtproxy.Stats
 	CDNScanner    *cdnscan.Scanner
 	CDNHTTPClient *http.Client
 }
@@ -49,7 +52,7 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 	if logf == nil {
 		logf = log.New(os.Stderr, "quality: ", 0).Printf
 	}
-	summary := Summary{GeneratedAt: now}
+	summary := Summary{GeneratedAt: now, MTProto: opts.MTProto}
 	if !domain.On(q.Enabled) {
 		return summary, nil
 	}

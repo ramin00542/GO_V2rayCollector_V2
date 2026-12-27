@@ -64,6 +64,14 @@ type Section struct {
 	Links []Link
 }
 
+// MTProxyRow is one live-tested Telegram proxy on the page.
+type MTProxyRow struct {
+	Server  string `json:"server"`
+	Port    int    `json:"port"`
+	Link    string `json:"link"`
+	Latency int    `json:"latency_ms"`
+}
+
 // CleanIP is one row of the Cloudflare clean-IP table.
 type CleanIP struct {
 	IP      string `json:"ip"`
@@ -80,6 +88,7 @@ type Page struct {
 	Sections     []Section
 	Map          []MapCountry
 	MapList      []MapCountry
+	MTProxies    []MTProxyRow
 	CleanIPs     []CleanIP
 	CleanIPsText string
 	Empty        bool
@@ -151,6 +160,7 @@ func Build(opts Options) (Result, error) {
 		RepoURL:    "https://github.com/" + opts.Repository,
 		PagesURL:   opts.PagesURL,
 		Sections:   sections,
+		MTProxies:  readMTProxies(filepath.Join(output, "mtproto", "proxies.json"), 30),
 		CleanIPs:   readCleanIPs(filepath.Join(output, "cdn_clean", "ips.json"), 10),
 	}
 	if raw, err := os.ReadFile(filepath.Join(output, "cdn_clean", "ips.txt")); err == nil {
@@ -286,6 +296,10 @@ func (b *builder) sections() []Section {
 	b.add(&secure, "clash/secure.yaml", "سطح امن برای Clash", "secure clash mihomo yaml")
 	b.add(&secure, "singbox/secure.json", "سطح امن برای sing-box", "secure sing-box singbox hiddify json")
 	push(secure)
+
+	mtproto := Section{ID: "mtproto", Icon: "send", Title: "پروکسی تلگرام", Intro: "پروکسی‌های MTProto که همین حالا با دست‌دهی واقعی تست شده‌اند و بر اساس تأخیر مرتب‌اند؛ با دکمه‌ی اتصال مستقیم در تلگرام فعال می‌شوند و برنامه‌ی دیگری لازم نیست. پروکسی فقط ترافیک تلگرام را می‌برد، نه بقیه‌ی اینترنت را، و صاحب پروکسی می‌تواند فراداده‌ی اتصال، مثل زمان و حجم ترافیک، را ببیند؛ محتوای پیام‌ها همچنان رمزنگاری‌شده‌ی خود تلگرام است."}
+	b.add(&mtproto, "mtproto/proxies.txt", "فهرست پروکسی‌های تلگرام", "telegram mtproto proxy")
+	push(mtproto)
 
 	low := Section{ID: "low-ping", Icon: "gauge", Title: "کم‌ترین پینگ", Intro: "مرتب‌شده بر اساس تأخیر از سرورهای گیت‌هاب."}
 	b.add(&low, "best/low_ping_base64.txt", "کم‌پینگ‌ترین‌ها", "low ping latency")
@@ -432,7 +446,7 @@ func countConfigs(full string, content []byte) int {
 func countLines(content []byte) int {
 	count := 0
 	for _, line := range bytes.Split(content, []byte("\n")) {
-		if len(bytes.TrimSpace(line)) > 0 {
+		if trimmed := bytes.TrimSpace(line); len(trimmed) > 0 && trimmed[0] != '#' {
 			count++
 		}
 	}
@@ -475,4 +489,21 @@ func readCleanIPs(path string, limit int) []CleanIP {
 		doc.IPs = doc.IPs[:limit]
 	}
 	return doc.IPs
+}
+
+func readMTProxies(path string, limit int) []MTProxyRow {
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	var doc struct {
+		Proxies []MTProxyRow `json:"proxies"`
+	}
+	if json.Unmarshal(content, &doc) != nil {
+		return nil
+	}
+	if len(doc.Proxies) > limit {
+		doc.Proxies = doc.Proxies[:limit]
+	}
+	return doc.Proxies
 }
