@@ -78,7 +78,8 @@ type Page struct {
 	RepoURL      string
 	PagesURL     string
 	Sections     []Section
-	Map          []MapPoint
+	Map          []MapCountry
+	MapList      []MapCountry
 	CleanIPs     []CleanIP
 	CleanIPsText string
 	Empty        bool
@@ -150,7 +151,6 @@ func Build(opts Options) (Result, error) {
 		RepoURL:    "https://github.com/" + opts.Repository,
 		PagesURL:   opts.PagesURL,
 		Sections:   sections,
-		Map:        mapPoints(sections),
 		CleanIPs:   readCleanIPs(filepath.Join(output, "cdn_clean", "ips.json"), 10),
 	}
 	if raw, err := os.ReadFile(filepath.Join(output, "cdn_clean", "ips.txt")); err == nil {
@@ -161,6 +161,7 @@ func Build(opts Options) (Result, error) {
 		links += len(section.Links)
 	}
 	page.Empty = links == 0
+	page.Map, page.MapList = mapCountries(sections)
 
 	var html bytes.Buffer
 	if err := pageTemplate.Execute(&html, page); err != nil {

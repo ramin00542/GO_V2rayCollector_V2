@@ -174,7 +174,7 @@ func TestPagesURL(t *testing.T) {
 	}
 }
 
-func TestMapPointsAndClosedSections(t *testing.T) {
+func TestMapAndClosedSections(t *testing.T) {
 	root := fixture(t)
 	out := filepath.Join(t.TempDir(), "site")
 	if _, err := Build(Options{Root: root, OutDir: out, Repository: "Owner/Repo", Branch: "main"}); err != nil {
@@ -186,17 +186,17 @@ func TestMapPointsAndClosedSections(t *testing.T) {
 	}
 	text := string(page)
 
-	// Only the first section starts open; the rest (map included) are
-	// closed <details> the reader expands.
-	if got := strings.Count(text, `<details class="sec" open>`); got != 1 {
-		t.Fatalf("open sections = %d, want exactly the first", got)
+	// Every section, the map and the first one included, starts closed.
+	if got := strings.Count(text, `<details class="sec" open>`); got != 0 {
+		t.Fatalf("open sections = %d, want none", got)
 	}
 	if got := strings.Count(text, `<details class="sec">`); got < 5 {
 		t.Fatalf("closed sections = %d, want the map and the rest", got)
 	}
-	// The map carries DE (known centroid) but not the unknown XX code,
-	// and its bubble links to the country's subscription row.
-	for _, want := range []string{`id="map"`, "نقشه‌ی کانفیگ‌های سالم", `class="map-pt"`, "آلمان (DE): ۲ کانفیگ"} {
+	// The choropleth colours DE (has configs) and links it to its
+	// subscription row; countries without configs stay neutral and the
+	// unknown XX code is not drawn.
+	for _, want := range []string{`id="map"`, "نقشه‌ی کانفیگ‌های سالم", `class="map-country has"`, `class="map-country none"`, "آلمان (DE): ۲ کانفیگ"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("map misses %q", want)
 		}
@@ -204,11 +204,14 @@ func TestMapPointsAndClosedSections(t *testing.T) {
 	if strings.Contains(text, "(XX):") {
 		t.Error("unknown country XX must not be drawn on the map")
 	}
-	points := mapPoints(Catalog(Options{Root: root, Repository: "Owner/Repo", Branch: "main"}))
-	if len(points) != 1 || points[0].Code != "DE" || points[0].Count != 2 {
-		t.Fatalf("map points = %+v, want only DE with 2", points)
+	all, withConfigs := mapCountries(Catalog(Options{Root: root, Repository: "Owner/Repo", Branch: "main"}))
+	if len(all) < 200 {
+		t.Fatalf("map shapes = %d, want the whole world", len(all))
 	}
-	if points[0].X < 500 || points[0].X > 560 || points[0].Y < 90 || points[0].Y > 130 {
-		t.Fatalf("DE projected to %.1f,%.1f, want central Europe", points[0].X, points[0].Y)
+	if len(withConfigs) != 1 || withConfigs[0].Code != "DE" || withConfigs[0].Count != 2 {
+		t.Fatalf("coloured countries = %+v, want only DE with 2", withConfigs)
+	}
+	if withConfigs[0].Intensity <= 0 || withConfigs[0].Intensity > 1 || withConfigs[0].Path == "" {
+		t.Fatalf("DE intensity/path = %v/%q", withConfigs[0].Intensity, withConfigs[0].Path)
 	}
 }
