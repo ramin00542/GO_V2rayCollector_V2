@@ -131,8 +131,10 @@ type OutputStats struct {
 	Best map[int]int
 	// BestByProtocol is the protocol mix of each best_N list.
 	BestByProtocol map[int]map[string]int
-	LowPing        int
-	Working        int
+	// BalanceNotes explains unfilled protocol reservations per best_N.
+	BalanceNotes []string
+	LowPing      int
+	Working      int
 	// Phase 3 counters, all over de-duplicated working configs.
 	ExitKnown            int
 	Residential          int
@@ -181,6 +183,9 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 		best.subscription(fmt.Sprintf("best_%d", size), values(top))
 		stats.Best[size] = len(top)
 		stats.BestByProtocol[size] = protocolCounts(top)
+		for _, short := range BalanceShortfalls(uniqueWorking, size, settings.BestBalance) {
+			stats.BalanceNotes = append(stats.BalanceNotes, fmt.Sprintf("best_%d: %s reserved %d slots but only %d working configs pass the quality floor", size, short.Protocol, short.Reserved, short.Available))
+		}
 	}
 	lowPing := make([]Ranked, 0, len(working))
 	for _, item := range working {
