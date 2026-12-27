@@ -3,10 +3,9 @@ on:
   workflow_dispatch:
   pull_request:
   push:
-    branches-ignore:
-      # The collector's own data commits do not need a full validation run
-      # (pushes made with GITHUB_TOKEN do not trigger workflows anyway).
-      - 'gh-pages'
+    # Branches are validated by their pull request; validating every push
+    # too only produced duplicate (and cancelled) runs.
+    branches: [main]
 permissions:
   contents: read
 concurrency:
@@ -17,8 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.26.x'
 
@@ -50,15 +49,22 @@ jobs:
       - name: Check config
         run: ./v2collector check-config
 
-      - name: Build the static site from the committed outputs
-        run: ./v2collector build-site -out "$RUNNER_TEMP/site"
+      - name: Build the static site and the public README
+        # output/ is not committed (it lives in the public repository), so
+        # this checks that both commands work on an empty tree.
+        run: |
+          ./v2collector build-site -out "$RUNNER_TEMP/site"
+          ./v2collector public-readme -out "$RUNNER_TEMP/README.md"
+
+      - name: Check publish script syntax
+        run: bash -n deploy/publish-public.sh
 
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.26.x'
       - name: staticcheck

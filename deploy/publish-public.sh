@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Publish configs + site to the public configs-only repository.
 #
-# The source repository stays private; this script is the only bridge.
-# It assembles a fresh tree (output/, reports/, built site) and force-pushes
-# it as a single orphan commit, so the public repository never accumulates
-# history and never contains source code, config or state.
+# The source repository is private and never stores configs, subscription
+# links, reports or archives; this script is the only bridge. It assembles a
+# fresh tree (output/, reports/, archive/, built site, README) and
+# force-pushes it as a single orphan commit, so the public repository never
+# accumulates history and never contains source code, config or state.
 #
 # Required environment:
 #   PUBLIC_REPO         owner/name of the public repository
@@ -12,6 +13,7 @@
 #   V2COLLECTOR_BIN     path to the built v2collector binary
 # Optional:
 #   PUBLISH_DRY_RUN=1   assemble the tree and print it, push nothing
+#   PUBLISH_KEEP_TREE   with PUBLISH_DRY_RUN=1: directory to copy the tree to
 set -euo pipefail
 
 : "${PUBLIC_REPO:?PUBLIC_REPO is not set}"
@@ -19,74 +21,69 @@ set -euo pipefail
 if [ "${PUBLISH_DRY_RUN:-}" != "1" ]; then
   : "${PUBLIC_REPO_TOKEN:?PUBLIC_REPO_TOKEN is not set}"
 fi
+export PUBLIC_REPO
+
+if [ ! -d output ]; then
+  echo "::error::output/ does not exist; nothing to publish" >&2
+  exit 1
+fi
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 tree="$work/tree"
 mkdir -p "$tree"
 
-# Configs and reports, exactly as generated.
-cp -a output reports "$tree/"
+# Configs, reports and the archive, exactly as generated. The archive
+# (daily snapshots + rolling 7-day set, ~10 MB) lives only here.
+cp -a output "$tree/"
+mkdir -p "$tree/reports"
+if [ -d reports ]; then
+  cp -a reports/. "$tree/reports/"
+fi
+if [ -d archive ]; then
+  cp -a archive "$tree/"
+fi
+# Health reports written by the channel/source health workflows (kept in
+# data/reports/ because reports/ is never committed to the source repo).
+if [ -d data/reports ]; then
+  find data/reports -maxdepth 1 -name '*.md' -exec cp {} "$tree/reports/" \;
+fi
 
 # Site built against the public repository so raw/jsDelivr/Pages links
 # point at public files, never at the private source repository.
 "$V2COLLECTOR_BIN" build-site -out "$work/site" -repo "$PUBLIC_REPO" -branch main
 cp -a "$work/site/." "$tree/"
 
-cat > "$tree/README.md" <<'EOF'
-# V2Ray Configs
+# README: Persian-first page with every existing subscription file
+# (raw + jsDelivr + Pages), counts, last update (Jalali + Gregorian Tehran),
+# then short English and Russian sections. Built from the files that exist.
+"$V2COLLECTOR_BIN" public-readme -out "$tree/README.md" -repo "$PUBLIC_REPO" -branch main
 
-Tested free V2Ray subscription configs, refreshed every 20 minutes.
-
-- Website: https://v2collector.ramin0057.workers.dev/
-- Light pack, 20 configs (base64): `output/best/light_base64.txt`
-- Best 200 (base64): `output/best/best_200_base64.txt`
-- Iran tier, estimated reachability (base64): `output/best/iran_base64.txt`
-- Fast tier (base64): `output/best/fast_base64.txt`
-- Secure tier (base64): `output/best/secure_base64.txt`
-- All working (base64): `output/working/all_base64.txt`
-- Telegram MTProto proxies: `output/mtproto/proxies.txt`
-- Machine-readable index: `output/index.json`
-
-Configs are collected from public sources and connectivity-tested before
-publishing. Tests run from servers outside Iran; reachability inside Iran
-may differ. This repository contains generated output only.
-
-## فارسی
-
-کانفیگ‌های رایگان و تست‌شده‌ی V2Ray که هر ۲۰ دقیقه تازه می‌شوند. برای شروع
-سریع «بسته‌ی سبک» و برای احتمال دسترسی بیشتر «سطح ایران» را از سایت بردارید:
-https://v2collector.ramin0057.workers.dev/
-
-## Русский
-
-Бесплатные проверенные конфигурации V2Ray, обновляются каждые 20 минут.
-Подписки: `output/best/light_base64.txt` (лёгкий пакет),
-`output/best/best_200_base64.txt` (лучшие 200),
-`output/best/fast_base64.txt` (быстрые). Сайт:
-https://v2collector.ramin0057.workers.dev/
-
-## 中文
-
-免费且经过连通性测试的 V2Ray 配置，每 20 分钟更新。订阅：
-`output/best/light_base64.txt`（轻量包）、
-`output/best/best_200_base64.txt`（最佳 200）、
-`output/best/fast_base64.txt`（快速）。网站：
-https://v2collector.ramin0057.workers.dev/
-EOF
-
-# Safety net: refuse to publish anything that looks like source or state.
+# Safety nets: refuse to publish source/state, or links to the source repo.
 if find "$tree" -name '*.go' -o -name 'go.mod' -o -path '*/data/state/*' -o -path '*/config/*' | grep -q .; then
   echo "::error::refusing to publish: source/state files in public tree" >&2
   find "$tree" -name '*.go' -o -name 'go.mod' -o -path '*/data/state/*' -o -path '*/config/*' >&2
   exit 1
 fi
+source_repo="${SOURCE_REPO:-${GITHUB_REPOSITORY:-ramin00542/GO_V2rayCollector_V2}}"
+source_owner="${source_repo%%/*}"
+source_name="${source_repo#*/}"
+private_links="(github\.com|raw\.githubusercontent\.com|cdn\.jsdelivr\.net/gh)/${source_repo}([/@]|$)|${source_owner,,}\.github\.io/${source_name}/"
+if [ "$source_repo" != "$PUBLIC_REPO" ] && grep -rlIE "$private_links" "$tree" | grep -q .; then
+  echo "::error::refusing to publish: generated files link the private source repository" >&2
+  grep -rlIE "$private_links" "$tree" >&2
+  exit 1
+fi
 
 if [ "${PUBLISH_DRY_RUN:-}" = "1" ]; then
-  echo "dry run: public tree assembled at $tree"
+  echo "dry run: public tree assembled"
   find "$tree" -type f | wc -l
   du -sh "$tree"
-  trap - EXIT
+  if [ -n "${PUBLISH_KEEP_TREE:-}" ]; then
+    mkdir -p "$PUBLISH_KEEP_TREE"
+    cp -a "$tree/." "$PUBLISH_KEEP_TREE/"
+    echo "tree copied to $PUBLISH_KEEP_TREE"
+  fi
   exit 0
 fi
 
