@@ -400,7 +400,7 @@ func runWebServer(paths config.Paths) {
 	webFlags := flag.NewFlagSet("web", flag.ExitOnError)
 	host := webFlags.String("host", "localhost", "host to bind the web server to")
 	port := webFlags.Int("port", 8080, "port to bind the web server to")
-	token := webFlags.String("token", "", "token required for the API and config tests (default $V2C_WEB_TOKEN)")
+	token := webFlags.String("token", "", "token required for every route except /api/health; mandatory on non-loopback hosts (default $V2C_WEB_TOKEN)")
 
 	// Parse flags
 	if err := webFlags.Parse(flag.Args()[1:]); err != nil {
