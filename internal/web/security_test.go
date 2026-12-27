@@ -44,12 +44,15 @@ func TestAuthMiddleware(t *testing.T) {
 		want   int
 	}{
 		{"health is public", http.MethodGet, "/api/health", nil, http.StatusOK},
-		{"page GET is public", http.MethodGet, "/dashboard", nil, http.StatusOK},
+		{"page GET without token", http.MethodGet, "/dashboard", nil, http.StatusUnauthorized},
+		{"page GET with token", http.MethodGet, "/dashboard", map[string]string{"Authorization": "Bearer secret"}, http.StatusOK},
+		{"reports without token", http.MethodGet, "/reports/", nil, http.StatusUnauthorized},
+		{"static without token", http.MethodGet, "/static/app.css", nil, http.StatusUnauthorized},
 		{"api without token", http.MethodGet, "/api/stats", nil, http.StatusUnauthorized},
 		{"api wrong token", http.MethodGet, "/api/stats", map[string]string{"Authorization": "Bearer nope"}, http.StatusUnauthorized},
 		{"api bearer token", http.MethodGet, "/api/stats", map[string]string{"Authorization": "Bearer secret"}, http.StatusOK},
 		{"api header token", http.MethodGet, "/api/stats", map[string]string{"X-API-Token": "secret"}, http.StatusOK},
-		{"api query token", http.MethodGet, "/api/stats?token=secret", nil, http.StatusOK},
+		{"api query token rejected", http.MethodGet, "/api/stats?token=secret", nil, http.StatusUnauthorized},
 		{"page POST without token", http.MethodPost, "/test", nil, http.StatusUnauthorized},
 	}
 
@@ -66,6 +69,44 @@ func TestAuthMiddleware(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestAuthMiddlewareBasicAuth(t *testing.T) {
+	h := authMiddleware("secret", okHandler())
+	req := httptest.NewRequest(http.MethodGet, "/dashboard", nil)
+	req.SetBasicAuth("any-user", "secret")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("basic auth status = %d, want 200", rec.Code)
+	}
+
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/dashboard", nil))
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("status = %d, want 401", rec.Code)
+	}
+	if got := rec.Header().Values("WWW-Authenticate"); len(got) != 2 {
+		t.Fatalf("WWW-Authenticate values = %v, want Bearer and Basic", got)
+	}
+}
+
+func TestStartRefusesNonLoopbackWithoutToken(t *testing.T) {
+	t.Setenv(TokenEnvVar, "")
+	s := NewServer(ServerConfig{Host: "0.0.0.0", Port: 0, Paths: config.Paths{Root: t.TempDir()}})
+	if err := s.Start(); err == nil {
+		_ = s.Stop()
+		t.Fatal("Start should refuse a non-loopback host without a token")
+	}
+}
+
+func TestStartAllowsLoopbackWithoutToken(t *testing.T) {
+	t.Setenv(TokenEnvVar, "")
+	s := NewServer(ServerConfig{Host: "127.0.0.1", Port: 0, Paths: config.Paths{Root: t.TempDir()}})
+	if err := s.Start(); err != nil {
+		t.Fatalf("loopback without token should start for local development: %v", err)
+	}
+	_ = s.Stop()
 }
 
 func TestAuthMiddlewareDisabledWithoutToken(t *testing.T) {
