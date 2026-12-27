@@ -139,6 +139,7 @@ type ProviderResult struct {
 	Configs    []ParsedConfig
 	Error      string
 	Discovered []DiscoveredLink
+	MTProxies  []MTProxy
 }
 
 type DiscoveryKind string
