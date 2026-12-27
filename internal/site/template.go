@@ -46,8 +46,6 @@ var pageTemplate = template.Must(template.New("page").Funcs(template.FuncMap{
 		return Digits(strconv.Itoa(n))
 	},
 	"stats": statsOf,
-	"f1":    func(v float64) string { return strconv.FormatFloat(v, 'f', 1, 64) },
-	"above": func(r float64) float64 { return -(r + 5) },
 }).Parse(pageHTML))
 
 // The page is a signal station, not a card gallery: a dark status bar and
@@ -214,20 +212,20 @@ td.ip{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,mono
 .map-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
   padding:10px 6px 2px;overflow:hidden}
 .map-box svg{display:block;width:100%;height:auto}
-.map-land{fill:var(--signal-soft);stroke:var(--line-strong);stroke-width:1;opacity:.85}
-.map-grid{stroke:var(--line);stroke-width:.6;fill:none}
-.map-pt circle{fill:var(--signal);fill-opacity:.72;stroke:var(--panel);stroke-width:1.4;
-  transform-box:fill-box;transform-origin:center;transition:transform .15s,fill-opacity .15s}
-.map-pt:hover circle,.map-pt:focus-visible circle{fill-opacity:1;transform:scale(1.25)}
-.map-pt text{fill:var(--ink);font-size:13px;font-weight:700;text-anchor:middle;
-  paint-order:stroke;stroke:var(--panel);stroke-width:3px}
+.map-country{stroke:var(--paper);stroke-width:.7;stroke-linejoin:round}
+.map-country.none{fill:var(--signal-soft);opacity:.55}
+.map-country.has{fill:var(--signal);cursor:pointer;transition:filter .15s}
+a:hover .map-country.has,a:focus-visible .map-country.has{filter:brightness(1.35)}
+.map-legend{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.82rem;margin-top:8px}
+.map-legend .scale{flex:0 0 150px;height:8px;border-radius:4px;
+  background:linear-gradient(to left,var(--signal),color-mix(in srgb,var(--signal) 22%,transparent))}
 .map-list{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
 .map-list a{display:inline-flex;gap:6px;align-items:baseline;background:var(--panel);
   border:1px solid var(--line);border-radius:999px;padding:2px 12px;color:var(--ink);
   text-decoration:none;font-size:.88rem}
 .map-list a:hover{border-color:var(--signal)}
 .map-list b{color:var(--signal);font-variant-numeric:tabular-nums}
-@media (max-width:640px){.map-pt text{font-size:17px}.sec-head{padding:12px 14px}.sec-head .intro{display:none}}
+@media (max-width:640px){.sec-head{padding:12px 14px}.sec-head .intro{display:none}}
 .empty{background:var(--panel);border:1.5px dashed var(--line-strong);border-radius:var(--radius);
   padding:26px;text-align:center;color:var(--muted)}
 footer{border-top:1px solid var(--line);margin-top:44px;padding:20px 0 38px;color:var(--muted);font-size:.88rem}
@@ -336,7 +334,7 @@ footer .sep{opacity:.5}
       <button type="button" class="chip" data-query="ai chatgpt" aria-pressed="false">هوش مصنوعی</button>
       <button type="button" class="chip" data-query="country" aria-pressed="false">کشورها</button>
       <button type="button" class="chip" data-query="protocol" aria-pressed="false">پروتکل‌ها</button>
-      <nav>{{if .Map}}<a href="#map"><svg class="ic"><use href="#i-globe"/></svg>نقشه‌ی کشورها</a>{{end}}{{range .Sections}}<a href="#{{.ID}}"><svg class="ic"><use href="#i-{{.Icon}}"/></svg>{{.Title}}</a>{{end}}</nav>
+      <nav>{{if .MapList}}<a href="#map"><svg class="ic"><use href="#i-globe"/></svg>نقشه‌ی کشورها</a>{{end}}{{range .Sections}}<a href="#{{.ID}}"><svg class="ic"><use href="#i-{{.Icon}}"/></svg>{{.Title}}</a>{{end}}</nav>
       <button type="button" class="chip" id="toggle-all" aria-pressed="false">باز کردن همه‌ی بخش‌ها</button>
       <button type="button" class="chip sort-btn" id="sort" aria-pressed="false"><svg class="ic"><use href="#i-sort"/></svg>مرتب‌سازی بر اساس تعداد کانفیگ</button>
     </div>
@@ -345,39 +343,31 @@ footer .sep{opacity:.5}
 
   <main>
   {{if .Empty}}<p class="empty">هنوز خروجی‌ای ساخته نشده است. بعد از اجرای بعدی Collect این صفحه پر می‌شود.</p>{{end}}
-  {{if .Map}}
-  <section id="map" data-search="map country نقشه کشور {{range .Map}}{{.Code}} {{.Name}} {{end}}">
+  {{if .MapList}}
+  <section id="map" data-search="map country نقشه کشور {{range .MapList}}{{.Code}} {{.Name}} {{end}}">
     <details class="sec">
       <summary class="sec-head">
         <span class="sec-ic"><svg><use href="#i-globe"/></svg></span>
         <span class="grow"><h2>نقشه‌ی کانفیگ‌های سالم</h2>
-        <p class="intro">هر حباب یک کشور است و اندازه‌اش با تعداد کانفیگ سالمِ آن کشور متناسب است. روی کشور بزنید تا به اشتراک همان کشور بروید.</p></span>
-        <span class="sec-meta">{{fa (len .Map)}} کشور<svg class="ic chev"><use href="#i-chev"/></svg></span>
+        <p class="intro">هر کشور بر اساس تعداد کانفیگ سالمِ آن رنگ گرفته است؛ پررنگ‌تر یعنی کانفیگ بیشتر. روی کشور بزنید تا به اشتراک همان کشور بروید.</p></span>
+        <span class="sec-meta">{{fa (len .MapList)}} کشور<svg class="ic chev"><use href="#i-chev"/></svg></span>
       </summary>
       <div class="sec-body">
         <div class="map-box">
-        <svg viewBox="0 0 1000 500" role="img" aria-label="نقشه‌ی جهان با تعداد کانفیگ سالم هر کشور">
-          <path class="map-grid" d="M100 0V500M200 0V500M300 0V500M400 0V500M500 0V500M600 0V500M700 0V500M800 0V500M900 0V500M0 83H1000M0 166H1000M0 250H1000M0 333H1000M0 416H1000"/>
-          <g class="map-land">
-            <path d="M60 95 120 70 200 55 280 60 330 80 350 110 320 130 300 150 285 175 260 200 240 215 225 245 205 260 190 240 175 215 150 205 130 180 105 165 80 140 55 120Z"/>
-            <path d="M300 55 345 45 360 70 330 90 305 80Z"/>
-            <path d="M235 270 275 260 305 285 315 330 295 390 270 440 255 455 245 400 235 340 225 300Z"/>
-            <path d="M455 190 520 175 575 190 600 230 585 300 555 360 530 395 510 360 490 300 465 250 450 215Z"/>
-            <path d="M440 120 470 95 540 70 650 55 780 60 880 80 920 115 880 150 840 165 820 200 790 235 760 260 735 300 715 265 690 240 660 250 640 215 610 200 585 215 560 195 540 160 510 150 485 165 460 150 445 135Z"/>
-            <path d="M790 330 850 315 895 340 885 385 830 400 795 375Z"/>
-          </g>
-          {{range .Map}}<a class="map-pt" href="#{{.Anchor}}" aria-label="{{.Name}}: {{fa .Count}} کانفیگ سالم"><title>{{.Name}} ({{.Code}}): {{fa .Count}} کانفیگ</title><g transform="translate({{f1 .X}} {{f1 .Y}})"><circle r="{{f1 .R}}"/>{{if .Label}}<text y="{{f1 (above .R)}}">{{.Name}}</text>{{end}}</g></a>
+        <svg viewBox="0 0 1010 666" role="img" aria-label="نقشه‌ی جهان با تعداد کانفیگ سالم هر کشور">
+          {{range .Map}}{{if .Count}}<a href="#{{.Anchor}}" aria-label="{{.Name}}: {{fa .Count}} کانفیگ سالم"><title>{{.Name}} ({{.Code}}): {{fa .Count}} کانفیگ</title><path class="map-country has" fill-opacity="{{printf "%.2f" .Intensity}}" d="{{.Path}}"/></a>{{else}}<path class="map-country none" d="{{.Path}}"><title>{{.Name}} ({{.Code}})</title></path>{{end}}
           {{end}}
         </svg>
         </div>
-        <div class="map-list">{{range .Map}}<a href="#{{.Anchor}}">{{.Name}} <b>{{fa .Count}}</b></a>{{end}}</div>
+        <p class="map-legend"><span>کم</span><span class="scale" aria-hidden="true"></span><span>زیاد</span><span>— کشور خاکستری کانفیگ سالمی ندارد</span></p>
+        <div class="map-list">{{range .MapList}}<a href="#{{.Anchor}}">{{.Name}} <b>{{fa .Count}}</b></a>{{end}}</div>
       </div>
     </details>
   </section>
   {{end}}
-  {{range $i, $s := .Sections}}
-  <section id="{{$s.ID}}"{{if eq $i 0}} data-default-open="1"{{end}}>
-    <details class="sec"{{if eq $i 0}} open{{end}}>
+  {{range $s := .Sections}}
+  <section id="{{$s.ID}}">
+    <details class="sec">
       <summary class="sec-head">
         <span class="sec-ic"><svg><use href="#i-{{$s.Icon}}"/></svg></span>
         <span class="grow"><h2>{{$s.Title}}</h2><p class="intro">{{$s.Intro}}</p></span>
@@ -392,7 +382,7 @@ footer .sep{opacity:.5}
     {{end}}
     <div class="ledger">
     {{range $s.Links}}
-    <article class="link" id="{{.ID}}" data-search="{{.Search}}" data-count="{{.Count}}">
+    <article class="link" id="{{.ID}}" data-search="{{$s.Title}} {{.Search}}" data-count="{{.Count}}">
       <div class="link-top">
         <h3>{{.Title}}</h3>
         <span class="count"><b>{{count .Count}}</b> کانفیگ</span>
@@ -512,11 +502,13 @@ footer .sep{opacity:.5}
       });
       section.classList.toggle('hidden',shown===0);
       if(details){
-        details.open=query?shown>0:section.getAttribute('data-default-open')==='1';
+        details.open=!!query&&shown>0;
       }
       if(shown){any=true}
     });
     document.getElementById('no-results').classList.toggle('hidden',any);
+    if(toggleAll){allOpen=false;toggleAll.setAttribute('aria-pressed','false');
+      toggleAll.textContent='باز کردن همه‌ی بخش‌ها'}
   }
 
   /* anchor jumps (nav, map bubbles, country list) open the target section */
