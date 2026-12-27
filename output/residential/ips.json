@@ -1,6 +1,6 @@
 {
   "definition": "working (real test) + exit IP seen through the tunnel is residential (ip-api: mobile, or neither hosting nor proxy) + not flagged (ip-api proxy or DNSBL listing)",
-  "generated_at": "2026-12-27T13:22:14Z",
+  "generated_at": "2026-12-27T13:42:25Z",
   "ips": [
     {
       "exit_ip": "140.174.60.5",
@@ -186,6 +186,19 @@
       "ai_ok": true
     },
     {
+      "exit_ip": "151.242.44.15",
+      "country": "MX",
+      "isp": "Deep-Blue-Edge-Limited",
+      "asn": "AS219393 Deep Blue Edge Limited",
+      "mobile": false,
+      "latency_ms": 296,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
       "exit_ip": "151.242.44.24",
       "country": "MX",
       "isp": "Deep-Blue-Edge-Limited",
@@ -213,6 +226,118 @@
       "ai_ok": false
     },
     {
+      "exit_ip": "87.82.63.87",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 334,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.78",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 338,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.42",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 339,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.15",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 341,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.114",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 342,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.51",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 343,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.6",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 343,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.24",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 345,
+      "protocols": [
+        "ss"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
       "exit_ip": "151.242.44.33",
       "country": "MX",
       "isp": "Deep-Blue-Edge-Limited",
@@ -221,6 +346,35 @@
       "latency_ms": 351,
       "protocols": [
         "vless"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.96",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 352,
+      "protocols": [
+        "ss",
+        "vless"
+      ],
+      "configs": 2,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "87.82.63.33",
+      "country": "GB",
+      "isp": "GTT",
+      "org": "Easynet Ltd",
+      "asn": "AS3257 GTT Communications Inc.",
+      "mobile": false,
+      "latency_ms": 358,
+      "protocols": [
+        "ss"
       ],
       "configs": 1,
       "ai_ok": true
@@ -278,146 +432,31 @@
       "protocols": [
         "vless"
       ],
-      "configs": 19,
+      "configs": 20,
       "ai_ok": true
     },
     {
-      "exit_ip": "87.82.63.33",
-      "country": "GB",
-      "isp": "GTT",
-      "org": "Easynet Ltd",
-      "asn": "AS3257 GTT Communications Inc.",
+      "exit_ip": "151.244.215.42",
+      "country": "BR",
+      "isp": "IPXO",
+      "org": "IPXO",
       "mobile": false,
-      "latency_ms": 561,
-      "protocols": [
-        "ss"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "87.82.63.42",
-      "country": "GB",
-      "isp": "GTT",
-      "org": "Easynet Ltd",
-      "asn": "AS3257 GTT Communications Inc.",
-      "mobile": false,
-      "latency_ms": 561,
-      "protocols": [
-        "ss"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "87.82.63.15",
-      "country": "GB",
-      "isp": "GTT",
-      "org": "Easynet Ltd",
-      "asn": "AS3257 GTT Communications Inc.",
-      "mobile": false,
-      "latency_ms": 563,
-      "protocols": [
-        "ss"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "87.82.63.87",
-      "country": "GB",
-      "isp": "GTT",
-      "org": "Easynet Ltd",
-      "asn": "AS3257 GTT Communications Inc.",
-      "mobile": false,
-      "latency_ms": 567,
-      "protocols": [
-        "ss"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "87.82.63.78",
-      "country": "GB",
-      "isp": "GTT",
-      "org": "Easynet Ltd",
-      "asn": "AS3257 GTT Communications Inc.",
-      "mobile": false,
-      "latency_ms": 578,
-      "protocols": [
-        "ss"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "87.82.63.96",
-      "country": "GB",
-      "isp": "GTT",
-      "org": "Easynet Ltd",
-      "asn": "AS3257 GTT Communications Inc.",
-      "mobile": false,
-      "latency_ms": 581,
+      "latency_ms": 570,
       "protocols": [
         "ss",
         "vless"
       ],
-      "configs": 2,
+      "configs": 3,
       "ai_ok": true
     },
     {
-      "exit_ip": "87.82.63.6",
-      "country": "GB",
-      "isp": "GTT",
-      "org": "Easynet Ltd",
-      "asn": "AS3257 GTT Communications Inc.",
+      "exit_ip": "109.66.98.68",
+      "country": "IL",
+      "isp": "NET",
       "mobile": false,
-      "latency_ms": 584,
+      "latency_ms": 622,
       "protocols": [
-        "ss"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "87.82.63.114",
-      "country": "GB",
-      "isp": "GTT",
-      "org": "Easynet Ltd",
-      "asn": "AS3257 GTT Communications Inc.",
-      "mobile": false,
-      "latency_ms": 597,
-      "protocols": [
-        "ss"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "87.82.63.24",
-      "country": "GB",
-      "isp": "GTT",
-      "org": "Easynet Ltd",
-      "asn": "AS3257 GTT Communications Inc.",
-      "mobile": false,
-      "latency_ms": 597,
-      "protocols": [
-        "ss"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "87.82.63.51",
-      "country": "GB",
-      "isp": "GTT",
-      "org": "Easynet Ltd",
-      "asn": "AS3257 GTT Communications Inc.",
-      "mobile": false,
-      "latency_ms": 599,
-      "protocols": [
-        "ss"
+        "vless"
       ],
       "configs": 1,
       "ai_ok": true
@@ -446,17 +485,6 @@
       "latency_ms": 675,
       "protocols": [
         "vless"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "91.124.168.133",
-      "country": "SG",
-      "mobile": false,
-      "latency_ms": 679,
-      "protocols": [
-        "ss"
       ],
       "configs": 1,
       "ai_ok": true
@@ -552,6 +580,20 @@
       "ai_ok": true
     },
     {
+      "exit_ip": "179.253.166.202",
+      "country": "PL",
+      "isp": "Andris Jakovlevs",
+      "org": "Andris Jakovlevs",
+      "asn": "AS218731 Andris Jakovlevs",
+      "mobile": false,
+      "latency_ms": 715,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
       "exit_ip": "132.243.221.37",
       "country": "NL",
       "isp": "Andris Jakovlevs",
@@ -580,19 +622,6 @@
       "ai_ok": false
     },
     {
-      "exit_ip": "151.244.215.42",
-      "country": "BR",
-      "isp": "IPXO",
-      "org": "IPXO",
-      "mobile": false,
-      "latency_ms": 873,
-      "protocols": [
-        "vless"
-      ],
-      "configs": 2,
-      "ai_ok": true
-    },
-    {
       "exit_ip": "126.25.69.241",
       "country": "JP",
       "isp": "SoftBank Corp.",
@@ -602,6 +631,17 @@
       "latency_ms": 875,
       "protocols": [
         "vmess"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
+      "exit_ip": "91.124.168.133",
+      "country": "SG",
+      "mobile": false,
+      "latency_ms": 883,
+      "protocols": [
+        "ss"
       ],
       "configs": 1,
       "ai_ok": true
@@ -618,6 +658,20 @@
       "ai_ok": true
     },
     {
+      "exit_ip": "136.148.173.156",
+      "country": "SE",
+      "isp": "Jisc Services Limited",
+      "org": "London South Bank University",
+      "asn": "AS786 Jisc Services Limited",
+      "mobile": false,
+      "latency_ms": 913,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
       "exit_ip": "151.244.215.6",
       "country": "BR",
       "isp": "IPXO",
@@ -629,33 +683,6 @@
       ],
       "configs": 2,
       "ai_ok": true
-    },
-    {
-      "exit_ip": "109.66.98.68",
-      "country": "IL",
-      "isp": "NET",
-      "mobile": false,
-      "latency_ms": 980,
-      "protocols": [
-        "vless"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "152.234.218.131",
-      "country": "FI",
-      "isp": "Nekobyte International Limited",
-      "org": "Nekobyte International Limited",
-      "asn": "AS206134 NEKOBYTE INTERNATIONAL LIMITED",
-      "mobile": false,
-      "latency_ms": 1183,
-      "protocols": [
-        "hysteria2",
-        "vless"
-      ],
-      "configs": 3,
-      "ai_ok": false
     },
     {
       "exit_ip": "138.124.242.87",
@@ -672,13 +699,13 @@
       "ai_ok": true
     },
     {
-      "exit_ip": "136.148.173.156",
-      "country": "SE",
-      "isp": "Jisc Services Limited",
-      "org": "London South Bank University",
-      "asn": "AS786 Jisc Services Limited",
+      "exit_ip": "5.180.20.205",
+      "country": "KZ",
+      "isp": "NLS Kazakhstan LLC",
+      "org": "Beafort Limited",
+      "asn": "AS200590 NLS Kazakhstan LLC",
       "mobile": false,
-      "latency_ms": 1258,
+      "latency_ms": 1357,
       "protocols": [
         "vless"
       ],
@@ -713,6 +740,20 @@
       "ai_ok": true
     },
     {
+      "exit_ip": "5.180.52.135",
+      "country": "KZ",
+      "isp": "NLS Kazakhstan LLC",
+      "org": "Beafort Limited",
+      "asn": "AS200590 NLS Kazakhstan LLC",
+      "mobile": false,
+      "latency_ms": 1523,
+      "protocols": [
+        "vless"
+      ],
+      "configs": 1,
+      "ai_ok": true
+    },
+    {
       "exit_ip": "78.17.171.171",
       "country": "PL",
       "isp": "Moskalev Georgiy",
@@ -727,26 +768,27 @@
       "ai_ok": true
     },
     {
+      "exit_ip": "152.234.218.131",
+      "country": "FI",
+      "isp": "Nekobyte International Limited",
+      "org": "Nekobyte International Limited",
+      "asn": "AS206134 NEKOBYTE INTERNATIONAL LIMITED",
+      "mobile": false,
+      "latency_ms": 1568,
+      "protocols": [
+        "hysteria2",
+        "vless"
+      ],
+      "configs": 3,
+      "ai_ok": false
+    },
+    {
       "exit_ip": "130.94.57.31",
       "country": "SA",
       "isp": "Light Node Limited",
       "asn": "AS154177 LIGHT NODE LIMITED",
       "mobile": false,
       "latency_ms": 1624,
-      "protocols": [
-        "vless"
-      ],
-      "configs": 1,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "5.180.20.205",
-      "country": "KZ",
-      "isp": "NLS Kazakhstan LLC",
-      "org": "Beafort Limited",
-      "asn": "AS200590 NLS Kazakhstan LLC",
-      "mobile": false,
-      "latency_ms": 1691,
       "protocols": [
         "vless"
       ],
@@ -806,20 +848,6 @@
       "protocols": [
         "vless"
       ],
-      "configs": 2,
-      "ai_ok": true
-    },
-    {
-      "exit_ip": "5.180.52.135",
-      "country": "KZ",
-      "isp": "NLS Kazakhstan LLC",
-      "org": "Beafort Limited",
-      "asn": "AS200590 NLS Kazakhstan LLC",
-      "mobile": false,
-      "latency_ms": 3224,
-      "protocols": [
-        "vless"
-      ],
       "configs": 1,
       "ai_ok": true
     },
@@ -851,12 +879,13 @@
       "ai_ok": true
     },
     {
-      "exit_ip": "194.77.69.247",
-      "country": "DE",
-      "isp": "GTT",
-      "asn": "AS60982 X-ZONE IT SRL",
+      "exit_ip": "147.45.217.18",
+      "country": "LT",
+      "isp": "Global Connectivity Solutions LLP",
+      "org": "Global Connectivity Solutions LLP",
+      "asn": "AS215540 GLOBAL CONNECTIVITY SOLUTIONS LLP",
       "mobile": false,
-      "latency_ms": 5497,
+      "latency_ms": 4768,
       "protocols": [
         "vless"
       ],
@@ -864,13 +893,12 @@
       "ai_ok": true
     },
     {
-      "exit_ip": "147.45.217.18",
-      "country": "LT",
-      "isp": "Global Connectivity Solutions LLP",
-      "org": "Global Connectivity Solutions LLP",
-      "asn": "AS215540 GLOBAL CONNECTIVITY SOLUTIONS LLP",
+      "exit_ip": "194.77.69.247",
+      "country": "DE",
+      "isp": "GTT",
+      "asn": "AS60982 X-ZONE IT SRL",
       "mobile": false,
-      "latency_ms": 7325,
+      "latency_ms": 5497,
       "protocols": [
         "vless"
       ],
