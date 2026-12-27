@@ -18,7 +18,7 @@ COPY web ./web
 RUN mkdir -p data output reports archive && chown -R app:app /app
 USER app
 EXPOSE 8080
-# Inside a container the server must bind every interface; protect it by
-# passing V2C_WEB_TOKEN at run time.
+# Inside a container the server must bind every interface, so it refuses
+# to start without V2C_WEB_TOKEN; pass one at run time.
 ENTRYPOINT ["v2collector", "-root", "/app"]
 CMD ["web", "-host", "0.0.0.0", "-port", "8080"]
