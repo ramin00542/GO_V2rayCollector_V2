@@ -170,8 +170,49 @@ func TestJalali(t *testing.T) {
 }
 
 func TestPagesURL(t *testing.T) {
-	if got := PagesURL("ramin00542/GO_V2rayCollector_V2"); got != "https://ramin00542.github.io/GO_V2rayCollector_V2/" {
+	if got := PagesURL("ramin00542/v2ray-configs"); got != "https://ramin00542.github.io/v2ray-configs/" {
 		t.Fatal(got)
+	}
+}
+
+// TestSiteLinksUsePublicRepository: the site's raw / jsDelivr / Pages links
+// and its repository link must point at the public configs repository, even
+// when GITHUB_REPOSITORY names the private source repository.
+func TestSiteLinksUsePublicRepository(t *testing.T) {
+	t.Setenv("GITHUB_REPOSITORY", "ramin00542/GO_V2rayCollector_V2")
+	t.Setenv("PUBLIC_REPO", "")
+	t.Setenv("PUBLIC_BRANCH", "")
+	t.Setenv("PUBLIC_PAGES_URL", "")
+	root := fixture(t)
+	out := filepath.Join(t.TempDir(), "site")
+	if _, err := Build(Options{Root: root, OutDir: out}); err != nil {
+		t.Fatal(err)
+	}
+	page, err := os.ReadFile(filepath.Join(out, "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	html := string(page)
+	if strings.Contains(html, "GO_V2rayCollector_V2") {
+		t.Fatal("the site links the private source repository")
+	}
+	for _, want := range []string{
+		"https://raw.githubusercontent.com/ramin00542/v2ray-configs/main/output/best/best_50_base64.txt",
+		"https://ramin00542.github.io/v2ray-configs/sub/best/best_50_base64.txt",
+		"https://github.com/ramin00542/v2ray-configs",
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("site is missing %s", want)
+		}
+	}
+	for _, section := range Catalog(Options{Root: root}) {
+		for _, l := range section.Links {
+			for _, url := range []string{l.Raw, l.JSDelivr, l.Pages} {
+				if strings.Contains(url, "GO_V2rayCollector_V2") {
+					t.Errorf("catalog link %s points to the private repository", url)
+				}
+			}
+		}
 	}
 }
 

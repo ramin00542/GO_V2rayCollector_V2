@@ -276,9 +276,14 @@ func newSSStream(method string, key, iv []byte, encrypt bool) (cipher.Stream, er
 		if err != nil {
 			return nil, err
 		}
+		// Legacy Shadowsocks stream methods are defined as AES-CFB by the
+		// protocol; servers still publish them, so testing them needs CFB.
+		// No replacement exists that interoperates with those servers.
 		if encrypt {
+			//lint:ignore SA1019 aes-*-cfb Shadowsocks servers require CFB; no interoperable alternative exists.
 			return cipher.NewCFBEncrypter(block, iv), nil
 		}
+		//lint:ignore SA1019 aes-*-cfb Shadowsocks servers require CFB; no interoperable alternative exists.
 		return cipher.NewCFBDecrypter(block, iv), nil
 	case "aes-128-ctr", "aes-192-ctr", "aes-256-ctr":
 		block, err := aes.NewCipher(key)
