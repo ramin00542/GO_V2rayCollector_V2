@@ -1,6 +1,6 @@
 # Quality Report
 
-Updated: `2026-12-27T14:42:25Z`
+Updated: `2026-12-27T15:02:29Z`
 
 > Tests run from GitHub Actions servers outside Iran. Results inside Iran may differ.
 
@@ -9,19 +9,19 @@ Updated: `2026-12-27T14:42:25Z`
 | Metric | Value |
 |---|---:|
 | Test engine | `xray (/home/runner/work/_temp/xray/xray) + native fallback + sing-box for hysteria2/tuic` |
-| De-duplicated configs (24h) | `4136` |
+| De-duplicated configs (24h) | `4142` |
 | Tested this run | `1000` |
-| Working this run | `511` |
+| Working this run | `515` |
 | Unsupported (skipped) | `0` |
 | Not reached (time budget) | `0` |
-| Test duration | `2m47s` |
-| Working configs (recent) | `2006` |
-| Removed after consecutive failures | `0` |
+| Test duration | `2m37s` |
+| Working configs (recent) | `2021` |
+| Removed after consecutive failures | `270` |
 | Countries | `74` |
-| best_50 entries | `50` (vless 20, ss 17, vmess 7, trojan 6) |
+| best_50 entries | `50` (ss 20, vless 17, vmess 7, trojan 6) |
 | best_200 entries | `200` (vless 84, ss 80, vmess 30, trojan 6) |
 
-Top countries among working configs: 🇺🇸 US (770), 🇩🇪 DE (187), 🇳🇱 NL (182), 🇬🇧 GB (98), 🇯🇵 JP (94), 🇫🇷 FR (79), 🇨🇭 CH (60), 🇸🇬 SG (55)
+Top countries among working configs: 🇺🇸 US (769), 🇩🇪 DE (188), 🇳🇱 NL (185), 🇬🇧 GB (100), 🇯🇵 JP (98), 🇫🇷 FR (79), 🇨🇭 CH (61), 🇸🇬 SG (54)
 
 ## 🧼 Clean IP
 
@@ -29,30 +29,30 @@ Clean = working + not listed on any checked DNSBL + not flagged as proxy/VPN by 
 
 DNSBL zones checked: `bl.spamcop.net`, `psbl.surriel.com`, `dnsbl.dronebl.org`, `b.barracudacentral.org`
 
-Clean configs: `828` on `768` IPs.
+Clean configs: `833` on `773` IPs.
 
 | IP | Country | ISP | Latency | Type |
 |---|---|---|---:|---|
-| `216.106.176.197` | 🇺🇸 US | GTHost | `17ms` | residential/business |
-| `216.106.176.109` | 🇺🇸 US | GTHost | `18ms` | residential/business |
-| `45.86.51.18` | 🇺🇸 US | GTHost | `20ms` | hosting |
-| `23.154.136.236` | 🇺🇸 US | GTHost | `23ms` | hosting |
 | `172.111.38.60` | 🇺🇸 US | GTHost | `24ms` | hosting |
 | `216.106.176.28` | 🇺🇸 US | GTHost | `24ms` | residential/business |
 | `67.220.95.38` | 🇺🇸 US | GTHost | `28ms` | hosting |
 | `216.106.176.123` | 🇺🇸 US | GTHost | `29ms` | residential/business |
 | `67.220.95.197` | 🇺🇸 US | GTHost | `31ms` | hosting |
 | `172.111.38.129` | 🇺🇸 US | GTHost | `35ms` | hosting |
-| `193.151.163.9` | 🇺🇸 US | New Jersey | `42ms` | hosting |
 | `38.91.100.228` | 🇺🇸 US | GTHost | `42ms` | hosting |
 | `38.91.100.30` | 🇺🇸 US | GTHost | `43ms` | hosting |
 | `38.91.101.65` | 🇺🇸 US | GTHost | `43ms` | hosting |
+| `45.86.50.9` | 🇺🇸 US | GTHost | `45ms` | hosting |
 | `38.91.100.67` | 🇺🇸 US | GTHost | `46ms` | hosting |
-| `66.163.123.72` | 🇺🇸 US | GTHost | `46ms` | residential/business |
+| `45.86.50.18` | 🇺🇸 US | GTHost | `46ms` | hosting |
 | `38.91.100.77` | 🇺🇸 US | GTHost | `54ms` | hosting |
 | `38.91.101.150` | 🇺🇸 US | GTHost | `54ms` | hosting |
 | `151.245.168.2` | 🇺🇸 US | Zenex 5ive Limited | `56ms` | residential/business |
 | `38.91.101.50` | 🇺🇸 US | GTHost | `56ms` | hosting |
+| `38.99.82.231` | 🇺🇸 US | GTHost | `56ms` | residential/business |
+| `216.106.176.180` | 🇺🇸 US | GTHost | `60ms` | residential/business |
+| `38.91.101.90` | 🇺🇸 US | GTHost | `62ms` | hosting |
+| `176.116.33.16` | 🇺🇸 US | Datacamp Limited | `67ms` | residential/business |
 
 ## 🏠 Exit IP, Residential and AI
 
@@ -60,14 +60,14 @@ Country and reputation use the exit IP seen through each tunnel (not the server 
 
 | Metric | Value |
 |---|---:|
-| Exit IP lookups this run | `151 of 158` |
-| Working configs with a known exit IP | `1946` |
-| Residential exits | `116` |
-| Datacenter exits | `853` |
-| Flagged exits (proxy/DNSBL) | `977` |
-| Clean residential configs | `111 on 73 IPs` |
-| AI checks this run | `95 (ok 88, blocked 5, unknown 2, tunnel failed 5, not reached 0)` |
-| ai_ok configs | `874` |
+| Exit IP lookups this run | `23 of 30` |
+| Working configs with a known exit IP | `1965` |
+| Residential exits | `117` |
+| Datacenter exits | `861` |
+| Flagged exits (proxy/DNSBL) | `987` |
+| Clean residential configs | `112 on 72 IPs` |
+| AI checks this run | `14 (ok 10, blocked 1, unknown 3, tunnel failed 4, not reached 0)` |
+| ai_ok configs | `883` |
 | Low ping list | `100` |
 
 ## ☁️ Cloudflare Clean IPs
@@ -79,21 +79,21 @@ Scanned from GitHub's servers outside Iran: the best clean IP depends on your IS
 | IPs sampled | `800` |
 | Clean IPs kept | `20` |
 | CDN-fronted base configs | `8` |
-| Variants tested / working | `40 / 24` |
-| Duration | `21s` |
+| Variants tested / working | `40 / 19` |
+| Duration | `27s` |
 
 ## 📡 Telegram Channel Quality
 
 | Channel | Enabled | Tested | Working | Ratio |
 |---|---|---:|---:|---:|
 | `v2raysaman` | yes | `92` | `74` | `80%` |
-| `gang_connect` | yes | `103` | `72` | `70%` |
+| `gang_connect` | yes | `103` | `73` | `71%` |
 | `cybrix_network` | yes | `35` | `24` | `69%` |
-| `v2ray_alpha` | yes | `207` | `135` | `65%` |
-| `v2all` | yes | `180` | `114` | `63%` |
+| `v2ray_alpha` | yes | `213` | `142` | `67%` |
+| `v2all` | yes | `196` | `126` | `64%` |
 | `makbitvpn` | yes | `13` | `8` | `62%` |
 | `configx2ray` | yes | `88` | `37` | `42%` |
-| `v2ray313` | yes | `124` | `50` | `40%` |
+| `v2ray313` | yes | `124` | `49` | `40%` |
 | `vpn_ete` | yes | `107` | `19` | `18%` |
 | `prrofile_purple` | yes | `144` | `16` | `11%` |
 | `cybrix_official` | yes | `0` | `0` | `0%` |
