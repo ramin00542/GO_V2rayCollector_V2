@@ -11,6 +11,7 @@ import (
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/fetch"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/mtproxy"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/parser"
 )
 
@@ -116,6 +117,7 @@ func (p *TelegramProvider) Fetch(ctx context.Context, channel domain.Channel) do
 				result.Discovered = append(result.Discovered, link)
 			}
 		}
+		result.MTProxies = mtproxy.Dedupe(result.MTProxies, mtproxy.Extract(body, "telegram:"+name))
 		configs, rejected := parser.ExtractDeep(body, p.keepUnknown)
 		for _, config := range configs {
 			if !seen[config.Fingerprint] {
