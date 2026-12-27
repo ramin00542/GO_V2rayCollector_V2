@@ -293,3 +293,26 @@ func TestSelectForTestingWithIncludesQUICOnlyWhenTestable(t *testing.T) {
 		t.Fatalf("selection with sing-box = %v", got)
 	}
 }
+
+func TestSelectForTestingScarceProtocolsFirst(t *testing.T) {
+	now := time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC)
+	store := &Store{Data: Data{Records: map[string]*Record{}}}
+	var keys []string
+	for i := 0; i < 40; i++ {
+		key := "ss-fresh"
+		if i > 0 {
+			key += string(rune('a' + i%26))
+		}
+		key += "-" + string(rune('0'+i/26))
+		store.Data.Records[key] = &Record{Protocol: domain.ProtocolShadowsocks, LastSeen: now}
+		keys = append(keys, key)
+	}
+	store.Data.Records["trojan-fresh"] = &Record{Protocol: domain.ProtocolTrojan, LastSeen: now}
+	store.Data.Records["trojan-good"] = &Record{Protocol: domain.ProtocolTrojan, History: []Result{{At: now.Unix() - 3600, OK: true}}, LastSeen: now}
+	keys = append(keys, "trojan-fresh", "trojan-good")
+	settings := domain.QualitySettings{Tester: domain.TesterSettings{MaxTestsPerRun: 4, Concurrency: 2, BudgetSeconds: 5}}.WithDefaults()
+	order := SelectForTesting(store, keys, now, settings)
+	if len(order) != 4 || order[0] != "trojan-good" || order[1] != "trojan-fresh" {
+		t.Fatalf("scarce trojan must be tested first, got %v", order)
+	}
+}
