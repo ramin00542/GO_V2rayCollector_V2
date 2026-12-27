@@ -311,6 +311,12 @@ func (b *builder) sections() []Section {
 	b.add(&secure, "singbox/secure.json", "سطح امن برای sing-box", "secure sing-box singbox hiddify json")
 	push(secure)
 
+	light := Section{ID: "light", Icon: "package", Title: "بسته‌ی سبک", Intro: "فقط ۲۰ کانفیگ برتر با سهم متعادل از هر پروتکل؛ برای اینترنت ضعیف، گوشی ضعیف یا وقتی می‌خواهید سریع شروع کنید. اگر یکی کار نکرد، بعدی را امتحان کنید یا سراغ «بهترین کانفیگ‌ها» بروید."}
+	b.add(&light, "best/light_base64.txt", "بسته‌ی سبک ۲۰تایی", "light small pack weak")
+	b.add(&light, "clash/light.yaml", "بسته‌ی سبک برای Clash", "light clash mihomo yaml")
+	b.add(&light, "singbox/light.json", "بسته‌ی سبک برای sing-box", "light sing-box singbox hiddify json")
+	push(light)
+
 	mtproto := Section{ID: "mtproto", Icon: "send", Title: "پروکسی تلگرام", Intro: "پروکسی‌های MTProto که همین حالا با دست‌دهی واقعی تست شده‌اند و بر اساس تأخیر مرتب‌اند؛ با دکمه‌ی اتصال مستقیم در تلگرام فعال می‌شوند و برنامه‌ی دیگری لازم نیست. پروکسی فقط ترافیک تلگرام را می‌برد، نه بقیه‌ی اینترنت را، و صاحب پروکسی می‌تواند فراداده‌ی اتصال، مثل زمان و حجم ترافیک، را ببیند؛ محتوای پیام‌ها همچنان رمزنگاری‌شده‌ی خود تلگرام است."}
 	b.add(&mtproto, "mtproto/proxies.txt", "فهرست پروکسی‌های تلگرام", "telegram mtproto proxy")
 	push(mtproto)
