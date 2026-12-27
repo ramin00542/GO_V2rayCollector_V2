@@ -251,6 +251,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	} else {
 		result.Quality = summary
 	}
+	pruneGenerated(paths, settings, now.UTC())
 	result.Summary = provider.Summarize(result.ProviderResults)
 	result.FinishedAt = time.Now().UTC()
 	if err := report.Write(paths, report.RunResult{StartedAt: result.StartedAt, FinishedAt: result.FinishedAt, NewConfigs: result.NewConfigs, Requests: result.Summary.Requests, Succeeded: result.Summary.Succeeded, Failed: result.Summary.Failed, Accepted: result.Summary.Accepted, Rejected: result.Summary.Rejected, BytesRead: result.Summary.BytesRead}, candidates.Data()); err != nil {
@@ -264,22 +265,65 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	return result, nil
 }
 
+// OutputDirs are the folders under output/ the current settings produce.
+// Anything else there is stale and removed by pruneOutputs.
+func OutputDirs(settings domain.CollectorSettings) []string {
+	keep := []string{"temporary"}
+	q := settings.Quality.WithDefaults()
+	if !domain.On(q.Enabled) {
+		return keep
+	}
+	keep = append(keep, "best", "working", "split")
+	if domain.On(q.CleanIP.Enabled) {
+		keep = append(keep, "clean_ip")
+	}
+	if domain.On(q.Residential.Enabled) {
+		keep = append(keep, "residential")
+	}
+	if domain.On(q.AICheck.Enabled) {
+		keep = append(keep, "ai")
+	}
+	if domain.On(q.CDNClean.Enabled) {
+		keep = append(keep, "cdn_clean")
+	}
+	if domain.On(q.ClientFormats.Enabled) {
+		keep = append(keep, "clash", "singbox")
+	}
+	return keep
+}
+
+// pruneGenerated keeps generated folders from accumulating: stale output
+// folders go, and archive/daily is cut to the retention window on every
+// run (not only at the day rollover). It never fails the run.
+func pruneGenerated(paths config.Paths, settings domain.CollectorSettings, now time.Time) {
+	if removed, err := output.PruneStale(paths.OutputDir, OutputDirs(settings)); err != nil {
+		fmt.Fprintln(os.Stderr, "prune output:", err)
+	} else if len(removed) > 0 {
+		fmt.Fprintln(os.Stderr, "prune output: removed", strings.Join(removed, ", "))
+	}
+	if err := output.PruneDaily(paths.ArchiveDir, now, settings.Retention.DailyDays); err != nil {
+		fmt.Fprintln(os.Stderr, "prune archive:", err)
+	}
+}
+
 func sortResults(results []domain.ProviderResult) {
 	sort.SliceStable(results, func(i, j int) bool { return results[i].SourceURL < results[j].SourceURL })
 }
 
-// writeUserReport refreshes reports/README.md. It never fails the run.
+// writeUserReport refreshes reports/README.md and the link block of the
+// root README.md from the files that exist under output/. It never fails
+// the run.
 func writeUserReport(paths config.Paths, now time.Time, summary quality.Summary, providers []domain.ProviderResult, discovery *userreport.Discovery) {
-	if summary.Engine == "" {
-		return // quality phase disabled or skipped: keep the previous page
-	}
 	branch := os.Getenv("GITHUB_REF_NAME")
 	if branch == "" || strings.Contains(branch, "/") {
 		branch = "main"
 	}
-	in := userreport.Input{GeneratedAt: now, Repository: os.Getenv("GITHUB_REPOSITORY"), Branch: branch, Quality: summary, Providers: providers, Discovery: discovery}
+	in := userreport.Input{Root: paths.Root, GeneratedAt: now, Repository: os.Getenv("GITHUB_REPOSITORY"), Branch: branch, Quality: summary, Providers: providers, Discovery: discovery}
 	if err := userreport.Write(filepath.Join(paths.ReportsDir, "README.md"), in); err != nil {
 		fmt.Fprintln(os.Stderr, "user report:", err)
+	}
+	if err := userreport.UpdateReadme(filepath.Join(paths.Root, "README.md"), in); err != nil && !os.IsNotExist(err) {
+		fmt.Fprintln(os.Stderr, "README links:", err)
 	}
 }
 

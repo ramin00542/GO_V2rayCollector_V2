@@ -1,9 +1,13 @@
-// Package userreport writes reports/README.md: a simple, need-oriented page
-// (Persian first, short English part) that tells a non-technical user which
-// subscription link to copy.
+// Package userreport writes the user-facing link pages: reports/README.md
+// (a complete Persian RTL page with every subscription link) and the link
+// block between the markers in the root README.md. Both are built from the
+// files that really exist under output/ (site.Catalog), so they never list a
+// dead link.
 package userreport
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -12,12 +16,21 @@ import (
 	"time"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
-	"github.com/ramin00542/GO_V2rayCollector_V2/internal/linkinfo"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/quality"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/site"
 )
 
 // DefaultRepository is used when GITHUB_REPOSITORY is not set.
 const DefaultRepository = "ramin00542/GO_V2rayCollector_V2"
+
+// Markers delimit the generated block in the root README.md.
+const (
+	ReadmeStart = "<!-- LINKS:START -->"
+	ReadmeEnd   = "<!-- LINKS:END -->"
+)
+
+// sampleCount is how many top configs a section shows in its <details>.
+const sampleCount = 3
 
 // Discovery is the discovery part of the run, already summarized.
 type Discovery struct {
@@ -29,36 +42,48 @@ type Discovery struct {
 	CodeSearchNote   string
 }
 
-// Input is everything the page shows.
+// Input is everything the pages show.
 type Input struct {
+	Root        string // project root containing output/
 	GeneratedAt time.Time
 	Repository  string // owner/name
 	Branch      string
+	PagesURL    string // derived from Repository when empty
 	Quality     quality.Summary
 	Providers   []domain.ProviderResult // nil when collection did not run
 	Discovery   *Discovery
 }
 
-// Links builds raw and jsDelivr URLs for a repository path.
-type Links struct{ Repository, Branch string }
-
-// Raw returns the raw.githubusercontent.com URL.
-func (l Links) Raw(path string) string {
-	return "https://raw.githubusercontent.com/" + l.Repository + "/" + l.Branch + "/" + path
+func (in Input) normalized() Input {
+	if in.Root == "" {
+		in.Root = "."
+	}
+	if in.Repository == "" {
+		in.Repository = DefaultRepository
+	}
+	if in.Branch == "" {
+		in.Branch = "main"
+	}
+	if in.PagesURL == "" {
+		in.PagesURL = site.PagesURL(in.Repository)
+	}
+	if !strings.HasSuffix(in.PagesURL, "/") {
+		in.PagesURL += "/"
+	}
+	if in.GeneratedAt.IsZero() {
+		in.GeneratedAt = time.Now()
+	}
+	return in
 }
 
-// JSDelivr returns the jsDelivr CDN mirror (useful where GitHub raw is slow
-// or filtered).
-func (l Links) JSDelivr(path string) string {
-	return "https://cdn.jsdelivr.net/gh/" + l.Repository + "@" + l.Branch + "/" + path
+// Sections returns the link catalog for in: only files that exist.
+func Sections(in Input) []site.Section {
+	in = in.normalized()
+	return site.Catalog(site.Options{Root: in.Root, Repository: in.Repository, Branch: in.Branch, PagesURL: in.PagesURL, Now: in.GeneratedAt})
 }
 
-func (l Links) pair(path string) string {
-	return fmt.Sprintf("[raw](%s) · [jsDelivr](%s)", l.Raw(path), l.JSDelivr(path))
-}
-
-// TehranTime formats t in Asia/Tehran, falling back to the fixed +03:30
-// offset when the zone database is missing.
+// TehranTime formats t in Asia/Tehran (Gregorian), falling back to the
+// fixed +03:30 offset when the zone database is missing.
 func TehranTime(t time.Time) string {
 	location, err := time.LoadLocation("Asia/Tehran")
 	if err != nil {
@@ -67,139 +92,250 @@ func TehranTime(t time.Time) string {
 	return t.In(location).Format("2006-01-02 15:04")
 }
 
-// Write renders the page to path.
+// updatedLine is "Jalali (Persian digits) — Gregorian Tehran — UTC".
+func updatedLine(t time.Time) string {
+	return fmt.Sprintf("%s — `%s` (تهران) — `%s UTC`", site.FormatTehran(t), TehranTime(t), t.UTC().Format("2006-01-02 15:04"))
+}
+
+// Write renders reports/README.md to path.
 func Write(path string, in Input) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		return err
 	}
-	return os.WriteFile(path, []byte(Render(in)), 0644)
+	return writeIfChanged(path, []byte(Render(in)))
 }
 
-// Render builds the markdown.
+func writeIfChanged(path string, content []byte) error {
+	if old, err := os.ReadFile(path); err == nil && bytes.Equal(old, content) {
+		return nil
+	}
+	return os.WriteFile(path, content, 0644)
+}
+
+func count(n int) string {
+	if n < 0 {
+		return "—"
+	}
+	return site.Digits(fmt.Sprint(n))
+}
+
+func mirrors(l site.Link) string {
+	return fmt.Sprintf("[raw](%s) | [jsDelivr](%s) | [Pages](%s)", l.Raw, l.JSDelivr, l.Pages)
+}
+
+// isProfile reports whether the link is a Clash / sing-box profile or an
+// IP list rather than a subscription of configs.
+func isProfile(l site.Link) bool {
+	return !strings.HasSuffix(l.Path, "_base64.txt") && !strings.HasSuffix(l.Path, "_all.txt")
+}
+
+// samples returns the first n configs of a link's plain list.
+func samples(root string, l site.Link, n int) []string {
+	if isProfile(l) {
+		return nil
+	}
+	plain := strings.TrimSuffix(l.Path, "_base64.txt") + ".txt"
+	content, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(plain)))
+	if err != nil {
+		return nil
+	}
+	var out []string
+	for _, line := range strings.Split(string(content), "\n") {
+		line = strings.TrimSpace(line)
+		// A backtick would end the code fence; such a line is skipped.
+		if line == "" || strings.Contains(line, "`") {
+			continue
+		}
+		out = append(out, line)
+		if len(out) == n {
+			break
+		}
+	}
+	return out
+}
+
+// Render builds reports/README.md.
 func Render(in Input) string {
-	if in.Repository == "" {
-		in.Repository = DefaultRepository
-	}
-	if in.Branch == "" {
-		in.Branch = "main"
-	}
-	l := Links{Repository: in.Repository, Branch: in.Branch}
+	in = in.normalized()
+	sections := Sections(in)
 	s := in.Quality
 	o := s.Outputs
 	var b strings.Builder
 	w := func(format string, args ...any) { b.WriteString(fmt.Sprintf(format, args...)) }
 
 	w("<div dir=\"rtl\">\n\n")
-	w("# 🚀 لینک‌های اشتراک امروز\n\n")
-	w("**آخرین به‌روزرسانی:** `%s` به وقت تهران — `%s UTC`\n\n", TehranTime(in.GeneratedAt), in.GeneratedAt.UTC().Format("2006-01-02 15:04"))
-	w("این صفحه هر بار که ربات اجرا می‌شود (هر ۲۰ دقیقه) از نو ساخته می‌شود. فقط کافی است **یکی از لینک‌ها را کپی کنید** و در برنامه‌تان (v2rayNG، Hiddify، NekoBox، Streisand، Clash یا sing-box) به‌عنوان «اشتراک / Subscription» اضافه کنید.\n\n")
-	w("| 📊 وضعیت | تعداد |\n|---|---:|\n")
-	w("| کانفیگ‌های سالم (تست واقعی) | %d |\n", o.Working)
-	w("| آی‌پی خانگی تمیز (residential) | %d |\n", o.Residential)
-	w("| مناسب هوش مصنوعی (ai_ok) | %d |\n", o.AIOK)
-	w("| کشورها | %d |\n", len(o.WorkingByCountry))
-	w("| تست‌شده در این اجرا | %d |\n\n", s.Tests.Tested)
+	w("# 🚀 همه‌ی لینک‌های اشتراک\n\n")
+	w("**آخرین به‌روزرسانی:** %s\n\n", updatedLine(in.GeneratedAt))
+	w("این صفحه هر بار که ربات اجرا می‌شود (هر ۲۰ دقیقه) از نو ساخته می‌شود و **فقط فایل‌هایی را نشان می‌دهد که در همین اجرا واقعاً ساخته شده‌اند**. یکی از لینک‌ها را کپی کنید و در برنامه‌تان (v2rayNG، Hiddify، NekoBox، Streisand، v2rayN، Clash یا sing-box) به‌عنوان «اشتراک / Subscription» اضافه کنید.\n\n")
+	w("هر لینک سه نشانی دارد: **raw** (گیت‌هاب)، **jsDelivr** (اگر گیت‌هاب باز نشد) و **Pages** (صفحه‌ی [GitHub Pages](%s)).\n\n", in.PagesURL)
 
-	w("## ⭐ بهترین کانفیگ‌ها (پیشنهاد اول)\n\n")
-	w("اگر نمی‌دانید کدام را انتخاب کنید، همین لینک را بردارید (۵۰ کانفیگ برتر بر اساس پایداری، سرعت و تازگی):\n\n")
-	if len(o.Best) > 0 {
-		sizes := make([]int, 0, len(o.Best))
-		for size := range o.Best {
-			sizes = append(sizes, size)
-		}
-		sort.Ints(sizes)
-		w("```\n%s\n```\n\n", l.Raw(fmt.Sprintf("output/best/best_%d_base64.txt", sizes[0])))
-		w("| لیست | تعداد | لینک |\n|---|---:|---|\n")
-		for _, size := range sizes {
-			w("| %d تای برتر | %d | %s |\n", size, o.Best[size], l.pair(fmt.Sprintf("output/best/best_%d_base64.txt", size)))
-		}
-		w("| همه‌ی کانفیگ‌های سالم | %d | %s |\n\n", o.Working, l.pair("output/working/all_base64.txt"))
-	}
-
-	w("## ⚡ کم‌ترین پینگ\n\n")
-	w("مرتب‌شده بر اساس تأخیر (پینگ) از سرورهای گیت‌هاب: %d کانفیگ — %s\n\n", o.LowPing, l.pair("output/best/low_ping_base64.txt"))
-
-	w("## 🤖 مناسب هوش مصنوعی (ChatGPT / Gemini / Claude)\n\n")
-	w("کانفیگ‌هایی که از داخل همان تونل، سرویس‌های هوش مصنوعی آن‌ها را «منطقه‌ی مسدود» تشخیص ندادند (فقط درخواست ناشناس، بدون ورود به حساب): **%d کانفیگ** — %s\n\n", o.AIOK, l.pair("output/ai/configs_base64.txt"))
-	w("> تضمینی نیست که هر سرویس آن آی‌پی را بپذیرد؛ اگر یکی کار نکرد، بعدی را امتحان کنید.\n\n")
-
-	w("## 🏠 آی‌پی تمیز و خانگی (Residential)\n\n")
-	w("آی‌پی خروجی واقعی هر کانفیگ از داخل تونل خوانده می‌شود (نه آی‌پی سرور یا CDN). «خانگی» یعنی اینترنت خانگی یا موبایل، نه دیتاسنتر، و در هیچ لیست سیاهی نیست.\n\n")
-	w("| لیست | تعداد | لینک |\n|---|---:|---|\n")
-	w("| خانگی + تمیز | %d | %s |\n", o.Residential, l.pair("output/residential/configs_base64.txt"))
-	w("| آی‌پی تمیز (شامل دیتاسنتر) | %d | %s |\n", o.Clean, l.pair("output/clean_ip/clean_configs_base64.txt"))
-	w("| جزئیات آی‌پی‌های خانگی (JSON) | %d IP | [raw](%s) |\n\n", o.ResidentialIPs, l.Raw("output/residential/ips.json"))
-
-	if cdn := s.CDN; cdn.Ran {
-		w("## ☁️ آی‌پی تمیز Cloudflare\n\n")
-		w("آی‌پی‌های سریع Cloudflare و نسخه‌هایی از کانفیگ‌های پشت CDN که روی همین آی‌پی‌ها تست شده‌اند.\n\n")
-		w("| لیست | تعداد | لینک |\n|---|---:|---|\n")
-		w("| کانفیگ‌های CDN با آی‌پی تمیز | %d | %s |\n", cdn.Working, l.pair("output/cdn_clean/configs_base64.txt"))
-		w("| لیست آی‌پی‌ها | %d | [raw](%s) · [jsDelivr](%s) |\n\n", cdn.Clean, l.Raw("output/cdn_clean/ips.txt"), l.JSDelivr("output/cdn_clean/ips.txt"))
-		w("> بهترین آی‌پی تمیز به اپراتور اینترنت شما در ایران بستگی دارد و این اسکن از سرورهای خارج از ایران انجام شده؛ چند آی‌پی را روی اینترنت خودتان امتحان کنید.\n\n")
-	}
-
-	w("## 🌍 بر اساس کشور\n\n")
-	countries := sortedKeys(o.WorkingByCountry)
-	if len(countries) == 0 {
-		w("هنوز داده‌ای نیست.\n\n")
+	if len(sections) == 0 {
+		w("> ⏳ هنوز هیچ فایل خروجی‌ای ساخته نشده است. بعد از اولین اجرای موفق ورک‌فلو «Collect» لینک‌ها این‌جا ظاهر می‌شوند.\n\n")
 	} else {
-		w("| کشور | سالم | خانگی | لینک همه | لینک خانگی |\n|---|---:|---:|---|---|\n")
-		for _, country := range countries {
-			residential := "—"
-			if o.ResidentialByCountry[country] > 0 {
-				residential = l.pair("output/residential/countries/" + country + "_base64.txt")
+		first := sections[0].Links[0]
+		w("**پیشنهاد اول:** «%s» (%s کانفیگ)\n\n```\n%s\n```\n\n", first.Title, count(first.Count), first.Raw)
+	}
+
+	if s.Engine != "" {
+		w("| 📊 وضعیت این اجرا | تعداد |\n|---|---:|\n")
+		w("| کانفیگ‌های سالم (تست واقعی) | %s |\n", count(o.Working))
+		w("| آی‌پی خانگی تمیز (residential) | %s |\n", count(o.Residential))
+		w("| مناسب هوش مصنوعی (ai_ok) | %s |\n", count(o.AIOK))
+		w("| کشورها | %s |\n", count(len(o.WorkingByCountry)))
+		w("| تست‌شده در این اجرا | %s |\n", count(s.Tests.Tested))
+		w("| موتور تست | `%s` |\n\n", engineName(s.Engine))
+	}
+
+	if len(sections) > 0 {
+		w("**فهرست:** ")
+		parts := make([]string, 0, len(sections))
+		for _, section := range sections {
+			parts = append(parts, fmt.Sprintf("[%s %s](#%s)", section.Icon, section.Title, anchor(section)))
+		}
+		w("%s\n\n", strings.Join(parts, " · "))
+	}
+
+	for _, section := range sections {
+		w("<a id=\"%s\"></a>\n\n## %s %s\n\n", anchor(section), section.Icon, section.Title)
+		if section.Intro != "" {
+			w("%s\n\n", section.Intro)
+		}
+		w("| لیست | تعداد | raw | jsDelivr | Pages |\n|---|---:|---|---|---|\n")
+		for _, l := range section.Links {
+			w("| %s | %s | %s |\n", l.Title, count(l.Count), mirrors(l))
+		}
+		w("\n")
+		for _, l := range section.Links {
+			if section.ID == "countries" {
+				break // one country's sample says little
 			}
-			w("| %s %s | %d | %d | %s | %s |\n", linkinfo.Flag(country), country, o.WorkingByCountry[country], o.ResidentialByCountry[country], l.pair("output/working/countries/"+country+"_base64.txt"), residential)
+			if lines := samples(in.Root, l, sampleCount); len(lines) > 0 {
+				w("<details>\n<summary>نمونه‌ی %s کانفیگ اول «%s»</summary>\n\n```\n%s\n```\n\n</details>\n\n", site.Digits(fmt.Sprint(len(lines))), l.Title, strings.Join(lines, "\n"))
+				break
+			}
 		}
-		w("\n")
 	}
-
-	w("## 🧩 بر اساس پروتکل\n\n")
-	protocols := sortedKeys(o.WorkingByProtocol)
-	if len(protocols) > 0 {
-		w("| پروتکل | سالم | لینک |\n|---|---:|---|\n")
-		for _, protocol := range protocols {
-			w("| `%s` | %d | %s |\n", protocol, o.WorkingByProtocol[protocol], l.pair("output/working/protocols/"+protocol+"_base64.txt"))
-		}
-		w("\n")
-	}
-
-	w("## 📱 برای Clash و sing-box\n\n")
-	w("| برنامه | تعداد | لینک |\n|---|---:|---|\n")
-	w("| Clash Meta / Mihomo / Clash Verge | %d | %s |\n", o.ClashCount, l.pair("output/clash/best.yaml"))
-	w("| sing-box / Hiddify / NekoBox | %d | %s |\n\n", o.SingBoxSize, l.pair("output/singbox/best.json"))
 
 	w("## 🩺 سلامت منابع\n\n")
 	writeSourceHealth(&b, in)
 
 	w("## ❓ راهنمای سریع\n\n")
-	w("1. لینک را کپی کنید (روی دکمه‌ی کپی کنار کادر بزنید).\n")
+	w("1. لینک را کپی کنید.\n")
 	w("2. **v2rayNG:** منوی ☰ ← «گروه اشتراک» ← ➕ ← لینک را بچسبانید ← ذخیره ← «به‌روزرسانی اشتراک».\n")
-	w("3. **Hiddify / NekoBox / Streisand:** دکمه‌ی ➕ ← «افزودن از کلیپ‌بورد».\n")
-	w("4. **Clash / sing-box:** لینک فایل `best.yaml` یا `best.json` را به‌عنوان پروفایل اضافه کنید.\n")
-	w("5. اگر `raw.githubusercontent.com` باز نشد، لینک **jsDelivr** را امتحان کنید.\n\n")
+	w("3. **Hiddify / NekoBox / Streisand / v2rayN:** دکمه‌ی ➕ ← «افزودن از کلیپ‌بورد».\n")
+	w("4. **Clash / sing-box:** لینک `best.yaml` یا `best.json` را به‌عنوان پروفایل (نه اشتراک v2ray) اضافه کنید.\n")
+	w("5. اگر `raw.githubusercontent.com` باز نشد، لینک **jsDelivr** یا **Pages** را امتحان کنید.\n\n")
 	w("> ⚠️ همه‌ی تست‌ها روی سرورهای گیت‌هاب **خارج از ایران** انجام می‌شود؛ نتیجه داخل ایران (به‌خاطر فیلترینگ) ممکن است فرق کند. همه‌ی کانفیگ‌ها از منابع عمومی جمع‌آوری شده‌اند.\n\n")
 	w("</div>\n\n---\n\n")
 
 	w("## English (short)\n\n")
-	w("Updated `%s UTC`. Copy one link into v2rayNG / Hiddify / NekoBox / Clash / sing-box as a subscription.\n\n", in.GeneratedAt.UTC().Format("2006-01-02 15:04"))
-	w("| Need | Configs | Link |\n|---|---:|---|\n")
-	if len(o.Best) > 0 {
-		sizes := sortedInts(o.Best)
-		w("| Best overall (top %d) | %d | %s |\n", sizes[0], o.Best[sizes[0]], l.pair(fmt.Sprintf("output/best/best_%d_base64.txt", sizes[0])))
+	w("Updated `%s UTC`. Every link below points to a file written by this run. Copy one into v2rayNG / Hiddify / NekoBox / Clash / sing-box as a subscription.\n\n", in.GeneratedAt.UTC().Format("2006-01-02 15:04"))
+	if len(sections) == 0 {
+		w("No output files yet; links appear after the first successful Collect run.\n\n")
+	} else {
+		w("| File | Configs | Links |\n|---|---:|---|\n")
+		for _, section := range sections {
+			if section.ID == "countries" || section.ID == "protocols" {
+				continue
+			}
+			for _, l := range section.Links {
+				w("| `%s` | %s | [raw](%s) · [jsDelivr](%s) · [Pages](%s) |\n", l.Path, plainCount(l.Count), l.Raw, l.JSDelivr, l.Pages)
+			}
+		}
+		w("\nPer-country and per-protocol links are in the Persian sections above.\n\n")
 	}
-	w("| Lowest ping | %d | %s |\n", o.LowPing, l.pair("output/best/low_ping_base64.txt"))
-	w("| AI services (ai_ok) | %d | %s |\n", o.AIOK, l.pair("output/ai/configs_base64.txt"))
-	w("| Clean residential exit IP | %d | %s |\n", o.Residential, l.pair("output/residential/configs_base64.txt"))
-	if s.CDN.Ran {
-		w("| Cloudflare clean-IP variants | %d | %s |\n", s.CDN.Working, l.pair("output/cdn_clean/configs_base64.txt"))
-	}
-	w("| All working | %d | %s |\n", o.Working, l.pair("output/working/all_base64.txt"))
-	w("| Clash Meta | %d | %s |\n", o.ClashCount, l.pair("output/clash/best.yaml"))
-	w("| sing-box | %d | %s |\n\n", o.SingBoxSize, l.pair("output/singbox/best.json"))
-	w("Per-country and per-protocol links are in the Persian tables above. Tests run from GitHub Actions servers outside Iran; results inside Iran may differ. Public sources only.\n")
+	w("Tests run from GitHub Actions servers outside Iran; results inside Iran may differ. Public sources only.\n")
 	return b.String()
+}
+
+// engineName drops the local binary paths ("xray (/tmp/x/xray) + ...").
+func engineName(engine string) string {
+	for {
+		open := strings.Index(engine, " (")
+		if open < 0 {
+			return engine
+		}
+		end := strings.Index(engine[open:], ")")
+		if end < 0 {
+			return engine
+		}
+		engine = engine[:open] + engine[open+end+1:]
+	}
+}
+
+func plainCount(n int) string {
+	if n < 0 {
+		return "—"
+	}
+	return fmt.Sprint(n)
+}
+
+func anchor(section site.Section) string { return "sec-" + section.ID }
+
+// RenderReadmeBlock builds the generated part of the root README.md (the
+// text between the markers, markers excluded).
+func RenderReadmeBlock(in Input) string {
+	in = in.normalized()
+	sections := Sections(in)
+	var b strings.Builder
+	w := func(format string, args ...any) { b.WriteString(fmt.Sprintf(format, args...)) }
+	w("\n<!-- این بخش را دستی ویرایش نکنید: هر اجرای Collect آن را از روی فایل‌های موجود از نو می‌سازد. -->\n\n")
+	w("**آخرین به‌روزرسانی:** %s\n\n", updatedLine(in.GeneratedAt))
+	if len(sections) == 0 {
+		w("> ⏳ هنوز هیچ فایل خروجی‌ای ساخته نشده است؛ بعد از اولین اجرای موفق «Collect» لینک‌ها این‌جا ظاهر می‌شوند.\n\n")
+		return b.String()
+	}
+	first := sections[0].Links[0]
+	w("**پیشنهاد اول:** «%s» (%s کانفیگ) — همین را در برنامه‌تان به‌عنوان اشتراک اضافه کنید:\n\n```\n%s\n```\n\n", first.Title, count(first.Count), first.Raw)
+	w("| نیاز شما | تعداد | raw | jsDelivr | Pages |\n|---|---:|---|---|---|\n")
+	var folded []site.Section
+	for _, section := range sections {
+		if section.ID == "countries" || section.ID == "protocols" {
+			folded = append(folded, section)
+			continue
+		}
+		for _, l := range section.Links {
+			w("| %s %s | %s | %s |\n", section.Icon, l.Title, count(l.Count), mirrors(l))
+		}
+	}
+	w("\n")
+	for _, section := range folded {
+		w("<details>\n<summary>%s %s (%s فایل)</summary>\n\n", section.Icon, section.Title, site.Digits(fmt.Sprint(len(section.Links))))
+		w("| لیست | تعداد | raw | jsDelivr | Pages |\n|---|---:|---|---|---|\n")
+		for _, l := range section.Links {
+			w("| %s | %s | %s |\n", l.Title, count(l.Count), mirrors(l))
+		}
+		w("\n</details>\n\n")
+	}
+	w("هر فایل `X_base64.txt` یک نسخه‌ی متنی `X.txt` (هر خط یک لینک) هم دارد. صفحه‌ی کامل با نمونه‌ی کانفیگ‌ها و سلامت منابع: [reports/README.md](reports/README.md)\n\n")
+	return b.String()
+}
+
+// ErrNoMarkers is returned when README.md has no generated-block markers.
+var ErrNoMarkers = errors.New("README.md has no " + ReadmeStart + " / " + ReadmeEnd + " markers")
+
+// ReplaceBlock replaces the text between the markers in doc with block.
+func ReplaceBlock(doc, block string) (string, error) {
+	start := strings.Index(doc, ReadmeStart)
+	end := strings.Index(doc, ReadmeEnd)
+	if start < 0 || end < 0 || end < start {
+		return doc, ErrNoMarkers
+	}
+	return doc[:start+len(ReadmeStart)] + block + doc[end:], nil
+}
+
+// UpdateReadme rewrites the generated block of the README at path. The file
+// is only written when the block changed.
+func UpdateReadme(path string, in Input) error {
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	updated, err := ReplaceBlock(string(content), RenderReadmeBlock(in))
+	if err != nil {
+		return err
+	}
+	return writeIfChanged(path, []byte(updated))
 }
 
 func writeSourceHealth(b *strings.Builder, in Input) {
@@ -231,7 +367,7 @@ func writeSourceHealth(b *strings.Builder, in Input) {
 				if kind == domain.SourceSubscription {
 					label = "لینک‌های اشتراک"
 				}
-				w("| %s | %d | %d | %d |\n", label, t.ok, t.failed, t.configs)
+				w("| %s | %s | %s | %s |\n", label, count(t.ok), count(t.failed), count(t.configs))
 			}
 		}
 		w("\n")
@@ -269,30 +405,13 @@ func writeSourceHealth(b *strings.Builder, in Input) {
 		}
 		w("\n\n")
 	}
-	w("گزارش فنی کامل: [quality.md](quality.md)\n\n")
-}
-
-func sortedKeys(counts map[string]int) []string {
-	keys := make([]string, 0, len(counts))
-	for key, count := range counts {
-		if count > 0 {
-			keys = append(keys, key)
+	var reports []string
+	for _, r := range [][2]string{{"quality.md", "گزارش فنی کامل"}, {"collector_stats.md", "آمار اجرا"}, {"channels-health.md", "سلامت کانال‌ها"}, {"sources-health.md", "سلامت اشتراک‌ها"}} {
+		if _, err := os.Stat(filepath.Join(in.Root, "reports", r[0])); err == nil {
+			reports = append(reports, fmt.Sprintf("%s: [%s](%s)", r[1], r[0], r[0]))
 		}
 	}
-	sort.Slice(keys, func(i, j int) bool {
-		if counts[keys[i]] != counts[keys[j]] {
-			return counts[keys[i]] > counts[keys[j]]
-		}
-		return keys[i] < keys[j]
-	})
-	return keys
-}
-
-func sortedInts(counts map[int]int) []int {
-	keys := make([]int, 0, len(counts))
-	for key := range counts {
-		keys = append(keys, key)
+	if len(reports) > 0 {
+		w("%s\n\n", strings.Join(reports, " · "))
 	}
-	sort.Ints(keys)
-	return keys
 }

@@ -96,3 +96,31 @@ func TestPublishPerChannelFolderUsesPlainName(t *testing.T) {
 		t.Fatal("a crafted channel value must never escape the output root")
 	}
 }
+
+func TestPruneStaleKeepsOnlyCurrentFolders(t *testing.T) {
+	root := t.TempDir()
+	for _, rel := range []string{"best/best_50.txt", "temporary/x.txt", "clean_ip/clean_configs.txt", "old_layout/a.txt", "best.next/b.txt", ".gitkeep"} {
+		full := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(full), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte("x\n"), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	removed, err := PruneStale(root, []string{"best", "temporary"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(removed, ",") != "best.next,clean_ip,old_layout" {
+		t.Fatalf("removed %v", removed)
+	}
+	for _, keep := range []string{"best/best_50.txt", "temporary/x.txt", ".gitkeep"} {
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(keep))); err != nil {
+			t.Fatalf("%s must be kept", keep)
+		}
+	}
+	if removed, err := PruneStale(filepath.Join(root, "missing"), nil); err != nil || removed != nil {
+		t.Fatal("a missing output dir is not an error")
+	}
+}
