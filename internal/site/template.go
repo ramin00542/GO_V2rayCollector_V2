@@ -159,6 +159,11 @@ nav a svg{color:var(--signal)}
 nav a:hover,.chip:hover{border-color:var(--signal)}
 .chip[aria-pressed="true"]{background:var(--signal);color:var(--signal-ink);border-color:var(--signal);font-weight:700}
 .sort-btn{margin-inline-start:auto}
+.tool-row{display:none}
+#tools-toggle .chev{transition:transform .2s}
+#tools-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+#tools-toggle.has-active{background:var(--signal);color:var(--signal-ink);border-color:var(--signal);font-weight:700}
+#active-filter{font-weight:700}
 
 /* sections as ledgers */
 section{margin:14px 0;scroll-margin-top:160px}
@@ -284,6 +289,16 @@ footer .sep{opacity:.5}
   .cell.cycle{grid-column:1/-1;border-bottom:0}
   .search kbd{display:none}
   .sort-btn{margin-inline-start:0}
+  .toolbar{padding:10px 0 8px}
+  .search{padding:0 12px}
+  .search input{padding:8px 0}
+  .tool-row{display:flex;gap:6px;margin-top:8px}
+  .tool-row .chip{min-height:40px;padding:6px 12px;font-size:.86rem}
+  #tools-toggle{flex:1;justify-content:center}
+  .tools{display:none;margin-top:8px;max-height:46vh;overflow-y:auto;padding:2px 2px 6px}
+  .tools.open{display:flex}
+  .tools .chip,.tools nav a{min-height:38px;padding:5px 12px;font-size:.86rem}
+  .tools .sort-btn{display:none}
 }
 </style>
 </head>
@@ -310,6 +325,7 @@ footer .sep{opacity:.5}
 <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></symbol>
 <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h13a1 1 0 0 1 1 1v15H6a2 2 0 0 1-2-2z"/><path d="M5 16a2 2 0 0 1 2-2h12"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="17" r="2.2"/></symbol>
 <symbol id="i-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M7 17l-3.5-3.5M7 17l3.5-3.5M17 20V7M17 7l-3.5 3.5M17 7l3.5 3.5"/></symbol>
 </defs>
 </svg>
@@ -365,7 +381,11 @@ footer .sep{opacity:.5}
   <div class="toolbar">
     <label class="search"><svg class="ic"><use href="#i-search"/></svg>
       <input id="filter" type="search" placeholder="جستجو: کشور، پروتکل، هوش مصنوعی، خانگی، Clash…" aria-label="جستجو"><kbd>/</kbd></label>
-    <div class="tools">
+    <div class="tool-row">
+      <button type="button" class="chip" id="tools-toggle" aria-expanded="false" aria-controls="tools-panel"><svg class="ic"><use href="#i-sliders"/></svg>فیلترها<span id="active-filter"></span><svg class="ic chev"><use href="#i-chev"/></svg></button>
+      <button type="button" class="chip sort-btn" aria-pressed="false"><svg class="ic"><use href="#i-sort"/></svg>مرتب‌سازی</button>
+    </div>
+    <div class="tools" id="tools-panel">
       <button type="button" class="chip" data-query="" aria-pressed="true">همه</button>
       <button type="button" class="chip" data-query="residential" aria-pressed="false">آی‌پی خانگی</button>
       <button type="button" class="chip" data-query="ai chatgpt" aria-pressed="false">هوش مصنوعی</button>
@@ -679,10 +699,39 @@ footer .sep{opacity:.5}
       });
     });
   }
+  var toolsToggle=document.getElementById('tools-toggle');
+  var toolsPanel=document.getElementById('tools-panel');
+  var activeFilter=document.getElementById('active-filter');
+  function closeTools(){
+    if(window.innerWidth<=820&&toolsPanel){
+      toolsPanel.classList.remove('open');
+      if(toolsToggle){toolsToggle.setAttribute('aria-expanded','false')}
+    }
+  }
+  function syncActiveFilter(){
+    var label='';
+    document.querySelectorAll('.chip[data-query]').forEach(function(chip){
+      if(chip.getAttribute('aria-pressed')==='true'&&chip.getAttribute('data-query')){
+        label=': '+chip.textContent.trim();
+      }
+    });
+    if(activeFilter){activeFilter.textContent=label}
+    if(toolsToggle){toolsToggle.classList.toggle('has-active',!!label)}
+  }
+  if(toolsToggle&&toolsPanel){
+    toolsToggle.addEventListener('click',function(){
+      var open=toolsPanel.classList.toggle('open');
+      toolsToggle.setAttribute('aria-expanded',open?'true':'false');
+    });
+    toolsPanel.addEventListener('click',function(event){
+      if(event.target.closest('a[href^="#"]')){closeTools()}
+    });
+  }
   filter.addEventListener('input',function(){
     document.querySelectorAll('.chip[data-query]').forEach(function(chip){
       chip.setAttribute('aria-pressed',chip.getAttribute('data-query')===filter.value.trim()?'true':'false');
     });
+    syncActiveFilter();
     applyFilter();
   });
   document.querySelectorAll('.chip[data-query]').forEach(function(chip){
@@ -691,7 +740,9 @@ footer .sep{opacity:.5}
       document.querySelectorAll('.chip[data-query]').forEach(function(other){
         other.setAttribute('aria-pressed',other===chip?'true':'false');
       });
+      syncActiveFilter();
       applyFilter();
+      closeTools();
     });
   });
   document.addEventListener('keydown',function(event){
@@ -702,11 +753,11 @@ footer .sep{opacity:.5}
   });
 
   /* sort subscription rows by config count, inside each section */
-  var sortBtn=document.getElementById('sort'),sorted=false;
-  if(sortBtn){
-    sortBtn.addEventListener('click',function(){
+  var sortBtns=document.querySelectorAll('.sort-btn'),sorted=false;
+  if(sortBtns.length){
+    sortBtns.forEach(function(sortBtn){sortBtn.addEventListener('click',function(){
       sorted=!sorted;
-      sortBtn.setAttribute('aria-pressed',sorted?'true':'false');
+      sortBtns.forEach(function(b){b.setAttribute('aria-pressed',sorted?'true':'false')});
       document.querySelectorAll('main .ledger').forEach(function(ledger){
         var rows=Array.prototype.slice.call(ledger.querySelectorAll('.link'));
         rows.sort(function(a,b){
@@ -722,7 +773,8 @@ footer .sep{opacity:.5}
         }
         rows.forEach(function(row){ledger.appendChild(row)});
       });
-    });
+    })});
+
     document.querySelectorAll('main .ledger').forEach(function(ledger){
       ledger.querySelectorAll('.link').forEach(function(row,index){
         row.setAttribute('data-order',index);
