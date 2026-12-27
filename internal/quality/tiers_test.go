@@ -1,9 +1,13 @@
 package quality
 
 import (
+	"encoding/json"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/clientfmt"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
@@ -108,5 +112,40 @@ func TestValidatedProfileDropsOnlyBroken(t *testing.T) {
 	clean := func(content []byte) error { return nil }
 	if _, count, dropped := validatedProfile(proxies, render, clean); count != 8 || dropped != 0 {
 		t.Fatalf("clean: count = %d dropped = %d", count, dropped)
+	}
+}
+
+func TestWriteOutputsLightPackAndIndex(t *testing.T) {
+	dir := t.TempDir()
+	var all []Ranked
+	for i := 0; i < 30; i++ {
+		all = append(all, Ranked{
+			Key:     string(rune('a'+i%26)) + string(rune('0'+i/26)),
+			Value:   "ss://YWVzLTI1Ni1nY206cGFzcw@192.0.2." + string(rune('1'+i%9)) + ":8388#x",
+			Working: true, Score: float64(30 - i), Latency: 50 + i, Country: "US",
+		})
+	}
+	stats, err := WriteOutputs(dir, all, domain.QualitySettings{}, nil, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stats.Light == 0 || stats.Light > 20 {
+		t.Fatalf("light = %d, want 1..20", stats.Light)
+	}
+	for _, name := range []string{"best/light.txt", "best/light_base64.txt", "index.json"} {
+		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "index.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var index map[string]any
+	if err := json.Unmarshal(raw, &index); err != nil {
+		t.Fatal(err)
+	}
+	if index["working_configs"] == nil || index["tiers"] == nil {
+		t.Fatalf("index missing counters: %s", raw)
 	}
 }

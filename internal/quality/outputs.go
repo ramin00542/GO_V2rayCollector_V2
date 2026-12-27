@@ -134,6 +134,8 @@ type OutputStats struct {
 	// BalanceNotes explains unfilled protocol reservations per best_N.
 	BalanceNotes []string
 	LowPing      int
+	// Light is the size of the light 20-config pack.
+	Light int
 	// Iran is the size of the published Iran tier; IranEligible is how
 	// many working configs cleared the IranScore threshold in total.
 	Iran         int
@@ -237,6 +239,11 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 	best.subscription("secure", values(secureTop))
 	stats.Secure = len(secureTop)
 	stats.SecureEligible = secureEligible
+	// Light pack: the 20 best balanced configs for weak lines and
+	// phones; small enough that clients import it instantly.
+	lightTop := BalancedTop(uniqueWorking, 20, settings.BestBalance)
+	best.subscription("light", values(lightTop))
+	stats.Light = len(lightTop)
 	// top.json: the highest-scored working configs with their measured
 	// latency, for the site's top-configs table. No speed is published:
 	// none is measured, and a fabricated number would mislead.
@@ -396,6 +403,7 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 			{"iran", toProxies(iranTop)},
 			{"fast", toProxies(fastTop)},
 			{"secure", toProxies(secureTop)},
+			{"light", toProxies(lightTop)},
 		}
 		// Validate each profile with the real client binary when one is
 		// available, dropping only the configs that break it; without a
@@ -434,6 +442,35 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 		if err := singDir.commit(); err != nil {
 			return stats, err
 		}
+	}
+	// index.json: machine-readable summary of this run for the site and
+	// third-party tools, so nobody has to scrape the reports.
+	index := map[string]any{
+		"generated_at":        now.UTC().Format(time.RFC3339),
+		"working_configs":     stats.Working,
+		"countries":           stats.Countries,
+		"working_by_country":  stats.WorkingByCountry,
+		"working_by_protocol": stats.WorkingByProtocol,
+		"tiers": map[string]any{
+			"iran":   map[string]int{"published": stats.Iran, "eligible": stats.IranEligible},
+			"fast":   map[string]int{"published": stats.Fast, "eligible": stats.FastEligible},
+			"secure": map[string]int{"published": stats.Secure, "eligible": stats.SecureEligible},
+			"light":  map[string]int{"published": stats.Light},
+		},
+		"outputs": map[string]string{
+			"best_200": "output/best/best_200_base64.txt",
+			"iran":     "output/best/iran_base64.txt",
+			"fast":     "output/best/fast_base64.txt",
+			"secure":   "output/best/secure_base64.txt",
+			"light":    "output/best/light_base64.txt",
+			"all":      "output/working/all_base64.txt",
+			"mtproto":  "output/mtproto/proxies.txt",
+			"top":      "output/best/top.json",
+		},
+		"note": "Tests run from GitHub Actions servers outside Iran; reachability inside Iran may differ. The Iran tier is an estimate from config properties, not an in-Iran measurement.",
+	}
+	if encoded, err := json.MarshalIndent(index, "", "  "); err == nil {
+		_ = os.WriteFile(filepath.Join(outputDir, "index.json"), append(encoded, '\n'), 0644)
 	}
 	return stats, nil
 }
