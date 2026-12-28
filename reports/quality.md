@@ -1,6 +1,6 @@
 # Quality Report
 
-Updated: `2026-12-28T01:33:29Z`
+Updated: `2026-12-28T02:05:14Z`
 
 > Tests run from GitHub Actions servers outside Iran. Results inside Iran may differ.
 
@@ -9,23 +9,23 @@ Updated: `2026-12-28T01:33:29Z`
 | Metric | Value |
 |---|---:|
 | Test engine | `xray (/home/runner/work/_temp/xray/xray) + native fallback + sing-box for hysteria2/tuic` |
-| De-duplicated configs (24h) | `10270` |
+| De-duplicated configs (24h) | `10309` |
 | Tested this run | `3000` |
-| Working this run | `1540` |
+| Working this run | `1564` |
 | Unsupported (skipped) | `0` |
 | Not reached (time budget) | `0` |
-| Test duration | `5m33s` |
-| Working configs (recent) | `1901` |
-| Removed after consecutive failures | `2890` |
+| Test duration | `5m18s` |
+| Working configs (recent) | `1924` |
+| Removed after consecutive failures | `3508` |
 | Countries (working, by exit IP) | `63` |
 | best_50 entries | `50` (ss 20, vless 12, vmess 9, trojan 7, hysteria2 2) |
-| best_200 entries | `200` (ss 80, vless 73, vmess 30, hysteria2 10, trojan 7) |
-| Working protocol mix | `1901` (ss 1300, vless 510, vmess 49, hysteria2 35, trojan 7) |
+| best_200 entries | `200` (ss 80, vless 72, vmess 30, hysteria2 10, trojan 8) |
+| Working protocol mix | `1924` (ss 1310, vless 523, vmess 48, hysteria2 35, trojan 8) |
 | Protocol balance | best_50: tuic reserved 1 slots but only 0 working configs pass the quality floor |
-| Protocol balance | best_200: trojan reserved 30 slots but only 7 working configs pass the quality floor |
+| Protocol balance | best_200: trojan reserved 30 slots but only 8 working configs pass the quality floor |
 | Protocol balance | best_200: tuic reserved 6 slots but only 0 working configs pass the quality floor |
 
-Top countries among working configs: 🇺🇸 US (777), 🇳🇱 NL (182), 🇩🇪 DE (159), 🇬🇧 GB (110), 🇫🇷 FR (81), 🇨🇭 CH (65), 🇯🇵 JP (64), 🇮🇹 IT (43)
+Top countries among working configs: 🇺🇸 US (782), 🇳🇱 NL (182), 🇩🇪 DE (159), 🇬🇧 GB (108), 🇫🇷 FR (82), 🇯🇵 JP (71), 🇨🇭 CH (67), 🇮🇹 IT (44)
 
 ## 🧼 Clean IP
 
@@ -33,30 +33,30 @@ Clean = working + not listed on any checked DNSBL + not flagged as proxy/VPN by 
 
 DNSBL zones checked: `bl.spamcop.net`, `psbl.surriel.com`, `dnsbl.dronebl.org`, `b.barracudacentral.org`
 
-Clean configs: `797` on `732` IPs.
+Clean configs: `807` on `740` IPs.
 
 | IP | Country | ISP | Latency | Type |
 |---|---|---|---:|---|
 | `157.254.25.9` | 🇭🇰 HK | Ipxo LLC | `33ms` | residential/business |
 | `157.254.25.18` | 🇭🇰 HK | Ipxo LLC | `36ms` | residential/business |
-| `45.43.206.108` | 🇺🇸 US | GTHost | `45ms` | hosting |
-| `45.43.206.171` | 🇺🇸 US | GTHost | `49ms` | hosting |
-| `216.152.155.200` | 🇺🇸 US | GTHost | `51ms` | hosting |
-| `45.43.206.54` | 🇺🇸 US | GTHost | `51ms` | hosting |
-| `50.3.39.18` | 🇺🇸 US | GTHost | `52ms` | hosting |
-| `45.43.206.90` | 🇺🇸 US | GTHost | `53ms` | hosting |
-| `45.43.192.36` | 🇺🇸 US | Datacamp Limited | `55ms` | hosting |
-| `45.43.206.18` | 🇺🇸 US | GTHost | `55ms` | hosting |
-| `67.220.70.102` | 🇺🇸 US | GTHost | `55ms` | hosting |
-| `45.43.206.63` | 🇺🇸 US | GTHost | `56ms` | hosting |
-| `162.251.60.11` | 🇺🇸 US | GTHost | `58ms` | hosting |
+| `173.232.182.108` | 🇺🇸 US | GTHost | `42ms` | hosting |
+| `173.232.182.153` | 🇺🇸 US | GTHost | `45ms` | hosting |
+| `173.232.182.45` | 🇺🇸 US | GTHost | `49ms` | hosting |
+| `173.232.182.180` | 🇺🇸 US | GTHost | `50ms` | hosting |
+| `173.232.182.54` | 🇺🇸 US | GTHost | `50ms` | hosting |
+| `173.232.182.90` | 🇺🇸 US | GTHost | `56ms` | hosting |
+| `173.232.182.162` | 🇺🇸 US | GTHost | `58ms` | hosting |
 | `67.220.95.27` | 🇺🇸 US | GTHost | `60ms` | hosting |
-| `38.68.134.94` | 🇺🇸 US | GTHost | `65ms` | residential/business |
-| `216.106.178.234` | 🇺🇸 US | GTHost | `66ms` | residential/business |
-| `38.64.138.197` | 🇺🇸 US | GTHost | `66ms` | residential/business |
-| `45.43.206.124` | 🇺🇸 US | GTHost | `68ms` | hosting |
-| `45.43.206.81` | 🇺🇸 US | GTHost | `68ms` | hosting |
-| `185.122.130.9` | 🇬🇧 GB | Next Global Services L.P. | `79ms` | residential/business |
+| `173.232.182.117` | 🇺🇸 US | GTHost | `62ms` | hosting |
+| `173.232.182.81` | 🇺🇸 US | GTHost | `64ms` | hosting |
+| `173.232.182.9` | 🇺🇸 US | GTHost | `73ms` | hosting |
+| `173.232.182.144` | 🇺🇸 US | GTHost | `76ms` | hosting |
+| `173.232.182.36` | 🇺🇸 US | GTHost | `77ms` | hosting |
+| `173.232.182.80` | 🇺🇸 US | GTHost | `78ms` | hosting |
+| `173.232.182.99` | 🇺🇸 US | GTHost | `82ms` | hosting |
+| `173.249.164.45` | 🇺🇸 US | Atlas Networks Corporation | `83ms` | residential/business |
+| `38.68.134.139` | 🇺🇸 US | GTHost | `85ms` | residential/business |
+| `172.252.128.18` | 🇺🇸 US | GTHost | `87ms` | hosting |
 
 ## 🏠 Exit IP, Residential and AI
 
@@ -64,21 +64,21 @@ Country and reputation use the exit IP seen through each tunnel (not the server 
 
 | Metric | Value |
 |---|---:|
-| Exit IP lookups this run | `117 of 122` |
-| Working configs with a known exit IP | `1850` |
-| Residential exits | `99` |
-| Datacenter exits | `811` |
-| Flagged exits (proxy/DNSBL) | `940` |
-| Clean residential configs | `95 on 54 IPs` |
-| AI checks this run | `98 (ok 85, blocked 11, unknown 2, tunnel failed 2, not reached 0)` |
-| ai_ok configs | `743` |
+| Exit IP lookups this run | `14 of 19` |
+| Working configs with a known exit IP | `1863` |
+| Residential exits | `101` |
+| Datacenter exits | `812` |
+| Flagged exits (proxy/DNSBL) | `950` |
+| Clean residential configs | `96 on 55 IPs` |
+| AI checks this run | `100 (ok 91, blocked 8, unknown 1, tunnel failed 0, not reached 0)` |
+| ai_ok configs | `792` |
 | Low ping list | `100` |
-| Iran tier (estimated reachability) | `200 published of 477 eligible` |
-| Fast tier (latency <= 250ms, stable) | `200 published of 677 eligible` |
-| Secure tier (verified TLS/Reality, no allowInsecure) | `200 published of 561 eligible` |
+| Iran tier (estimated reachability) | `200 published of 488 eligible` |
+| Fast tier (latency <= 250ms, stable) | `200 published of 667 eligible` |
+| Secure tier (verified TLS/Reality, no allowInsecure) | `200 published of 575 eligible` |
 | Clash profile validation | `not run (client binary not available)` |
 | sing-box profile validation | `validated with the real client binary, 0 config(s) dropped` |
-| Telegram MTProto proxies | `129 working of 300 tested (781 found)` |
+| Telegram MTProto proxies | `125 working of 300 tested (778 found)` |
 
 ## ☁️ Cloudflare Clean IPs
 
@@ -89,20 +89,20 @@ Scanned from GitHub's servers outside Iran: the best clean IP depends on your IS
 | IPs sampled | `800` |
 | Clean IPs kept | `20` |
 | CDN-fronted base configs | `8` |
-| Variants tested / working | `40 / 34` |
-| Duration | `19s` |
+| Variants tested / working | `40 / 31` |
+| Duration | `20s` |
 
 ## 📡 Telegram Channel Quality
 
 | Channel | Enabled | Tested | Working | Ratio |
 |---|---|---:|---:|---:|
 | `v2raysaman` | yes | `98` | `76` | `78%` |
-| `cybrix_network` | yes | `42` | `27` | `64%` |
+| `cybrix_network` | yes | `42` | `26` | `62%` |
 | `makbitvpn` | yes | `13` | `8` | `62%` |
 | `gang_connect` | yes | `105` | `64` | `61%` |
-| `v2ray_alpha` | yes | `226` | `136` | `60%` |
-| `v2all` | yes | `418` | `229` | `55%` |
-| `tuunnel_net` | yes | `18` | `7` | `39%` |
+| `v2ray_alpha` | yes | `226` | `137` | `61%` |
+| `v2all` | yes | `431` | `236` | `55%` |
+| `tuunnel_net` | yes | `18` | `8` | `44%` |
 | `configx2ray` | yes | `85` | `29` | `34%` |
 | `v2ray313` | yes | `129` | `43` | `33%` |
 | `vpn_ete` | yes | `113` | `24` | `21%` |
