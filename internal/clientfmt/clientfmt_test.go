@@ -2,6 +2,7 @@ package clientfmt
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"gopkg.in/yaml.v3"
@@ -46,7 +47,7 @@ func TestClashIsValidYAMLWithGroups(t *testing.T) {
 	if err := yaml.Unmarshal(raw, &doc); err != nil {
 		t.Fatalf("invalid YAML: %v\n%s", err, raw)
 	}
-	if len(doc.Proxies) != 4 || len(doc.Groups) != 2 || doc.Groups[0].Type != "select" || doc.Groups[1].Type != "url-test" {
+	if len(doc.Proxies) != 4 || len(doc.Groups) != 4 || doc.Groups[0].Type != "select" || doc.Groups[1].Type != "url-test" || doc.Groups[2].Type != "fallback" || doc.Groups[3].Type != "load-balance" {
 		t.Fatalf("unexpected document: %+v", doc)
 	}
 	names := map[string]bool{}
@@ -60,8 +61,26 @@ func TestClashIsValidYAMLWithGroups(t *testing.T) {
 	if doc.Proxies[0]["reality-opts"] == nil || doc.Proxies[2]["cipher"] != "chacha20-ietf-poly1305" {
 		t.Fatalf("unexpected proxy mappings: %+v", doc.Proxies)
 	}
-	if len(doc.Groups[0].Proxies) != 5 || doc.Rules[0] != "MATCH,"+selectGroup {
+	if len(doc.Groups[0].Proxies) != 3+4 || doc.Rules[len(doc.Rules)-1] != "MATCH,"+selectGroup {
 		t.Fatalf("unexpected groups or rules: %+v %+v", doc.Groups, doc.Rules)
+	}
+	for _, group := range doc.Groups[1:] {
+		if len(group.Proxies) != 4 {
+			t.Errorf("group %s has %d proxies, want every proxy", group.Name, len(group.Proxies))
+		}
+	}
+	// Iranian sites and private ranges stay direct, without any GeoIP or
+	// rule-set download (a missing database breaks the whole profile).
+	rules := strings.Join(doc.Rules, "\n")
+	for _, want := range []string{"DOMAIN-SUFFIX,ir,DIRECT", "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve"} {
+		if !strings.Contains(rules, want) {
+			t.Errorf("rules lack %s", want)
+		}
+	}
+	for _, banned := range []string{"GEOIP", "GEOSITE", "RULE-SET"} {
+		if strings.Contains(rules, banned) {
+			t.Errorf("rules need a database download: %s", banned)
+		}
 	}
 }
 
@@ -79,6 +98,13 @@ func TestSingBoxProfile(t *testing.T) {
 	}
 	if count != 4 || len(doc.Outbounds) != 4+3 || doc.Outbounds[0]["type"] != "selector" || doc.Outbounds[1]["type"] != "urltest" || doc.Route["final"] != "select" {
 		t.Fatalf("unexpected profile: %s", raw)
+	}
+	rules, _ := doc.Route["rules"].([]any)
+	if len(rules) != 3 || rules[0].(map[string]any)["action"] != "sniff" || rules[1].(map[string]any)["ip_is_private"] != true {
+		t.Fatalf("unexpected route rules: %v", doc.Route)
+	}
+	if suffixes := rules[2].(map[string]any)["domain_suffix"].([]any); len(suffixes) != 1 || suffixes[0] != "ir" || rules[2].(map[string]any)["outbound"] != "direct" {
+		t.Fatalf("unexpected .ir rule: %v", rules[2])
 	}
 	reality := doc.Outbounds[2]["tls"].(map[string]any)["reality"].(map[string]any)
 	if reality["public_key"] != "KEY" {

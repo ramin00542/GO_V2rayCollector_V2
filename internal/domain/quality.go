@@ -142,6 +142,9 @@ var DefaultDatacenterKeywords = []string{
 	"stark industries", "aeza", "pq hosting", "hostinger", "ionos", "scaleway", "upcloud", "kamatera", "racknerd",
 	"buyvm", "frantech", "psychz", "quadranet", "dedipath", "sharktech", "servers.com", "multacom", "packethub",
 	"hostkey", "selectel", "timeweb", "aruba", "netcup", "worldstream", "i3d", "tzulo", "clouvider", "cdn",
+	// IP leasing brokers and VPS networks seen labelled residential in
+	// the published lists (December 2026).
+	"ipxo", "oneprovider", "private layer", "nekobyte", "readyidc",
 }
 
 // DefaultAIProbes are anonymous, credential-free region checks.

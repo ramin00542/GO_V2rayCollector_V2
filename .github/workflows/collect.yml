@@ -54,6 +54,22 @@ jobs:
             fi
           done
           rm -rf "$RUNNER_TEMP/public"
+          # One-time bootstrap: the daily archive lived in this repository
+          # until the public/private split and was never copied to the
+          # public one. When the public copy has no archive/daily, take it
+          # from the newest commit of this repository that still had it
+          # (workspace only: archive/ is git-ignored and published to the
+          # public repository). PruneDaily trims it to retention.daily_days.
+          if [ ! -d archive/daily ]; then
+            for commit in $(git rev-list -n 20 --full-history --date-order HEAD -- archive/daily); do
+              if git cat-file -e "${commit}:archive/daily" 2>/dev/null; then
+                mkdir -p archive
+                git archive "$commit" archive/daily | tar -x
+                echo "archive/daily restored from ${commit} (pre-split history)"
+                break
+              fi
+            done
+          fi
           du -sh output reports archive 2>/dev/null || true
       - name: Install Xray-core for real connectivity tests
         # Optional: if the download fails the collector falls back to its
@@ -88,6 +104,24 @@ jobs:
           chmod +x "$RUNNER_TEMP/sing-box/sing-box"
           "$RUNNER_TEMP/sing-box/sing-box" version | head -n 1
           echo "SING_BOX_PATH=$RUNNER_TEMP/sing-box/sing-box" >> "$GITHUB_ENV"
+      - name: Install mihomo to validate the Clash profiles
+        # Optional: without it the Clash profiles are published unvalidated
+        # (sing-box profiles are validated with the sing-box binary above).
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          MIHOMO_VERSION: v1.19.36
+          MIHOMO_SHA256: 05b3d60ccfd828ce62f5b70e1e24f15b8e4cda312e4795d82775ed3ce0c0ffcf
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/mihomo.gz"
+          curl -fsSL --retry 3 --max-time 60 -o "$archive" "https://github.com/MetaCubeX/mihomo/releases/download/${MIHOMO_VERSION}/mihomo-linux-amd64-${MIHOMO_VERSION}.gz"
+          echo "${MIHOMO_SHA256}  $archive" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/mihomo"
+          gunzip -c "$archive" > "$RUNNER_TEMP/mihomo/mihomo"
+          chmod +x "$RUNNER_TEMP/mihomo/mihomo"
+          "$RUNNER_TEMP/mihomo/mihomo" -v | head -n 1
+          echo "MIHOMO_PATH=$RUNNER_TEMP/mihomo/mihomo" >> "$GITHUB_ENV"
       - name: Collect and publish local snapshots
         timeout-minutes: 16
         env:
@@ -126,4 +160,7 @@ jobs:
           [assets]
           directory = "."
           TOML
+          # The deploy config is not part of the site; _headers is read by
+          # Cloudflare (profile title / update interval for /sub/*).
+          printf 'wrangler.toml\n' > "$RUNNER_TEMP/site/.assetsignore"
           cd "$RUNNER_TEMP/site" && npx --yes wrangler@4 deploy

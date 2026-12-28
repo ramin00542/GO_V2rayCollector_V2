@@ -37,6 +37,10 @@ the source repository, and the publish script refuses to push such a tree.
    `reports/` and `archive/` into the workspace. This keeps
    `reports/history.csv` and `archive/daily/` continuous, since they are
    not committed here. Best effort: if the clone fails they start fresh.
+   When the public copy has no `archive/daily/` (it was never copied
+   there at the split), the step restores it once from the newest commit
+   of this repository that still had it, into the workspace only;
+   `archive/` stays git-ignored here.
 2. **Collect**: fetch, test, write `output/`, `reports/`, `archive/`.
 3. **Commit state**: only `config/channels.csv`, `config/sources.json` and
    `data/state/` are committed to this repository.

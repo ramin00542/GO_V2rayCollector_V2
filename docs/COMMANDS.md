@@ -59,11 +59,19 @@ published only to the public repository `ramin00542/v2ray-configs`
 | `data/state/health.json` | channel and source health |
 | `output/temporary/` | today's raw collection (by source and protocol) |
 | `output/best`, `working`, `split`, `residential`, `ai`, `clean_ip`, `clash`, `singbox` | quality outputs, see the public repository's README |
+| `output/working/chunks/sub<N>.txt` / `sub<N>_base64.txt` | `working/all` cut into files of 500 configs, best first (`sub1` holds the best), for clients that refuse or choke on one large subscription; listed in `output/index.json` (`chunks`, `chunk_size`) |
 | `output/cdn_clean/` | `ips.txt` / `ips.json` (fastest Cloudflare IPs with handshake latency) and `configs.txt` / `configs_base64.txt` (working CDN-fronted configs rewritten to those IPs) |
 | `archive/daily/<date>/`, `archive/all/` | daily snapshots (30 days) and a 7-day rolling snapshot |
 | `reports/README.md` | the user page (Persian RTL + short English): every subscription file that exists after the run, with counts, raw / jsDelivr / GitHub Pages links and sample configs |
 | `reports/quality.md`, `collector_stats.md` (run + discovery queue), `history.csv` (last 1000 runs) | technical reports written by `collect` |
 | `reports/channels-health.md`, `sources-health.md` | written by `scan-channels` / `check-sources`; the health workflows keep a copy in `data/reports/`, which the publish step copies into the public `reports/` |
+
+Curated lists (`best/*`, `clash/*`, `singbox/*`) list each server account
+once: links that share host, port and credential (for CDN transports also
+the Host header) count as one server, so reposts of one inbound with a
+random SNI subdomain do not fill several slots. `working/` keeps every
+distinct link. Client profiles, deep links and site headers: see
+`docs/CLIENTS.md`.
 
 Every `collect` rebuilds each output folder atomically (a country or protocol that disappeared loses its file), deletes folders under `output/` that the current settings no longer produce, prunes `archive/daily/` to `retention.daily_days`, and deletes the legacy reports `links.md`, `manifest.json`, `channels_report.md`, `sources_report.md` and `discovery_report.md`.
 

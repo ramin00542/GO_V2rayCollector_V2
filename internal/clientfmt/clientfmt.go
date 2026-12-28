@@ -46,10 +46,22 @@ type Proxy struct {
 }
 
 const (
-	selectGroup = "🚀 Select"
-	autoGroup   = "⚡ Auto"
-	testURL     = "https://www.gstatic.com/generate_204"
+	selectGroup   = "🚀 Select"
+	autoGroup     = "⚡ Auto"
+	fallbackGroup = "🛟 Fallback"
+	balanceGroup  = "⚖️ Balance"
+	testURL       = "https://www.gstatic.com/generate_204"
 )
+
+// directDomainSuffixes are sent DIRECT by every profile: Iranian sites
+// (.ir) often refuse foreign IPs and gain nothing from a tunnel. Matching
+// by domain needs no GeoIP/GeoSite database, which a client inside Iran
+// may be unable to download on first start (a missing database makes
+// mihomo refuse the whole profile).
+var directDomainSuffixes = []string{"ir"}
+
+// privateCIDRs never leave the device (LAN, loopback, CGNAT, link-local).
+var privateCIDRs = []string{"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "100.64.0.0/10", "169.254.0.0/16"}
 
 // UniqueNames makes proxy names unique by appending a counter.
 func UniqueNames(proxies []Proxy) []Proxy {
@@ -208,19 +220,40 @@ func Clash(proxies []Proxy) ([]byte, int) {
 	if len(names) == 0 {
 		b.WriteString("  []\n")
 	}
+	members := func() {
+		if len(names) == 0 {
+			b.WriteString("      - DIRECT\n")
+		}
+		for _, name := range names {
+			b.WriteString("      - " + quote(name) + "\n")
+		}
+	}
+	// Select (manual) offers the three automatic strategies first:
+	// Auto picks the lowest delay, Fallback keeps the first one that
+	// answers (fewer switches mid-session), Balance spreads connections
+	// with a sticky hash per destination.
 	b.WriteString("\nproxy-groups:\n")
-	b.WriteString("  - name: " + quote(selectGroup) + "\n    type: select\n    proxies:\n      - " + quote(autoGroup) + "\n")
-	for _, name := range names {
-		b.WriteString("      - " + quote(name) + "\n")
-	}
-	b.WriteString("  - name: " + quote(autoGroup) + "\n    type: url-test\n    url: " + quote(testURL) + "\n    interval: 300\n    tolerance: 50\n    proxies:\n")
-	if len(names) == 0 {
-		b.WriteString("      - DIRECT\n")
+	b.WriteString("  - name: " + quote(selectGroup) + "\n    type: select\n    proxies:\n")
+	for _, group := range []string{autoGroup, fallbackGroup, balanceGroup} {
+		b.WriteString("      - " + quote(group) + "\n")
 	}
 	for _, name := range names {
 		b.WriteString("      - " + quote(name) + "\n")
 	}
-	b.WriteString("\nrules:\n  - " + quote("MATCH,"+selectGroup) + "\n")
+	b.WriteString("  - name: " + quote(autoGroup) + "\n    type: url-test\n    url: " + quote(testURL) + "\n    interval: 300\n    tolerance: 50\n    lazy: true\n    proxies:\n")
+	members()
+	b.WriteString("  - name: " + quote(fallbackGroup) + "\n    type: fallback\n    url: " + quote(testURL) + "\n    interval: 300\n    lazy: true\n    proxies:\n")
+	members()
+	b.WriteString("  - name: " + quote(balanceGroup) + "\n    type: load-balance\n    strategy: consistent-hashing\n    url: " + quote(testURL) + "\n    interval: 300\n    lazy: true\n    proxies:\n")
+	members()
+	b.WriteString("\nrules:\n")
+	for _, cidr := range privateCIDRs {
+		b.WriteString("  - " + quote("IP-CIDR,"+cidr+",DIRECT,no-resolve") + "\n")
+	}
+	for _, suffix := range directDomainSuffixes {
+		b.WriteString("  - " + quote("DOMAIN-SUFFIX,"+suffix+",DIRECT") + "\n")
+	}
+	b.WriteString("  - " + quote("MATCH,"+selectGroup) + "\n")
 	return []byte(b.String()), len(names)
 }
 
@@ -371,7 +404,17 @@ func SingBox(proxies []Proxy) ([]byte, int, error) {
 		"log":       map[string]any{"level": "warn"},
 		"inbounds":  []any{map[string]any{"type": "mixed", "tag": "mixed-in", "listen": "127.0.0.1", "listen_port": 2080}},
 		"outbounds": all,
-		"route":     map[string]any{"final": "select"},
+		// Sniff first so domain rules see the name of a connection that
+		// arrived by IP, then keep private ranges and Iranian (.ir)
+		// sites direct; no rule set or GeoIP download is needed.
+		"route": map[string]any{
+			"rules": []any{
+				map[string]any{"action": "sniff"},
+				map[string]any{"ip_is_private": true, "outbound": "direct"},
+				map[string]any{"domain_suffix": directDomainSuffixes, "outbound": "direct"},
+			},
+			"final": "select",
+		},
 	}
 	encoded, err := json.MarshalIndent(profile, "", "  ")
 	return encoded, len(tags), err

@@ -311,6 +311,35 @@ func (i Info) IdentityKey() string {
 	return strings.Join([]string{string(i.Protocol), strings.ToLower(i.Server), strconv.Itoa(i.Port), credential, i.Network, pathKey, strings.ToLower(sni), i.Security}, "|")
 }
 
+// ServerKey identifies one server account: the endpoint (host and port)
+// plus the credential, whatever the protocol label, remark or cosmetic
+// parameters. Copies that differ only in a randomised SNI subdomain, a
+// fingerprint or a Reality key of the same inbound collapse into one key,
+// which IdentityKey keeps apart. For CDN transports (ws, grpc,
+// httpupgrade, xhttp, h2) the Host/SNI is part of the key, because one
+// CDN edge address fronts many unrelated backends.
+func (i Info) ServerKey() string {
+	credential := i.UUID
+	switch i.Protocol {
+	case domain.ProtocolShadowsocks:
+		credential = i.Method + ":" + i.Password
+	case domain.ProtocolTrojan, domain.ProtocolHysteria2:
+		credential = i.Password
+	case domain.ProtocolTUIC:
+		credential = i.UUID + ":" + i.Password
+	}
+	parts := []string{strings.ToLower(strings.Trim(i.Server, "[]")), strconv.Itoa(i.Port), credential}
+	switch strings.ToLower(i.Network) {
+	case "ws", "grpc", "httpupgrade", "xhttp", "splithttp", "h2", "http":
+		host := i.HostHeader
+		if host == "" {
+			host = i.SNI
+		}
+		parts = append(parts, strings.ToLower(host))
+	}
+	return strings.Join(parts, "|")
+}
+
 // HostIsIP reports whether the server is a literal IP address.
 func (i Info) HostIsIP() bool { return net.ParseIP(strings.Trim(i.Server, "[]")) != nil }
 
