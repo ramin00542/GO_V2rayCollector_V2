@@ -1,7 +1,7 @@
 {
-  "configs": 792,
+  "configs": 828,
   "definition": "working + no probe answered 'region blocked' + at least 2 of the probes answered ok, through the config's own tunnel",
-  "generated_at": "2026-12-28T02:05:14Z",
+  "generated_at": "2026-12-28T02:45:37Z",
   "note": "Anonymous requests only (no login, no account). Passing does not guarantee a service will accept the IP; checks run outside Iran.",
   "probes": [
     "chatgpt",
