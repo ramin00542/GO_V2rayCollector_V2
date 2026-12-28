@@ -25,7 +25,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.26.x'
+          go-version: '1.27.x'
       - name: Synchronize before collecting
         timeout-minutes: 2
         run: git pull --rebase origin "${GITHUB_REF_NAME}"
