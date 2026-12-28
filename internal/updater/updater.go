@@ -3,6 +3,8 @@ package updater
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -292,6 +294,14 @@ func (u *Updater) updateSubscription(ctx context.Context, sub domain.Source) err
 	// Calculate hash of content
 	currentHash := hashContent(content)
 
+	// A state file written before the SHA-256 change stores the legacy hash.
+	// When the content still matches it, migrate the stored hash instead of
+	// reporting a change that is only a change of hash format.
+	if isLegacyHash(state.LastHash) && state.LastHash == legacyHashContent(content) {
+		state.LastHash = currentHash
+		state.CurrentHash = currentHash
+	}
+
 	// Check if content has changed
 	if state.LastHash == currentHash {
 		state.Updated = false
@@ -479,14 +489,38 @@ func (u *Updater) ResetUpdatedFlags() {
 	}
 }
 
-// hashContent calculates a simple hash of content
+// hashContent returns a SHA-256 digest of content, prefixed with its
+// algorithm so it can be told apart from hashes stored by older versions.
 func hashContent(content []byte) string {
-	// Simple hash - in production, use a proper hash function
+	sum := sha256.Sum256(content)
+	return "sha256:" + hex.EncodeToString(sum[:])
+}
+
+// legacyHashContent is the hash older versions stored in updater_state.json:
+// the sum of all bytes and the length. It is kept only to recognise
+// unchanged content in old state files; it collides for reordered content.
+func legacyHashContent(content []byte) string {
 	var sum uint32
 	for _, b := range content {
 		sum += uint32(b)
 	}
 	return fmt.Sprintf("%d-%d", sum, len(content))
+}
+
+// isLegacyHash reports whether h has the old "sum-length" form.
+func isLegacyHash(h string) bool {
+	sum, length, ok := strings.Cut(h, "-")
+	if !ok || sum == "" || length == "" {
+		return false
+	}
+	for _, part := range []string{sum, length} {
+		for _, r := range part {
+			if r < '0' || r > '9' {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // sanitizeFilename creates a safe filename from a URL

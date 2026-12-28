@@ -265,21 +265,21 @@ func loadReport(path string) (tester.TestReport, error) {
 	return report, nil
 }
 
-// extractTimeFromFilename tries to extract time from filename
+// extractTimeFromFilename tries to extract time from filename.
+// Example: config_test_20240101_120000.json gives 2024-01-01 12:00:00 UTC.
+// The date and time are separate "_" pieces, so adjacent pieces are tried
+// together first; a name with only a date gives that date at midnight, and a
+// name with neither gives the current time.
 func extractTimeFromFilename(filename string) time.Time {
-	// Try to parse different filename formats
-	// Example: config_test_20240101_120000.json
-
-	// Remove extension
 	base := strings.TrimSuffix(filename, filepath.Ext(filename))
-
-	// Try to find timestamp in filename
 	parts := strings.Split(base, "_")
-	for i := len(parts) - 1; i >= 0; i-- {
-		// Try to parse as timestamp
-		if t, err := time.Parse("20060102_150405", parts[i]); err == nil {
+
+	for i := len(parts) - 1; i >= 1; i-- {
+		if t, err := time.Parse("20060102_150405", parts[i-1]+"_"+parts[i]); err == nil {
 			return t
 		}
+	}
+	for i := len(parts) - 1; i >= 0; i-- {
 		if t, err := time.Parse("20060102", parts[i]); err == nil {
 			return t
 		}
