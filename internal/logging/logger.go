@@ -7,6 +7,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -63,7 +65,12 @@ type Fields map[string]interface{}
 
 // Logger provides structured logging capabilities
 type Logger struct {
+	// mu guards the settings below and every write. Loggers made by
+	// WithFields share their parent's lock through shared, because they
+	// write to the same outputs.
 	mu      sync.Mutex
+	shared  *sync.Mutex
+	fields  Fields // added to every entry; never modified after creation
 	outputs []io.Writer
 	level   LogLevel
 	format  string // "text" or "json"
@@ -82,31 +89,39 @@ func NewLogger() *Logger {
 	}
 }
 
+// lock returns the mutex that guards this logger's settings and writes.
+func (l *Logger) lock() *sync.Mutex {
+	if l.shared != nil {
+		return l.shared
+	}
+	return &l.mu
+}
+
 // SetLevel sets the minimum log level
 func (l *Logger) SetLevel(level LogLevel) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
+	l.lock().Lock()
+	defer l.lock().Unlock()
 	l.level = level
 }
 
 // SetFormat sets the output format ("text" or "json")
 func (l *Logger) SetFormat(format string) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
+	l.lock().Lock()
+	defer l.lock().Unlock()
 	l.format = format
 }
 
 // SetColors enables or disables ANSI colors
 func (l *Logger) SetColors(colors bool) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
+	l.lock().Lock()
+	defer l.lock().Unlock()
 	l.colors = colors
 }
 
 // AddOutput adds an output writer
 func (l *Logger) AddOutput(w io.Writer) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
+	l.lock().Lock()
+	defer l.lock().Unlock()
 	l.outputs = append(l.outputs, w)
 }
 
@@ -131,12 +146,27 @@ func (l *Logger) AddFileOutput(path string) error {
 
 // log writes a log message
 func (l *Logger) log(level LogLevel, msg string, fields Fields) {
+	mu := l.lock()
+	mu.Lock()
+	defer mu.Unlock()
+
+	// The level is read under the lock: SetLevel may run concurrently.
 	if level < l.level {
 		return
 	}
 
-	l.mu.Lock()
-	defer l.mu.Unlock()
+	// Fields stored by WithFields come first; a call-site field with the
+	// same key wins.
+	if len(l.fields) > 0 {
+		merged := make(Fields, len(l.fields)+len(fields))
+		for k, v := range l.fields {
+			merged[k] = v
+		}
+		for k, v := range fields {
+			merged[k] = v
+		}
+		fields = merged
+	}
 
 	timestamp := time.Now().UTC().Format(time.RFC3339)
 
@@ -290,23 +320,32 @@ func (l *Logger) Fatal(msg string, fields ...interface{}) {
 	os.Exit(1)
 }
 
-// WithFields creates a new logger with additional fields
+// WithFields returns a logger that adds fields to every entry it writes.
+// It writes to the same outputs as l and shares its lock, so lines from
+// both never interleave. Its level, format and colours start as l's and can
+// then be changed on their own. The fields map is copied.
 func (l *Logger) WithFields(fields Fields) *Logger {
-	// Create a copy of the logger
-	newLogger := &Logger{
+	mu := l.lock()
+	mu.Lock()
+	defer mu.Unlock()
+
+	merged := make(Fields, len(l.fields)+len(fields))
+	for k, v := range l.fields {
+		merged[k] = v
+	}
+	for k, v := range fields {
+		merged[k] = v
+	}
+
+	return &Logger{
+		shared:  mu,
+		fields:  merged,
 		outputs: l.outputs,
 		level:   l.level,
 		format:  l.format,
 		caller:  l.caller,
 		colors:  l.colors,
 	}
-
-	// Add fields to all log entries
-	// This is a bit tricky, but for simplicity we'll just store them
-	// and include them in the log method
-	// For a more complete solution, we'd need to modify the logger structure
-
-	return newLogger
 }
 
 // Global logger instance
@@ -380,6 +419,10 @@ type RotatingFileWriter struct {
 	current     *os.File
 	mu          sync.Mutex
 	currentSize int64
+	// lastStamp and seq number the files of one second in creation order,
+	// so a name freed by cleanup is never reused for a newer file.
+	lastStamp string
+	seq       int
 }
 
 // NewRotatingFileWriter creates a new rotating file writer
@@ -415,8 +458,10 @@ func (w *RotatingFileWriter) Write(p []byte) (n int, err error) {
 		}
 	}
 
-	// Check if we need to rotate
-	if w.currentSize+int64(len(p)) > w.maxSize {
+	// Rotate when this write would pass maxSize, unless the file is still
+	// empty: an oversized write then goes to the fresh file instead of
+	// leaving an empty one behind.
+	if w.currentSize > 0 && w.currentSize+int64(len(p)) > w.maxSize {
 		if err := w.rotate(); err != nil {
 			return 0, err
 		}
@@ -448,14 +493,29 @@ func (w *RotatingFileWriter) rotate() error {
 		}
 	}
 
-	// Get current file path with timestamp
+	// The name has one-second resolution, so a second rotation within the
+	// same second gets a numbered suffix (app.20260101_120000-1.log)
+	// instead of reopening and appending to the file it just closed.
 	timestamp := time.Now().Format("20060102_150405")
-	currentPath := fmt.Sprintf("%s.%s.log", w.basePath, timestamp)
-
-	// Open new file
-	file, err := os.OpenFile(currentPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
-	if err != nil {
-		return err
+	start := 0
+	if timestamp == w.lastStamp {
+		start = w.seq + 1
+	}
+	var file *os.File
+	for n := start; ; n++ {
+		currentPath := fmt.Sprintf("%s.%s.log", w.basePath, timestamp)
+		if n > 0 {
+			currentPath = fmt.Sprintf("%s.%s-%d.log", w.basePath, timestamp, n)
+		}
+		f, err := os.OpenFile(currentPath, os.O_APPEND|os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0644)
+		if err == nil {
+			file = f
+			w.lastStamp, w.seq = timestamp, n
+			break
+		}
+		if !os.IsExist(err) || n >= start+10000 {
+			return err
+		}
 	}
 
 	w.current = file
@@ -485,8 +545,16 @@ func (w *RotatingFileWriter) cleanup() error {
 		modTime time.Time
 	}
 
+	current := ""
+	if w.current != nil {
+		current = w.current.Name()
+	}
+
 	var files []fileInfo
 	for _, match := range matches {
+		if match == current {
+			continue // never remove the file being written
+		}
 		info, err := os.Stat(match)
 		if err != nil {
 			continue
@@ -497,15 +565,22 @@ func (w *RotatingFileWriter) cleanup() error {
 	// Sort by modTime (oldest first)
 	for i := 0; i < len(files)-1; i++ {
 		for j := i + 1; j < len(files); j++ {
-			if files[i].modTime.After(files[j].modTime) {
+			// Ties (same modification time) are broken by name, which
+			// orders a second's numbered files after its first one.
+			if files[i].modTime.After(files[j].modTime) ||
+				(files[i].modTime.Equal(files[j].modTime) && rotationOrder(files[i].path) > rotationOrder(files[j].path)) {
 				files[i], files[j] = files[j], files[i]
 			}
 		}
 	}
 
-	// Remove old files if we have more than maxFiles
-	if len(files) > w.maxFiles {
-		toRemove := len(files) - w.maxFiles
+	// Keep maxFiles in total, the current file included.
+	keep := w.maxFiles
+	if current != "" {
+		keep--
+	}
+	if len(files) > keep {
+		toRemove := len(files) - keep
 		for i := 0; i < toRemove; i++ {
 			if err := os.Remove(files[i].path); err != nil {
 				// Log error but continue
@@ -526,4 +601,17 @@ func (w *RotatingFileWriter) Close() error {
 		return w.current.Close()
 	}
 	return nil
+}
+
+// rotationOrder returns a key that sorts rotated file names in the order
+// they were created: "x.T.log" before "x.T-1.log" before "x.T-2.log".
+func rotationOrder(path string) string {
+	name := strings.TrimSuffix(path, ".log")
+	stamp, n := name, 0
+	if i := strings.LastIndex(name, "-"); i >= 0 {
+		if v, err := strconv.Atoi(name[i+1:]); err == nil {
+			stamp, n = name[:i], v
+		}
+	}
+	return fmt.Sprintf("%s|%010d", stamp, n)
 }
