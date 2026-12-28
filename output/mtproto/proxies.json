@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-28T03:22:01Z",
-  "count": 119,
+  "generated_at": "2026-12-28T04:01:51Z",
+  "count": 110,
   "proxies": [
     {
-      "server": "182.255.94.95",
+      "server": "72.14.155.147",
       "port": 443,
-      "secret": "a531a448c0086975f8d2b2508af88971",
+      "secret": "d728c6fa0cbe346de6e350fe3979c2bd",
       "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=a531a448c0086975f8d2b2508af88971\u0026server=182.255.94.95",
-      "latency_ms": 169
+      "link": "https://t.me/proxy?port=443\u0026secret=d728c6fa0cbe346de6e350fe3979c2bd\u0026server=72.14.155.147",
+      "latency_ms": 157
     },
     {
       "server": "207.244.252.171",
@@ -16,695 +16,7 @@
       "secret": "fe8dcd3f3c21acbd2d4446e2d18ee952",
       "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
       "link": "https://t.me/proxy?port=443\u0026secret=fe8dcd3f3c21acbd2d4446e2d18ee952\u0026server=207.244.252.171",
-      "latency_ms": 209
-    },
-    {
-      "server": "72.14.155.147",
-      "port": 443,
-      "secret": "d728c6fa0cbe346de6e350fe3979c2bd",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=d728c6fa0cbe346de6e350fe3979c2bd\u0026server=72.14.155.147",
-      "latency_ms": 212
-    },
-    {
-      "server": "185.167.97.55",
-      "port": 443,
-      "secret": "b07bb2d61355ebe24f04acd63df5fd0d",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=b07bb2d61355ebe24f04acd63df5fd0d\u0026server=185.167.97.55",
-      "latency_ms": 262
-    },
-    {
-      "server": "85.133.196.60",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.196.60",
-      "latency_ms": 262
-    },
-    {
-      "server": "136.244.99.54",
-      "port": 8443,
-      "secret": "6f0565ce717f5738a7f040623811ea62",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=6f0565ce717f5738a7f040623811ea62\u0026server=136.244.99.54",
-      "latency_ms": 263
-    },
-    {
-      "server": "85.133.196.12",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.196.12",
-      "latency_ms": 263
-    },
-    {
-      "server": "172.233.46.45",
-      "port": 8443,
-      "secret": "dd104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=dd104462821249bd7ac519130220c25d09\u0026server=172.233.46.45",
-      "latency_ms": 264
-    },
-    {
-      "server": "89.19.217.206",
-      "port": 443,
-      "secret": "44f63df50ec68c8fa7d7ea1347ef6ea4",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=44f63df50ec68c8fa7d7ea1347ef6ea4\u0026server=89.19.217.206",
-      "latency_ms": 264
-    },
-    {
-      "server": "85.133.196.18",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.196.18",
-      "latency_ms": 265
-    },
-    {
-      "server": "45.43.92.149",
-      "port": 443,
-      "secret": "dd91e22862830fa52c8ccba7309574af6b",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=dd91e22862830fa52c8ccba7309574af6b\u0026server=45.43.92.149",
-      "latency_ms": 266
-    },
-    {
-      "server": "51.158.202.65",
-      "port": 443,
-      "secret": "083fe0c452e2407d835537872f097c54",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=083fe0c452e2407d835537872f097c54\u0026server=51.158.202.65",
-      "latency_ms": 266
-    },
-    {
-      "server": "51.158.202.129",
-      "port": 443,
-      "secret": "083fe0c452e2407d835537872f097c54",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=083fe0c452e2407d835537872f097c54\u0026server=51.158.202.129",
-      "latency_ms": 268
-    },
-    {
-      "server": "62.60.223.55",
-      "port": 8080,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8080\u0026secret=104462821249bd7ac519130220c25d09\u0026server=62.60.223.55",
-      "latency_ms": 269
-    },
-    {
-      "server": "84.200.33.167",
-      "port": 8443,
-      "secret": "979b4f71cc4ac3897a145f3554a0d803",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=979b4f71cc4ac3897a145f3554a0d803\u0026server=84.200.33.167",
-      "latency_ms": 269
-    },
-    {
-      "server": "85.133.196.45",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.196.45",
-      "latency_ms": 269
-    },
-    {
-      "server": "185.84.156.136",
-      "port": 444,
-      "secret": "dd41b712fe12019c64e281bcb6aeccded7",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=444\u0026secret=dd41b712fe12019c64e281bcb6aeccded7\u0026server=185.84.156.136",
-      "latency_ms": 270
-    },
-    {
-      "server": "185.84.156.137",
-      "port": 444,
-      "secret": "dd41b712fe12019c64e281bcb6aeccded7",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=444\u0026secret=dd41b712fe12019c64e281bcb6aeccded7\u0026server=185.84.156.137",
-      "latency_ms": 270
-    },
-    {
-      "server": "45.94.31.200",
-      "port": 443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=45.94.31.200",
-      "latency_ms": 270
-    },
-    {
-      "server": "85.133.219.16",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.16",
-      "latency_ms": 270
-    },
-    {
-      "server": "85.133.219.23",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.23",
-      "latency_ms": 270
-    },
-    {
-      "server": "85.133.219.33",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.33",
-      "latency_ms": 270
-    },
-    {
-      "server": "51.158.201.123",
-      "port": 443,
-      "secret": "083fe0c452e2407d835537872f097c54",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=083fe0c452e2407d835537872f097c54\u0026server=51.158.201.123",
-      "latency_ms": 271
-    },
-    {
-      "server": "62.60.184.214",
-      "port": 8880,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8880\u0026secret=104462821249bd7ac519130220c25d09\u0026server=62.60.184.214",
-      "latency_ms": 271
-    },
-    {
-      "server": "85.133.219.17",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.17",
-      "latency_ms": 271
-    },
-    {
-      "server": "85.133.219.35",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.35",
-      "latency_ms": 272
-    },
-    {
-      "server": "62.60.190.11",
-      "port": 2020,
-      "secret": "00000000000000000000000000000000",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=2020\u0026secret=00000000000000000000000000000000\u0026server=62.60.190.11",
-      "latency_ms": 273
-    },
-    {
-      "server": "85.133.219.10",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.10",
-      "latency_ms": 273
-    },
-    {
-      "server": "85.133.219.25",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.25",
-      "latency_ms": 273
-    },
-    {
-      "server": "85.133.219.34",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.34",
-      "latency_ms": 273
-    },
-    {
-      "server": "185.223.28.224",
-      "port": 8443,
-      "secret": "ddb0e0cc9da22dafa77e854e802f45b80b",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=ddb0e0cc9da22dafa77e854e802f45b80b\u0026server=185.223.28.224",
-      "latency_ms": 274
-    },
-    {
-      "server": "62.60.184.101",
-      "port": 8880,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8880\u0026secret=104462821249bd7ac519130220c25d09\u0026server=62.60.184.101",
-      "latency_ms": 274
-    },
-    {
-      "server": "85.133.199.12",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.199.12",
-      "latency_ms": 274
-    },
-    {
-      "server": "85.133.199.132",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.199.132",
-      "latency_ms": 274
-    },
-    {
-      "server": "85.133.199.17",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.199.17",
-      "latency_ms": 274
-    },
-    {
-      "server": "85.133.199.199",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.199.199",
-      "latency_ms": 274
-    },
-    {
-      "server": "85.133.194.11",
-      "port": 2020,
-      "secret": "00000000000000000000000000000000",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=2020\u0026secret=00000000000000000000000000000000\u0026server=85.133.194.11",
-      "latency_ms": 275
-    },
-    {
-      "server": "85.133.194.15",
-      "port": 2020,
-      "secret": "00000000000000000000000000000000",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=2020\u0026secret=00000000000000000000000000000000\u0026server=85.133.194.15",
-      "latency_ms": 275
-    },
-    {
-      "server": "85.133.199.201",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.199.201",
-      "latency_ms": 275
-    },
-    {
-      "server": "103.161.35.23",
-      "port": 443,
-      "secret": "dd79e7010200010007f0030386e24c3add",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=dd79e7010200010007f0030386e24c3add\u0026server=103.161.35.23",
-      "latency_ms": 276
-    },
-    {
-      "server": "62.60.184.231",
-      "port": 8880,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8880\u0026secret=104462821249bd7ac519130220c25d09\u0026server=62.60.184.231",
-      "latency_ms": 276
-    },
-    {
-      "server": "85.133.219.13",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.13",
-      "latency_ms": 276
-    },
-    {
-      "server": "92.246.87.130",
-      "port": 443,
-      "secret": "dd79e7010200010007f0030386e24c3add",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=dd79e7010200010007f0030386e24c3add\u0026server=92.246.87.130",
-      "latency_ms": 276
-    },
-    {
-      "server": "146.103.109.134",
-      "port": 443,
-      "secret": "a4bc6821c58eee9b48038b104950504a",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=a4bc6821c58eee9b48038b104950504a\u0026server=146.103.109.134",
-      "latency_ms": 277
-    },
-    {
-      "server": "194.120.230.120",
-      "port": 443,
-      "secret": "dd79e7010200010007f0030386e24c3add",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=dd79e7010200010007f0030386e24c3add\u0026server=194.120.230.120",
-      "latency_ms": 277
-    },
-    {
-      "server": "45.94.31.240",
-      "port": 443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=45.94.31.240",
-      "latency_ms": 277
-    },
-    {
-      "server": "62.60.190.4",
-      "port": 2020,
-      "secret": "00000000000000000000000000000000",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=2020\u0026secret=00000000000000000000000000000000\u0026server=62.60.190.4",
-      "latency_ms": 277
-    },
-    {
-      "server": "92.246.87.243",
-      "port": 443,
-      "secret": "dd79e7010200010007f0030386e24c3add",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=dd79e7010200010007f0030386e24c3add\u0026server=92.246.87.243",
-      "latency_ms": 277
-    },
-    {
-      "server": "91.98.132.181",
-      "port": 8443,
-      "secret": "dd104462821249bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=dd104462821249bd7ac519130220c25d09\u0026server=91.98.132.181",
-      "latency_ms": 278
-    },
-    {
-      "server": "46.225.251.123",
-      "port": 443,
-      "secret": "dda2c8021b23509aa5acc0c4c0a836d6be",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=dda2c8021b23509aa5acc0c4c0a836d6be\u0026server=46.225.251.123",
-      "latency_ms": 279
-    },
-    {
-      "server": "87.248.144.221",
-      "port": 8880,
-      "secret": "dd1603010200010001fc030386e24c3add",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8880\u0026secret=dd1603010200010001fc030386e24c3add\u0026server=87.248.144.221",
-      "latency_ms": 279
-    },
-    {
-      "server": "87.248.144.110",
-      "port": 7443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=7443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=87.248.144.110",
-      "latency_ms": 280
-    },
-    {
-      "server": "87.248.144.152",
-      "port": 8880,
-      "secret": "dd1603010200010001fc030386e24c3add",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8880\u0026secret=dd1603010200010001fc030386e24c3add\u0026server=87.248.144.152",
-      "latency_ms": 280
-    },
-    {
-      "server": "87.248.144.212",
-      "port": 8880,
-      "secret": "dd79e344818749bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8880\u0026secret=dd79e344818749bd7ac519130220c25d09\u0026server=87.248.144.212",
-      "latency_ms": 280
-    },
-    {
-      "server": "103.161.35.56",
-      "port": 443,
-      "secret": "dd79e7010200010007f0030386e24c3add",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=dd79e7010200010007f0030386e24c3add\u0026server=103.161.35.56",
-      "latency_ms": 281
-    },
-    {
-      "server": "62.60.184.108",
-      "port": 8880,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "telegram:proxydotnet",
-      "link": "https://t.me/proxy?port=8880\u0026secret=104462821249bd7ac519130220c25d09\u0026server=62.60.184.108",
-      "latency_ms": 281
-    },
-    {
-      "server": "62.60.184.87",
-      "port": 8880,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8880\u0026secret=104462821249bd7ac519130220c25d09\u0026server=62.60.184.87",
-      "latency_ms": 281
-    },
-    {
-      "server": "85.133.200.234",
-      "port": 443,
-      "secret": "dd79e344818749bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=dd79e344818749bd7ac519130220c25d09\u0026server=85.133.200.234",
-      "latency_ms": 281
-    },
-    {
-      "server": "87.248.149.48",
-      "port": 2096,
-      "secret": "79e344818749bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=2096\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=87.248.149.48",
-      "latency_ms": 281
-    },
-    {
-      "server": "176.65.135.69",
-      "port": 443,
-      "secret": "dd79e7010200010007f0030386e24c3add",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=dd79e7010200010007f0030386e24c3add\u0026server=176.65.135.69",
-      "latency_ms": 282
-    },
-    {
-      "server": "194.60.228.12",
-      "port": 2053,
-      "secret": "79e344818749bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=2053\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=194.60.228.12",
-      "latency_ms": 282
-    },
-    {
-      "server": "194.60.228.144",
-      "port": 8880,
-      "secret": "79e344818749bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8880\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=194.60.228.144",
-      "latency_ms": 282
-    },
-    {
-      "server": "194.60.228.24",
-      "port": 2096,
-      "secret": "79e344818749bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=2096\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=194.60.228.24",
-      "latency_ms": 282
-    },
-    {
-      "server": "85.133.219.24",
-      "port": 8443,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.24",
-      "latency_ms": 282
-    },
-    {
-      "server": "87.248.144.81",
-      "port": 2083,
-      "secret": "79e344818749bd7ac519130220c25d09",
-      "source": "telegram:proxydotnet",
-      "link": "https://t.me/proxy?port=2083\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=87.248.144.81",
-      "latency_ms": 282
-    },
-    {
-      "server": "91.107.140.144",
-      "port": 443,
-      "secret": "dd79e7010200010007f0030386e24c3add",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=dd79e7010200010007f0030386e24c3add\u0026server=91.107.140.144",
-      "latency_ms": 282
-    },
-    {
-      "server": "87.248.144.92",
-      "port": 2053,
-      "secret": "79e344818749bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=2053\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=87.248.144.92",
-      "latency_ms": 283
-    },
-    {
-      "server": "89.38.98.25",
-      "port": 443,
-      "secret": "ddced2208ce52ba1345a02de78709105ee",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=ddced2208ce52ba1345a02de78709105ee\u0026server=89.38.98.25",
-      "latency_ms": 283
-    },
-    {
-      "server": "62.60.184.27",
-      "port": 8880,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8880\u0026secret=104462821249bd7ac519130220c25d09\u0026server=62.60.184.27",
-      "latency_ms": 284
-    },
-    {
-      "server": "62.83.173.241",
-      "port": 443,
-      "secret": "3f724d6d3981441a1cf77e8ae47c7f41",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=3f724d6d3981441a1cf77e8ae47c7f41\u0026server=62.83.173.241",
-      "latency_ms": 284
-    },
-    {
-      "server": "116.203.5.179",
-      "port": 8443,
-      "secret": "79e344818749bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=116.203.5.179",
-      "latency_ms": 285
-    },
-    {
-      "server": "194.60.228.173",
-      "port": 8880,
-      "secret": "79e344818749bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8880\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=194.60.228.173",
-      "latency_ms": 285
-    },
-    {
-      "server": "62.60.184.19",
-      "port": 8880,
-      "secret": "104462821249bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8880\u0026secret=104462821249bd7ac519130220c25d09\u0026server=62.60.184.19",
-      "latency_ms": 285
-    },
-    {
-      "server": "87.248.149.203",
-      "port": 2096,
-      "secret": "79e344818749bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=2096\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=87.248.149.203",
-      "latency_ms": 285
-    },
-    {
-      "server": "194.60.228.136",
-      "port": 8880,
-      "secret": "dd79e344818749bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8880\u0026secret=dd79e344818749bd7ac519130220c25d09\u0026server=194.60.228.136",
-      "latency_ms": 286
-    },
-    {
-      "server": "64.226.89.190",
-      "port": 8443,
-      "secret": "7d2fae0d95baef4baf5ce6b747ed3954",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=7d2fae0d95baef4baf5ce6b747ed3954\u0026server=64.226.89.190",
-      "latency_ms": 287
-    },
-    {
-      "server": "194.60.228.120",
-      "port": 2096,
-      "secret": "79e344818749bd7ac519130220c25d09",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=2096\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=194.60.228.120",
-      "latency_ms": 288
-    },
-    {
-      "server": "62.60.184.200",
-      "port": 2096,
-      "secret": "79e344818749bd7ac519130220c25d09",
-      "source": "telegram:tuunnel_net",
-      "link": "https://t.me/proxy?port=2096\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=62.60.184.200",
-      "latency_ms": 288
-    },
-    {
-      "server": "212.118.53.195",
-      "port": 443,
-      "secret": "dd4482437e89f9af8929514eee7faaf61f",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=dd4482437e89f9af8929514eee7faaf61f\u0026server=212.118.53.195",
-      "latency_ms": 289
-    },
-    {
-      "server": "54.37.17.251",
-      "port": 443,
-      "secret": "ee11985e50ce5ca6ab48a4805eb490f1",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=ee11985e50ce5ca6ab48a4805eb490f1\u0026server=54.37.17.251",
-      "latency_ms": 289
-    },
-    {
-      "server": "62.60.184.60",
-      "port": 2083,
-      "secret": "79e344818749bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=2083\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=62.60.184.60",
-      "latency_ms": 294
-    },
-    {
-      "server": "144.31.148.11",
-      "port": 443,
-      "secret": "db047914d9f76a203ca9e2d3d78edd03",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=db047914d9f76a203ca9e2d3d78edd03\u0026server=144.31.148.11",
-      "latency_ms": 295
-    },
-    {
-      "server": "212.108.98.201",
-      "port": 443,
-      "secret": "1603010200010001fc030386e24c3add",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=1603010200010001fc030386e24c3add\u0026server=212.108.98.201",
-      "latency_ms": 296
-    },
-    {
-      "server": "3.125.160.55",
-      "port": 443,
-      "secret": "e8da6fda391b335dff2083634c9e7db5",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=e8da6fda391b335dff2083634c9e7db5\u0026server=3.125.160.55",
-      "latency_ms": 296
-    },
-    {
-      "server": "144.31.40.65",
-      "port": 443,
-      "secret": "f1d9d508b12a71a2cae3116e294dbf69",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=f1d9d508b12a71a2cae3116e294dbf69\u0026server=144.31.40.65",
-      "latency_ms": 298
-    },
-    {
-      "server": "62.60.184.120",
-      "port": 2053,
-      "secret": "79e344818749bd7ac519130220c25d09",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=2053\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=62.60.184.120",
-      "latency_ms": 298
-    },
-    {
-      "server": "mtproto.tgfast.top",
-      "port": 7319,
-      "secret": "dd446c657dcdbed6c5f59b29153c377029",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=7319\u0026secret=dd446c657dcdbed6c5f59b29153c377029\u0026server=mtproto.tgfast.top",
-      "latency_ms": 298
-    },
-    {
-      "server": "faq.slamawna.info",
-      "port": 444,
-      "secret": "dd41b712fe12019c64e281bcb6aeccded7",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=444\u0026secret=dd41b712fe12019c64e281bcb6aeccded7\u0026server=faq.slamawna.info",
-      "latency_ms": 300
+      "latency_ms": 177
     },
     {
       "server": "144.124.243.131",
@@ -712,31 +24,95 @@
       "secret": "9f6c1058cada063b8372432f1fbc056e",
       "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
       "link": "https://t.me/proxy?port=443\u0026secret=9f6c1058cada063b8372432f1fbc056e\u0026server=144.124.243.131",
-      "latency_ms": 302
+      "latency_ms": 190
     },
     {
-      "server": "45.131.213.52",
-      "port": 500,
-      "secret": "3a6a4503ca7236177748fdf2ad70acad",
+      "server": "62.60.223.55",
+      "port": 8080,
+      "secret": "104462821249bd7ac519130220c25d09",
       "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=500\u0026secret=3a6a4503ca7236177748fdf2ad70acad\u0026server=45.131.213.52",
-      "latency_ms": 303
+      "link": "https://t.me/proxy?port=8080\u0026secret=104462821249bd7ac519130220c25d09\u0026server=62.60.223.55",
+      "latency_ms": 194
     },
     {
-      "server": "104.167.196.249",
-      "port": 443,
-      "secret": "47f9c87396f3571bd9c77c6ae636cd9f",
+      "server": "136.244.99.54",
+      "port": 8443,
+      "secret": "6f0565ce717f5738a7f040623811ea62",
       "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=47f9c87396f3571bd9c77c6ae636cd9f\u0026server=104.167.196.249",
-      "latency_ms": 304
+      "link": "https://t.me/proxy?port=8443\u0026secret=6f0565ce717f5738a7f040623811ea62\u0026server=136.244.99.54",
+      "latency_ms": 196
     },
     {
-      "server": "amoo.bingi.co.uk",
+      "server": "85.133.196.50",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.196.50",
+      "latency_ms": 196
+    },
+    {
+      "server": "185.167.97.55",
+      "port": 443,
+      "secret": "b07bb2d61355ebe24f04acd63df5fd0d",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=b07bb2d61355ebe24f04acd63df5fd0d\u0026server=185.167.97.55",
+      "latency_ms": 198
+    },
+    {
+      "server": "2.27.243.130",
+      "port": 7443,
+      "secret": "79e344818749bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=7443\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=2.27.243.130",
+      "latency_ms": 198
+    },
+    {
+      "server": "45.43.92.149",
+      "port": 443,
+      "secret": "dd91e22862830fa52c8ccba7309574af6b",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=dd91e22862830fa52c8ccba7309574af6b\u0026server=45.43.92.149",
+      "latency_ms": 199
+    },
+    {
+      "server": "51.158.202.65",
+      "port": 443,
+      "secret": "083fe0c452e2407d835537872f097c54",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=083fe0c452e2407d835537872f097c54\u0026server=51.158.202.65",
+      "latency_ms": 199
+    },
+    {
+      "server": "51.158.202.129",
+      "port": 443,
+      "secret": "083fe0c452e2407d835537872f097c54",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=083fe0c452e2407d835537872f097c54\u0026server=51.158.202.129",
+      "latency_ms": 200
+    },
+    {
+      "server": "212.118.53.195",
+      "port": 443,
+      "secret": "dd4482437e89f9af8929514eee7faaf61f",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=dd4482437e89f9af8929514eee7faaf61f\u0026server=212.118.53.195",
+      "latency_ms": 201
+    },
+    {
+      "server": "45.94.31.200",
+      "port": 443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=45.94.31.200",
+      "latency_ms": 201
+    },
+    {
+      "server": "85.133.219.13",
       "port": 8443,
       "secret": "104462821249bd7ac519130220c25d09",
       "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=amoo.bingi.co.uk",
-      "latency_ms": 304
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.13",
+      "latency_ms": 201
     },
     {
       "server": "194.31.143.183",
@@ -744,47 +120,407 @@
       "secret": "5dea1289c61729a9edad8687f1901f64",
       "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
       "link": "https://t.me/proxy?port=31337\u0026secret=5dea1289c61729a9edad8687f1901f64\u0026server=194.31.143.183",
-      "latency_ms": 307
+      "latency_ms": 202
     },
     {
-      "server": "dena.irankhodro.co.uk",
+      "server": "51.158.201.123",
+      "port": 443,
+      "secret": "083fe0c452e2407d835537872f097c54",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=083fe0c452e2407d835537872f097c54\u0026server=51.158.201.123",
+      "latency_ms": 202
+    },
+    {
+      "server": "85.133.194.15",
+      "port": 2020,
+      "secret": "00000000000000000000000000000000",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=2020\u0026secret=00000000000000000000000000000000\u0026server=85.133.194.15",
+      "latency_ms": 202
+    },
+    {
+      "server": "85.133.196.45",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.196.45",
+      "latency_ms": 202
+    },
+    {
+      "server": "85.133.219.16",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.16",
+      "latency_ms": 202
+    },
+    {
+      "server": "85.133.219.31",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.31",
+      "latency_ms": 202
+    },
+    {
+      "server": "85.133.219.34",
       "port": 8443,
       "secret": "104462821249bd7ac519130220c25d09",
       "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=dena.irankhodro.co.uk",
-      "latency_ms": 308
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.34",
+      "latency_ms": 202
     },
     {
-      "server": "proxy.foriran.co.uk",
+      "server": "85.133.219.35",
       "port": 8443,
       "secret": "104462821249bd7ac519130220c25d09",
       "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=proxy.foriran.co.uk",
-      "latency_ms": 308
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.35",
+      "latency_ms": 202
     },
     {
-      "server": "109.107.166.49",
+      "server": "45.94.31.240",
+      "port": 443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=45.94.31.240",
+      "latency_ms": 203
+    },
+    {
+      "server": "87.248.144.222",
+      "port": 8880,
+      "secret": "dd1603010200010001fc030386e24c3add",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8880\u0026secret=dd1603010200010001fc030386e24c3add\u0026server=87.248.144.222",
+      "latency_ms": 204
+    },
+    {
+      "server": "212.108.98.125",
+      "port": 8443,
+      "secret": "dd1603010200010001fc030386e24c3add",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=dd1603010200010001fc030386e24c3add\u0026server=212.108.98.125",
+      "latency_ms": 205
+    },
+    {
+      "server": "45.131.213.52",
+      "port": 500,
+      "secret": "3a6a4503ca7236177748fdf2ad70acad",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=500\u0026secret=3a6a4503ca7236177748fdf2ad70acad\u0026server=45.131.213.52",
+      "latency_ms": 205
+    },
+    {
+      "server": "62.60.190.8",
+      "port": 2020,
+      "secret": "00000000000000000000000000000000",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=2020\u0026secret=00000000000000000000000000000000\u0026server=62.60.190.8",
+      "latency_ms": 205
+    },
+    {
+      "server": "85.133.196.12",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.196.12",
+      "latency_ms": 205
+    },
+    {
+      "server": "185.223.28.224",
+      "port": 8443,
+      "secret": "ddb0e0cc9da22dafa77e854e802f45b80b",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=ddb0e0cc9da22dafa77e854e802f45b80b\u0026server=185.223.28.224",
+      "latency_ms": 206
+    },
+    {
+      "server": "185.84.156.136",
+      "port": 444,
+      "secret": "dd41b712fe12019c64e281bcb6aeccded7",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=444\u0026secret=dd41b712fe12019c64e281bcb6aeccded7\u0026server=185.84.156.136",
+      "latency_ms": 206
+    },
+    {
+      "server": "62.60.184.101",
+      "port": 8880,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8880\u0026secret=104462821249bd7ac519130220c25d09\u0026server=62.60.184.101",
+      "latency_ms": 206
+    },
+    {
+      "server": "84.200.33.167",
+      "port": 8443,
+      "secret": "979b4f71cc4ac3897a145f3554a0d803",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=979b4f71cc4ac3897a145f3554a0d803\u0026server=84.200.33.167",
+      "latency_ms": 206
+    },
+    {
+      "server": "85.133.194.18",
+      "port": 443,
+      "secret": "1603010200010001fc030386e24c3add",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=1603010200010001fc030386e24c3add\u0026server=85.133.194.18",
+      "latency_ms": 206
+    },
+    {
+      "server": "85.133.219.10",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.10",
+      "latency_ms": 206
+    },
+    {
+      "server": "62.60.184.214",
+      "port": 8880,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8880\u0026secret=104462821249bd7ac519130220c25d09\u0026server=62.60.184.214",
+      "latency_ms": 207
+    },
+    {
+      "server": "62.60.190.11",
+      "port": 2020,
+      "secret": "00000000000000000000000000000000",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=2020\u0026secret=00000000000000000000000000000000\u0026server=62.60.190.11",
+      "latency_ms": 207
+    },
+    {
+      "server": "85.133.199.132",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.199.132",
+      "latency_ms": 207
+    },
+    {
+      "server": "85.133.219.17",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.17",
+      "latency_ms": 207
+    },
+    {
+      "server": "54.37.17.251",
+      "port": 443,
+      "secret": "ee11985e50ce5ca6ab48a4805eb490f1",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=ee11985e50ce5ca6ab48a4805eb490f1\u0026server=54.37.17.251",
+      "latency_ms": 208
+    },
+    {
+      "server": "85.133.196.18",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.196.18",
+      "latency_ms": 208
+    },
+    {
+      "server": "85.133.219.24",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.24",
+      "latency_ms": 209
+    },
+    {
+      "server": "146.103.109.134",
       "port": 443,
       "secret": "a4bc6821c58eee9b48038b104950504a",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=a4bc6821c58eee9b48038b104950504a\u0026server=146.103.109.134",
+      "latency_ms": 210
+    },
+    {
+      "server": "85.133.199.12",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.199.12",
+      "latency_ms": 210
+    },
+    {
+      "server": "87.248.144.110",
+      "port": 7443,
+      "secret": "104462821249bd7ac519130220c25d09",
       "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=a4bc6821c58eee9b48038b104950504a\u0026server=109.107.166.49",
-      "latency_ms": 310
+      "link": "https://t.me/proxy?port=7443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=87.248.144.110",
+      "latency_ms": 210
     },
     {
-      "server": "95.85.231.170",
+      "server": "89.38.98.25",
       "port": 443,
-      "secret": "ddcea8e7046ec9938ff48bee49cc3ef048",
+      "secret": "ddced2208ce52ba1345a02de78709105ee",
       "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=ddcea8e7046ec9938ff48bee49cc3ef048\u0026server=95.85.231.170",
-      "latency_ms": 310
+      "link": "https://t.me/proxy?port=443\u0026secret=ddced2208ce52ba1345a02de78709105ee\u0026server=89.38.98.25",
+      "latency_ms": 210
     },
     {
-      "server": "77.239.123.96",
-      "port": 8445,
-      "secret": "ae920cdc0b5a8420071610755716c335",
+      "server": "62.60.190.4",
+      "port": 2020,
+      "secret": "00000000000000000000000000000000",
       "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8445\u0026secret=ae920cdc0b5a8420071610755716c335\u0026server=77.239.123.96",
-      "latency_ms": 314
+      "link": "https://t.me/proxy?port=2020\u0026secret=00000000000000000000000000000000\u0026server=62.60.190.4",
+      "latency_ms": 211
+    },
+    {
+      "server": "85.133.199.201",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.199.201",
+      "latency_ms": 211
+    },
+    {
+      "server": "87.248.144.212",
+      "port": 8880,
+      "secret": "dd79e344818749bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=8880\u0026secret=dd79e344818749bd7ac519130220c25d09\u0026server=87.248.144.212",
+      "latency_ms": 211
+    },
+    {
+      "server": "62.60.184.21",
+      "port": 8880,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8880\u0026secret=104462821249bd7ac519130220c25d09\u0026server=62.60.184.21",
+      "latency_ms": 212
+    },
+    {
+      "server": "194.60.228.173",
+      "port": 8880,
+      "secret": "79e344818749bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=8880\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=194.60.228.173",
+      "latency_ms": 213
+    },
+    {
+      "server": "62.60.184.19",
+      "port": 8880,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=8880\u0026secret=104462821249bd7ac519130220c25d09\u0026server=62.60.184.19",
+      "latency_ms": 213
+    },
+    {
+      "server": "62.60.184.218",
+      "port": 8880,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8880\u0026secret=104462821249bd7ac519130220c25d09\u0026server=62.60.184.218",
+      "latency_ms": 213
+    },
+    {
+      "server": "64.226.89.190",
+      "port": 8443,
+      "secret": "7d2fae0d95baef4baf5ce6b747ed3954",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=7d2fae0d95baef4baf5ce6b747ed3954\u0026server=64.226.89.190",
+      "latency_ms": 213
+    },
+    {
+      "server": "194.60.228.186",
+      "port": 2096,
+      "secret": "79e344818749bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=2096\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=194.60.228.186",
+      "latency_ms": 214
+    },
+    {
+      "server": "91.98.132.181",
+      "port": 8443,
+      "secret": "dd104462821249bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=dd104462821249bd7ac519130220c25d09\u0026server=91.98.132.181",
+      "latency_ms": 214
+    },
+    {
+      "server": "178.105.221.129",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=178.105.221.129",
+      "latency_ms": 215
+    },
+    {
+      "server": "185.84.156.137",
+      "port": 444,
+      "secret": "dd41b712fe12019c64e281bcb6aeccded7",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=444\u0026secret=dd41b712fe12019c64e281bcb6aeccded7\u0026server=185.84.156.137",
+      "latency_ms": 215
+    },
+    {
+      "server": "194.60.228.135",
+      "port": 8880,
+      "secret": "dd1603010200010001fc030386e24c3add",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8880\u0026secret=dd1603010200010001fc030386e24c3add\u0026server=194.60.228.135",
+      "latency_ms": 215
+    },
+    {
+      "server": "87.248.144.152",
+      "port": 8880,
+      "secret": "dd1603010200010001fc030386e24c3add",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=8880\u0026secret=dd1603010200010001fc030386e24c3add\u0026server=87.248.144.152",
+      "latency_ms": 215
+    },
+    {
+      "server": "144.31.40.65",
+      "port": 443,
+      "secret": "f1d9d508b12a71a2cae3116e294dbf69",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=f1d9d508b12a71a2cae3116e294dbf69\u0026server=144.31.40.65",
+      "latency_ms": 216
+    },
+    {
+      "server": "168.119.142.36",
+      "port": 443,
+      "secret": "dd79e7010200010007f0030386e24c3add",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=dd79e7010200010007f0030386e24c3add\u0026server=168.119.142.36",
+      "latency_ms": 216
+    },
+    {
+      "server": "62.60.184.27",
+      "port": 8880,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=8880\u0026secret=104462821249bd7ac519130220c25d09\u0026server=62.60.184.27",
+      "latency_ms": 216
+    },
+    {
+      "server": "85.133.199.199",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.199.199",
+      "latency_ms": 216
+    },
+    {
+      "server": "87.248.144.81",
+      "port": 2083,
+      "secret": "79e344818749bd7ac519130220c25d09",
+      "source": "telegram:proxydotnet",
+      "link": "https://t.me/proxy?port=2083\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=87.248.144.81",
+      "latency_ms": 216
+    },
+    {
+      "server": "88.198.11.59",
+      "port": 443,
+      "secret": "6df09696ed9579bc8a3bb0699d28dc06",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=6df09696ed9579bc8a3bb0699d28dc06\u0026server=88.198.11.59",
+      "latency_ms": 216
     },
     {
       "server": "108.130.22.147",
@@ -792,7 +528,199 @@
       "secret": "ddeed0e0e0de0de00e000e00e0ee0e0e02",
       "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
       "link": "https://t.me/proxy?port=23\u0026secret=ddeed0e0e0de0de00e000e00e0ee0e0e02\u0026server=108.130.22.147",
-      "latency_ms": 315
+      "latency_ms": 217
+    },
+    {
+      "server": "87.248.144.158",
+      "port": 8880,
+      "secret": "dd79e344818749bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8880\u0026secret=dd79e344818749bd7ac519130220c25d09\u0026server=87.248.144.158",
+      "latency_ms": 217
+    },
+    {
+      "server": "85.133.219.25",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=85.133.219.25",
+      "latency_ms": 218
+    },
+    {
+      "server": "amoo.bingi.co.uk",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=amoo.bingi.co.uk",
+      "latency_ms": 218
+    },
+    {
+      "server": "176.65.135.69",
+      "port": 443,
+      "secret": "dd79e7010200010007f0030386e24c3add",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=dd79e7010200010007f0030386e24c3add\u0026server=176.65.135.69",
+      "latency_ms": 219
+    },
+    {
+      "server": "188.245.80.85",
+      "port": 8443,
+      "secret": "dd104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=dd104462821249bd7ac519130220c25d09\u0026server=188.245.80.85",
+      "latency_ms": 219
+    },
+    {
+      "server": "194.60.228.12",
+      "port": 2053,
+      "secret": "79e344818749bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=2053\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=194.60.228.12",
+      "latency_ms": 219
+    },
+    {
+      "server": "195.62.32.56",
+      "port": 443,
+      "secret": "dd79e7010200010007f0030386e24c3add",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=dd79e7010200010007f0030386e24c3add\u0026server=195.62.32.56",
+      "latency_ms": 219
+    },
+    {
+      "server": "62.60.184.60",
+      "port": 2083,
+      "secret": "79e344818749bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=2083\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=62.60.184.60",
+      "latency_ms": 219
+    },
+    {
+      "server": "87.248.144.221",
+      "port": 8880,
+      "secret": "dd1603010200010001fc030386e24c3add",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=8880\u0026secret=dd1603010200010001fc030386e24c3add\u0026server=87.248.144.221",
+      "latency_ms": 219
+    },
+    {
+      "server": "144.31.148.11",
+      "port": 443,
+      "secret": "db047914d9f76a203ca9e2d3d78edd03",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=db047914d9f76a203ca9e2d3d78edd03\u0026server=144.31.148.11",
+      "latency_ms": 220
+    },
+    {
+      "server": "62.60.184.108",
+      "port": 8880,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "telegram:proxydotnet",
+      "link": "https://t.me/proxy?port=8880\u0026secret=104462821249bd7ac519130220c25d09\u0026server=62.60.184.108",
+      "latency_ms": 220
+    },
+    {
+      "server": "62.60.184.120",
+      "port": 2053,
+      "secret": "79e344818749bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=2053\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=62.60.184.120",
+      "latency_ms": 220
+    },
+    {
+      "server": "87.248.144.92",
+      "port": 2053,
+      "secret": "79e344818749bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=2053\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=87.248.144.92",
+      "latency_ms": 223
+    },
+    {
+      "server": "proxy.foriran.co.uk",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=proxy.foriran.co.uk",
+      "latency_ms": 223
+    },
+    {
+      "server": "103.161.35.23",
+      "port": 443,
+      "secret": "dd79e7010200010007f0030386e24c3add",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=dd79e7010200010007f0030386e24c3add\u0026server=103.161.35.23",
+      "latency_ms": 224
+    },
+    {
+      "server": "87.248.149.48",
+      "port": 2096,
+      "secret": "79e344818749bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=2096\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=87.248.149.48",
+      "latency_ms": 224
+    },
+    {
+      "server": "89.19.217.206",
+      "port": 443,
+      "secret": "44f63df50ec68c8fa7d7ea1347ef6ea4",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=44f63df50ec68c8fa7d7ea1347ef6ea4\u0026server=89.19.217.206",
+      "latency_ms": 224
+    },
+    {
+      "server": "172.233.46.45",
+      "port": 8443,
+      "secret": "dd104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=dd104462821249bd7ac519130220c25d09\u0026server=172.233.46.45",
+      "latency_ms": 227
+    },
+    {
+      "server": "77.239.123.96",
+      "port": 8445,
+      "secret": "ae920cdc0b5a8420071610755716c335",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8445\u0026secret=ae920cdc0b5a8420071610755716c335\u0026server=77.239.123.96",
+      "latency_ms": 227
+    },
+    {
+      "server": "62.60.184.200",
+      "port": 2096,
+      "secret": "79e344818749bd7ac519130220c25d09",
+      "source": "telegram:tuunnel_net",
+      "link": "https://t.me/proxy?port=2096\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=62.60.184.200",
+      "latency_ms": 228
+    },
+    {
+      "server": "103.161.35.56",
+      "port": 443,
+      "secret": "dd79e7010200010007f0030386e24c3add",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=dd79e7010200010007f0030386e24c3add\u0026server=103.161.35.56",
+      "latency_ms": 229
+    },
+    {
+      "server": "176.65.128.63",
+      "port": 443,
+      "secret": "dd79e7010200010007f0030386e24c3add",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=dd79e7010200010007f0030386e24c3add\u0026server=176.65.128.63",
+      "latency_ms": 231
+    },
+    {
+      "server": "87.248.149.203",
+      "port": 2096,
+      "secret": "79e344818749bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=2096\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=87.248.149.203",
+      "latency_ms": 235
+    },
+    {
+      "server": "182.255.94.95",
+      "port": 443,
+      "secret": "a531a448c0086975f8d2b2508af88971",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=a531a448c0086975f8d2b2508af88971\u0026server=182.255.94.95",
+      "latency_ms": 236
     },
     {
       "server": "puot.mozitop.co.uk",
@@ -800,47 +728,23 @@
       "secret": "79e344818749bd7ac519130220c25d09",
       "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
       "link": "https://t.me/proxy?port=8443\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=puot.mozitop.co.uk",
-      "latency_ms": 317
+      "latency_ms": 237
     },
     {
-      "server": "perfect.lavazem3.co.uk",
-      "port": 2096,
-      "secret": "79e344818749bd7ac519130220c25d09",
-      "source": "telegram:v2all",
-      "link": "https://t.me/proxy?port=2096\u0026secret=79e344818749bd7ac519130220c25d09\u0026server=perfect.lavazem3.co.uk",
-      "latency_ms": 325
-    },
-    {
-      "server": "techpx1.vipfast7.shop",
-      "port": 8443,
-      "secret": "ddb985c1df961c8e7f07e7d1159aae4ce4",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=8443\u0026secret=ddb985c1df961c8e7f07e7d1159aae4ce4\u0026server=techpx1.vipfast7.shop",
-      "latency_ms": 325
-    },
-    {
-      "server": "tg4.quki-hub.com",
-      "port": 9443,
-      "secret": "58737358dee675be48618b79ece66f8c",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=9443\u0026secret=58737358dee675be48618b79ece66f8c\u0026server=tg4.quki-hub.com",
-      "latency_ms": 339
-    },
-    {
-      "server": "ams1.tlgfast.com",
+      "server": "109.107.166.49",
       "port": 443,
-      "secret": "083fe0c452e2407d835537872f097c54",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=083fe0c452e2407d835537872f097c54\u0026server=ams1.tlgfast.com",
-      "latency_ms": 341
+      "secret": "a4bc6821c58eee9b48038b104950504a",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=a4bc6821c58eee9b48038b104950504a\u0026server=109.107.166.49",
+      "latency_ms": 238
     },
     {
-      "server": "hmde.easytome.net",
-      "port": 443,
-      "secret": "dd67fcdfeed6f4259b633d304a2db18d1b",
+      "server": "194.60.228.136",
+      "port": 8880,
+      "secret": "dd79e344818749bd7ac519130220c25d09",
       "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=dd67fcdfeed6f4259b633d304a2db18d1b\u0026server=hmde.easytome.net",
-      "latency_ms": 350
+      "link": "https://t.me/proxy?port=8880\u0026secret=dd79e344818749bd7ac519130220c25d09\u0026server=194.60.228.136",
+      "latency_ms": 239
     },
     {
       "server": "proxy.vpncitadel.id",
@@ -848,7 +752,47 @@
       "secret": "04a421876006fc121651796f14540455",
       "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
       "link": "https://t.me/proxy?port=443\u0026secret=04a421876006fc121651796f14540455\u0026server=proxy.vpncitadel.id",
-      "latency_ms": 360
+      "latency_ms": 239
+    },
+    {
+      "server": "techpx1.vipfast7.shop",
+      "port": 8443,
+      "secret": "ddb985c1df961c8e7f07e7d1159aae4ce4",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=ddb985c1df961c8e7f07e7d1159aae4ce4\u0026server=techpx1.vipfast7.shop",
+      "latency_ms": 250
+    },
+    {
+      "server": "dena.irankhodro.co.uk",
+      "port": 8443,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=8443\u0026secret=104462821249bd7ac519130220c25d09\u0026server=dena.irankhodro.co.uk",
+      "latency_ms": 255
+    },
+    {
+      "server": "104.167.196.249",
+      "port": 443,
+      "secret": "47f9c87396f3571bd9c77c6ae636cd9f",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=47f9c87396f3571bd9c77c6ae636cd9f\u0026server=104.167.196.249",
+      "latency_ms": 256
+    },
+    {
+      "server": "3.125.160.55",
+      "port": 443,
+      "secret": "e8da6fda391b335dff2083634c9e7db5",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=e8da6fda391b335dff2083634c9e7db5\u0026server=3.125.160.55",
+      "latency_ms": 259
+    },
+    {
+      "server": "free.tprox.net",
+      "port": 443,
+      "secret": "dd583de2881533667b60a718e9bf8049e9",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=dd583de2881533667b60a718e9bf8049e9\u0026server=free.tprox.net",
+      "latency_ms": 259
     },
     {
       "server": "olamo.rafkado-co.cyou",
@@ -856,47 +800,23 @@
       "secret": "dd89e344818749bd7ac121330220c25d09",
       "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
       "link": "https://t.me/proxy?port=443\u0026secret=dd89e344818749bd7ac121330220c25d09\u0026server=olamo.rafkado-co.cyou",
-      "latency_ms": 425
+      "latency_ms": 260
     },
     {
-      "server": "45dhgh15.masi.ir.he6fhd.ru",
-      "port": 8443,
-      "secret": "dd104462821249bd7ac519130220c25d09",
-      "source": "telegram:proxydotnet",
-      "link": "https://t.me/proxy?port=8443\u0026secret=dd104462821249bd7ac519130220c25d09\u0026server=45dhgh15.masi.ir.he6fhd.ru",
-      "latency_ms": 441
-    },
-    {
-      "server": "eyiran35.suser.ir",
-      "port": 2020,
-      "secret": "00000000000000000000000000000000",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=2020\u0026secret=00000000000000000000000000000000\u0026server=eyiran35.suser.ir",
-      "latency_ms": 448
-    },
-    {
-      "server": "syntax.azadaiu.info",
-      "port": 8443,
-      "secret": "1603010200010001fc030386e24c3add",
-      "source": "telegram:proxydotnet",
-      "link": "https://t.me/proxy?port=8443\u0026secret=1603010200010001fc030386e24c3add\u0026server=syntax.azadaiu.info",
-      "latency_ms": 476
-    },
-    {
-      "server": "94.184.39.8.aprawood.ir",
-      "port": 2020,
-      "secret": "00000000000000000000000000000000",
-      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=2020\u0026secret=00000000000000000000000000000000\u0026server=94.184.39.8.aprawood.ir",
-      "latency_ms": 491
-    },
-    {
-      "server": "eyiran.suser.ir",
-      "port": 2020,
-      "secret": "00000000000000000000000000000000",
+      "server": "23.238.92.12",
+      "port": 443,
+      "secret": "cd7ca69a7459a76443678fe79b037684",
       "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=2020\u0026secret=00000000000000000000000000000000\u0026server=eyiran.suser.ir",
-      "latency_ms": 495
+      "link": "https://t.me/proxy?port=443\u0026secret=cd7ca69a7459a76443678fe79b037684\u0026server=23.238.92.12",
+      "latency_ms": 276
+    },
+    {
+      "server": "faq.slamawna.info",
+      "port": 444,
+      "secret": "dd41b712fe12019c64e281bcb6aeccded7",
+      "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
+      "link": "https://t.me/proxy?port=444\u0026secret=dd41b712fe12019c64e281bcb6aeccded7\u0026server=faq.slamawna.info",
+      "latency_ms": 276
     },
     {
       "server": "angelvpn.angelmh.cv",
@@ -904,23 +824,7 @@
       "secret": "cbc75c23699b158e63d865fb44ac47d8",
       "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
       "link": "https://t.me/proxy?port=1444\u0026secret=cbc75c23699b158e63d865fb44ac47d8\u0026server=angelvpn.angelmh.cv",
-      "latency_ms": 497
-    },
-    {
-      "server": "212.108.98.24.suser.ir",
-      "port": 2020,
-      "secret": "00000000000000000000000000000000",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=2020\u0026secret=00000000000000000000000000000000\u0026server=212.108.98.24.suser.ir",
-      "latency_ms": 500
-    },
-    {
-      "server": "194-63.aghaee.54-65-43-p.ir",
-      "port": 2020,
-      "secret": "00000000000000000000000000000000",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=2020\u0026secret=00000000000000000000000000000000\u0026server=194-63.aghaee.54-65-43-p.ir",
-      "latency_ms": 510
+      "latency_ms": 333
     },
     {
       "server": "point-to-point.dablecheckz.info",
@@ -928,15 +832,47 @@
       "secret": "1603010200010001fc030386e24c3add",
       "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
       "link": "https://t.me/proxy?port=8443\u0026secret=1603010200010001fc030386e24c3add\u0026server=point-to-point.dablecheckz.info",
-      "latency_ms": 520
+      "latency_ms": 357
     },
     {
-      "server": "okala.mrdatac.ir",
-      "port": 44300,
-      "secret": "88e462779949db7ec888130660c40c77",
+      "server": "syntax.azadaiu.info",
+      "port": 8443,
+      "secret": "1603010200010001fc030386e24c3add",
+      "source": "telegram:proxydotnet",
+      "link": "https://t.me/proxy?port=8443\u0026secret=1603010200010001fc030386e24c3add\u0026server=syntax.azadaiu.info",
+      "latency_ms": 397
+    },
+    {
+      "server": "irimo.zendrip.ir",
+      "port": 8080,
+      "secret": "104462821249bd7ac519130220c25d09",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=8080\u0026secret=104462821249bd7ac519130220c25d09\u0026server=irimo.zendrip.ir",
+      "latency_ms": 403
+    },
+    {
+      "server": "45dhgh15.masi.ir.he6fhd.ru",
+      "port": 8443,
+      "secret": "dd104462821249bd7ac519130220c25d09",
+      "source": "telegram:proxydotnet",
+      "link": "https://t.me/proxy?port=8443\u0026secret=dd104462821249bd7ac519130220c25d09\u0026server=45dhgh15.masi.ir.he6fhd.ru",
+      "latency_ms": 435
+    },
+    {
+      "server": "eyiran35.suser.ir",
+      "port": 2020,
+      "secret": "00000000000000000000000000000000",
       "source": "list:https://zakky8.github.io/mtproto-proxy-pro/all_proxies.txt",
-      "link": "https://t.me/proxy?port=44300\u0026secret=88e462779949db7ec888130660c40c77\u0026server=okala.mrdatac.ir",
-      "latency_ms": 581
+      "link": "https://t.me/proxy?port=2020\u0026secret=00000000000000000000000000000000\u0026server=eyiran35.suser.ir",
+      "latency_ms": 445
+    },
+    {
+      "server": "mt.add.vg",
+      "port": 443,
+      "secret": "94556c07f32d7b515d1340dc9abc394c",
+      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "link": "https://t.me/proxy?port=443\u0026secret=94556c07f32d7b515d1340dc9abc394c\u0026server=mt.add.vg",
+      "latency_ms": 539
     },
     {
       "server": "digitalvpn-proxy.ru",
@@ -944,15 +880,7 @@
       "secret": "73c03865b903152df8e00f8a519ca4a7",
       "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
       "link": "https://t.me/proxy?port=6677\u0026secret=73c03865b903152df8e00f8a519ca4a7\u0026server=digitalvpn-proxy.ru",
-      "latency_ms": 619
-    },
-    {
-      "server": "proxy.freetg.su",
-      "port": 443,
-      "secret": "f7a7d30a3a78dc160b43a8ed332477e1",
-      "source": "list:https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "link": "https://t.me/proxy?port=443\u0026secret=f7a7d30a3a78dc160b43a8ed332477e1\u0026server=proxy.freetg.su",
-      "latency_ms": 643
+      "latency_ms": 634
     }
   ]
 }

@@ -186,6 +186,7 @@ trojan://29ea82cf-f956-42b2-a5dc-35feea39e7ff@172.67.146.22:443?security=tls&sni
 trojan://29ea82cf-f956-42b2-a5dc-35feea39e7ff@download1hkt.windowsupdatea.com:443?allowInsecure=0&sni=glc-hkt1.windowsupdatea.com#%E9%A6%99%E6%B8%AF+%E7%94%B5%E8%AE%AF%E7%9B%88%E7%A7%91%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8
 trojan://29ea82cf-f956-42b2-a5dc-35feea39e7ff@download1tw.windowsupdatea.com:443?allowInsecure=0&sni=glc-tw1.windowsupdatea.com#%E5%8F%B0%E6%B9%BE%E7%9C%81%E6%96%B0%E5%8C%97%E5%B8%82+%E4%B8%AD%E5%8D%8E%E7%94%B5%E4%BF%A1
 trojan://29ea82cf-f956-42b2-a5dc-35feea39e7ff@download2hkt.windowsupdatea.com:443?security=tls&sni=glc-hkt2.windowsupdatea.com&fp=&type=tcp#NotorVPN%20%F0%9F%87%AE%F0%9F%87%B9%201325
+trojan://2bfe58f7-da1d-45df-ab43-7c665b20ee29@104.21.17.25:443?security=tls&sni=vvvbnj.taipei102.indevs.in&alpn=http/1.1&type=ws&host=vvvbnj.taipei102.indevs.in&path=/2cO5FH0xUmT9oqnbBhmKb8nOkg#@Vip_Security
 trojan://2ee85121-31de-4581-a492-eb00f606e392@103.252.116.138:443?security=tls&sni=hk.freeguard.org&fp=&type=tcp#NotorVPN%20%F0%9F%87%AC%F0%9F%87%A7%201570
 trojan://2ee85121-31de-4581-a492-eb00f606e392@15.204.248.103:443?security=tls&sni=rs3.freeguard.org&fp=&type=tcp#NotorVPN%20%F0%9F%87%B3%F0%9F%87%B4%20269
 trojan://2ee85121-31de-4581-a492-eb00f606e392@45.91.171.116:443?security=tls&sni=sto.freeguard.org&fp=chrome&type=tcp#NotorVPN%20%F0%9F%87%A9%F0%9F%87%B0%201842
@@ -206,6 +207,8 @@ trojan://3bcd9e33-8377-4b32-af33-217158577ff3@103.211.32.112:443?security=tls&sn
 trojan://3bcd9e33-8377-4b32-af33-217158577ff3@160.16.65.99:443?security=tls&sni=kdlsupport.zendesk.com&fp=&type=tcp#NotorVPN%20%F0%9F%87%B5%F0%9F%87%B9%20241
 trojan://3d442d21-4351-49b3-ab82-1107ec28124e@it-full.privateip.net:443?security=tls#%F0%9F%87%AE%F0%9F%87%B9IT-172.232.193.67-0797
 trojan://407ecce0-dc85-465f-89f5-e520e9378baf@104.17.238.76:443?security=tls&sni=ld.223350.xyz&fp=&type=tcp#NotorVPN%20%F0%9F%87%AB%F0%9F%87%AE%20643
+trojan://4115f84d-3b03-4b03-babf-21b36b2f9c03@bbnmj.191268.xyz:443?security=tls&sni=bbNmj.191268.xYZ&alpn=http/1.1&type=ws&host=bbnmJ.191268.xYz&path=/r862SIwqItkD5XgXAL#@Vip_Security
+trojan://4115f84d-3b03-4b03-babf-21b36b2f9c03@nnmjki9.191262.xyz:443?security=tls&sni=nnMJkI9.191262.xYz&alpn=http/1.1&type=ws&host=nnMJKi9.191262.xYz&path=/r862SIwqItkD5XgXAL#@Vip_Security
 trojan://415b770f-20de-4be4-a3c1-8376da50a1b7@wb.kaiqsz.com:18147/?type=tcp&security=tls&sni=mm2.redapricotcloud.com#%E5%8F%B0%E6%B9%BE%7C%40ripaojiedian
 trojan://42b4f028-3749-41b2-bd5b-d3ee235f1962@falungong.19890604.day:10820?security=tls&sni=cloudflare.node-ssl.cdn-alibaba.com#%E5%B9%BF%E4%B8%9C%E7%9C%81%E5%B9%BF%E5%B7%9E%E5%B8%82+%E7%A7%BB%E5%8A%A8
 trojan://42b4f028-3749-41b2-bd5b-d3ee235f1962@falungong.19890604.day:10822?security=tls&sni=cloudflare.node-ssl.cdn-alibaba.com#%E5%B9%BF%E4%B8%9C%E7%9C%81%E5%B9%BF%E5%B7%9E%E5%B8%82+%E7%A7%BB%E5%8A%A8
@@ -223,6 +226,7 @@ trojan://459d23f4-dcfd-4fef-9ba3-ef0ad10fc336@jp.mjt001.com:443?security=tls&sni
 trojan://4863e1b2-ec2f-4c71-b862-ce533028e57e@trus.moonfree.top:443?security=tls&fp=&type=tcp#NotorVPN%20%F0%9F%87%AB%F0%9F%87%B7%20925
 trojan://4bbbb975-f2ff-4c1f-b69e-e3831504f7d3@172.232.56.121:443?security=tls&sni=fr-full.privateip.net#%F0%9F%87%AB%F0%9F%87%B7FR-172.232.56.121-0775
 trojan://4bbbb975-f2ff-4c1f-b69e-e3831504f7d3@fr-full.privateip.net:443?security=tls#%F0%9F%87%AB%F0%9F%87%B7FR-172.232.56.121-0802
+trojan://51410d3cb2931a01b366bb5c868264bf@persiancdn.top:443?path=%2Fapi%2Flive%2Fstream%2Fregion-de%2Ffeed&security=tls&alpn=http%2F1.1&insecure=0&fp=random&type=ws&allowInsecure=0&sni=persiancdn.top#🇩🇪[openproxylist.com
 trojan://515a3204-b835-4ee0-b6d3-4e24a61e5a7d@sg03.170203.xyz:443?security=tls&sni=sg03.170203.xyz&fp=&type=tcp#NotorVPN%20%F0%9F%87%A9%F0%9F%87%B0%20855
 trojan://52701795-3c3b-46b4-b7cf-c5978b3a4cf2@104.21.47.176:443?security=tls&sni=hdfyc1.achaemenidempireofpersia.uk&type=grpc&serviceName=xw7uebRG4KlUXGGYTVEagC5V7fI&fp=chrome&alpn=http%2F1.1#%E7%BE%8E%E5%9B%BD+CloudFlare%E8%8A%82%E7%82%B9
 trojan://52701795-3c3b-46b4-b7cf-c5978b3a4cf2@162.159.62.151:443?security=tls&sni=hdfyc1.achaemenidempireofpersia.uk&alpn=http/1.1&fp=&type=tcp#NotorVPN%20%F0%9F%87%AE%F0%9F%87%B9%20399
@@ -255,6 +259,7 @@ trojan://5bae27f5-3b8e-48f3-b91f-30fc680ea78f@103.154.62.22:443/?type=tcp&securi
 trojan://5bae27f5-3b8e-48f3-b91f-30fc680ea78f@103.154.63.16:443?sni=lienquan.garena.vn#%E4%BA%9A%E5%A4%AA%E5%9C%B0%E5%8C%BA+V2CROSS.COM
 trojan://5c7941b5-c393-4eea-a76d-d44b59baf8a0@fr1.trojanvpn.de:2053#Relay_%F0%9F%87%BA%F0%9F%87%A6UA-%F0%9F%87%BA%F0%9F%87%A6UA_84
 trojan://5cae0c45-dfdd-4052-8d68-c2185abe9b3a@172.232.147.55:443?security=tls&sni=cdn.accuweather.com&alpn=http/1.1&fp=firefox&type=tcp#NotorVPN%20%F0%9F%87%A6%F0%9F%87%B9%201234
+trojan://5cccb4da-8aee-4b01-be84-2056265e52dc@172.64.80.1:443?security=tls&sni=nMk.288288.sHOP&alpn=http/1.1&type=ws&host=nMk.288288.sHOP&path=/hV829BTVzg35A6ueyyZnWd#@Vip_Security
 trojan://5f27eb67-a1ea-43a3-9a33-8d85d61b9574@104.208.111.108:443?sni=hknode02.oportal.cc#%F0%9F%87%AD%F0%9F%87%B0HK_71%20%7C%202.03Mb
 trojan://5f27eb67-a1ea-43a3-9a33-8d85d61b9574@52.231.36.138:443?sni=krnode01.oportal.cc#%F0%9F%87%B0%F0%9F%87%B7KR_74%20%7C%204.36Mb
 trojan://600421cf-11d7-429f-a65b-c30397f1bc03@103.97.91.17:443?security=tls&sni=la.freeguard.org&fp=&type=tcp#NotorVPN%20%F0%9F%87%AB%F0%9F%87%AE%201190
@@ -356,6 +361,7 @@ trojan://ASoZeIVwzX4w4wxwig@uk-1.tr202605.com:443?security=tls&fp=&type=tcp#Noto
 trojan://Aimer@167.68.4.199:2053?ed=2560&eh=Sec-WebSocket-Protocol&host=epge.muarua.filegear-sg.me&path=%2F%3Fproxyip%3Dts.hpc.tw&sni=epge.muarua.filegear-sg.me&type=ws#%3E%3E%40oneclickvpnkeys%3A%3AUS
 trojan://B7uhruMgFAykL-yBmo0ary0v1U0BFF9o@185.229.207.104:5443?security=tls&sni=m4.mincreaft.com&alpn=http/1.1&fp=firefox&type=tcp#NotorVPN%20%F0%9F%87%A8%F0%9F%87%AD%2081
 trojan://B7uhruMgFAykL-yBmo0ary0v1U0BFF9o@m4.mincreaft.com:5443?security=tls&alpn=http/1.1&fp=&type=tcp#NotorVPN%20%F0%9F%87%AB%F0%9F%87%B7%20956
+trojan://BxceQaOe@58.152.25.208:443?security=tls&sni=t.me/ripaojiedian#🇭🇰[openproxylist.com
 trojan://CiK7coMJSTGbfhRFYJGCDJQM@eu1.px.enzonic.com:21402?sni=eu1.px.enzonic.com&alpn=h2,http/1.1#NotorVPN%20%F0%9F%87%BA%F0%9F%87%B8%20643
 trojan://DBf8m1OWqMaD@18.118.152.242:14821?sni=www.myethblog.com#%E7%BE%8E%E5%9B%BD+%E9%BA%BB%E7%9C%81%E7%90%86%E5%B7%A5%E5%AD%A6%E9%99%A2
 trojan://DIPLX94Cahik@3.64.8.186:12848?sni=www.myethblog.com#%E7%BE%8E%E5%9B%BD+Amazon+EC2%E6%9C%8D%E5%8A%A1%E5%99%A8
@@ -620,13 +626,17 @@ trojan://humanity@104.18.152.210:443?path=/assignment&security=tls&insecure=0&ho
 trojan://humanity@104.18.152.246:443?security=tls&sni=www.calmloud.com&fp=chrome&alpn=http%2F1.1&insecure=0&allowInsecure=0&type=ws&host=www.calmloud.com&path=%2Fassignment#EPODONIOS
 trojan://humanity@104.18.152.50:443?security=tls&sni=www.ignitelimit.com&fp=&type=tcp#NotorVPN%20%F0%9F%87%AC%F0%9F%87%A7%203172
 trojan://humanity@104.18.152.77:443?security=tls&sni=www.ignitelimit.com&fp=&type=tcp#NotorVPN%20%F0%9F%87%B7%F0%9F%87%B4%2094
+trojan://humanity@104.18.32.37:443?path=%2Fassignment&security=tls&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=www.gossipglove.com#@Vip_Security
 trojan://humanity@104.18.32.47:443?security=tls&sni=www.calmlunch.com&fp=chrome&insecure=0&allowInsecure=0&type=ws&path=%2Fassignment#EPODONIOS
 trojan://humanity@104.18.32.47:443?security=tls&sni=www.multiplydose.com&type=ws&host=www.multiplydose.com&path=%2Fassignment#🌐سرور
+trojan://humanity@104.21.40.34:443?path=%2Fassignment&security=tls&host=www.gossipglove.com&type=ws&sni=www.gossipglove.com#@Vip_Security
 trojan://humanity@104.26.14.137:443?security=tls&sni=www.ignitelimit.com&insecure=0&allowInsecure=0&type=ws&host=www.ignitelimit.com&path=%2Fassignment#EPODONIOS
+trojan://humanity@172.64.152.23:443?path=%2Fassignment&security=tls&insecure=0&host=www.gossipglove.com&fp=chrome&type=ws&allowInsecure=0&sni=www.gossipglove.com#@Vip_Security
 trojan://humanity@185.18.250.245:443?security=tls&sni=www.calmlunch.com&fp=&type=tcp#NotorVPN%20%F0%9F%87%B3%F0%9F%87%B4%20976
 trojan://humanity@2.144.21.112:40443?security=tls&sni=www.ignitelimit.com&insecure=0&allowInsecure=0&type=ws&host=www.ignitelimit.com&path=%2Fassignment#EPODONIOS
 trojan://humanity@216.24.57.1:443?security=tls&sni=www.creationlong.org&insecure=0&allowInsecure=0&ech=54.mk%2Budp%3A%2F%2F8.8.8.8&type=ws&host=www.creationlong.org&path=%2Fassignment#EPODONIOS
 trojan://humanity@45.80.111.7:443?security=tls&sni=www.calmlunch.com&fp=chrome&insecure=0&allowInsecure=0&type=ws&path=%2Fassignment#EPODONIOS
+trojan://humanity@v1.dabache.top:443?path=%2Fassignment&security=tls&host=www.multiplydose.com&type=ws&sni=www.multiplydose.com#@Vip_Security
 trojan://humanity@www.speedtest.net:443?security=tls&fp=&type=tcp#NotorVPN%20%F0%9F%87%B8%F0%9F%87%AC%201420
 trojan://j8HSz13mcSpcbzQD-jxhNt3T99NLzgMB@177.3.212.215:443?security=tls&sni=nl4.275.axolab.org&fp=&type=tcp#NotorVPN%20%F0%9F%87%AB%F0%9F%87%B7%20972
 trojan://j8HSz13mcSpcbzQD-jxhNt3T99NLzgMB@nl4.275.axolab.org:443?security=tls&sni=nl4.275.axolab.org&fp=&type=tcp#NotorVPN%20%F0%9F%87%B7%F0%9F%87%B4%201239
@@ -662,6 +672,7 @@ trojan://rYuChHcwQZskq9E0zdoR@125.7.24.251:443?security=tls&sni=vpn5.rnmcnm.com&
 trojan://rYuChHcwQZskq9E0zdoR@193.180.209.21:443?security=tls&sni=vpn5.rnmcnm.com&fp=&type=tcp#NotorVPN%20%F0%9F%87%A6%F0%9F%87%BA%201002
 trojan://rYuChHcwQZskq9E0zdoR@2.56.204.246:443?security=tls&sni=vpn5.rnmcnm.com&fp=&type=tcp#NotorVPN%20%F0%9F%87%B8%F0%9F%87%AA%201530
 trojan://s42%26umY%28K5n*csP4@104.21.112.1:8443?security=tls&sni=JOInMAHDiseRVer-EEu.pAGEs.dEv&type=ws&host=joinmahdiserver-eeu.pages.dev&path=%2FtrOagy9SuM2cDpqUqO%3Fed%3D2560&fp=randomized&alpn=h2%2Chttp%2F1.1#%E7%BE%8E%E5%9B%BD+CloudFlare%E8%8A%82%E7%82%B9
+trojan://s7R5MgmN6UrFWjxwYh@nl-4.tr202513.com:443?security=tls&sni=nl-4.tr202513.com&insecure=0&allowInsecure=0&type=tcp&headerType=none#%F0%9F%87%B3%F0%9F%87%B1%20The%20Netherlands%2C%20Amsterdam%20%7C%20%F0%9F%8C%90%20%7C%20%5BIPv6%5D%20%7C%20%5BBL%5D
 trojan://sI0wl1bvYlSXu2RsMSAtAIMM@starlink-il.251313.xyz:443?security=tls&sni=www.cloudflare.com&fp=&type=tcp#NotorVPN%20%F0%9F%87%B7%F0%9F%87%B4%20428
 trojan://sshs8_6481354771@86.38.247.109:2087?security=tls&sni=ul-singapore1.09vpn.com&fp=&type=tcp#NotorVPN%20%F0%9F%87%B1%F0%9F%87%B9%20355
 trojan://t5ZTZ0bYgRLNmJKv-Wg2wmsMx21s6RhX@78.17.171.140:2053?security=tls&sni=ra-p1.victorycloud.ru&fp=&type=tcp#NotorVPN%20%F0%9F%87%AA%F0%9F%87%AA%20386
@@ -686,6 +697,7 @@ trojan://telegram-id-directvpn@3.21.135.123:22222?security=tls&sni=trj.rollingne
 trojan://telegram-id-directvpn@3.78.74.193:22222?security=tls&sni=trojan.miwan.co.uk#%F0%9F%87%A9%F0%9F%87%AADE-3.78.74.193-1933
 trojan://telegram-id-directvpn@3.98.63.128:22222?type=tcp&sni=trojan.miwan.co.uk#%F0%9F%87%A8%F0%9F%87%A6_CA_%E5%8A%A0%E6%8B%BF%E5%A4%A7
 trojan://telegram-id-directvpn@34.198.145.198:22222?security=tls&sni=trojan.burgerip.co.uk&type=tcp&alpn=http/1.1#%E7%BE%8E%E5%9B%BD+%E5%BC%97%E5%90%89%E5%B0%BC%E4%BA%9A%E5%B7%9E%E9%98%BF%E4%BB%80%E6%9C%ACAmazon%E6%95%B0%E6%8D%AE%E4%B8%AD%E5%BF%83
+trojan://telegram-id-directvpn@35.180.19.221:22223?security=tls&alpn=http/1.1&headerType=none&type=tcp&sni=trojan.burgerip.co.uk#🇫🇷[openproxylist.com
 trojan://telegram-id-directvpn@35.180.94.81:22222?security=tls&sni=trojan.miwan.co.uk&type=tcp&alpn=http/1.1#%E6%B3%95%E5%9B%BD+%E5%B7%B4%E9%BB%8EAmazon%E6%95%B0%E6%8D%AE%E4%B8%AD%E5%BF%83
 trojan://telegram-id-directvpn@35.181.210.146:22222?security=tls&sni=trojan.miwan.co.uk#%F0%9F%87%AB%F0%9F%87%B7FR-35.181.210.146-0115
 trojan://telegram-id-directvpn@44.217.205.218:22222?sni=trojan.miwan.co.uk#%E7%BE%8E%E5%9B%BD+Amazon%E6%95%B0%E6%8D%AE%E4%B8%AD%E5%BF%83
@@ -704,6 +716,7 @@ trojan://telegram-id-privatevpns@13.36.121.210:22222?security=tls&sni=trj.rollin
 trojan://telegram-id-privatevpns@13.36.213.114:22222?security=tls&alpn=http/1.1&headerType=none&type=tcp&sni=trojan.miwan.co.uk#%E7%BE%8E%E5%9B%BD+Amazon%E6%95%B0%E6%8D%AE%E4%B8%AD%E5%BF%83
 trojan://telegram-id-privatevpns@13.36.80.250:22222?security=tls&alpn=http/1.1&headerType=none&type=tcp&sni=trojan.miwan.co.uk#%E7%BE%8E%E5%9B%BD+Amazon%E6%95%B0%E6%8D%AE%E4%B8%AD%E5%BF%83
 trojan://telegram-id-privatevpns@13.39.202.47:22222?security=tls&sni=trojan.burgerip.co.uk&type=tcp&alpn=http/1.1#%E7%BE%8E%E5%9B%BD+Amazon%E6%95%B0%E6%8D%AE%E4%B8%AD%E5%BF%83
+trojan://telegram-id-privatevpns@13.39.240.185:22222?security=tls&alpn=http/1.1&headerType=none&type=tcp&sni=trojan.burgerip.co.uk#🇫🇷[openproxylist.com
 trojan://telegram-id-privatevpns@13.43.116.159:22222/?type=tcp&security=tls&sni=trojan.miwan.co.uk#%E7%BE%8E%E5%9B%BD+Amazon%E6%95%B0%E6%8D%AE%E4%B8%AD%E5%BF%83
 trojan://telegram-id-privatevpns@13.43.184.10:22222?security=tls&sni=trj.rollingnext.co.uk#%F0%9F%87%AC%F0%9F%87%A7GB-13.43.184.10-0242
 trojan://telegram-id-privatevpns@13.43.247.55:22222?security=tls&sni=trj.rollingnext.co.uk#%F0%9F%87%AC%F0%9F%87%A7GB-13.43.247.55-0807

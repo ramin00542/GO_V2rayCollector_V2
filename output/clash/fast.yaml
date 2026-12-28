@@ -10,201 +10,201 @@ proxies:
   - {"cipher":"aes-256-gcm","name":"🇭🇰 HK | ss | 33ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"157.254.25.9","type":"ss","udp":true}
   - {"cipher":"aes-256-gcm","name":"🇭🇰 HK | ss | 36ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"157.254.25.18","type":"ss","udp":true}
   - {"cipher":"aes-256-gcm","name":"🇬🇧 GB | ss | 38ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"176.126.194.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 39ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.201.27","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 40ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"91.219.212.162","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇬🇧 GB | ss | 41ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"176.126.192.9","type":"ss","udp":true}
   - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 41ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.89.173.210","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 41ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"82.102.31.178","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 42ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"82.102.31.194","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 42ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"79.110.54.186","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 43ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.201.63","type":"ss","udp":true}
   - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 44ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.48.112","type":"ss","udp":true}
   - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 44ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"66.163.123.122","type":"ss","udp":true}
-  - {"cipher":"chacha20-ietf-poly1305","name":"🇺🇸 US | ss | 46ms","password":"G5p6ww4o67HB","port":443,"server":"108.181.9.202","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 47ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"95.215.201.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 48ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.242.5.114","type":"ss","udp":true}
   - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 50ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.43.206.90","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 50ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.201.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 51ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.242.5.50","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇬🇧 GB | ss | 52ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"176.126.192.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 52ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.89.173.226","type":"ss","udp":true}
   - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 53ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.43.206.108","type":"ss","udp":true}
   - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 53ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.130","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 56ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"79.110.53.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 57ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.43.206.117","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 59ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"158.173.4.209","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 59ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"15.204.106.185","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 60ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.95.27","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 60ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.91.101.225","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 61ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.43.192.90","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 61ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"79.110.53.234","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 62ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"79.110.53.42","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 63ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.43.206.135","type":"ss","udp":true}
-  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 63ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"173.232.201.52","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 64ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"82.102.30.34","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 64ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.43.206.144","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 64ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"15.204.108.116","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 54ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.86.51.9","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 55ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.230.230.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 56ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.103","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 56ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"192.154.254.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 57ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"66.163.122.95","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 57ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.86.51.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 60ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.95.127","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 60ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.95.27","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 60ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.91.101.225","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 61ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.95.130","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 61ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.106","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 62ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.109","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 62ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"79.110.53.42","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 62ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.69","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 63ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.72","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 64ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.103","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 64ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.10","type":"ss","udp":true}
   - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 64ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"38.86.135.168","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 66ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.43.206.162","type":"ss","udp":true}
-  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇬🇧 GB | vless | 66ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"176.126.194.34","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 68ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"158.173.4.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 68ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.242.5.122","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 71ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"79.110.54.178","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 72ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"82.102.31.114","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 74ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"37.120.147.10","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 77ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.252.128.27","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 77ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.61.58","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 77ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.142.68","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 78ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"15.204.109.149","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 80ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.252.128.18","type":"ss","udp":true}
-  - {"client-fingerprint":"firefox","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 81ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"50.3.39.34","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 82ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.61.119","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 82ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.86.49.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 82ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"107.158.254.10","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 83ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.157.40.78","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 84ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.142.38","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 84ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.142.84","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.142.196","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"31.59.70.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 86ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.43.206.99","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 87ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.61.111","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 87ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.86.49.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 65ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.108","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 65ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.130","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 65ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.114","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 65ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"66.163.125.62","type":"ss","udp":true}
+  - {"cipher":"chacha20-ietf-poly1305","name":"🇺🇸 US | ss | 65ms #5","password":"H12pAAJYL","port":443,"server":"108.181.133.138","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 66ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.225","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 66ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.108.41.78","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 66ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.37","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 66ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.95.54","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 66ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.74.86","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 67ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.198","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 67ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.36","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 67ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.117","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 67ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.170","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 68ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.140","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 68ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.45","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 68ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.151","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 68ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.83.114.26","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 68ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.57","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 68ms #6","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.86.135.183","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 68ms #7","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.140.247","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 69ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.135","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 69ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.211","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 70ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 70ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.189","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 70ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.54","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 70ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.86","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 70ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.83.114.97","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 70ms #6","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.143","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 71ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.36.89","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 71ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.36.163","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 71ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.93","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 71ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.108","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 72ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.83.114.39","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 72ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.113","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 72ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.95.227","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 72ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"216.122.186.18","type":"ss","udp":true}
+  - {"alterId":0,"cipher":"aes-128-gcm","name":"🇺🇸 US | vmess | 72ms","network":"tcp","port":18000,"server":"67.220.95.3","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 72ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.91.107.19","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 73ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.162","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 73ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.9","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 73ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.121.43.181","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 73ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.216","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 73ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.36.159","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 73ms #6","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.107","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 73ms #7","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.94","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 73ms #8","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"193.151.160.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 73ms #9","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.46","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 74ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.171","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 74ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.74","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 74ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.112","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 74ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.107","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 74ms #5","password":"itzvpn@321","port":8388,"server":"135.148.42.13","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 75ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.81","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 75ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.63.15","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 75ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"216.106.176.109","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 75ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.91.107.57","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 75ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.48.120","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 76ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.62.68","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 76ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.9","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 76ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.207","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 76ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.36.156","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 76ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.215.132.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 76ms #6","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.83.114.98","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 76ms #7","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.129","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 76ms #8","password":"pKEW8JPByTVTLtM","port":4444,"server":"15.204.247.244","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 77ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.215.132.9","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 77ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.154.136.42","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 77ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.232","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 77ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"162.251.62.119","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 77ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.129","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 77ms #6","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.206","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 77ms #7","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.48.23","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 77ms #8","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"40.160.12.168","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 78ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.121.43.37","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 78ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.242","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 79ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.153","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 79ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.180","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 79ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.121.43.231","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 79ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.72","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 79ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.68.134.239","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 79ms #6","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.241","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 79ms #7","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.95.169","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 79ms #8","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.237","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 79ms #9","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.161","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 79ms #10","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.86.135.125","type":"ss","udp":true}
+  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 79ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"45.86.51.16","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 80ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.62.39","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 80ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.45","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 80ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.52","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 80ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.17.69.231","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 80ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.32","type":"ss","udp":true}
+  - {"alterId":0,"cipher":"none","name":"🇺🇸 US | vmess | 80ms","network":"tcp","port":18000,"server":"67.220.85.46","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 81ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.45","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 81ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.234","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 81ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.121.43.82","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 81ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.88","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 81ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.91.101.4","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 82ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.121.43.208","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 82ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.61.119","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 82ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.99.82.25","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 82ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.57","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 83ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.54","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 83ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.83.114.104","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 83ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.74","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 83ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.155.103.9","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 83ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.214","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 84ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.180","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 84ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.121.43.48","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 84ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.85.84","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 84ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.99.82.78","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.36","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.99","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.62.67","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.36.149","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"216.122.186.27","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms #6","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.49.105","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms #7","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.36.9","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms #8","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"162.251.62.63","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms #9","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"176.116.33.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms #10","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.91.100.39","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms #11","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.91.100.67","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms #12","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.48.119","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms #13","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.139","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms #14","password":"kDWvXYZoTBcGkC4","port":8881,"server":"15.204.246.108","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 85ms #15","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"176.116.33.9","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 86ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.144","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 86ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.99","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 86ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.126","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 86ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.36.178","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 86ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.114.121.31","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 86ms #6","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"216.122.186.45","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 86ms #7","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.36.189","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 86ms #8","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.128.66.32","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 86ms #9","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.45","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 86ms #10","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.91.101.238","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 87ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.243","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 87ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.63.50","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 87ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.65","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 87ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.104","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 87ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.38.133","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 87ms #6","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.141.81","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 87ms #7","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"193.151.161.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 87ms #8","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.86.49.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 88ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.81","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 88ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.90","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 88ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.68.134.94","type":"ss","udp":true}
   - {"cipher":"aes-256-gcm","name":"🇬🇧 GB | ss | 88ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.122.130.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇮🇪 IE | ss | 88ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.204.92.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 88ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.116.173.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 89ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.62.7","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 89ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.142.83","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 90ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.142.21","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 90ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.144","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 90ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.68.134.131","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 90ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.62.39","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 91ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.68.134.239","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 92ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.61.61","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 93ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.117","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 94ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.62.68","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 94ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"188.208.49.18","type":"ss","udp":true}
-  - {"alterId":0,"cipher":"auto","name":"🇨🇦 CA | vmess | 94ms","network":"tcp","port":18000,"server":"134.195.196.211","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 95ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.142.218","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 96ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"79.110.53.2","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 96ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.61.6","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 96ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.62.4","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 96ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.150.221.193","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 97ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.62.121","type":"ss","udp":true}
-  - {"alterId":0,"cipher":"auto","name":"🇨🇦 CA | vmess | 97ms","network":"tcp","port":18000,"server":"134.195.196.211","type":"vmess","udp":true,"uuid":"f8c8dc3d-0d37-46b0-8b34-a7232882fcfe"}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 98ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.62.67","type":"ss","udp":true}
-  - {"client-fingerprint":"chrome","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 99ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"107.158.254.10","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 100ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.61.44","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 101ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.91.100.30","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 102ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.62.69","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇬🇧 GB | ss | 102ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.122.130.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 102ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.68.134.139","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 103ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"31.59.70.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 103ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.68.134.29","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 103ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"82.102.31.122","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 104ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.175.145.172","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇬🇧 GB | ss | 107ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"176.126.194.36","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 107ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.68.134.94","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 107ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.72","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 108ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.68.134.64","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 109ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.201.36","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 110ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.201.54","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 110ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.68.134.65","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 111ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"23.157.40.85","type":"ss","udp":true}
-  - {"cipher":"chacha20-ietf-poly1305","name":"🇺🇸 US | ss | 111ms #2","password":"6yzcGxLalx0T","port":443,"server":"108.181.88.2","type":"ss","udp":true}
-  - {"alterId":0,"cipher":"auto","name":"🇬🇧 GB | vmess | 111ms","network":"tcp","port":11371,"server":"185.122.130.15","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
-  - {"cipher":"aes-256-gcm","name":"🇬🇧 GB | ss | 112ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"176.126.194.27","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 113ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.86.50.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 114ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"15.204.106.165","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 114ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"15.204.108.134","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 118ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.86.50.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 120ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"15.204.106.100","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇬🇧 GB | ss | 120ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"176.126.194.45","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 123ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.67.32","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 124ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"92.113.194.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 124ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.249.164.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 126ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.249.164.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 126ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.43.206.81","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 127ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"149.102.225.244","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 127ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"95.173.217.118","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 128ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.43.192.36","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 129ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.249.164.36","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 129ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.43.206.171","type":"ss","udp":true}
-  - {"client-fingerprint":"random","flow":"xtls-rprx-vision","name":"🇺🇸 US | vless | 130ms","network":"tcp","port":52014,"reality-opts":{"public-key":"JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s","short-id":"d4b7e8c1a9f2b3e5"},"server":"173.232.182.160","servername":"cloudflare.com","tls":true,"type":"vless","udp":true,"uuid":"652c1a22-1b2a-42f0-8b01-16de5ca99da3"}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 130ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"95.173.217.113","type":"ss","udp":true}
-  - {"alterId":0,"cipher":"auto","client-fingerprint":"chrome","name":"🇺🇸 US | vmess | 131ms","network":"tcp","port":1270,"server":"173.232.182.80","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 131ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"15.204.107.31","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 132ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"95.173.217.121","type":"ss","udp":true}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 132ms","network":"ws","port":443,"server":"aws27-a0b2.ir-learn.com","servername":"aws27-a0b2.ir-learn.com","tls":true,"type":"vless","udp":true,"uuid":"535dc4e2-6a46-423e-9dd8-256fbd31d1c6","ws-opts":{"path":"/Cpanel/Api/Logs/key=qy790m4udxr3zizd2jr4b3wit3n2cvwa7oqpyvn4a43sojmxeggxy1s1m0x1si60"}}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 133ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"158.173.6.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 133ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.43.192.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 134ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"45.43.192.54","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 135ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.249.164.45","type":"ss","udp":true}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇦🇺 AU | vless | 136ms","network":"ws","port":443,"server":"104.18.45.170","servername":"xx.jimobenpao.com","tls":true,"type":"vless","udp":true,"uuid":"54a84681-99f5-4cff-b42a-832746b0877d","ws-opts":{"headers":{"Host":"xx.jimobenpao.com"},"path":"/"}}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 137ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"15.204.106.176","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 137ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"92.113.194.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 137ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.153","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 138ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.70.102","type":"ss","udp":true}
-  - {"name":"🇺🇸 US | vless | 138ms","network":"ws","port":443,"server":"www.wto.org","servername":"xx.jimobenpao.com","tls":true,"type":"vless","udp":true,"uuid":"54a84681-99f5-4cff-b42a-832746b0877d","ws-opts":{"headers":{"Host":"xx.jimobenpao.com"},"path":"/"}}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 139ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 139ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"176.116.34.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 140ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.143.66.204","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 140ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.135","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 140ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.36.159","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 140ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"176.116.34.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 140ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.64.138.67","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 141ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.99","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 141ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.225","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 141ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.72","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 141ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.216","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 141ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.45","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 141ms #6","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.90","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 141ms #7","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.83.114.97","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 141ms #8","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"95.173.217.117","type":"ss","udp":true}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇸🇬 SG | vless | 141ms","network":"ws","port":443,"server":"104.25.245.106","servername":"xx.jimobenpao.com","tls":true,"type":"vless","udp":true,"uuid":"54a84681-99f5-4cff-b42a-832746b0877d","ws-opts":{"headers":{"Host":"xx.jimobenpao.com"},"path":"/?TELEGRAM--B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub--TELEGRAM"}}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 142ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.121.43.231","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 142ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.180","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 143ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.162","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 143ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.54","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 144ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 144ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.36","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 144ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.121.43.37","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 144ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"188.208.51.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 144ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.36.163","type":"ss","udp":true}
-  - {"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 144ms","network":"ws","port":443,"server":"104.21.83.94","servername":"xx.jimobenpao.com","tls":true,"type":"vless","udp":true,"uuid":"54a84681-99f5-4cff-b42a-832746b0877d","ws-opts":{"headers":{"Host":"xx.jimobenpao.com"},"path":"/"}}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 145ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.207","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 145ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.121.43.112","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 145ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.215.132.18","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 145ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 145ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.83.114.26","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 146ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.243","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 146ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.108","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 146ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.22.17.129","type":"ss","udp":true}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇯🇵 JP | vless | 146ms","network":"ws","port":443,"server":"104.17.185.207","servername":"xx.jimobenpao.com","tls":true,"type":"vless","udp":true,"uuid":"54a84681-99f5-4cff-b42a-832746b0877d","ws-opts":{"headers":{"Host":"xx.jimobenpao.com"},"path":"/"}}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 147ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.63.15","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 147ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.36","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 148ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.36.156","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 148ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"50.3.39.18","type":"ss","udp":true}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 148ms","network":"ws","port":443,"server":"188.114.99.0","servername":"xx.jimobenpao.com","tls":true,"type":"vless","udp":true,"uuid":"54a84681-99f5-4cff-b42a-832746b0877d","ws-opts":{"headers":{"Host":"xx.jimobenpao.com"},"path":"/"}}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 149ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"216.122.186.63","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 149ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.198","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 149ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.182.99","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 150ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.189","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 150ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.234","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 150ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"216.122.186.54","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 150ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.36.89","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 150ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.208.189.234","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 151ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"216.106.177.118","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 151ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.45","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 151ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.215.132.9","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 151ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"172.111.36.222","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 151ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.22.17.112","type":"ss","udp":true}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇺🇸 US | vless | 151ms","network":"ws","port":443,"server":"172.64.152.138","servername":"xx.jimobenpao.com","tls":true,"type":"vless","udp":true,"uuid":"54a84681-99f5-4cff-b42a-832746b0877d","ws-opts":{"headers":{"Host":"xx.jimobenpao.com"},"path":"/"}}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 152ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"216.122.186.9","type":"ss","udp":true}
-  - {"cipher":"aes-128-gcm","name":"🇺🇸 US | ss | 152ms #2","password":"shadowsocks","port":443,"server":"173.244.56.9","type":"ss","udp":true}
-  - {"cipher":"aes-128-gcm","name":"🇺🇸 US | ss | 153ms","password":"shadowsocks","port":443,"server":"173.244.56.6","type":"ss","udp":true}
-  - {"alpn":["http/1.1"],"client-fingerprint":"chrome","name":"🇨🇦 CA | vless | 153ms","network":"ws","port":443,"server":"188.114.97.6","servername":"xx.jimobenpao.com","tls":true,"type":"vless","udp":true,"uuid":"54a84681-99f5-4cff-b42a-832746b0877d","ws-opts":{"headers":{"Host":"xx.jimobenpao.com"},"path":"/"}}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 154ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.121.43.181","type":"ss","udp":true}
-  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 154ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.83.114.39","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 88ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.114.121.185","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 88ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"185.116.173.9","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 88ms #6","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.107.226.39","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 89ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.62.69","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 89ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.68.134.131","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 89ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.249.164.54","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 89ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.22.17.129","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 89ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.128.66.242","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 89ms #6","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"169.197.142.83","type":"ss","udp":true}
+  - {"alterId":0,"cipher":"auto","name":"🇺🇸 US | vmess | 90ms","network":"tcp","port":1270,"server":"23.154.136.117","servername":"xmfhlpy.com","tls":true,"type":"vmess","udp":true,"uuid":"5c040f1d-45db-43bd-8d46-e4950e433735"}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 90ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.68.134.65","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 90ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.68.134.139","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 90ms #3","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"216.152.155.210","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 90ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.85.175","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 90ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"162.251.61.63","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 91ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"167.88.62.7","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 91ms #2","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"38.64.138.184","type":"ss","udp":true}
+  - {"cipher":"chacha20-ietf-poly1305","name":"🇺🇸 US | ss | 91ms #3","password":"eDfN7SODQceIOmIAbtJJtK","port":443,"server":"198.98.53.130","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 91ms #4","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"66.163.123.120","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 91ms #5","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"67.220.85.149","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 91ms #6","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"142.202.48.81","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 91ms #7","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"173.232.186.18","type":"ss","udp":true}
+  - {"cipher":"aes-256-gcm","name":"🇺🇸 US | ss | 92ms","password":"ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=","port":19999,"server":"68.67.199.117","type":"ss","udp":true}
 
 proxy-groups:
   - name: "🚀 Select"
@@ -216,201 +216,201 @@ proxy-groups:
       - "🇭🇰 HK | ss | 33ms"
       - "🇭🇰 HK | ss | 36ms"
       - "🇬🇧 GB | ss | 38ms"
-      - "🇺🇸 US | ss | 39ms"
-      - "🇺🇸 US | ss | 40ms"
-      - "🇬🇧 GB | ss | 41ms"
       - "🇺🇸 US | ss | 41ms"
-      - "🇺🇸 US | ss | 41ms #2"
-      - "🇺🇸 US | ss | 42ms"
-      - "🇺🇸 US | ss | 42ms #2"
-      - "🇺🇸 US | ss | 43ms"
       - "🇺🇸 US | ss | 44ms"
       - "🇺🇸 US | ss | 44ms #2"
-      - "🇺🇸 US | ss | 46ms"
-      - "🇺🇸 US | ss | 47ms"
-      - "🇺🇸 US | ss | 48ms"
       - "🇺🇸 US | ss | 50ms"
-      - "🇺🇸 US | ss | 50ms #2"
-      - "🇺🇸 US | ss | 51ms"
-      - "🇬🇧 GB | ss | 52ms"
-      - "🇺🇸 US | ss | 52ms"
       - "🇺🇸 US | ss | 53ms"
       - "🇺🇸 US | ss | 53ms #2"
+      - "🇺🇸 US | ss | 54ms"
+      - "🇺🇸 US | ss | 55ms"
       - "🇺🇸 US | ss | 56ms"
+      - "🇺🇸 US | ss | 56ms #2"
       - "🇺🇸 US | ss | 57ms"
-      - "🇺🇸 US | ss | 59ms"
-      - "🇺🇸 US | ss | 59ms #2"
+      - "🇺🇸 US | ss | 57ms #2"
       - "🇺🇸 US | ss | 60ms"
       - "🇺🇸 US | ss | 60ms #2"
+      - "🇺🇸 US | ss | 60ms #3"
       - "🇺🇸 US | ss | 61ms"
       - "🇺🇸 US | ss | 61ms #2"
       - "🇺🇸 US | ss | 62ms"
+      - "🇺🇸 US | ss | 62ms #2"
+      - "🇺🇸 US | ss | 62ms #3"
       - "🇺🇸 US | ss | 63ms"
-      - "🇺🇸 US | vless | 63ms"
       - "🇺🇸 US | ss | 64ms"
       - "🇺🇸 US | ss | 64ms #2"
-      - "🇺🇸 US | ss | 64ms #3"
       - "🇺🇸 US | vless | 64ms"
+      - "🇺🇸 US | ss | 65ms"
+      - "🇺🇸 US | ss | 65ms #2"
+      - "🇺🇸 US | ss | 65ms #3"
+      - "🇺🇸 US | ss | 65ms #4"
+      - "🇺🇸 US | ss | 65ms #5"
       - "🇺🇸 US | ss | 66ms"
-      - "🇬🇧 GB | vless | 66ms"
+      - "🇺🇸 US | ss | 66ms #2"
+      - "🇺🇸 US | ss | 66ms #3"
+      - "🇺🇸 US | ss | 66ms #4"
+      - "🇺🇸 US | ss | 66ms #5"
+      - "🇺🇸 US | ss | 67ms"
+      - "🇺🇸 US | ss | 67ms #2"
+      - "🇺🇸 US | ss | 67ms #3"
+      - "🇺🇸 US | ss | 67ms #4"
       - "🇺🇸 US | ss | 68ms"
       - "🇺🇸 US | ss | 68ms #2"
+      - "🇺🇸 US | ss | 68ms #3"
+      - "🇺🇸 US | ss | 68ms #4"
+      - "🇺🇸 US | ss | 68ms #5"
+      - "🇺🇸 US | ss | 68ms #6"
+      - "🇺🇸 US | ss | 68ms #7"
+      - "🇺🇸 US | ss | 69ms"
+      - "🇺🇸 US | ss | 69ms #2"
+      - "🇺🇸 US | ss | 70ms"
+      - "🇺🇸 US | ss | 70ms #2"
+      - "🇺🇸 US | ss | 70ms #3"
+      - "🇺🇸 US | ss | 70ms #4"
+      - "🇺🇸 US | ss | 70ms #5"
+      - "🇺🇸 US | ss | 70ms #6"
       - "🇺🇸 US | ss | 71ms"
+      - "🇺🇸 US | ss | 71ms #2"
+      - "🇺🇸 US | ss | 71ms #3"
+      - "🇺🇸 US | ss | 71ms #4"
       - "🇺🇸 US | ss | 72ms"
+      - "🇺🇸 US | ss | 72ms #2"
+      - "🇺🇸 US | ss | 72ms #3"
+      - "🇺🇸 US | ss | 72ms #4"
+      - "🇺🇸 US | vmess | 72ms"
+      - "🇺🇸 US | ss | 72ms #5"
+      - "🇺🇸 US | ss | 73ms"
+      - "🇺🇸 US | ss | 73ms #2"
+      - "🇺🇸 US | ss | 73ms #3"
+      - "🇺🇸 US | ss | 73ms #4"
+      - "🇺🇸 US | ss | 73ms #5"
+      - "🇺🇸 US | ss | 73ms #6"
+      - "🇺🇸 US | ss | 73ms #7"
+      - "🇺🇸 US | ss | 73ms #8"
+      - "🇺🇸 US | ss | 73ms #9"
       - "🇺🇸 US | ss | 74ms"
+      - "🇺🇸 US | ss | 74ms #2"
+      - "🇺🇸 US | ss | 74ms #3"
+      - "🇺🇸 US | ss | 74ms #4"
+      - "🇺🇸 US | ss | 74ms #5"
+      - "🇺🇸 US | ss | 75ms"
+      - "🇺🇸 US | ss | 75ms #2"
+      - "🇺🇸 US | ss | 75ms #3"
+      - "🇺🇸 US | ss | 75ms #4"
+      - "🇺🇸 US | ss | 75ms #5"
+      - "🇺🇸 US | ss | 76ms"
+      - "🇺🇸 US | ss | 76ms #2"
+      - "🇺🇸 US | ss | 76ms #3"
+      - "🇺🇸 US | ss | 76ms #4"
+      - "🇺🇸 US | ss | 76ms #5"
+      - "🇺🇸 US | ss | 76ms #6"
+      - "🇺🇸 US | ss | 76ms #7"
+      - "🇺🇸 US | ss | 76ms #8"
       - "🇺🇸 US | ss | 77ms"
       - "🇺🇸 US | ss | 77ms #2"
       - "🇺🇸 US | ss | 77ms #3"
+      - "🇺🇸 US | ss | 77ms #4"
+      - "🇺🇸 US | ss | 77ms #5"
+      - "🇺🇸 US | ss | 77ms #6"
+      - "🇺🇸 US | ss | 77ms #7"
+      - "🇺🇸 US | ss | 77ms #8"
       - "🇺🇸 US | ss | 78ms"
+      - "🇺🇸 US | ss | 78ms #2"
+      - "🇺🇸 US | ss | 79ms"
+      - "🇺🇸 US | ss | 79ms #2"
+      - "🇺🇸 US | ss | 79ms #3"
+      - "🇺🇸 US | ss | 79ms #4"
+      - "🇺🇸 US | ss | 79ms #5"
+      - "🇺🇸 US | ss | 79ms #6"
+      - "🇺🇸 US | ss | 79ms #7"
+      - "🇺🇸 US | ss | 79ms #8"
+      - "🇺🇸 US | ss | 79ms #9"
+      - "🇺🇸 US | ss | 79ms #10"
+      - "🇺🇸 US | vless | 79ms"
       - "🇺🇸 US | ss | 80ms"
-      - "🇺🇸 US | vless | 81ms"
+      - "🇺🇸 US | ss | 80ms #2"
+      - "🇺🇸 US | ss | 80ms #3"
+      - "🇺🇸 US | ss | 80ms #4"
+      - "🇺🇸 US | ss | 80ms #5"
+      - "🇺🇸 US | vmess | 80ms"
+      - "🇺🇸 US | ss | 81ms"
+      - "🇺🇸 US | ss | 81ms #2"
+      - "🇺🇸 US | ss | 81ms #3"
+      - "🇺🇸 US | ss | 81ms #4"
+      - "🇺🇸 US | ss | 81ms #5"
       - "🇺🇸 US | ss | 82ms"
       - "🇺🇸 US | ss | 82ms #2"
       - "🇺🇸 US | ss | 82ms #3"
+      - "🇺🇸 US | ss | 82ms #4"
       - "🇺🇸 US | ss | 83ms"
+      - "🇺🇸 US | ss | 83ms #2"
+      - "🇺🇸 US | ss | 83ms #3"
+      - "🇺🇸 US | ss | 83ms #4"
+      - "🇺🇸 US | ss | 83ms #5"
       - "🇺🇸 US | ss | 84ms"
       - "🇺🇸 US | ss | 84ms #2"
+      - "🇺🇸 US | ss | 84ms #3"
+      - "🇺🇸 US | ss | 84ms #4"
       - "🇺🇸 US | ss | 85ms"
       - "🇺🇸 US | ss | 85ms #2"
+      - "🇺🇸 US | ss | 85ms #3"
+      - "🇺🇸 US | ss | 85ms #4"
+      - "🇺🇸 US | ss | 85ms #5"
+      - "🇺🇸 US | ss | 85ms #6"
+      - "🇺🇸 US | ss | 85ms #7"
+      - "🇺🇸 US | ss | 85ms #8"
+      - "🇺🇸 US | ss | 85ms #9"
+      - "🇺🇸 US | ss | 85ms #10"
+      - "🇺🇸 US | ss | 85ms #11"
+      - "🇺🇸 US | ss | 85ms #12"
+      - "🇺🇸 US | ss | 85ms #13"
+      - "🇺🇸 US | ss | 85ms #14"
+      - "🇺🇸 US | ss | 85ms #15"
       - "🇺🇸 US | ss | 86ms"
+      - "🇺🇸 US | ss | 86ms #2"
+      - "🇺🇸 US | ss | 86ms #3"
+      - "🇺🇸 US | ss | 86ms #4"
+      - "🇺🇸 US | ss | 86ms #5"
+      - "🇺🇸 US | ss | 86ms #6"
+      - "🇺🇸 US | ss | 86ms #7"
+      - "🇺🇸 US | ss | 86ms #8"
+      - "🇺🇸 US | ss | 86ms #9"
+      - "🇺🇸 US | ss | 86ms #10"
       - "🇺🇸 US | ss | 87ms"
       - "🇺🇸 US | ss | 87ms #2"
-      - "🇬🇧 GB | ss | 88ms"
-      - "🇮🇪 IE | ss | 88ms"
+      - "🇺🇸 US | ss | 87ms #3"
+      - "🇺🇸 US | ss | 87ms #4"
+      - "🇺🇸 US | ss | 87ms #5"
+      - "🇺🇸 US | ss | 87ms #6"
+      - "🇺🇸 US | ss | 87ms #7"
+      - "🇺🇸 US | ss | 87ms #8"
       - "🇺🇸 US | ss | 88ms"
+      - "🇺🇸 US | ss | 88ms #2"
+      - "🇺🇸 US | ss | 88ms #3"
+      - "🇬🇧 GB | ss | 88ms"
+      - "🇺🇸 US | ss | 88ms #4"
+      - "🇺🇸 US | ss | 88ms #5"
+      - "🇺🇸 US | ss | 88ms #6"
       - "🇺🇸 US | ss | 89ms"
       - "🇺🇸 US | ss | 89ms #2"
+      - "🇺🇸 US | ss | 89ms #3"
+      - "🇺🇸 US | ss | 89ms #4"
+      - "🇺🇸 US | ss | 89ms #5"
+      - "🇺🇸 US | ss | 89ms #6"
+      - "🇺🇸 US | vmess | 90ms"
       - "🇺🇸 US | ss | 90ms"
       - "🇺🇸 US | ss | 90ms #2"
       - "🇺🇸 US | ss | 90ms #3"
       - "🇺🇸 US | ss | 90ms #4"
+      - "🇺🇸 US | ss | 90ms #5"
       - "🇺🇸 US | ss | 91ms"
+      - "🇺🇸 US | ss | 91ms #2"
+      - "🇺🇸 US | ss | 91ms #3"
+      - "🇺🇸 US | ss | 91ms #4"
+      - "🇺🇸 US | ss | 91ms #5"
+      - "🇺🇸 US | ss | 91ms #6"
+      - "🇺🇸 US | ss | 91ms #7"
       - "🇺🇸 US | ss | 92ms"
-      - "🇺🇸 US | ss | 93ms"
-      - "🇺🇸 US | ss | 94ms"
-      - "🇺🇸 US | ss | 94ms #2"
-      - "🇨🇦 CA | vmess | 94ms"
-      - "🇺🇸 US | ss | 95ms"
-      - "🇺🇸 US | ss | 96ms"
-      - "🇺🇸 US | ss | 96ms #2"
-      - "🇺🇸 US | ss | 96ms #3"
-      - "🇺🇸 US | ss | 96ms #4"
-      - "🇺🇸 US | ss | 97ms"
-      - "🇨🇦 CA | vmess | 97ms"
-      - "🇺🇸 US | ss | 98ms"
-      - "🇺🇸 US | vless | 99ms"
-      - "🇺🇸 US | ss | 100ms"
-      - "🇺🇸 US | ss | 101ms"
-      - "🇺🇸 US | ss | 102ms"
-      - "🇬🇧 GB | ss | 102ms"
-      - "🇺🇸 US | ss | 102ms #2"
-      - "🇺🇸 US | ss | 103ms"
-      - "🇺🇸 US | ss | 103ms #2"
-      - "🇺🇸 US | ss | 103ms #3"
-      - "🇺🇸 US | ss | 104ms"
-      - "🇬🇧 GB | ss | 107ms"
-      - "🇺🇸 US | ss | 107ms"
-      - "🇺🇸 US | ss | 107ms #2"
-      - "🇺🇸 US | ss | 108ms"
-      - "🇺🇸 US | ss | 109ms"
-      - "🇺🇸 US | ss | 110ms"
-      - "🇺🇸 US | ss | 110ms #2"
-      - "🇺🇸 US | ss | 111ms"
-      - "🇺🇸 US | ss | 111ms #2"
-      - "🇬🇧 GB | vmess | 111ms"
-      - "🇬🇧 GB | ss | 112ms"
-      - "🇺🇸 US | ss | 113ms"
-      - "🇺🇸 US | ss | 114ms"
-      - "🇺🇸 US | ss | 114ms #2"
-      - "🇺🇸 US | ss | 118ms"
-      - "🇺🇸 US | ss | 120ms"
-      - "🇬🇧 GB | ss | 120ms"
-      - "🇺🇸 US | ss | 123ms"
-      - "🇺🇸 US | ss | 124ms"
-      - "🇺🇸 US | ss | 124ms #2"
-      - "🇺🇸 US | ss | 126ms"
-      - "🇺🇸 US | ss | 126ms #2"
-      - "🇺🇸 US | ss | 127ms"
-      - "🇺🇸 US | ss | 127ms #2"
-      - "🇺🇸 US | ss | 128ms"
-      - "🇺🇸 US | ss | 129ms"
-      - "🇺🇸 US | ss | 129ms #2"
-      - "🇺🇸 US | vless | 130ms"
-      - "🇺🇸 US | ss | 130ms"
-      - "🇺🇸 US | vmess | 131ms"
-      - "🇺🇸 US | ss | 131ms"
-      - "🇺🇸 US | ss | 132ms"
-      - "🇺🇸 US | vless | 132ms"
-      - "🇺🇸 US | ss | 133ms"
-      - "🇺🇸 US | ss | 133ms #2"
-      - "🇺🇸 US | ss | 134ms"
-      - "🇺🇸 US | ss | 135ms"
-      - "🇦🇺 AU | vless | 136ms"
-      - "🇺🇸 US | ss | 137ms"
-      - "🇺🇸 US | ss | 137ms #2"
-      - "🇺🇸 US | ss | 137ms #3"
-      - "🇺🇸 US | ss | 138ms"
-      - "🇺🇸 US | vless | 138ms"
-      - "🇺🇸 US | ss | 139ms"
-      - "🇺🇸 US | ss | 139ms #2"
-      - "🇺🇸 US | ss | 140ms"
-      - "🇺🇸 US | ss | 140ms #2"
-      - "🇺🇸 US | ss | 140ms #3"
-      - "🇺🇸 US | ss | 140ms #4"
-      - "🇺🇸 US | ss | 140ms #5"
-      - "🇺🇸 US | ss | 141ms"
-      - "🇺🇸 US | ss | 141ms #2"
-      - "🇺🇸 US | ss | 141ms #3"
-      - "🇺🇸 US | ss | 141ms #4"
-      - "🇺🇸 US | ss | 141ms #5"
-      - "🇺🇸 US | ss | 141ms #6"
-      - "🇺🇸 US | ss | 141ms #7"
-      - "🇺🇸 US | ss | 141ms #8"
-      - "🇸🇬 SG | vless | 141ms"
-      - "🇺🇸 US | ss | 142ms"
-      - "🇺🇸 US | ss | 142ms #2"
-      - "🇺🇸 US | ss | 143ms"
-      - "🇺🇸 US | ss | 143ms #2"
-      - "🇺🇸 US | ss | 144ms"
-      - "🇺🇸 US | ss | 144ms #2"
-      - "🇺🇸 US | ss | 144ms #3"
-      - "🇺🇸 US | ss | 144ms #4"
-      - "🇺🇸 US | ss | 144ms #5"
-      - "🇺🇸 US | vless | 144ms"
-      - "🇺🇸 US | ss | 145ms"
-      - "🇺🇸 US | ss | 145ms #2"
-      - "🇺🇸 US | ss | 145ms #3"
-      - "🇺🇸 US | ss | 145ms #4"
-      - "🇺🇸 US | ss | 145ms #5"
-      - "🇺🇸 US | ss | 146ms"
-      - "🇺🇸 US | ss | 146ms #2"
-      - "🇺🇸 US | ss | 146ms #3"
-      - "🇯🇵 JP | vless | 146ms"
-      - "🇺🇸 US | ss | 147ms"
-      - "🇺🇸 US | ss | 147ms #2"
-      - "🇺🇸 US | ss | 148ms"
-      - "🇺🇸 US | ss | 148ms #2"
-      - "🇺🇸 US | vless | 148ms"
-      - "🇺🇸 US | ss | 149ms"
-      - "🇺🇸 US | ss | 149ms #2"
-      - "🇺🇸 US | ss | 149ms #3"
-      - "🇺🇸 US | ss | 150ms"
-      - "🇺🇸 US | ss | 150ms #2"
-      - "🇺🇸 US | ss | 150ms #3"
-      - "🇺🇸 US | ss | 150ms #4"
-      - "🇺🇸 US | ss | 150ms #5"
-      - "🇺🇸 US | ss | 151ms"
-      - "🇺🇸 US | ss | 151ms #2"
-      - "🇺🇸 US | ss | 151ms #3"
-      - "🇺🇸 US | ss | 151ms #4"
-      - "🇺🇸 US | ss | 151ms #5"
-      - "🇺🇸 US | vless | 151ms"
-      - "🇺🇸 US | ss | 152ms"
-      - "🇺🇸 US | ss | 152ms #2"
-      - "🇺🇸 US | ss | 153ms"
-      - "🇨🇦 CA | vless | 153ms"
-      - "🇺🇸 US | ss | 154ms"
-      - "🇺🇸 US | ss | 154ms #2"
   - name: "⚡ Auto"
     type: url-test
     url: "https://www.gstatic.com/generate_204"
@@ -422,201 +422,201 @@ proxy-groups:
       - "🇭🇰 HK | ss | 33ms"
       - "🇭🇰 HK | ss | 36ms"
       - "🇬🇧 GB | ss | 38ms"
-      - "🇺🇸 US | ss | 39ms"
-      - "🇺🇸 US | ss | 40ms"
-      - "🇬🇧 GB | ss | 41ms"
       - "🇺🇸 US | ss | 41ms"
-      - "🇺🇸 US | ss | 41ms #2"
-      - "🇺🇸 US | ss | 42ms"
-      - "🇺🇸 US | ss | 42ms #2"
-      - "🇺🇸 US | ss | 43ms"
       - "🇺🇸 US | ss | 44ms"
       - "🇺🇸 US | ss | 44ms #2"
-      - "🇺🇸 US | ss | 46ms"
-      - "🇺🇸 US | ss | 47ms"
-      - "🇺🇸 US | ss | 48ms"
       - "🇺🇸 US | ss | 50ms"
-      - "🇺🇸 US | ss | 50ms #2"
-      - "🇺🇸 US | ss | 51ms"
-      - "🇬🇧 GB | ss | 52ms"
-      - "🇺🇸 US | ss | 52ms"
       - "🇺🇸 US | ss | 53ms"
       - "🇺🇸 US | ss | 53ms #2"
+      - "🇺🇸 US | ss | 54ms"
+      - "🇺🇸 US | ss | 55ms"
       - "🇺🇸 US | ss | 56ms"
+      - "🇺🇸 US | ss | 56ms #2"
       - "🇺🇸 US | ss | 57ms"
-      - "🇺🇸 US | ss | 59ms"
-      - "🇺🇸 US | ss | 59ms #2"
+      - "🇺🇸 US | ss | 57ms #2"
       - "🇺🇸 US | ss | 60ms"
       - "🇺🇸 US | ss | 60ms #2"
+      - "🇺🇸 US | ss | 60ms #3"
       - "🇺🇸 US | ss | 61ms"
       - "🇺🇸 US | ss | 61ms #2"
       - "🇺🇸 US | ss | 62ms"
+      - "🇺🇸 US | ss | 62ms #2"
+      - "🇺🇸 US | ss | 62ms #3"
       - "🇺🇸 US | ss | 63ms"
-      - "🇺🇸 US | vless | 63ms"
       - "🇺🇸 US | ss | 64ms"
       - "🇺🇸 US | ss | 64ms #2"
-      - "🇺🇸 US | ss | 64ms #3"
       - "🇺🇸 US | vless | 64ms"
+      - "🇺🇸 US | ss | 65ms"
+      - "🇺🇸 US | ss | 65ms #2"
+      - "🇺🇸 US | ss | 65ms #3"
+      - "🇺🇸 US | ss | 65ms #4"
+      - "🇺🇸 US | ss | 65ms #5"
       - "🇺🇸 US | ss | 66ms"
-      - "🇬🇧 GB | vless | 66ms"
+      - "🇺🇸 US | ss | 66ms #2"
+      - "🇺🇸 US | ss | 66ms #3"
+      - "🇺🇸 US | ss | 66ms #4"
+      - "🇺🇸 US | ss | 66ms #5"
+      - "🇺🇸 US | ss | 67ms"
+      - "🇺🇸 US | ss | 67ms #2"
+      - "🇺🇸 US | ss | 67ms #3"
+      - "🇺🇸 US | ss | 67ms #4"
       - "🇺🇸 US | ss | 68ms"
       - "🇺🇸 US | ss | 68ms #2"
+      - "🇺🇸 US | ss | 68ms #3"
+      - "🇺🇸 US | ss | 68ms #4"
+      - "🇺🇸 US | ss | 68ms #5"
+      - "🇺🇸 US | ss | 68ms #6"
+      - "🇺🇸 US | ss | 68ms #7"
+      - "🇺🇸 US | ss | 69ms"
+      - "🇺🇸 US | ss | 69ms #2"
+      - "🇺🇸 US | ss | 70ms"
+      - "🇺🇸 US | ss | 70ms #2"
+      - "🇺🇸 US | ss | 70ms #3"
+      - "🇺🇸 US | ss | 70ms #4"
+      - "🇺🇸 US | ss | 70ms #5"
+      - "🇺🇸 US | ss | 70ms #6"
       - "🇺🇸 US | ss | 71ms"
+      - "🇺🇸 US | ss | 71ms #2"
+      - "🇺🇸 US | ss | 71ms #3"
+      - "🇺🇸 US | ss | 71ms #4"
       - "🇺🇸 US | ss | 72ms"
+      - "🇺🇸 US | ss | 72ms #2"
+      - "🇺🇸 US | ss | 72ms #3"
+      - "🇺🇸 US | ss | 72ms #4"
+      - "🇺🇸 US | vmess | 72ms"
+      - "🇺🇸 US | ss | 72ms #5"
+      - "🇺🇸 US | ss | 73ms"
+      - "🇺🇸 US | ss | 73ms #2"
+      - "🇺🇸 US | ss | 73ms #3"
+      - "🇺🇸 US | ss | 73ms #4"
+      - "🇺🇸 US | ss | 73ms #5"
+      - "🇺🇸 US | ss | 73ms #6"
+      - "🇺🇸 US | ss | 73ms #7"
+      - "🇺🇸 US | ss | 73ms #8"
+      - "🇺🇸 US | ss | 73ms #9"
       - "🇺🇸 US | ss | 74ms"
+      - "🇺🇸 US | ss | 74ms #2"
+      - "🇺🇸 US | ss | 74ms #3"
+      - "🇺🇸 US | ss | 74ms #4"
+      - "🇺🇸 US | ss | 74ms #5"
+      - "🇺🇸 US | ss | 75ms"
+      - "🇺🇸 US | ss | 75ms #2"
+      - "🇺🇸 US | ss | 75ms #3"
+      - "🇺🇸 US | ss | 75ms #4"
+      - "🇺🇸 US | ss | 75ms #5"
+      - "🇺🇸 US | ss | 76ms"
+      - "🇺🇸 US | ss | 76ms #2"
+      - "🇺🇸 US | ss | 76ms #3"
+      - "🇺🇸 US | ss | 76ms #4"
+      - "🇺🇸 US | ss | 76ms #5"
+      - "🇺🇸 US | ss | 76ms #6"
+      - "🇺🇸 US | ss | 76ms #7"
+      - "🇺🇸 US | ss | 76ms #8"
       - "🇺🇸 US | ss | 77ms"
       - "🇺🇸 US | ss | 77ms #2"
       - "🇺🇸 US | ss | 77ms #3"
+      - "🇺🇸 US | ss | 77ms #4"
+      - "🇺🇸 US | ss | 77ms #5"
+      - "🇺🇸 US | ss | 77ms #6"
+      - "🇺🇸 US | ss | 77ms #7"
+      - "🇺🇸 US | ss | 77ms #8"
       - "🇺🇸 US | ss | 78ms"
+      - "🇺🇸 US | ss | 78ms #2"
+      - "🇺🇸 US | ss | 79ms"
+      - "🇺🇸 US | ss | 79ms #2"
+      - "🇺🇸 US | ss | 79ms #3"
+      - "🇺🇸 US | ss | 79ms #4"
+      - "🇺🇸 US | ss | 79ms #5"
+      - "🇺🇸 US | ss | 79ms #6"
+      - "🇺🇸 US | ss | 79ms #7"
+      - "🇺🇸 US | ss | 79ms #8"
+      - "🇺🇸 US | ss | 79ms #9"
+      - "🇺🇸 US | ss | 79ms #10"
+      - "🇺🇸 US | vless | 79ms"
       - "🇺🇸 US | ss | 80ms"
-      - "🇺🇸 US | vless | 81ms"
+      - "🇺🇸 US | ss | 80ms #2"
+      - "🇺🇸 US | ss | 80ms #3"
+      - "🇺🇸 US | ss | 80ms #4"
+      - "🇺🇸 US | ss | 80ms #5"
+      - "🇺🇸 US | vmess | 80ms"
+      - "🇺🇸 US | ss | 81ms"
+      - "🇺🇸 US | ss | 81ms #2"
+      - "🇺🇸 US | ss | 81ms #3"
+      - "🇺🇸 US | ss | 81ms #4"
+      - "🇺🇸 US | ss | 81ms #5"
       - "🇺🇸 US | ss | 82ms"
       - "🇺🇸 US | ss | 82ms #2"
       - "🇺🇸 US | ss | 82ms #3"
+      - "🇺🇸 US | ss | 82ms #4"
       - "🇺🇸 US | ss | 83ms"
+      - "🇺🇸 US | ss | 83ms #2"
+      - "🇺🇸 US | ss | 83ms #3"
+      - "🇺🇸 US | ss | 83ms #4"
+      - "🇺🇸 US | ss | 83ms #5"
       - "🇺🇸 US | ss | 84ms"
       - "🇺🇸 US | ss | 84ms #2"
+      - "🇺🇸 US | ss | 84ms #3"
+      - "🇺🇸 US | ss | 84ms #4"
       - "🇺🇸 US | ss | 85ms"
       - "🇺🇸 US | ss | 85ms #2"
+      - "🇺🇸 US | ss | 85ms #3"
+      - "🇺🇸 US | ss | 85ms #4"
+      - "🇺🇸 US | ss | 85ms #5"
+      - "🇺🇸 US | ss | 85ms #6"
+      - "🇺🇸 US | ss | 85ms #7"
+      - "🇺🇸 US | ss | 85ms #8"
+      - "🇺🇸 US | ss | 85ms #9"
+      - "🇺🇸 US | ss | 85ms #10"
+      - "🇺🇸 US | ss | 85ms #11"
+      - "🇺🇸 US | ss | 85ms #12"
+      - "🇺🇸 US | ss | 85ms #13"
+      - "🇺🇸 US | ss | 85ms #14"
+      - "🇺🇸 US | ss | 85ms #15"
       - "🇺🇸 US | ss | 86ms"
+      - "🇺🇸 US | ss | 86ms #2"
+      - "🇺🇸 US | ss | 86ms #3"
+      - "🇺🇸 US | ss | 86ms #4"
+      - "🇺🇸 US | ss | 86ms #5"
+      - "🇺🇸 US | ss | 86ms #6"
+      - "🇺🇸 US | ss | 86ms #7"
+      - "🇺🇸 US | ss | 86ms #8"
+      - "🇺🇸 US | ss | 86ms #9"
+      - "🇺🇸 US | ss | 86ms #10"
       - "🇺🇸 US | ss | 87ms"
       - "🇺🇸 US | ss | 87ms #2"
-      - "🇬🇧 GB | ss | 88ms"
-      - "🇮🇪 IE | ss | 88ms"
+      - "🇺🇸 US | ss | 87ms #3"
+      - "🇺🇸 US | ss | 87ms #4"
+      - "🇺🇸 US | ss | 87ms #5"
+      - "🇺🇸 US | ss | 87ms #6"
+      - "🇺🇸 US | ss | 87ms #7"
+      - "🇺🇸 US | ss | 87ms #8"
       - "🇺🇸 US | ss | 88ms"
+      - "🇺🇸 US | ss | 88ms #2"
+      - "🇺🇸 US | ss | 88ms #3"
+      - "🇬🇧 GB | ss | 88ms"
+      - "🇺🇸 US | ss | 88ms #4"
+      - "🇺🇸 US | ss | 88ms #5"
+      - "🇺🇸 US | ss | 88ms #6"
       - "🇺🇸 US | ss | 89ms"
       - "🇺🇸 US | ss | 89ms #2"
+      - "🇺🇸 US | ss | 89ms #3"
+      - "🇺🇸 US | ss | 89ms #4"
+      - "🇺🇸 US | ss | 89ms #5"
+      - "🇺🇸 US | ss | 89ms #6"
+      - "🇺🇸 US | vmess | 90ms"
       - "🇺🇸 US | ss | 90ms"
       - "🇺🇸 US | ss | 90ms #2"
       - "🇺🇸 US | ss | 90ms #3"
       - "🇺🇸 US | ss | 90ms #4"
+      - "🇺🇸 US | ss | 90ms #5"
       - "🇺🇸 US | ss | 91ms"
+      - "🇺🇸 US | ss | 91ms #2"
+      - "🇺🇸 US | ss | 91ms #3"
+      - "🇺🇸 US | ss | 91ms #4"
+      - "🇺🇸 US | ss | 91ms #5"
+      - "🇺🇸 US | ss | 91ms #6"
+      - "🇺🇸 US | ss | 91ms #7"
       - "🇺🇸 US | ss | 92ms"
-      - "🇺🇸 US | ss | 93ms"
-      - "🇺🇸 US | ss | 94ms"
-      - "🇺🇸 US | ss | 94ms #2"
-      - "🇨🇦 CA | vmess | 94ms"
-      - "🇺🇸 US | ss | 95ms"
-      - "🇺🇸 US | ss | 96ms"
-      - "🇺🇸 US | ss | 96ms #2"
-      - "🇺🇸 US | ss | 96ms #3"
-      - "🇺🇸 US | ss | 96ms #4"
-      - "🇺🇸 US | ss | 97ms"
-      - "🇨🇦 CA | vmess | 97ms"
-      - "🇺🇸 US | ss | 98ms"
-      - "🇺🇸 US | vless | 99ms"
-      - "🇺🇸 US | ss | 100ms"
-      - "🇺🇸 US | ss | 101ms"
-      - "🇺🇸 US | ss | 102ms"
-      - "🇬🇧 GB | ss | 102ms"
-      - "🇺🇸 US | ss | 102ms #2"
-      - "🇺🇸 US | ss | 103ms"
-      - "🇺🇸 US | ss | 103ms #2"
-      - "🇺🇸 US | ss | 103ms #3"
-      - "🇺🇸 US | ss | 104ms"
-      - "🇬🇧 GB | ss | 107ms"
-      - "🇺🇸 US | ss | 107ms"
-      - "🇺🇸 US | ss | 107ms #2"
-      - "🇺🇸 US | ss | 108ms"
-      - "🇺🇸 US | ss | 109ms"
-      - "🇺🇸 US | ss | 110ms"
-      - "🇺🇸 US | ss | 110ms #2"
-      - "🇺🇸 US | ss | 111ms"
-      - "🇺🇸 US | ss | 111ms #2"
-      - "🇬🇧 GB | vmess | 111ms"
-      - "🇬🇧 GB | ss | 112ms"
-      - "🇺🇸 US | ss | 113ms"
-      - "🇺🇸 US | ss | 114ms"
-      - "🇺🇸 US | ss | 114ms #2"
-      - "🇺🇸 US | ss | 118ms"
-      - "🇺🇸 US | ss | 120ms"
-      - "🇬🇧 GB | ss | 120ms"
-      - "🇺🇸 US | ss | 123ms"
-      - "🇺🇸 US | ss | 124ms"
-      - "🇺🇸 US | ss | 124ms #2"
-      - "🇺🇸 US | ss | 126ms"
-      - "🇺🇸 US | ss | 126ms #2"
-      - "🇺🇸 US | ss | 127ms"
-      - "🇺🇸 US | ss | 127ms #2"
-      - "🇺🇸 US | ss | 128ms"
-      - "🇺🇸 US | ss | 129ms"
-      - "🇺🇸 US | ss | 129ms #2"
-      - "🇺🇸 US | vless | 130ms"
-      - "🇺🇸 US | ss | 130ms"
-      - "🇺🇸 US | vmess | 131ms"
-      - "🇺🇸 US | ss | 131ms"
-      - "🇺🇸 US | ss | 132ms"
-      - "🇺🇸 US | vless | 132ms"
-      - "🇺🇸 US | ss | 133ms"
-      - "🇺🇸 US | ss | 133ms #2"
-      - "🇺🇸 US | ss | 134ms"
-      - "🇺🇸 US | ss | 135ms"
-      - "🇦🇺 AU | vless | 136ms"
-      - "🇺🇸 US | ss | 137ms"
-      - "🇺🇸 US | ss | 137ms #2"
-      - "🇺🇸 US | ss | 137ms #3"
-      - "🇺🇸 US | ss | 138ms"
-      - "🇺🇸 US | vless | 138ms"
-      - "🇺🇸 US | ss | 139ms"
-      - "🇺🇸 US | ss | 139ms #2"
-      - "🇺🇸 US | ss | 140ms"
-      - "🇺🇸 US | ss | 140ms #2"
-      - "🇺🇸 US | ss | 140ms #3"
-      - "🇺🇸 US | ss | 140ms #4"
-      - "🇺🇸 US | ss | 140ms #5"
-      - "🇺🇸 US | ss | 141ms"
-      - "🇺🇸 US | ss | 141ms #2"
-      - "🇺🇸 US | ss | 141ms #3"
-      - "🇺🇸 US | ss | 141ms #4"
-      - "🇺🇸 US | ss | 141ms #5"
-      - "🇺🇸 US | ss | 141ms #6"
-      - "🇺🇸 US | ss | 141ms #7"
-      - "🇺🇸 US | ss | 141ms #8"
-      - "🇸🇬 SG | vless | 141ms"
-      - "🇺🇸 US | ss | 142ms"
-      - "🇺🇸 US | ss | 142ms #2"
-      - "🇺🇸 US | ss | 143ms"
-      - "🇺🇸 US | ss | 143ms #2"
-      - "🇺🇸 US | ss | 144ms"
-      - "🇺🇸 US | ss | 144ms #2"
-      - "🇺🇸 US | ss | 144ms #3"
-      - "🇺🇸 US | ss | 144ms #4"
-      - "🇺🇸 US | ss | 144ms #5"
-      - "🇺🇸 US | vless | 144ms"
-      - "🇺🇸 US | ss | 145ms"
-      - "🇺🇸 US | ss | 145ms #2"
-      - "🇺🇸 US | ss | 145ms #3"
-      - "🇺🇸 US | ss | 145ms #4"
-      - "🇺🇸 US | ss | 145ms #5"
-      - "🇺🇸 US | ss | 146ms"
-      - "🇺🇸 US | ss | 146ms #2"
-      - "🇺🇸 US | ss | 146ms #3"
-      - "🇯🇵 JP | vless | 146ms"
-      - "🇺🇸 US | ss | 147ms"
-      - "🇺🇸 US | ss | 147ms #2"
-      - "🇺🇸 US | ss | 148ms"
-      - "🇺🇸 US | ss | 148ms #2"
-      - "🇺🇸 US | vless | 148ms"
-      - "🇺🇸 US | ss | 149ms"
-      - "🇺🇸 US | ss | 149ms #2"
-      - "🇺🇸 US | ss | 149ms #3"
-      - "🇺🇸 US | ss | 150ms"
-      - "🇺🇸 US | ss | 150ms #2"
-      - "🇺🇸 US | ss | 150ms #3"
-      - "🇺🇸 US | ss | 150ms #4"
-      - "🇺🇸 US | ss | 150ms #5"
-      - "🇺🇸 US | ss | 151ms"
-      - "🇺🇸 US | ss | 151ms #2"
-      - "🇺🇸 US | ss | 151ms #3"
-      - "🇺🇸 US | ss | 151ms #4"
-      - "🇺🇸 US | ss | 151ms #5"
-      - "🇺🇸 US | vless | 151ms"
-      - "🇺🇸 US | ss | 152ms"
-      - "🇺🇸 US | ss | 152ms #2"
-      - "🇺🇸 US | ss | 153ms"
-      - "🇨🇦 CA | vless | 153ms"
-      - "🇺🇸 US | ss | 154ms"
-      - "🇺🇸 US | ss | 154ms #2"
 
 rules:
   - "MATCH,🚀 Select"

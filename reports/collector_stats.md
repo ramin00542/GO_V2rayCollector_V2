@@ -4,26 +4,26 @@
 
 | Metric | Value |
 |---|---:|
-| Started (UTC) | `2026-12-28T03:22:01Z` |
-| Finished (UTC) | `2026-12-28T03:32:27Z` |
-| New fingerprints | `11` |
-| Requests | `55` |
-| Successful requests | `55` |
+| Started (UTC) | `2026-12-28T04:01:51Z` |
+| Finished (UTC) | `2026-12-28T04:13:09Z` |
+| New fingerprints | `4710` |
+| Requests | `78` |
+| Successful requests | `78` |
 | Failed requests | `0` |
-| Accepted configs | `17876` |
-| Rejected candidates | `4503` |
-| Bytes read | `19256657` |
+| Accepted configs | `22805` |
+| Rejected candidates | `4898` |
+| Bytes read | `23975896` |
 
 ## Discovery Queue
 
 | Status | Count |
 |---|---:|
 | pending | `0` |
-| qualified | `91` |
-| promoted | `100` |
-| no_config | `195` |
+| qualified | `63` |
+| promoted | `133` |
+| no_config | `198` |
 | not_found | `962` |
-| unknown_error | `13` |
+| unknown_error | `12` |
 | expired | `1171` |
 
 Run history: [history.csv](history.csv). Links for users: [README.md](README.md).

@@ -50,6 +50,12 @@
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/Saviorhoss/V2ray2/HEAD/vless.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://raw.githubusercontent.com/V2RayRoot/V2RayConfig/HEAD/Config/vless.txt",
       "enabled": true,
       "name": "auto-discovered",
@@ -81,6 +87,12 @@
     },
     {
       "url": "https://raw.githubusercontent.com/funykaly/V2ray-Configs-Tester/HEAD/configs/all_secure.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/HEAD/sub/port_2053.txt",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
@@ -182,6 +194,72 @@
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2208/220826.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2211/221114.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2309/230915.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2309/230916.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2309/230917.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2309/230919.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2309/230922.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2309/230926.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2310/231024.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2310/231030.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2311/231113.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2311/231122.txt",
       "enabled": true,
       "name": "auto-discovered",
@@ -194,13 +272,37 @@
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2312/231204.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2312/231214.txt",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2312/231215.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2312/231224.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2401/240102.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2401/240112.txt",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
@@ -213,6 +315,12 @@
     },
     {
       "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2401/240115.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2401/240116.txt",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
@@ -242,6 +350,18 @@
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2401/240128.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2401/240130.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2402/240206.txt",
       "enabled": true,
       "name": "auto-discovered",
@@ -266,6 +386,12 @@
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2402/240223.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2402/240227.txt",
       "enabled": true,
       "name": "auto-discovered",
@@ -273,6 +399,24 @@
     },
     {
       "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2403/240305.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2403/240308.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2403/240309.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2403/240311.txt",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
@@ -291,6 +435,18 @@
     },
     {
       "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2403/240316.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2403/240319.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2403/240321.txt",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
@@ -399,6 +555,48 @@
     },
     {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODM4MjQ5OA.Dp9SnV1ybybwXD-W8ykAHmjEhZtGWlcBmYRClvhHhV4",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODM4MzY5NA.FOrbtTcwMPHcJy-VJJAF5yJVc6j4N69ILgyCojCYoEk",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODM4NDg5Nw.fbW0wtYQymemwquhvRp324_rly3-MCqs2qg5iV7LKws",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODM4NjA5Mg.z6tZnsdGrk3dXAyApTpTlgaSh1CX-a7AlP8LQqT56W8",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODM4NzI5Ng.KiKFJv9RvA3Mqcj58KyKHJeGyQeJz1fzTnw-bOMrSgM",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODM4ODQ5Ng.JgphneYytuuYO71_-9IuOvfKHn0JmGlu9swEkBzCpHE",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODM4OTY5OQ.Zia1JFqSYqDMvNLyin-JLQxOTJU0wVdlrd_H-Rwq768",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODM5MDU0OQ.vcFC3fO_vnKxAEiypOIdAkfJRKBbW6pAD4USvUKtPGs",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
