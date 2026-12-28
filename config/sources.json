@@ -32,6 +32,12 @@
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/sub1.txt",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
       "url": "https://raw.githubusercontent.com/Dedseckms/MineDed/HEAD/crates/lc-vpn/src/subscription.rs",
       "enabled": true,
       "name": "auto-discovered",
@@ -53,6 +59,18 @@
       "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/6.txt",
       "enabled": true,
       "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt",
+      "enabled": true,
+      "name": "manual",
       "kind": "subscription"
     },
     {
@@ -110,6 +128,12 @@
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-config/main/All_Configs_Sub.txt",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
       "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/HEAD/Sub92.txt",
       "enabled": true,
       "name": "auto-discovered",
@@ -137,6 +161,12 @@
       "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/HEAD/sub/port_2053.txt",
       "enabled": true,
       "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_VLESS_RUS_mobile.txt",
+      "enabled": true,
+      "name": "manual",
       "kind": "subscription"
     },
     {
@@ -182,6 +212,12 @@
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
       "url": "https://raw.githubusercontent.com/mehrdad-tat/vless-collector/HEAD/vless.txt",
       "enabled": true,
       "name": "auto-discovered",
@@ -191,6 +227,18 @@
       "url": "https://raw.githubusercontent.com/miladtahanian/V2RayCFGDumper/refs/heads/main/sub.txt",
       "enabled": true,
       "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/top.txt",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/verified-iran.txt",
+      "enabled": true,
+      "name": "manual",
       "kind": "subscription"
     },
     {
@@ -608,6 +656,30 @@
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/wbnetpremium/wbnet-sub/main/radar.yaml",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wbnetpremium/wbnet-sub/main/ru.yaml",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wbnetpremium/wbnet-sub/main/ss.txt",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wbnetpremium/wbnet-sub/main/wbnet.yaml",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
       "url": "https://raw.githubusercontent.com/yotheking/yo/HEAD/vless.txt",
       "enabled": true,
       "name": "auto-discovered",
@@ -795,6 +867,48 @@
     },
     {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODM5OTMxNQ.WfF5O9-W3bul0R-boseI3gz5sINRHamqRIr8LVLBpp4",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ0MDE0NA.mWucYxv1U3Nluq2ybhLCaqYt_z9sfxQO63k0LLTDka4",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ0MDE0NQ.nRj6Bzy6JRkgRMhxJXLQqOiCALkC4s_PwP4YwWqOYpo",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ0MDE1Ng.T1JSrMFRGyzJOjAluH-DLZ4zwsh6M0Wn948yDMvfzgs",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ0MDE1OA.B7pDIuTIp0E_kC7pBH6kvd5QXfECBYUSGT0625eIaUg",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ0MDE1OQ.9qG6xAA-7sWx6P0RW9200et0MNFc1mMUTjr0FYLzZag",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ0MDEzMA.q6chUpZxFJRWLob99tVGatMsdJn_4bP0UC-Pn_WAs4Y",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ0MDEzMQ.Fdx_t15v2yXvfyz-qYZFM7gwzFaMpMMyjpmJeimIDRw",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
@@ -1040,6 +1154,42 @@
       "kind": "subscription"
     },
     {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQzNzc0OA.ftjr_LvFGJtVRxrMc2VfMyepfbbOcqkamBYGpPG1CWM",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQzNzc1MA.JPrTDgXbXy_cnA_-o_QvYogXJ5BuceDu3SBxYLS_KZU",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQzNzcyNA.1DZytqKWO9-HnbslUmgb-U-Vtznyak_C3TcOLGoj81w",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQzNzcyNQ.IRrNoQSsYAVzcDvbeK6ne4p_uqSy51w_MKf-EQ_3z_A",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQzNzczNw.-OJbeIibxiyT679C78XUi9xWhwGFu6EDDzaU4ferzz8",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQzNzczOA.mQ5uWFob0lcTHNYAEWBbLTm5iVTms3xc-Jf0lMXmrr0",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://sub.speedest.org/sub/djMsMzU0NTEsMTc5NDY5NDE4MQ.ah10e4_btjTzZ3pvQI9Z15NpE8UiYWSak2jzCZv83LU",
       "enabled": true,
       "name": "auto-discovered",
@@ -1079,78 +1229,6 @@
       "url": "https://zefe-sert.r8z49ee7upus.workers.dev/status/40cc2353deefda0a228f6ac72a7d9e55",
       "enabled": true,
       "name": "auto-discovered",
-      "kind": "subscription"
-    },
-    {
-      "url": "https://raw.githubusercontent.com/wbnetpremium/wbnet-sub/main/wbnet.yaml",
-      "enabled": true,
-      "name": "manual",
-      "kind": "subscription"
-    },
-    {
-      "url": "https://raw.githubusercontent.com/wbnetpremium/wbnet-sub/main/ru.yaml",
-      "enabled": true,
-      "name": "manual",
-      "kind": "subscription"
-    },
-    {
-      "url": "https://raw.githubusercontent.com/wbnetpremium/wbnet-sub/main/radar.yaml",
-      "enabled": true,
-      "name": "manual",
-      "kind": "subscription"
-    },
-    {
-      "url": "https://raw.githubusercontent.com/wbnetpremium/wbnet-sub/main/ss.txt",
-      "enabled": true,
-      "name": "manual",
-      "kind": "subscription"
-    },
-    {
-      "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/verified-iran.txt",
-      "enabled": true,
-      "name": "manual",
-      "kind": "subscription"
-    },
-    {
-      "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/top.txt",
-      "enabled": true,
-      "name": "manual",
-      "kind": "subscription"
-    },
-    {
-      "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt",
-      "enabled": true,
-      "name": "manual",
-      "kind": "subscription"
-    },
-    {
-      "url": "https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/sub1.txt",
-      "enabled": true,
-      "name": "manual",
-      "kind": "subscription"
-    },
-    {
-      "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_VLESS_RUS_mobile.txt",
-      "enabled": true,
-      "name": "manual",
-      "kind": "subscription"
-    },
-    {
-      "url": "https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt",
-      "enabled": true,
-      "name": "manual",
-      "kind": "subscription"
-    },
-    {
-      "url": "https://raw.githubusercontent.com/barry-far/V2ray-config/main/All_Configs_Sub.txt",
-      "enabled": true,
-      "name": "manual",
-      "kind": "subscription"
-    },
-    {
-      "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
-      "enabled": true,
-      "name": "manual",
       "kind": "subscription"
     }
   ]
