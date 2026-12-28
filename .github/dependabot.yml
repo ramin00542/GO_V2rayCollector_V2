@@ -10,3 +10,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+  # Dockerfile base images. Each FROM line is its own dependency, so the
+  # build image (golang) and the runtime image (alpine) arrive as separate
+  # pull requests and are tested separately by the docker job in
+  # validate.yml. A golang update should be matched by the go-version in the
+  # workflows (CI and the image must build with the same Go release).
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
