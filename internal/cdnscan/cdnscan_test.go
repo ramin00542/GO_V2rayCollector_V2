@@ -123,7 +123,9 @@ func TestScanKeepsHandshakesFastestFirst(t *testing.T) {
 			case strings.HasSuffix(host, ".9"):
 				return nil, errors.New("refused")
 			case strings.HasSuffix(host, ".2"):
-				time.Sleep(30 * time.Millisecond)
+				// The gap must stay well above handshake jitter: under the
+				// race detector a local TLS handshake alone can take 60 ms+.
+				time.Sleep(300 * time.Millisecond)
 			}
 			return (&net.Dialer{}).DialContext(ctx, network, target)
 		},
