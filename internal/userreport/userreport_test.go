@@ -146,59 +146,85 @@ func TestRenderWithoutOutputs(t *testing.T) {
 	}
 }
 
-func TestReadmeBlock(t *testing.T) {
+func TestRenderPublic(t *testing.T) {
 	root := fixture(t)
+	write(t, root, "output/index.json", `{"generated_at":"2026-12-26T22:00:00Z","working_configs":4,"countries":2,"working_by_protocol":{"vless":2,"ss":1}}`)
 	at := time.Date(2026, 12, 26, 22, 0, 0, 0, time.UTC)
-	readme := "# title\n\nintro\n\n" + ReadmeStart + "\nold https://raw.githubusercontent.com/o/r/main/output/clean_ip/clean_configs_base64.txt\n" + ReadmeEnd + "\n\nfooter\n"
-	path := filepath.Join(root, "README.md")
-	write(t, root, "README.md", readme)
-	in := Input{Root: root, GeneratedAt: at, Repository: "o/r", Branch: "main"}
-	if err := UpdateReadme(path, in); err != nil {
-		t.Fatal(err)
-	}
-	content, _ := os.ReadFile(path)
-	doc := string(content)
-	if !strings.HasPrefix(doc, "# title\n\nintro\n\n"+ReadmeStart) || !strings.HasSuffix(doc, ReadmeEnd+"\n\nfooter\n") {
-		t.Fatalf("text outside the markers changed:\n%s", doc)
-	}
-	if strings.Contains(doc, "clean_ip") {
-		t.Fatal("the old block must be replaced")
-	}
-	paths := checkLinks(t, root, doc)
-	for _, want := range []string{"output/best/best_50_base64.txt", "output/working/countries/DE_base64.txt", "output/working/protocols/vless_base64.txt", "output/cdn_clean/ips.txt", "output/singbox/best.json"} {
+	in := Input{Root: root, GeneratedAt: at, Repository: "o/r", Branch: "main", SiteURL: "https://site.example/"}
+	page := RenderPublic(in)
+	paths := checkLinks(t, root, page)
+	for _, want := range []string{"output/best/best_50_base64.txt", "output/working/countries/DE_base64.txt", "output/working/protocols/vless_base64.txt", "output/cdn_clean/ips.txt", "output/singbox/best.json", "output/clash/best.yaml"} {
 		if !paths[want] {
-			t.Errorf("README block does not link %s", want)
+			t.Errorf("public README does not link %s", want)
 		}
 	}
-	// Idempotent: a second run with the same files leaves it unchanged.
-	if err := UpdateReadme(path, in); err != nil {
+	for _, want := range []string{
+		"https://site.example/", "۶ دی ۱۴۰۵", "2026-12-27 01:30", // site, Jalali + Gregorian Tehran
+		"[quality.md](reports/quality.md)", "English (short)", "Русский", "کانفیگ‌های سالم (تست واقعی) | ۴",
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("public README is missing %q", want)
+		}
+	}
+	if strings.Contains(page, "clean_ip/clean_configs") {
+		t.Error("a file that does not exist must not be linked")
+	}
+	path := filepath.Join(t.TempDir(), "README.md")
+	if err := WritePublic(path, in); err != nil {
 		t.Fatal(err)
-	}
-	again, _ := os.ReadFile(path)
-	if string(again) != doc {
-		t.Fatal("second update changed the README")
-	}
-	if _, err := ReplaceBlock("no markers", "x"); err != ErrNoMarkers {
-		t.Fatalf("want ErrNoMarkers, got %v", err)
 	}
 }
 
-// TestRepositoryReadme keeps the real README in shape: it has the markers,
-// and no subscription link outside the generated block (a static link would
-// go dead whenever a file is not produced).
+// TestLinksNeverPointToThePrivateRepository: the source repository is
+// private, so every generated user-facing link must use the public configs
+// repository, even when GITHUB_REPOSITORY (set by Actions) names the source.
+func TestLinksNeverPointToThePrivateRepository(t *testing.T) {
+	t.Setenv("GITHUB_REPOSITORY", "ramin00542/GO_V2rayCollector_V2")
+	t.Setenv("GITHUB_REF_NAME", "some/feature")
+	t.Setenv("PUBLIC_REPO", "")
+	t.Setenv("PUBLIC_BRANCH", "")
+	t.Setenv("PUBLIC_PAGES_URL", "")
+	root := fixture(t)
+	at := time.Date(2026, 12, 26, 22, 0, 0, 0, time.UTC)
+	for name, page := range map[string]string{
+		"reports/README.md": Render(Input{Root: root, GeneratedAt: at}),
+		"public README.md":  RenderPublic(Input{Root: root, GeneratedAt: at}),
+	} {
+		if strings.Contains(page, "GO_V2rayCollector_V2") {
+			t.Errorf("%s links the private source repository", name)
+		}
+		for _, want := range []string{
+			"https://raw.githubusercontent.com/ramin00542/v2ray-configs/main/output/best/best_50_base64.txt",
+			"https://cdn.jsdelivr.net/gh/ramin00542/v2ray-configs@main/output/best/best_50_base64.txt",
+			"https://ramin00542.github.io/v2ray-configs/sub/best/best_50_base64.txt",
+		} {
+			if !strings.Contains(page, want) {
+				t.Errorf("%s is missing the public link %s", name, want)
+			}
+		}
+	}
+	t.Setenv("PUBLIC_REPO", "someone/public-configs")
+	if page := Render(Input{Root: root, GeneratedAt: at}); !strings.Contains(page, "https://raw.githubusercontent.com/someone/public-configs/main/output/") || !strings.Contains(page, "https://someone.github.io/public-configs/sub/") {
+		t.Error("PUBLIC_REPO must select the link repository")
+	}
+}
+
+// TestRepositoryReadme keeps the source README free of subscription links:
+// configs and their links live only in the public configs repository.
 func TestRepositoryReadme(t *testing.T) {
 	content, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	doc := string(content)
-	start, end := strings.Index(doc, ReadmeStart), strings.Index(doc, ReadmeEnd)
-	if start < 0 || end < start {
-		t.Fatal("README.md must contain the generated link block markers")
+	if strings.Contains(doc, "LINKS:START") {
+		t.Fatal("README.md must not contain a generated link block")
 	}
-	outside := doc[:start] + doc[end:]
 	static := regexp.MustCompile(`https://(raw\.githubusercontent\.com|cdn\.jsdelivr\.net/gh|[a-z0-9-]+\.github\.io)/[^\s)]*output/[^\s)` + "`" + `]+|github\.io/[^\s)]+/sub/[^\s)<` + "`" + `]+`)
-	if m := static.FindString(outside); m != "" {
-		t.Fatalf("README.md links %s outside the generated block", m)
+	if m := static.FindString(doc); m != "" {
+		t.Fatalf("README.md links subscription file %s", m)
+	}
+	if strings.Contains(doc, "ramin00542.github.io/GO_V2rayCollector_V2") || strings.Contains(doc, "raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2") {
+		t.Fatal("README.md points users at the private repository")
 	}
 }

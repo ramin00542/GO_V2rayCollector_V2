@@ -1,13 +1,14 @@
 // Package userreport writes the user-facing link pages: reports/README.md
-// (a complete Persian RTL page with every subscription link) and the link
-// block between the markers in the root README.md. Both are built from the
-// files that really exist under output/ (site.Catalog), so they never list a
-// dead link.
+// (a complete Persian RTL page with every subscription link) and the README
+// of the public configs repository. Both are built from the files that
+// really exist under output/ (site.Catalog), so they never list a dead link,
+// and every link points at the public repository (site.PublicRepository),
+// never at the private source repository.
 package userreport
 
 import (
 	"bytes"
-	"errors"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -20,14 +21,8 @@ import (
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/site"
 )
 
-// DefaultRepository is used when GITHUB_REPOSITORY is not set.
-const DefaultRepository = "ramin00542/GO_V2rayCollector_V2"
-
-// Markers delimit the generated block in the root README.md.
-const (
-	ReadmeStart = "<!-- LINKS:START -->"
-	ReadmeEnd   = "<!-- LINKS:END -->"
-)
+// DefaultRepository is the public configs repository every link points to.
+const DefaultRepository = site.DefaultRepository
 
 // sampleCount is how many top configs a section shows in its <details>.
 const sampleCount = 3
@@ -49,6 +44,7 @@ type Input struct {
 	Repository  string // owner/name
 	Branch      string
 	PagesURL    string // derived from Repository when empty
+	SiteURL     string // the always-fresh site; site.PublicSiteURL when empty
 	Quality     quality.Summary
 	Providers   []domain.ProviderResult // nil when collection did not run
 	Discovery   *Discovery
@@ -59,13 +55,19 @@ func (in Input) normalized() Input {
 		in.Root = "."
 	}
 	if in.Repository == "" {
-		in.Repository = DefaultRepository
+		in.Repository = site.PublicRepository()
+		if in.PagesURL == "" {
+			in.PagesURL = site.PublicPagesURL()
+		}
 	}
 	if in.Branch == "" {
-		in.Branch = "main"
+		in.Branch = site.PublicBranch()
 	}
 	if in.PagesURL == "" {
 		in.PagesURL = site.PagesURL(in.Repository)
+	}
+	if in.SiteURL == "" {
+		in.SiteURL = site.PublicSiteURL()
 	}
 	if !strings.HasSuffix(in.PagesURL, "/") {
 		in.PagesURL += "/"
@@ -154,8 +156,21 @@ func samples(root string, l site.Link, n int) []string {
 	return out
 }
 
+// pageStyle is what differs between reports/README.md and the public README.
+type pageStyle struct {
+	// reportPrefix is prepended to links to the other reports ("" inside
+	// reports/, "reports/" from the repository root).
+	reportPrefix string
+	// public adds the site link and the status block read from index.json.
+	public bool
+}
+
 // Render builds reports/README.md.
 func Render(in Input) string {
+	return render(in, pageStyle{})
+}
+
+func render(in Input, style pageStyle) string {
 	in = in.normalized()
 	sections := Sections(in)
 	s := in.Quality
@@ -164,7 +179,12 @@ func Render(in Input) string {
 	w := func(format string, args ...any) { b.WriteString(fmt.Sprintf(format, args...)) }
 
 	w("<div dir=\"rtl\">\n\n")
-	w("# 🚀 همه‌ی لینک‌های اشتراک\n\n")
+	if style.public {
+		w("# 🚀 کانفیگ‌های رایگان و تست‌شده‌ی V2Ray\n\n")
+		w("🌐 **سایت (ساده‌ترین راه، با دکمه‌ی کپی و کد QR):** %s\n\n", in.SiteURL)
+	} else {
+		w("# 🚀 همه‌ی لینک‌های اشتراک\n\n")
+	}
 	w("**آخرین به‌روزرسانی:** %s\n\n", updatedLine(in.GeneratedAt))
 	w("این صفحه هر بار که ربات اجرا می‌شود (هر ۲۰ دقیقه) از نو ساخته می‌شود و **فقط فایل‌هایی را نشان می‌دهد که در همین اجرا واقعاً ساخته شده‌اند**. یکی از لینک‌ها را کپی کنید و در برنامه‌تان (v2rayNG، Hiddify، NekoBox، Streisand، v2rayN، Clash یا sing-box) به‌عنوان «اشتراک / Subscription» اضافه کنید.\n\n")
 	w("هر لینک سه نشانی دارد: **raw** (گیت‌هاب)، **jsDelivr** (اگر گیت‌هاب باز نشد) و **Pages** (صفحه‌ی [GitHub Pages](%s)).\n\n", in.PagesURL)
@@ -176,6 +196,9 @@ func Render(in Input) string {
 		w("**پیشنهاد اول:** «%s» (%s کانفیگ)\n\n```\n%s\n```\n\n", first.Title, count(first.Count), first.Raw)
 	}
 
+	if style.public {
+		writeIndexStatus(&b, in.Root)
+	}
 	if s.Engine != "" {
 		w("| 📊 وضعیت این اجرا | تعداد |\n|---|---:|\n")
 		w("| کانفیگ‌های سالم (تست واقعی) | %s |\n", count(o.Working))
@@ -217,7 +240,7 @@ func Render(in Input) string {
 	}
 
 	w("## 🩺 سلامت منابع\n\n")
-	writeSourceHealth(&b, in)
+	writeSourceHealth(&b, in, style.reportPrefix)
 
 	w("## ❓ راهنمای سریع\n\n")
 	w("1. لینک را کپی کنید.\n")
@@ -244,8 +267,97 @@ func Render(in Input) string {
 		}
 		w("\nPer-country and per-protocol links are in the Persian sections above.\n\n")
 	}
+	if style.public {
+		w("Website: %s\n\n", in.SiteURL)
+	}
 	w("Tests run from GitHub Actions servers outside Iran; results inside Iran may differ. Public sources only.\n")
+	if style.public {
+		writeRussian(&b, in, sections)
+	}
 	return b.String()
+}
+
+// RenderPublic builds README.md of the public configs repository: the full
+// Persian page with every existing subscription file, then the short English
+// and Russian sections. Report links point into reports/.
+func RenderPublic(in Input) string {
+	return render(in, pageStyle{reportPrefix: "reports/", public: true})
+}
+
+// WritePublic renders the public README to path.
+func WritePublic(path string, in Input) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		return err
+	}
+	return writeIfChanged(path, []byte(RenderPublic(in)))
+}
+
+// writeIndexStatus adds the run summary from output/index.json (the public
+// README is built after the run, without the in-memory quality summary).
+func writeIndexStatus(b *strings.Builder, root string) {
+	content, err := os.ReadFile(filepath.Join(root, "output", "index.json"))
+	if err != nil {
+		return
+	}
+	var index struct {
+		Working    int            `json:"working_configs"`
+		Countries  int            `json:"countries"`
+		ByProtocol map[string]int `json:"working_by_protocol"`
+	}
+	if json.Unmarshal(content, &index) != nil || index.Working == 0 {
+		return
+	}
+	fmt.Fprintf(b, "| 📊 وضعیت آخرین اجرا | تعداد |\n|---|---:|\n")
+	fmt.Fprintf(b, "| کانفیگ‌های سالم (تست واقعی) | %s |\n", count(index.Working))
+	if index.Countries > 0 {
+		fmt.Fprintf(b, "| کشورها | %s |\n", count(index.Countries))
+	}
+	protocols := make([]string, 0, len(index.ByProtocol))
+	for name := range index.ByProtocol {
+		protocols = append(protocols, name)
+	}
+	sort.Strings(protocols)
+	for _, name := range protocols {
+		fmt.Fprintf(b, "| پروتکل `%s` | %s |\n", name, count(index.ByProtocol[name]))
+	}
+	b.WriteString("\n")
+}
+
+// writeRussian adds the short Russian section with the main subscriptions.
+func writeRussian(b *strings.Builder, in Input, sections []site.Section) {
+	b.WriteString("\n## Русский (кратко)\n\n")
+	fmt.Fprintf(b, "Бесплатные проверенные конфигурации V2Ray, обновляются каждые 20 минут. Обновлено: `%s UTC`. Сайт: %s\n\n", in.GeneratedAt.UTC().Format("2006-01-02 15:04"), in.SiteURL)
+	names := map[string]string{
+		"output/best/light_base64.txt":    "лёгкий пакет",
+		"output/best/best_50_base64.txt":  "лучшие 50",
+		"output/best/best_200_base64.txt": "лучшие 200",
+		"output/best/fast_base64.txt":     "быстрые",
+		"output/best/iran_base64.txt":     "для Ирана (оценка)",
+		"output/working/all_base64.txt":   "все рабочие",
+	}
+	order := []string{"output/best/light_base64.txt", "output/best/best_50_base64.txt", "output/best/best_200_base64.txt", "output/best/fast_base64.txt", "output/best/iran_base64.txt", "output/working/all_base64.txt"}
+	links := map[string]site.Link{}
+	for _, section := range sections {
+		for _, l := range section.Links {
+			links[l.Path] = l
+		}
+	}
+	listed := false
+	for _, path := range order {
+		l, ok := links[path]
+		if !ok {
+			continue
+		}
+		if !listed {
+			b.WriteString("| Подписка | Конфигов | Ссылки |\n|---|---:|---|\n")
+			listed = true
+		}
+		fmt.Fprintf(b, "| %s | %s | [raw](%s) · [jsDelivr](%s) · [Pages](%s) |\n", names[path], plainCount(l.Count), l.Raw, l.JSDelivr, l.Pages)
+	}
+	if listed {
+		b.WriteString("\n")
+	}
+	b.WriteString("Тесты выполняются на серверах вне Ирана; доступность в Иране может отличаться. Только публичные источники.\n")
 }
 
 // engineName drops the local binary paths ("xray (/tmp/x/xray) + ...").
@@ -272,73 +384,7 @@ func plainCount(n int) string {
 
 func anchor(section site.Section) string { return "sec-" + section.ID }
 
-// RenderReadmeBlock builds the generated part of the root README.md (the
-// text between the markers, markers excluded).
-func RenderReadmeBlock(in Input) string {
-	in = in.normalized()
-	sections := Sections(in)
-	var b strings.Builder
-	w := func(format string, args ...any) { b.WriteString(fmt.Sprintf(format, args...)) }
-	w("\n<!-- این بخش را دستی ویرایش نکنید: هر اجرای Collect آن را از روی فایل‌های موجود از نو می‌سازد. -->\n\n")
-	w("**آخرین به‌روزرسانی:** %s\n\n", updatedLine(in.GeneratedAt))
-	if len(sections) == 0 {
-		w("> ⏳ هنوز هیچ فایل خروجی‌ای ساخته نشده است؛ بعد از اولین اجرای موفق «Collect» لینک‌ها این‌جا ظاهر می‌شوند.\n\n")
-		return b.String()
-	}
-	first := sections[0].Links[0]
-	w("**پیشنهاد اول:** «%s» (%s کانفیگ) — همین را در برنامه‌تان به‌عنوان اشتراک اضافه کنید:\n\n```\n%s\n```\n\n", first.Title, count(first.Count), first.Raw)
-	w("| نیاز شما | تعداد | raw | jsDelivr | Pages |\n|---|---:|---|---|---|\n")
-	var folded []site.Section
-	for _, section := range sections {
-		if section.ID == "countries" || section.ID == "protocols" {
-			folded = append(folded, section)
-			continue
-		}
-		for _, l := range section.Links {
-			w("| %s %s | %s | %s |\n", section.Icon, l.Title, count(l.Count), mirrors(l))
-		}
-	}
-	w("\n")
-	for _, section := range folded {
-		w("<details>\n<summary>%s %s (%s فایل)</summary>\n\n", section.Icon, section.Title, site.Digits(fmt.Sprint(len(section.Links))))
-		w("| لیست | تعداد | raw | jsDelivr | Pages |\n|---|---:|---|---|---|\n")
-		for _, l := range section.Links {
-			w("| %s | %s | %s |\n", l.Title, count(l.Count), mirrors(l))
-		}
-		w("\n</details>\n\n")
-	}
-	w("هر فایل `X_base64.txt` یک نسخه‌ی متنی `X.txt` (هر خط یک لینک) هم دارد. صفحه‌ی کامل با نمونه‌ی کانفیگ‌ها و سلامت منابع: [reports/README.md](reports/README.md)\n\n")
-	return b.String()
-}
-
-// ErrNoMarkers is returned when README.md has no generated-block markers.
-var ErrNoMarkers = errors.New("README.md has no " + ReadmeStart + " / " + ReadmeEnd + " markers")
-
-// ReplaceBlock replaces the text between the markers in doc with block.
-func ReplaceBlock(doc, block string) (string, error) {
-	start := strings.Index(doc, ReadmeStart)
-	end := strings.Index(doc, ReadmeEnd)
-	if start < 0 || end < 0 || end < start {
-		return doc, ErrNoMarkers
-	}
-	return doc[:start+len(ReadmeStart)] + block + doc[end:], nil
-}
-
-// UpdateReadme rewrites the generated block of the README at path. The file
-// is only written when the block changed.
-func UpdateReadme(path string, in Input) error {
-	content, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
-	updated, err := ReplaceBlock(string(content), RenderReadmeBlock(in))
-	if err != nil {
-		return err
-	}
-	return writeIfChanged(path, []byte(updated))
-}
-
-func writeSourceHealth(b *strings.Builder, in Input) {
+func writeSourceHealth(b *strings.Builder, in Input, reportPrefix string) {
 	w := func(format string, args ...any) { b.WriteString(fmt.Sprintf(format, args...)) }
 	if in.Providers != nil {
 		type tally struct{ ok, failed, configs int }
@@ -408,7 +454,7 @@ func writeSourceHealth(b *strings.Builder, in Input) {
 	var reports []string
 	for _, r := range [][2]string{{"quality.md", "گزارش فنی کامل"}, {"collector_stats.md", "آمار اجرا"}, {"channels-health.md", "سلامت کانال‌ها"}, {"sources-health.md", "سلامت اشتراک‌ها"}} {
 		if _, err := os.Stat(filepath.Join(in.Root, "reports", r[0])); err == nil {
-			reports = append(reports, fmt.Sprintf("%s: [%s](%s)", r[1], r[0], r[0]))
+			reports = append(reports, fmt.Sprintf("%s: [%s](%s%s)", r[1], r[0], reportPrefix, r[0]))
 		}
 	}
 	if len(reports) > 0 {

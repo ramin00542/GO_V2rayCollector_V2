@@ -11,14 +11,19 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    # Budget (minutes): setup+validate ~3, tools 1, collect <=16 (quality
-    # stages are bounded by quality.total_budget_seconds), commit 1.
-    timeout-minutes: 22
+    # Budget (minutes): setup+validate ~3, restore <1, tools 1, collect <=16
+    # (quality stages are bounded by quality.total_budget_seconds), commit,
+    # publish and deploy ~2. Typical total: 10-12.
+    timeout-minutes: 25
+    env:
+      # Public configs-only repository: every generated link points here,
+      # and output/, reports/ and archive/ are published only here.
+      PUBLIC_REPO: ramin00542/v2ray-configs
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.26.x'
       - name: Synchronize before collecting
@@ -33,6 +38,23 @@ jobs:
           go test ./...
           go build -o "$RUNNER_TEMP/v2collector" ./cmd/v2collector
           "$RUNNER_TEMP/v2collector" check-config
+      - name: Restore generated files from the public repository
+        # output/, reports/ and archive/ are never committed here. Restoring
+        # the published copy keeps reports/history.csv and archive/daily/
+        # continuous between runs. Best effort: on failure they start fresh.
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          git clone --quiet --depth 1 --branch main "https://github.com/${PUBLIC_REPO}.git" "$RUNNER_TEMP/public"
+          for dir in output reports archive; do
+            if [ -d "$RUNNER_TEMP/public/$dir" ]; then
+              rm -rf "$dir"
+              cp -a "$RUNNER_TEMP/public/$dir" "$dir"
+            fi
+          done
+          rm -rf "$RUNNER_TEMP/public"
+          du -sh output reports archive 2>/dev/null || true
       - name: Install Xray-core for real connectivity tests
         # Optional: if the download fails the collector falls back to its
         # built-in Go dialers, so this step never blocks a collection.
@@ -74,17 +96,18 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: '"$RUNNER_TEMP/v2collector" collect'
-      - name: Commit only approved generated paths
+      - name: Commit collector state (no configs or links)
+        # Only state the next run needs. output/, reports/, archive/ and the
+        # README are published to the public repository instead.
         if: ${{ !cancelled() }}
         timeout-minutes: 3
         run: >-
-          bash .github/scripts/commit-and-push.sh "chore: refresh collected public sources"
-          config/channels.csv config/sources.json data/state/ output/ archive/ reports/ README.md
+          bash .github/scripts/commit-and-push.sh "chore: refresh collector state"
+          config/channels.csv config/sources.json data/state/
       - name: Publish configs to the public repository
         if: ${{ !cancelled() }}
         timeout-minutes: 5
         env:
-          PUBLIC_REPO: ramin00542/v2ray-configs
           PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
           V2COLLECTOR_BIN: ${{ runner.temp }}/v2collector
         run: bash deploy/publish-public.sh
@@ -96,7 +119,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           "$RUNNER_TEMP/v2collector" build-site -out "$RUNNER_TEMP/site" \
-            -repo ramin00542/v2ray-configs -branch main
+            -repo "$PUBLIC_REPO" -branch main
           cat > "$RUNNER_TEMP/site/wrangler.toml" <<'TOML'
           name = "v2collector"
           compatibility_date = "2026-12-01"

@@ -2,7 +2,7 @@
 // that lists the subscription links by need, with raw / jsDelivr / Pages
 // mirrors, copy buttons, QR codes drawn at build time and a client-side
 // filter. It reads only the committed output/ files and never touches the
-// network, so it runs the same in CI, in the Pages workflow and locally.
+// network, so it runs the same in CI, in the publish step and locally.
 package site
 
 import (
@@ -22,8 +22,55 @@ import (
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/qr"
 )
 
-// DefaultRepository is used when GITHUB_REPOSITORY is not set.
-const DefaultRepository = "ramin00542/GO_V2rayCollector_V2"
+// DefaultRepository is the public, configs-only repository that serves every
+// generated link (raw, jsDelivr, GitHub Pages). The source repository is
+// private, so a link into it is a 404 for users: never default to it, and
+// never derive the link repository from GITHUB_REPOSITORY (in Actions that
+// names the private source repository).
+const DefaultRepository = "ramin00542/v2ray-configs"
+
+// DefaultSiteURL is the always-fresh site (Cloudflare), redeployed by every
+// Collect run.
+const DefaultSiteURL = "https://v2collector.ramin0057.workers.dev/"
+
+// PublicRepository is the owner/name used in generated links: PUBLIC_REPO
+// when set, otherwise DefaultRepository.
+func PublicRepository() string {
+	if repo := strings.TrimSpace(os.Getenv("PUBLIC_REPO")); repo != "" {
+		return repo
+	}
+	return DefaultRepository
+}
+
+// PublicBranch is the branch of the public repository: PUBLIC_BRANCH when
+// set, otherwise main. The source branch (GITHUB_REF_NAME) is never used.
+func PublicBranch() string {
+	if branch := strings.TrimSpace(os.Getenv("PUBLIC_BRANCH")); branch != "" {
+		return branch
+	}
+	return "main"
+}
+
+// PublicPagesURL is the GitHub Pages base of the public repository:
+// PUBLIC_PAGES_URL when set, otherwise derived from PublicRepository.
+func PublicPagesURL() string {
+	if url := strings.TrimSpace(os.Getenv("PUBLIC_PAGES_URL")); url != "" {
+		if !strings.HasSuffix(url, "/") {
+			url += "/"
+		}
+		return url
+	}
+	return PagesURL(PublicRepository())
+}
+
+// PublicSiteURL is the site linked from the generated pages: PUBLIC_SITE_URL
+// when set, otherwise DefaultSiteURL.
+func PublicSiteURL() string {
+	if url := strings.TrimSpace(os.Getenv("PUBLIC_SITE_URL")); url != "" {
+		return url
+	}
+	return DefaultSiteURL
+}
 
 // Options configure a build.
 type Options struct {
@@ -123,10 +170,13 @@ func normalize(opts Options) Options {
 		opts.OutDir = filepath.Join(opts.Root, "site")
 	}
 	if opts.Repository == "" {
-		opts.Repository = DefaultRepository
+		opts.Repository = PublicRepository()
+		if opts.PagesURL == "" {
+			opts.PagesURL = PublicPagesURL()
+		}
 	}
 	if opts.Branch == "" {
-		opts.Branch = "main"
+		opts.Branch = PublicBranch()
 	}
 	if opts.PagesURL == "" {
 		opts.PagesURL = PagesURL(opts.Repository)

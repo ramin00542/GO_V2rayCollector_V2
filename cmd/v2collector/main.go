@@ -25,6 +25,7 @@ import (
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/site"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/tester"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/updater"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/userreport"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/web"
 )
 
@@ -84,6 +85,8 @@ func main() {
 		runCDNUpload(paths)
 	case "build-site":
 		buildSite(paths, flag.Args()[1:])
+	case "public-readme":
+		publicReadme(paths, flag.Args()[1:])
 	default:
 		usage()
 	}
@@ -93,15 +96,57 @@ func main() {
 func buildSite(paths config.Paths, args []string) {
 	flags := flag.NewFlagSet("build-site", flag.ExitOnError)
 	out := flags.String("out", filepath.Join(paths.Root, "site"), "directory to write the site into (replaced)")
-	repo := flags.String("repo", os.Getenv("GITHUB_REPOSITORY"), "owner/name used in the raw and jsDelivr links")
-	branch := flags.String("branch", "main", "branch used in the raw and jsDelivr links")
-	pagesURL := flags.String("pages-url", "", "public URL of the site (default https://<owner>.github.io/<name>/)")
+	repo, branch, pagesURL := publicLinkFlags(flags)
 	_ = flags.Parse(args)
 	result, err := site.Build(site.Options{Root: paths.Root, OutDir: *out, Repository: *repo, Branch: *branch, PagesURL: *pagesURL, Now: time.Now()})
 	if err != nil {
 		exitError(err)
 	}
 	fmt.Printf("site built: %s links=%d mirrored_files=%d updated=%s\n", *out, result.Links, result.Files, result.Updated.UTC().Format(time.RFC3339))
+}
+
+// publicLinkFlags are the link flags shared by build-site and public-readme.
+// They default to the public configs repository (PUBLIC_REPO, else
+// ramin00542/v2ray-configs), never to GITHUB_REPOSITORY, which is the
+// private source repository in Actions.
+func publicLinkFlags(flags *flag.FlagSet) (repo, branch, pagesURL *string) {
+	repo = flags.String("repo", site.PublicRepository(), "public owner/name used in the raw, jsDelivr and Pages links")
+	branch = flags.String("branch", site.PublicBranch(), "branch of the public repository used in the raw and jsDelivr links")
+	pagesURL = flags.String("pages-url", "", "GitHub Pages base of the public repository (default PUBLIC_PAGES_URL or https://<owner>.github.io/<name>/)")
+	return repo, branch, pagesURL
+}
+
+// publicReadme writes README.md for the public configs repository from the
+// files under output/ (only existing, non-empty files are listed).
+func publicReadme(paths config.Paths, args []string) {
+	flags := flag.NewFlagSet("public-readme", flag.ExitOnError)
+	out := flags.String("out", filepath.Join(paths.Root, "public-README.md"), "file to write")
+	repo, branch, pagesURL := publicLinkFlags(flags)
+	_ = flags.Parse(args)
+	if *pagesURL == "" {
+		if *repo == site.PublicRepository() {
+			*pagesURL = site.PublicPagesURL()
+		} else {
+			*pagesURL = site.PagesURL(*repo)
+		}
+	}
+	generated := site.LatestGeneratedAt(paths.Root)
+	if generated.IsZero() {
+		generated = time.Now()
+	}
+	in := userreport.Input{Root: paths.Root, GeneratedAt: generated, Repository: *repo, Branch: *branch, PagesURL: *pagesURL}
+	if err := userreport.WritePublic(*out, in); err != nil {
+		exitError(err)
+	}
+	fmt.Printf("public README written: %s links=%d\n", *out, countLinks(userreport.Sections(in)))
+}
+
+func countLinks(sections []site.Section) int {
+	n := 0
+	for _, section := range sections {
+		n += len(section.Links)
+	}
+	return n
 }
 
 func checkConfig(paths config.Paths) {
@@ -214,7 +259,8 @@ Commands:
   update            Run subscription updater
   compare           Compare test reports
   upload-cdn        Upload configs to CDN
-  build-site        Build the GitHub Pages site from output/ (-out DIR, default site/)`)
+  build-site        Build the GitHub Pages site from output/ (-out DIR, default site/)
+  public-readme     Write README.md of the public configs repository (-out FILE)`)
 	os.Exit(2)
 }
 func exitError(err error) { fmt.Fprintln(os.Stderr, "error:", err); os.Exit(1) }
