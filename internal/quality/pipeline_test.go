@@ -128,6 +128,7 @@ func TestPipelineEndToEnd(t *testing.T) {
 		Logf:            t.Logf,
 		CDNScanner:      cdnScanner,
 		CDNHTTPClient:   cdnClient,
+		ListHTTPClient:  offlineLists("", ""),
 	}
 	summary, err := Run(context.Background(), data, opts)
 	if err != nil {

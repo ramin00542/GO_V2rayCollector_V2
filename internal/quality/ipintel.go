@@ -33,6 +33,10 @@ type IPInfo struct {
 	Listed         []string  `json:"listed,omitempty"`
 	DNSBLComplete  bool      `json:"dnsbl_complete,omitempty"`
 	DNSBLCheckedAt time.Time `json:"dnsbl_at,omitempty"`
+
+	// Set each run from the public range lists (not saved).
+	InDatacenterList bool `json:"-"`
+	InVPNList        bool `json:"-"`
 }
 
 // HostEntry caches a DNS resolution.

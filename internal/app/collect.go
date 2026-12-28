@@ -323,6 +323,9 @@ func OutputDirs(settings domain.CollectorSettings) []string {
 	if domain.On(q.AICheck.Enabled) {
 		keep = append(keep, "ai")
 	}
+	if domain.On(q.Strict.Enabled) {
+		keep = append(keep, "strict")
+	}
 	if domain.On(q.CDNClean.Enabled) {
 		keep = append(keep, "cdn_clean")
 	}

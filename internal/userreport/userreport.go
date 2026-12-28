@@ -204,6 +204,7 @@ func render(in Input, style pageStyle) string {
 		w("| کانفیگ‌های سالم (تست واقعی) | %s |\n", count(o.Working))
 		w("| آی‌پی خانگی تمیز (residential) | %s |\n", count(o.Residential))
 		w("| مناسب هوش مصنوعی (ai_ok) | %s |\n", count(o.AIOK))
+		w("| سخت‌گیرانه 💎 (strict) | %s |\n", count(o.Strict))
 		w("| کشورها | %s |\n", count(len(o.WorkingByCountry)))
 		w("| تست‌شده در این اجرا | %s |\n", count(s.Tests.Tested))
 		w("| موتور تست | `%s` |\n\n", engineName(s.Engine))
