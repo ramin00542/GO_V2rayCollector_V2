@@ -228,3 +228,25 @@ func TestRepositoryReadme(t *testing.T) {
 		t.Fatal("README.md points users at the private repository")
 	}
 }
+
+// The site's section icons are SVG symbol ids ("star", "gauge"); the
+// Markdown pages must show a glyph, never the bare id.
+func TestHeadingsShowEmojiNotIconIDs(t *testing.T) {
+	root := fixture(t)
+	at := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+	for name, page := range map[string]string{
+		"reports/README.md": Render(Input{Root: root, GeneratedAt: at, Repository: "o/r", Branch: "main"}),
+		"public README.md":  RenderPublic(Input{Root: root, GeneratedAt: at, Repository: "o/r", Branch: "main"}),
+	} {
+		leak := regexp.MustCompile(`(## |\[)(star|shield|gauge|lock|package|send|home|cpu|cloud|phone|globe|layers|split) `)
+		if m := leak.FindString(page); m != "" {
+			t.Errorf("%s: icon id leaked into the page: %q", name, m)
+		}
+		if !strings.Contains(page, "## ⭐ ") {
+			t.Errorf("%s: best section heading has no emoji", name)
+		}
+	}
+	if Emoji("no-such-icon") == "no-such-icon" {
+		t.Error("unknown icon id must not be printed")
+	}
+}

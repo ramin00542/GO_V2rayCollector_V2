@@ -205,6 +205,9 @@ details.sec[open] .sec-meta .chev{transform:rotate(180deg)}
   font-size:.84rem;font-weight:700;padding:0 14px;min-height:44px;background:var(--signal);color:var(--signal-ink);white-space:nowrap}
 .mirror button:hover{filter:brightness(1.09)}
 .mirror button.done{background:var(--ok);color:#fff}
+.apps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:.8rem;color:var(--muted)}
+.apps .app{display:inline-block;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:inherit;text-decoration:none;direction:ltr}
+.apps .app:hover{filter:brightness(1.09)}
 .link details{margin-top:10px}
 .link summary{cursor:pointer;color:var(--signal);font-size:.9rem;font-weight:600;display:inline-flex;align-items:center;gap:7px;list-style:none}
 .link summary::-webkit-details-marker{display:none}
@@ -317,6 +320,7 @@ footer .sep{opacity:.5}
 <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5s1.2-6.2 3.6-8.5z"/></symbol>
 <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 9 4.7-9 4.7-9-4.7z"/><path d="m3.5 13 8.5 4.4 8.5-4.4"/><path d="m3.5 17.3 8.5 4.4 8.5-4.4" opacity=".45"/></symbol>
+<symbol id="i-split" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="4.5" rx="1.2"/><rect x="4" y="10" width="16" height="4" rx="1.2"/><rect x="4" y="15.5" width="16" height="4.5" rx="1.2"/></symbol>
 <symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 3-9.5 9.5M21 3l-6.8 18-2.7-7.5L4 10.8z"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
@@ -497,6 +501,7 @@ footer .sep{opacity:.5}
         <div class="mirror"><span class="tag mono">raw</span><input readonly value="{{.Raw}}" aria-label="لینک raw"><button type="button" data-copy="{{.Raw}}"><svg class="ic"><use href="#i-copy"/></svg>کپی</button></div>
         <div class="mirror"><span class="tag mono">jsDelivr</span><input readonly value="{{.JSDelivr}}" aria-label="لینک jsDelivr"><button type="button" data-copy="{{.JSDelivr}}"><svg class="ic"><use href="#i-copy"/></svg>کپی</button></div>
       </div>
+      {{if .Apps}}<div class="apps"><span class="apps-label">افزودن با یک لمس:</span>{{range .Apps}}<a class="app" href="{{.URL}}" rel="noopener">{{.Label}}</a>{{end}}</div>{{end}}
       {{if .QR}}<details><summary><svg class="ic"><use href="#i-qr"/></svg>نمایش کد QR</summary>
         <div class="qrs">{{range .QR}}<figure><img loading="lazy" src="{{.File}}" alt="کد QR {{.Label}}" width="172" height="172"><figcaption>{{.Label}}</figcaption></figure>{{end}}</div></details>{{end}}
     </article>

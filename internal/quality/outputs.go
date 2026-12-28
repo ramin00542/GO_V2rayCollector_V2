@@ -168,6 +168,8 @@ type OutputStats struct {
 	CleanIPs             int
 	ClashCount           int
 	SingBoxSize          int
+	// Chunks are the repository paths of output/working/chunks/subN, in order.
+	Chunks []string
 }
 
 // WriteOutputs writes best/, working/, split/, clean_ip/, clash/ and
@@ -194,7 +196,11 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 	best := newDir(filepath.Join(outputDir, "best"))
 	// best_N: identity-unique first (UniqueLinks would otherwise shrink a
 	// balanced list), then balanced across protocols.
-	uniqueWorking := uniqueRanked(working)
+	// Curated tiers list each server account once (linkinfo.ServerKey):
+	// copies of one inbound reposted with a different SNI subdomain or key
+	// would otherwise fill several slots of a short list with one server
+	// that fails all at once. working/ keeps every distinct link.
+	uniqueWorking := uniqueServers(uniqueRanked(working))
 	for _, size := range settings.BestSizes {
 		top := BalancedTop(uniqueWorking, size, settings.BestBalance)
 		best.subscription(fmt.Sprintf("best_%d", size), values(top))
@@ -205,7 +211,7 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 		}
 	}
 	lowPing := make([]Ranked, 0, len(working))
-	for _, item := range working {
+	for _, item := range uniqueServers(working) {
 		if item.Latency > 0 {
 			lowPing = append(lowPing, item)
 		}
@@ -287,6 +293,13 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 
 	workingDir := newDir(filepath.Join(outputDir, "working"))
 	workingDir.subscription("all", values(working))
+	// chunks/subN: the same list, best first, in files of ChunkSize
+	// configs for clients that refuse or choke on one large subscription.
+	for i, chunk := range Chunks(UniqueLinks(values(working)), ChunkSize) {
+		name := fmt.Sprintf("chunks/sub%d", i+1)
+		workingDir.subscription(name, chunk)
+		stats.Chunks = append(stats.Chunks, "output/working/"+name+"_base64.txt")
+	}
 	byProtocol, byCountry := group(working)
 	for protocol, items := range byProtocol {
 		workingDir.subscription("protocols/"+protocol, values(items))
@@ -334,7 +347,11 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 			cleanItems = append(cleanItems, item)
 			entry := perIP[item.IP]
 			if entry == nil {
-				entry = &CleanEntry{IP: item.IP, Country: item.Country, ISP: item.IPInfo.ISP, Org: item.IPInfo.Org, AS: item.IPInfo.AS, Hosting: item.IPInfo.Hosting, LatencyMs: item.Latency, Score: item.Score, DNSBL: cleanZones}
+				// Same datacenter test as the residential class: ip-api's
+				// hosting flag misses many VPS ranges (Datacamp, IPXO, ...),
+				// which were labelled "residential/business" here.
+				hosting := item.IPInfo.Hosting || HostingName(item.IPInfo, settings.Residential.DatacenterKeywords)
+				entry = &CleanEntry{IP: item.IP, Country: item.Country, ISP: item.IPInfo.ISP, Org: item.IPInfo.Org, AS: item.IPInfo.AS, Hosting: hosting, LatencyMs: item.Latency, Score: item.Score, DNSBL: cleanZones}
 				perIP[item.IP] = entry
 			}
 			entry.Configs++
@@ -467,7 +484,9 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 			"mtproto":  "output/mtproto/proxies.txt",
 			"top":      "output/best/top.json",
 		},
-		"note": "Tests run from GitHub Actions servers outside Iran; reachability inside Iran may differ. The Iran tier is an estimate from config properties, not an in-Iran measurement.",
+		"chunks":     stats.Chunks,
+		"chunk_size": ChunkSize,
+		"note":       "Tests run from GitHub Actions servers outside Iran; reachability inside Iran may differ. The Iran tier is an estimate from config properties, not an in-Iran measurement.",
 	}
 	if encoded, err := json.MarshalIndent(index, "", "  "); err == nil {
 		_ = os.WriteFile(filepath.Join(outputDir, "index.json"), append(encoded, '\n'), 0644)
@@ -483,6 +502,42 @@ func uniqueRanked(items []Ranked) []Ranked {
 		key := item.Value
 		if info, err := linkinfo.Parse(item.Value); err == nil {
 			key = info.IdentityKey()
+		}
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, item)
+	}
+	return out
+}
+
+// ChunkSize is the number of configs per output/working/chunks/subN file.
+// It must match site.ChunkSize (the page text quotes it).
+const ChunkSize = 500
+
+// Chunks splits values into consecutive pieces of at most size items.
+func Chunks(values []string, size int) [][]string {
+	if size <= 0 {
+		return nil
+	}
+	var out [][]string
+	for start := 0; start < len(values); start += size {
+		end := min(start+size, len(values))
+		out = append(out, values[start:end])
+	}
+	return out
+}
+
+// uniqueServers keeps the first (best ranked) item of each server account;
+// see linkinfo.ServerKey.
+func uniqueServers(items []Ranked) []Ranked {
+	seen := make(map[string]bool, len(items))
+	out := make([]Ranked, 0, len(items))
+	for _, item := range items {
+		key := item.Value
+		if info, err := linkinfo.Parse(item.Value); err == nil {
+			key = info.ServerKey()
 		}
 		if seen[key] {
 			continue

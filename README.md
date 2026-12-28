@@ -44,7 +44,7 @@ go build -o v2collector ./cmd/v2collector
 
 خروجی‌های محلی (`output/`، `reports/`، `archive/`، `site/`) در `.gitignore` هستند و هرگز در این مخزن کامیت نمی‌شوند. همه‌ی لینک‌های ساخته‌شده به مخزن عمومی اشاره می‌کنند؛ برای مخزن دیگر `PUBLIC_REPO=owner/name` (و در صورت نیاز `PUBLIC_BRANCH`، `PUBLIC_PAGES_URL`، `PUBLIC_SITE_URL`) را تنظیم کنید.
 
-برای تست واقعی، [Xray-core](https://github.com/XTLS/Xray-core/releases) را نصب کنید یا مسیرش را بدهید: `XRAY_PATH=/path/to/xray ./v2collector quality`. فهرست کامل دستورات: [docs/COMMANDS.md](docs/COMMANDS.md) — تست‌ها: [docs/TESTING.md](docs/TESTING.md).
+برای تست واقعی، [Xray-core](https://github.com/XTLS/Xray-core/releases) را نصب کنید یا مسیرش را بدهید: `XRAY_PATH=/path/to/xray ./v2collector quality`. فهرست کامل دستورات: [docs/COMMANDS.md](docs/COMMANDS.md) — تست‌ها: [docs/TESTING.md](docs/TESTING.md) — پروفایل‌ها، لینک‌های افزودن با یک لمس و اشتراک‌های تکه‌تکه: [docs/CLIENTS.md](docs/CLIENTS.md).
 
 ### Docker
 

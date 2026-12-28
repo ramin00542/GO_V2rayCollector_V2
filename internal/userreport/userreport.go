@@ -213,13 +213,13 @@ func render(in Input, style pageStyle) string {
 		w("**فهرست:** ")
 		parts := make([]string, 0, len(sections))
 		for _, section := range sections {
-			parts = append(parts, fmt.Sprintf("[%s %s](#%s)", section.Icon, section.Title, anchor(section)))
+			parts = append(parts, fmt.Sprintf("[%s %s](#%s)", Emoji(section.Icon), section.Title, anchor(section)))
 		}
 		w("%s\n\n", strings.Join(parts, " · "))
 	}
 
 	for _, section := range sections {
-		w("<a id=\"%s\"></a>\n\n## %s %s\n\n", anchor(section), section.Icon, section.Title)
+		w("<a id=\"%s\"></a>\n\n## %s %s\n\n", anchor(section), Emoji(section.Icon), section.Title)
 		if section.Intro != "" {
 			w("%s\n\n", section.Intro)
 		}
@@ -383,6 +383,23 @@ func plainCount(n int) string {
 }
 
 func anchor(section site.Section) string { return "sec-" + section.ID }
+
+// sectionEmoji maps the site's icon ids (SVG symbols on the site, which
+// Markdown cannot show) to emoji for the README headings and index.
+var sectionEmoji = map[string]string{
+	"star": "⭐", "shield": "🛡️", "gauge": "⚡", "lock": "🔒", "package": "📦",
+	"send": "✈️", "home": "🏠", "cpu": "🤖", "cloud": "☁️", "phone": "📱",
+	"globe": "🌍", "layers": "🧩", "split": "✂️",
+}
+
+// Emoji is the README glyph of a site icon id; unknown ids get a neutral
+// bullet instead of leaking the id itself into the page.
+func Emoji(icon string) string {
+	if e, ok := sectionEmoji[icon]; ok {
+		return e
+	}
+	return "🔹"
+}
 
 func writeSourceHealth(b *strings.Builder, in Input, reportPrefix string) {
 	w := func(format string, args ...any) { b.WriteString(fmt.Sprintf(format, args...)) }

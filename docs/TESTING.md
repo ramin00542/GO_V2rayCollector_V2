@@ -23,7 +23,8 @@ The quality phase tests each config for real:
 
 1. **Xray-core** (preferred): a temporary Xray config with a local SOCKS inbound is started per link and `generate_204` is fetched through it. Install Xray and point to it with `XRAY_PATH` or `quality.tester.xray_path`. The collect workflow downloads a pinned, checksum-verified release.
 2. **sing-box** for Hysteria2 and TUIC (Xray cannot run them): point to it with `SING_BOX_PATH` or `quality.tester.sing_box_path`. The collect workflow downloads a pinned, checksum-verified release; without it those protocols stay untested.
-3. **Built-in Go dialers** (fallback): used for links Xray cannot run, or when Xray is missing (`quality.tester.mode`: `auto`, `xray` or `native`).
+3. **mihomo** validates the Clash profiles (`mihomo -t`): point to it with `MIHOMO_PATH` (or `CLASH_PATH`, `quality.client_formats.clash_path`). The collect workflow downloads a pinned, checksum-verified release; configs the binary rejects are dropped from the profile. sing-box profiles are checked with `sing-box check` the same way.
+4. **Built-in Go dialers** (fallback): used for links Xray cannot run, or when Xray is missing (`quality.tester.mode`: `auto`, `xray` or `native`).
 
 After a successful test the same tunnel is used for the exit IP lookup (`quality.exit_ip`) and, for the best unflagged configs, the anonymous AI-readiness probes (`quality.ai_check`).
 

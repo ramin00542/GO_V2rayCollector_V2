@@ -172,14 +172,11 @@ func (m *CDNManager) UploadConfig(ctx context.Context, configValue string) (CDNF
 	// Generate a unique filename
 	filename := generateConfigFilename(configValue)
 
-	// Create temporary file
-	tmpDir := os.TempDir()
-	tmpPath := filepath.Join(tmpDir, filename)
-	defer os.Remove(tmpPath)
-
-	if err := os.WriteFile(tmpPath, []byte(configValue), 0644); err != nil {
+	tmpPath, cleanup, err := writeTemp(filename, []byte(configValue))
+	if err != nil {
 		return CDNFile{}, err
 	}
+	defer cleanup()
 
 	return m.UploadFile(ctx, tmpPath)
 }
@@ -191,15 +188,12 @@ func (m *CDNManager) UploadSubscription(ctx context.Context, subURL string, conf
 	for i, config := range configs {
 		// Create a unique filename for each config
 		filename := fmt.Sprintf("sub_%s_config_%d.txt", sanitizeFilename(subURL), i+1)
-		tmpDir := os.TempDir()
-		tmpPath := filepath.Join(tmpDir, filename)
-		defer os.Remove(tmpPath)
-
-		if err := os.WriteFile(tmpPath, []byte(config), 0644); err != nil {
+		tmpPath, cleanup, err := writeTemp(filename, []byte(config))
+		if err != nil {
 			return nil, err
 		}
-
 		file, err := m.UploadFile(ctx, tmpPath)
+		cleanup()
 		if err != nil {
 			return files, err
 		}
@@ -245,13 +239,11 @@ func (m *CDNManager) GenerateSubscriptionLink(ctx context.Context, configs []str
 
 	// Upload subscription file
 	subscriptionContent := sb.String()
-	tmpDir := os.TempDir()
-	tmpPath := filepath.Join(tmpDir, "subscription.txt")
-	defer os.Remove(tmpPath)
-
-	if err := os.WriteFile(tmpPath, []byte(subscriptionContent), 0644); err != nil {
+	tmpPath, cleanup, err := writeTemp("subscription.txt", []byte(subscriptionContent))
+	if err != nil {
 		return "", err
 	}
+	defer cleanup()
 
 	// Upload to CDN
 	file, err := m.UploadFile(ctx, tmpPath)
@@ -923,4 +915,22 @@ func (p *GitHubProvider) UploadFileWithMultipart(ctx context.Context, repo, bran
 	}
 
 	return response.Content.Path, nil
+}
+
+// writeTemp writes content to name inside a fresh private temporary
+// directory. A fixed name directly in the shared temp directory could be
+// pre-created as a symlink by another user, or collide between two uploads
+// running at once; the returned cleanup removes the whole directory.
+func writeTemp(name string, content []byte) (string, func(), error) {
+	dir, err := os.MkdirTemp("", "v2c-cdn-*")
+	if err != nil {
+		return "", func() {}, err
+	}
+	cleanup := func() { _ = os.RemoveAll(dir) }
+	path := filepath.Join(dir, filepath.Base(name))
+	if err := os.WriteFile(path, content, 0600); err != nil {
+		cleanup()
+		return "", func() {}, err
+	}
+	return path, cleanup, nil
 }

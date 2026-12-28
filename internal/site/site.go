@@ -10,7 +10,9 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"html/template"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -94,6 +96,16 @@ type Link struct {
 	Pages    string
 	QR       []QRImage
 	Search   string
+	// Apps are one-tap import links (deep links) for client apps that
+	// can read this file, built from the Pages mirror.
+	Apps []AppLink
+}
+
+// AppLink is a deep link that opens a client app and asks it to add the
+// subscription. The schemes are the apps' own documented URL schemes.
+type AppLink struct {
+	Label string
+	URL   template.URL // custom scheme; html/template would blank a string
 }
 
 // QRImage is one pre-rendered QR code.
@@ -243,10 +255,40 @@ func Build(opts Options) (Result, error) {
 	}
 	b.files["index.html"] = html.Bytes()
 	b.files[".nojekyll"] = nil
+	b.files["_headers"] = []byte(HeadersFile(PublicSiteURL()))
+	// The run summary is served next to the subscriptions, so the
+	// Cloudflare site (which serves only the built site) has it too.
+	if content, err := os.ReadFile(filepath.Join(output, "index.json")); err == nil && !b.catalog {
+		b.files["sub/index.json"] = content
+	}
 	if err := b.commit(); err != nil {
 		return Result{}, err
 	}
 	return Result{Links: links, Files: b.mirrored, Updated: updated}, nil
+}
+
+// HeadersFile is the site's _headers file. Cloudflare Workers static assets
+// (the always-fresh site) apply it; GitHub Pages ignores it and serves it
+// as a plain file. Subscription clients (Hiddify, v2rayNG, Streisand,
+// Clash Meta) read profile-update-interval (hours) and profile-title
+// ("base64:" + UTF-8 title) from the response, so an imported link shows
+// a readable name and refreshes hourly. No subscription-userinfo header is
+// sent: these are free configs without a traffic quota or expiry, and a
+// made-up quota would mislead. Cloudflare allows 100 rules; one wildcard
+// rule per header set keeps the file far below that and avoids two rules
+// matching one path (their values would be joined).
+func HeadersFile(siteURL string) string {
+	var b strings.Builder
+	b.WriteString("/sub/*\n")
+	b.WriteString("  Access-Control-Allow-Origin: *\n")
+	b.WriteString("  Cache-Control: public, max-age=300\n")
+	b.WriteString("  X-Content-Type-Options: nosniff\n")
+	b.WriteString("  profile-update-interval: 1\n")
+	b.WriteString("  profile-title: base64:" + base64.StdEncoding.EncodeToString([]byte("V2Collector")) + "\n")
+	if strings.HasPrefix(siteURL, "https://") && !strings.ContainsAny(siteURL, " \r\n") {
+		b.WriteString("  profile-web-page-url: " + siteURL + "\n")
+	}
+	return b.String()
 }
 
 // PagesURL is the project site URL for owner/name.
@@ -289,6 +331,12 @@ func (b *builder) link(rel, title, note string) (Link, bool) {
 	}
 	b.files["sub/"+rel] = content
 	b.mirrored++
+	// One-tap buttons on the main lists only: the ~80 per-country and
+	// per-protocol cards would add ~70 KB of near-identical links to a
+	// page many people open on slow mobile connections.
+	if !strings.Contains(rel, "/countries/") && !strings.HasPrefix(rel, "working/protocols/") {
+		l.Apps = ImportLinks(rel, l.Pages, title)
+	}
 	for _, mirror := range []struct{ label, kind, url string }{{"GitHub Pages", "pages", l.Pages}, {"raw", "raw", l.Raw}, {"jsDelivr", "jsdelivr", l.JSDelivr}} {
 		code, err := qr.Encode([]byte(mirror.url))
 		if err != nil {
@@ -320,6 +368,69 @@ func (b *builder) add(section *Section, rel, title, note string) {
 
 var bestFile = regexp.MustCompile(`^best_(\d+)_base64\.txt$`)
 
+// ChunkSize is the number of configs per file of output/working/chunks
+// (sub1, sub2, ...). Some clients refuse or choke on one large
+// subscription; 500 is what the large public collectors use.
+const ChunkSize = 500
+
+var chunkFile = regexp.MustCompile(`^sub(\d+)_base64\.txt$`)
+
+// chunkNumbers lists the chunk numbers present in dir, ascending.
+func chunkNumbers(dir string) []int {
+	var numbers []int
+	for _, name := range listDir(dir) {
+		if m := chunkFile.FindStringSubmatch(name); m != nil {
+			n, _ := strconv.Atoi(m[1])
+			numbers = append(numbers, n)
+		}
+	}
+	sort.Ints(numbers)
+	return numbers
+}
+
+// ImportLinks returns the one-tap import links for the file rel (relative
+// to output/) served at subURL, or nil when no client imports it:
+//
+//   - base64 v2ray subscriptions: Hiddify (hiddify://import/<url>#name),
+//     v2rayNG (v2rayng://install-sub?url=...&name=...) and Streisand
+//     (streisand://import/<url>#name);
+//   - Clash/mihomo YAML: clash://install-config?url=...&name=... (Clash
+//     Verge, Clash Meta for Android, FlClash) and Hiddify;
+//   - sing-box JSON: sing-box://import-remote-profile?url=...#name (the
+//     official apps) and Hiddify.
+//
+// Schemes as documented by hiddify.com/app/URL-Scheme,
+// clashvergerev.com/en/guide/url_schemes and sing-box.sagernet.org.
+func ImportLinks(rel, subURL, name string) []AppLink {
+	if subURL == "" {
+		return nil
+	}
+	enc := url.QueryEscape(subURL)
+	// %20 rather than "+" for spaces: not every app decodes "+" in a query.
+	encName := strings.ReplaceAll(url.QueryEscape(name), "+", "%20")
+	frag := (&url.URL{Fragment: name}).EscapedFragment()
+	hiddify := AppLink{"Hiddify", template.URL("hiddify://import/" + subURL + "#" + frag)}
+	switch {
+	case strings.HasSuffix(rel, "_base64.txt") && !strings.HasPrefix(rel, "cdn_clean/ips") && !strings.HasPrefix(rel, "mtproto/"):
+		return []AppLink{
+			hiddify,
+			{"v2rayNG", template.URL("v2rayng://install-sub?url=" + enc + "&name=" + encName)},
+			{"Streisand", template.URL("streisand://import/" + subURL + "#" + frag)},
+		}
+	case strings.HasPrefix(rel, "clash/") && strings.HasSuffix(rel, ".yaml"):
+		return []AppLink{
+			{"Clash", template.URL("clash://install-config?url=" + enc + "&name=" + encName)},
+			hiddify,
+		}
+	case strings.HasPrefix(rel, "singbox/") && strings.HasSuffix(rel, ".json"):
+		return []AppLink{
+			{"sing-box", template.URL("sing-box://import-remote-profile?url=" + enc + "#" + frag)},
+			hiddify,
+		}
+	}
+	return nil
+}
+
 func (b *builder) sections() []Section {
 	var out []Section
 	push := func(s Section) {
@@ -342,6 +453,12 @@ func (b *builder) sections() []Section {
 	}
 	b.add(&best, "working/all_base64.txt", "همه‌ی کانفیگ‌های سالم", "all working")
 	push(best)
+
+	chunks := Section{ID: "chunks", Icon: "split", Title: "اشتراک تکه‌تکه", Intro: fmt.Sprintf("همه‌ی کانفیگ‌های سالم در فایل‌های حداکثر %sتایی، به همان ترتیب امتیاز (تکه‌ی ۱ بهترین‌ها را دارد). برای برنامه‌هایی که اشتراک بزرگ را باز نمی‌کنند یا روی گوشی کند می‌شوند؛ یک یا چند تکه را جداگانه اضافه کنید.", Digits(strconv.Itoa(ChunkSize)))}
+	for _, n := range chunkNumbers(filepath.Join(b.output, "working", "chunks")) {
+		b.add(&chunks, fmt.Sprintf("working/chunks/sub%d_base64.txt", n), fmt.Sprintf("تکه‌ی %s", Digits(strconv.Itoa(n))), fmt.Sprintf("chunk split part sub%d", n))
+	}
+	push(chunks)
 
 	iran := Section{ID: "iran", Icon: "shield", Title: "سطح ایران", Intro: "کانفیگ‌های سالمی که شکل ترافیکشان، مثل Reality با دامنه‌ی معتبر یا TLS پشت CDN روی پورت ۴۴۳، احتمال ماندن و دسترسی از داخل ایران را بیشتر می‌کند. این برآورد بر اساس ویژگی خود کانفیگ است؛ تست‌ها از سرورهای خارج از ایران انجام می‌شوند و اندازه‌گیری از داخل ایران نیست، پس اگر یکی کار نکرد بعدی را امتحان کنید."}
 	b.add(&iran, "best/iran_base64.txt", "کانفیگ‌های سطح ایران", "iran tehran access reality cdn")

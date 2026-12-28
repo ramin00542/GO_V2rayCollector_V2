@@ -176,3 +176,33 @@ func TestWithAddressKeepsHostAndSNI(t *testing.T) {
 		t.Fatal("the new address must be an IP")
 	}
 }
+
+func TestServerKeyCollapsesRepostsOfOneInbound(t *testing.T) {
+	key := func(raw string) string {
+		t.Helper()
+		info, err := Parse(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return info.ServerKey()
+	}
+	// One Reality inbound reposted with a random SNI subdomain, another
+	// fingerprint and another key: one server account.
+	a := key("vless://" + uuid + "@203.0.113.10:443?security=reality&sni=a1.example.click&pbk=K1&fp=chrome#one")
+	b := key("vless://" + uuid + "@203.0.113.10:443?security=reality&sni=b2.example.click&pbk=K2&fp=firefox#two")
+	if a != b {
+		t.Errorf("reposts of one inbound differ:\n%s\n%s", a, b)
+	}
+	if other := key("vless://" + uuid + "@203.0.113.10:8443?security=reality&sni=a1.example.click&pbk=K1#p"); other == a {
+		t.Error("another port must be another server")
+	}
+	if other := key("vless://11111111-2222-3333-4444-555555555555@203.0.113.10:443?security=reality&sni=a1.example.click&pbk=K1#u"); other == a {
+		t.Error("another credential must be another account")
+	}
+	// One Cloudflare edge fronts unrelated backends: the Host is part of the key.
+	cf1 := key("vless://" + uuid + "@104.16.1.1:443?security=tls&type=ws&host=one.example.com&sni=one.example.com&path=%2F#c1")
+	cf2 := key("vless://" + uuid + "@104.16.1.1:443?security=tls&type=ws&host=two.example.com&sni=two.example.com&path=%2F#c2")
+	if cf1 == cf2 {
+		t.Error("CDN-fronted configs with different hosts must stay apart")
+	}
+}
