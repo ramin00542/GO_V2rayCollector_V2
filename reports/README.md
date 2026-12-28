@@ -2,7 +2,7 @@
 
 # 🚀 همه‌ی لینک‌های اشتراک
 
-**آخرین به‌روزرسانی:** ۷ دی ۱۴۰۵، ساعت ۰۶:۲۲ به وقت تهران — `2026-12-28 06:22` (تهران) — `2026-12-28 02:52 UTC`
+**آخرین به‌روزرسانی:** ۷ دی ۱۴۰۵، ساعت ۰۷:۰۲ به وقت تهران — `2026-12-28 07:02` (تهران) — `2026-12-28 03:32 UTC`
 
 این صفحه هر بار که ربات اجرا می‌شود (هر ۲۰ دقیقه) از نو ساخته می‌شود و **فقط فایل‌هایی را نشان می‌دهد که در همین اجرا واقعاً ساخته شده‌اند**. یکی از لینک‌ها را کپی کنید و در برنامه‌تان (v2rayNG، Hiddify، NekoBox، Streisand، v2rayN، Clash یا sing-box) به‌عنوان «اشتراک / Subscription» اضافه کنید.
 
@@ -16,9 +16,9 @@ https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/be
 
 | 📊 وضعیت این اجرا | تعداد |
 |---|---:|
-| کانفیگ‌های سالم (تست واقعی) | ۱۹۱۵ |
+| کانفیگ‌های سالم (تست واقعی) | ۱۹۲۱ |
 | آی‌پی خانگی تمیز (residential) | ۹۶ |
-| مناسب هوش مصنوعی (ai_ok) | ۸۲۸ |
+| مناسب هوش مصنوعی (ai_ok) | ۸۲۶ |
 | کشورها | ۶۲ |
 | تست‌شده در این اجرا | ۳۰۰۰ |
 | موتور تست | `xray + native fallback + sing-box for hysteria2/tuic` |
@@ -35,15 +35,15 @@ https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/be
 |---|---:|---|---|---|
 | ۵۰ کانفیگ برتر | ۵۰ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/best/best_50_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/best/best_50_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/best/best_50_base64.txt) |
 | ۲۰۰ کانفیگ برتر | ۲۰۰ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/best/best_200_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/best/best_200_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/best/best_200_base64.txt) |
-| همه‌ی کانفیگ‌های سالم | ۱۹۱۵ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/all_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/all_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/all_base64.txt) |
+| همه‌ی کانفیگ‌های سالم | ۱۹۲۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/all_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/all_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/all_base64.txt) |
 
 <details>
 <summary>نمونه‌ی ۳ کانفیگ اول «۵۰ کانفیگ برتر»</summary>
 
 ```
-vmess://eyJhZGQiOiIxNjkuMTk3LjE0Mi4yMiIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiMTY5LjE5Ny4xNDIuMjIiLCJpZCI6ImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsImluc2VjdXJlIjoiMCIsIm5ldCI6InRjcCIsInBhdGgiOiIiLCJwY3MiOiIiLCJwb3J0IjoiMTgwMDAiLCJwcyI6IvCfh7rwn4e4IFVTIHwgdm1lc3MgfCA5NG1zIiwic2N5IjoiYXV0byIsInNuaSI6IjE2OS4xOTcuMTQyLjIyIiwidGxzIjoiIiwidHlwZSI6Im5vbmUiLCJ2IjoiMiIsInZjbiI6IiJ9
-ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@176.126.194.45:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%20120ms
-ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@176.126.194.36:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%20107ms
+vmess://eyJhZGQiOiIxNjkuMTk3LjE0Mi4yMiIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiMTY5LjE5Ny4xNDIuMjIiLCJpZCI6ImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsImluc2VjdXJlIjoiMCIsIm5ldCI6InRjcCIsInBhdGgiOiIiLCJwY3MiOiIiLCJwb3J0IjoiMTgwMDAiLCJwcyI6IvCfh7rwn4e4IFVTIHwgdm1lc3MgfCA0NTg4bXMiLCJzY3kiOiJhdXRvIiwic25pIjoiMTY5LjE5Ny4xNDIuMjIiLCJ0bHMiOiIiLCJ0eXBlIjoibm9uZSIsInYiOiIyIiwidmNuIjoiIn0=
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@176.126.194.9:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%2038ms
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@37.120.147.10:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2074ms%20%7C%20%F0%9F%A4%96AI
 ```
 
 </details>
@@ -57,16 +57,16 @@ ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0
 | لیست | تعداد | raw | jsDelivr | Pages |
 |---|---:|---|---|---|
 | کانفیگ‌های سطح ایران | ۲۰۰ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/best/iran_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/best/iran_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/best/iran_base64.txt) |
-| سطح ایران برای Clash | ۱۶۰ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clash/iran.yaml) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clash/iran.yaml) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/clash/iran.yaml) |
-| سطح ایران برای sing-box | ۱۶۰ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/singbox/iran.json) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/singbox/iran.json) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/singbox/iran.json) |
+| سطح ایران برای Clash | ۱۶۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clash/iran.yaml) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clash/iran.yaml) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/clash/iran.yaml) |
+| سطح ایران برای sing-box | ۱۶۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/singbox/iran.json) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/singbox/iran.json) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/singbox/iran.json) |
 
 <details>
 <summary>نمونه‌ی ۳ کانفیگ اول «کانفیگ‌های سطح ایران»</summary>
 
 ```
-vless://80183e62-bbbf-44bc-bf61-b668f0e4bbb4@140.174.186.5:443?security=reality&encryption=none&pbk=q02Pca5OGdTkcpCAKds1EjHX49pnnDABufY5vbdRJ2U&headerType=none&type=tcp&sni=www.cloudflare.com&sid=f26d7bf37d722479#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20vless%20%7C%20269ms
-vless://9e447387-9824-4e06-8ae9-f4d8c8bd9fe7@16.8.9.3:443?security=reality&sni=addons.mozilla.org&fp=firefox&pbk=nYxRHXyZIZaZrKJvXPLGgN1tk2Xdjq7C9mFHMAIUTXQ&sid=0b65f810089fdb11&type=tcp&flow=xtls-rprx-vision&packetEncoding=xudp&encryption=none#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20vless%20%7C%20452ms%20%7C%20%F0%9F%8F%A0%20%7C%20%F0%9F%A4%96AI
-vless://eff348cb-0c46-4b0c-b66a-75ea8bb70235@hostelers-vocatives.freevideochats.org:443?security=reality&encryption=none&pbk=6dc3iKXilOQpA_JFrKlk5-CsFjSmOm_5p0kSQcO9qi4&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=www.samsung.com#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20vless%20%7C%20380ms
+vless://80183e62-bbbf-44bc-bf61-b668f0e4bbb4@140.174.186.5:443?security=reality&encryption=none&pbk=q02Pca5OGdTkcpCAKds1EjHX49pnnDABufY5vbdRJ2U&headerType=none&type=tcp&sni=www.cloudflare.com&sid=f26d7bf37d722479#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20vless%20%7C%20260ms
+vless://9e447387-9824-4e06-8ae9-f4d8c8bd9fe7@16.8.9.3:443?security=reality&sni=addons.mozilla.org&fp=firefox&pbk=nYxRHXyZIZaZrKJvXPLGgN1tk2Xdjq7C9mFHMAIUTXQ&sid=0b65f810089fdb11&type=tcp&flow=xtls-rprx-vision&packetEncoding=xudp&encryption=none#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20vless%20%7C%20415ms%20%7C%20%F0%9F%8F%A0%20%7C%20%F0%9F%A4%96AI
+vless://aadf7985-9cc4-456b-b8ec-7cdd7d5f11a6@38.207.136.179:443?security=reality&sni=www.apple.com&fp=chrome&pbk=qU5Hj4zl68gH-PoXoM8mFW0Ow0HT0xbxsbwgk5aQ0Co&sid=e60808a5876b245d&type=tcp&flow=xtls-rprx-vision&packetEncoding=xudp&encryption=none#%F0%9F%87%AF%F0%9F%87%B5%20JP%20%7C%20vless%20%7C%20413ms
 ```
 
 </details>
@@ -89,7 +89,7 @@ vless://eff348cb-0c46-4b0c-b66a-75ea8bb70235@hostelers-vocatives.freevideochats.
 ```
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@142.202.49.75:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2019ms
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@38.107.226.252:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2020ms
-ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@45.86.50.18:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2031ms%20%7C%20%F0%9F%A4%96AI
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@157.254.25.9:19999#%F0%9F%87%AD%F0%9F%87%B0%20HK%20%7C%20ss%20%7C%2033ms%20%7C%20%F0%9F%A4%96AI
 ```
 
 </details>
@@ -110,9 +110,9 @@ ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0
 <summary>نمونه‌ی ۳ کانفیگ اول «کانفیگ‌های سطح امن»</summary>
 
 ```
-vless://652c1a22-1b2a-42f0-8b01-16de5ca99da3@173.232.186.16:52014/?type=tcp&encryption=none&flow=xtls-rprx-vision&sni=cloudflare.com&security=reality&pbk=JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s&sid=d4b7e8c1a9f2b3e5#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20vless%20%7C%20352ms%20%7C%20%F0%9F%A4%96AI
-vless://652c1a22-1b2a-42f0-8b01-16de5ca99da3@176.126.194.34:52014?security=reality&sni=cloudflare.com&fp=firefox&pbk=JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s&sid=d4b7e8c1a9f2b3e5&type=tcp&flow=xtls-rprx-vision&packetEncoding=xudp&encryption=none#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20vless%20%7C%20140ms
-vless://652c1a22-1b2a-42f0-8b01-16de5ca99da3@173.232.182.25:52014?encryption=none&flow=xtls-rprx-vision&fp=chrome&headerType=none&pbk=JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s&security=reality&sid=d4b7e8c1a9f2b3e5&sni=cloudflare.com&type=tcp#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20vless%20%7C%20190ms
+vless://652c1a22-1b2a-42f0-8b01-16de5ca99da3@173.232.186.16:52014/?type=tcp&encryption=none&flow=xtls-rprx-vision&sni=cloudflare.com&security=reality&pbk=JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s&sid=d4b7e8c1a9f2b3e5#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20vless%20%7C%20310ms%20%7C%20%F0%9F%A4%96AI
+vless://652c1a22-1b2a-42f0-8b01-16de5ca99da3@176.126.194.34:52014?security=reality&sni=cloudflare.com&fp=firefox&pbk=JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s&sid=d4b7e8c1a9f2b3e5&type=tcp&flow=xtls-rprx-vision&packetEncoding=xudp&encryption=none#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20vless%20%7C%2066ms
+vmess://eyJhZGQiOiIxNzMuMjMyLjE4Mi44MCIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiJjaHJvbWUiLCJob3N0IjoiIiwiaWQiOiI1YzA0MGYxZC00NWRiLTQzYmQtOGQ0Ni1lNDk1MGU0MzM3MzUiLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ0Y3AiLCJwYXRoIjoiIiwicG9ydCI6IjEyNzAiLCJwcyI6IvCfh7rwn4e4IFVTIHwgdm1lc3MgfCAxMzFtcyB8IPCfpJZBSSIsInNjeSI6ImF1dG8iLCJzbmkiOiJ4bWZobHB5LmNvbSIsInRscyI6InRscyIsInR5cGUiOiJub25lIiwidiI6IjIifQ==
 ```
 
 </details>
@@ -133,9 +133,9 @@ vless://652c1a22-1b2a-42f0-8b01-16de5ca99da3@173.232.182.25:52014?encryption=non
 <summary>نمونه‌ی ۳ کانفیگ اول «بسته‌ی سبک ۲۰تایی»</summary>
 
 ```
-vmess://eyJhZGQiOiIxNjkuMTk3LjE0Mi4yMiIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiMTY5LjE5Ny4xNDIuMjIiLCJpZCI6ImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsImluc2VjdXJlIjoiMCIsIm5ldCI6InRjcCIsInBhdGgiOiIiLCJwY3MiOiIiLCJwb3J0IjoiMTgwMDAiLCJwcyI6IvCfh7rwn4e4IFVTIHwgdm1lc3MgfCA5NG1zIiwic2N5IjoiYXV0byIsInNuaSI6IjE2OS4xOTcuMTQyLjIyIiwidGxzIjoiIiwidHlwZSI6Im5vbmUiLCJ2IjoiMiIsInZjbiI6IiJ9
-ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@176.126.194.45:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%20120ms
-ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@176.126.194.36:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%20107ms
+vmess://eyJhZGQiOiIxNjkuMTk3LjE0Mi4yMiIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiMTY5LjE5Ny4xNDIuMjIiLCJpZCI6ImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsImluc2VjdXJlIjoiMCIsIm5ldCI6InRjcCIsInBhdGgiOiIiLCJwY3MiOiIiLCJwb3J0IjoiMTgwMDAiLCJwcyI6IvCfh7rwn4e4IFVTIHwgdm1lc3MgfCA0NTg4bXMiLCJzY3kiOiJhdXRvIiwic25pIjoiMTY5LjE5Ny4xNDIuMjIiLCJ0bHMiOiIiLCJ0eXBlIjoibm9uZSIsInYiOiIyIiwidmNuIjoiIn0=
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@176.126.194.9:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%2038ms
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@37.120.147.10:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2074ms%20%7C%20%F0%9F%A4%96AI
 ```
 
 </details>
@@ -148,7 +148,7 @@ ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0
 
 | لیست | تعداد | raw | jsDelivr | Pages |
 |---|---:|---|---|---|
-| فهرست پروکسی‌های تلگرام | ۱۱۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/mtproto/proxies.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/mtproto/proxies.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/mtproto/proxies.txt) |
+| فهرست پروکسی‌های تلگرام | ۱۱۹ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/mtproto/proxies.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/mtproto/proxies.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/mtproto/proxies.txt) |
 
 <a id="sec-low-ping"></a>
 
@@ -166,7 +166,7 @@ ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0
 ```
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@142.202.49.75:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2019ms
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@38.107.226.252:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2020ms
-ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@45.86.50.18:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2031ms%20%7C%20%F0%9F%A4%96AI
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@157.254.25.9:19999#%F0%9F%87%AD%F0%9F%87%B0%20HK%20%7C%20ss%20%7C%2033ms%20%7C%20%F0%9F%A4%96AI
 ```
 
 </details>
@@ -180,15 +180,15 @@ ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0
 | لیست | تعداد | raw | jsDelivr | Pages |
 |---|---:|---|---|---|
 | خانگی + تمیز | ۹۶ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/configs_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/configs_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/configs_base64.txt) |
-| آی‌پی تمیز (شامل دیتاسنتر) | ۸۰۷ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clean_ip/clean_configs_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clean_ip/clean_configs_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/clean_ip/clean_configs_base64.txt) |
+| آی‌پی تمیز (شامل دیتاسنتر) | ۸۰۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clean_ip/clean_configs_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clean_ip/clean_configs_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/clean_ip/clean_configs_base64.txt) |
 
 <details>
 <summary>نمونه‌ی ۳ کانفیگ اول «خانگی + تمیز»</summary>
 
 ```
-ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.249.164.45:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20213ms%20%7C%20%F0%9F%8F%A0%20%7C%20%F0%9F%A4%96AI
-ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.122.130.18:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%20159ms%20%7C%20%F0%9F%8F%A0%20%7C%20%F0%9F%A4%96AI
-ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.249.164.9:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20212ms%20%7C%20%F0%9F%8F%A0%20%7C%20%F0%9F%A4%96AI
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.122.130.18:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%2088ms%20%7C%20%F0%9F%8F%A0%20%7C%20%F0%9F%A4%96AI
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.249.164.45:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20135ms%20%7C%20%F0%9F%8F%A0%20%7C%20%F0%9F%A4%96AI
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.122.130.9:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%20102ms%20%7C%20%F0%9F%8F%A0%20%7C%20%F0%9F%A4%96AI
 ```
 
 </details>
@@ -201,15 +201,15 @@ ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0
 
 | لیست | تعداد | raw | jsDelivr | Pages |
 |---|---:|---|---|---|
-| مناسب ChatGPT / Gemini / Claude | ۸۲۸ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/ai/configs_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/ai/configs_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/ai/configs_base64.txt) |
+| مناسب ChatGPT / Gemini / Claude | ۸۲۶ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/ai/configs_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/ai/configs_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/ai/configs_base64.txt) |
 
 <details>
 <summary>نمونه‌ی ۳ کانفیگ اول «مناسب ChatGPT / Gemini / Claude»</summary>
 
 ```
-ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.249.164.45:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20213ms%20%7C%20%F0%9F%8F%A0%20%7C%20%F0%9F%A4%96AI
-ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.122.130.18:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%20159ms%20%7C%20%F0%9F%8F%A0%20%7C%20%F0%9F%A4%96AI
-ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.249.164.9:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20212ms%20%7C%20%F0%9F%8F%A0%20%7C%20%F0%9F%A4%96AI
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.122.130.18:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%2088ms%20%7C%20%F0%9F%8F%A0%20%7C%20%F0%9F%A4%96AI
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.249.164.45:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20135ms%20%7C%20%F0%9F%8F%A0%20%7C%20%F0%9F%A4%96AI
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.122.130.9:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%20102ms%20%7C%20%F0%9F%8F%A0%20%7C%20%F0%9F%A4%96AI
 ```
 
 </details>
@@ -222,16 +222,16 @@ ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0
 
 | لیست | تعداد | raw | jsDelivr | Pages |
 |---|---:|---|---|---|
-| کانفیگ‌های CDN با آی‌پی تمیز | ۳۴ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/cdn_clean/configs_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/cdn_clean/configs_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/cdn_clean/configs_base64.txt) |
+| کانفیگ‌های CDN با آی‌پی تمیز | ۳۰ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/cdn_clean/configs_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/cdn_clean/configs_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/cdn_clean/configs_base64.txt) |
 | لیست آی‌پی‌های تمیز Cloudflare | ۲۰ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/cdn_clean/ips.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/cdn_clean/ips.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/cdn_clean/ips.txt) |
 
 <details>
 <summary>نمونه‌ی ۳ کانفیگ اول «کانفیگ‌های CDN با آی‌پی تمیز»</summary>
 
 ```
-vless://5d7b401c-78fa-4254-872e-6d42bf7e75ec@104.27.41.140:443?allowInsecure=0&encryption=none&fp=android&host=vp22.1145678.xyz&insecure=0&path=%2Fplaylist&security=tls&sni=vp22.1145678.xyz&type=ws#%E2%98%81%EF%B8%8F%20CF%20104.27.41.140%20%7C%20vless%20%7C%20171ms
-vless://5d7b401c-78fa-4254-872e-6d42bf7e75ec@104.19.157.86:443?allowInsecure=0&encryption=none&fp=android&host=vp22.1145678.xyz&insecure=0&path=%2Fplaylist&security=tls&sni=vp22.1145678.xyz&type=ws#%E2%98%81%EF%B8%8F%20CF%20104.19.157.86%20%7C%20vless%20%7C%20254ms
-vless://5d7b401c-78fa-4254-872e-6d42bf7e75ec@104.17.52.187:443?allowInsecure=0&encryption=none&fp=android&host=vp22.1145678.xyz&insecure=0&path=%2Fplaylist&security=tls&sni=vp22.1145678.xyz&type=ws#%E2%98%81%EF%B8%8F%20CF%20104.17.52.187%20%7C%20vless%20%7C%20289ms
+vless://5d7b401c-78fa-4254-872e-6d42bf7e75ec@104.19.25.177:443?allowInsecure=0&encryption=none&fp=android&host=vp22.1145678.xyz&insecure=0&path=%2Fplaylist&security=tls&sni=vp22.1145678.xyz&type=ws#%E2%98%81%EF%B8%8F%20CF%20104.19.25.177%20%7C%20vless%20%7C%20249ms
+vless://5d7b401c-78fa-4254-872e-6d42bf7e75ec@104.24.247.87:443?allowInsecure=0&encryption=none&fp=android&host=vp22.1145678.xyz&insecure=0&path=%2Fplaylist&security=tls&sni=vp22.1145678.xyz&type=ws#%E2%98%81%EF%B8%8F%20CF%20104.24.247.87%20%7C%20vless%20%7C%20260ms
+vless://5d7b401c-78fa-4254-872e-6d42bf7e75ec@104.17.174.128:443?allowInsecure=0&encryption=none&fp=android&host=vp22.1145678.xyz&insecure=0&path=%2Fplaylist&security=tls&sni=vp22.1145678.xyz&type=ws#%E2%98%81%EF%B8%8F%20CF%20104.17.174.128%20%7C%20vless%20%7C%20280ms
 ```
 
 </details>
@@ -244,8 +244,8 @@ vless://5d7b401c-78fa-4254-872e-6d42bf7e75ec@104.17.52.187:443?allowInsecure=0&e
 
 | لیست | تعداد | raw | jsDelivr | Pages |
 |---|---:|---|---|---|
-| Clash Meta / Mihomo / Clash Verge | ۱۹۸ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clash/best.yaml) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clash/best.yaml) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/clash/best.yaml) |
-| sing-box / Hiddify / NekoBox | ۱۹۸ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/singbox/best.json) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/singbox/best.json) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/singbox/best.json) |
+| Clash Meta / Mihomo / Clash Verge | ۱۹۶ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clash/best.yaml) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clash/best.yaml) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/clash/best.yaml) |
+| sing-box / Hiddify / NekoBox | ۱۹۶ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/singbox/best.json) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/singbox/best.json) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/singbox/best.json) |
 
 <a id="sec-countries"></a>
 
@@ -258,27 +258,27 @@ vless://5d7b401c-78fa-4254-872e-6d42bf7e75ec@104.17.52.187:443?allowInsecure=0&e
 | امارات (AE) | ۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/AE_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/AE_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/AE_base64.txt) |
 | آلبانی (AL) | ۲ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/AL_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/AL_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/AL_base64.txt) |
 | اتریش (AT) | ۱۶ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/AT_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/AT_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/AT_base64.txt) |
-| استرالیا (AU) | ۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/AU_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/AU_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/AU_base64.txt) |
+| استرالیا (AU) | ۴ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/AU_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/AU_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/AU_base64.txt) |
 | بلژیک (BE) | ۲۵ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/BE_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/BE_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/BE_base64.txt) |
 | بلغارستان (BG) | ۶ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/BG_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/BG_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/BG_base64.txt) |
 | برزیل (BR) | ۹ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/BR_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/BR_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/BR_base64.txt) |
 | برزیل (BR) — فقط خانگی | ۵ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/countries/BR_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/countries/BR_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/countries/BR_base64.txt) |
-| کانادا (CA) | ۴۲ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/CA_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/CA_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/CA_base64.txt) |
-| سوئیس (CH) | ۶۸ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/CH_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/CH_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/CH_base64.txt) |
+| کانادا (CA) | ۴۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/CA_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/CA_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/CA_base64.txt) |
+| سوئیس (CH) | ۷۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/CH_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/CH_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/CH_base64.txt) |
 | سوئیس (CH) — فقط خانگی | ۲ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/countries/CH_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/countries/CH_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/countries/CH_base64.txt) |
 | کلمبیا (CO) | ۲ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/CO_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/CO_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/CO_base64.txt) |
 | چک (CZ) | ۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/CZ_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/CZ_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/CZ_base64.txt) |
-| آلمان (DE) | ۱۵۸ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/DE_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/DE_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/DE_base64.txt) |
+| آلمان (DE) | ۱۵۷ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/DE_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/DE_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/DE_base64.txt) |
 | آلمان (DE) — فقط خانگی | ۵ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/countries/DE_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/countries/DE_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/countries/DE_base64.txt) |
 | دانمارک (DK) | ۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/DK_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/DK_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/DK_base64.txt) |
 | استونی (EE) | ۱۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/EE_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/EE_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/EE_base64.txt) |
 | مصر (EG) | ۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/EG_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/EG_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/EG_base64.txt) |
-| اسپانیا (ES) | ۲۹ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/ES_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/ES_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/ES_base64.txt) |
+| اسپانیا (ES) | ۲۸ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/ES_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/ES_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/ES_base64.txt) |
 | اسپانیا (ES) — فقط خانگی | ۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/countries/ES_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/countries/ES_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/countries/ES_base64.txt) |
 | فنلاند (FI) | ۲۲ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/FI_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/FI_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/FI_base64.txt) |
 | فنلاند (FI) — فقط خانگی | ۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/countries/FI_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/countries/FI_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/countries/FI_base64.txt) |
 | فرانسه (FR) | ۸۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/FR_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/FR_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/FR_base64.txt) |
-| انگلستان (GB) | ۱۰۸ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/GB_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/GB_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/GB_base64.txt) |
+| انگلستان (GB) | ۱۰۹ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/GB_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/GB_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/GB_base64.txt) |
 | انگلستان (GB) — فقط خانگی | ۱۵ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/countries/GB_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/countries/GB_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/countries/GB_base64.txt) |
 | هنگ‌کنگ (HK) | ۵ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/HK_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/HK_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/HK_base64.txt) |
 | کرواسی (HR) | ۲ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/HR_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/HR_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/HR_base64.txt) |
@@ -288,8 +288,8 @@ vless://5d7b401c-78fa-4254-872e-6d42bf7e75ec@104.17.52.187:443?allowInsecure=0&e
 | اسرائیل (IL) — فقط خانگی | ۲ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/countries/IL_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/countries/IL_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/countries/IL_base64.txt) |
 | هند (IN) | ۴ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/IN_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/IN_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/IN_base64.txt) |
 | ایسلند (IS) | ۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/IS_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/IS_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/IS_base64.txt) |
-| ایتالیا (IT) | ۴۴ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/IT_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/IT_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/IT_base64.txt) |
-| ژاپن (JP) | ۷۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/JP_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/JP_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/JP_base64.txt) |
+| ایتالیا (IT) | ۴۵ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/IT_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/IT_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/IT_base64.txt) |
+| ژاپن (JP) | ۷۷ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/JP_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/JP_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/JP_base64.txt) |
 | ژاپن (JP) — فقط خانگی | ۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/countries/JP_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/countries/JP_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/countries/JP_base64.txt) |
 | کامبوج (KH) | ۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/KH_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/KH_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/KH_base64.txt) |
 | کره جنوبی (KR) | ۹ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/KR_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/KR_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/KR_base64.txt) |
@@ -305,23 +305,23 @@ vless://5d7b401c-78fa-4254-872e-6d42bf7e75ec@104.17.52.187:443?allowInsecure=0&e
 | مکزیک (MX) — فقط خانگی | ۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/countries/MX_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/countries/MX_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/countries/MX_base64.txt) |
 | مالزی (MY) | ۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/MY_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/MY_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/MY_base64.txt) |
 | نیجریه (NG) | ۸ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/NG_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/NG_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/NG_base64.txt) |
-| هلند (NL) | ۱۷۹ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/NL_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/NL_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/NL_base64.txt) |
+| هلند (NL) | ۱۸۰ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/NL_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/NL_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/NL_base64.txt) |
 | هلند (NL) — فقط خانگی | ۲۴ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/countries/NL_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/countries/NL_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/countries/NL_base64.txt) |
 | نروژ (NO) | ۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/NO_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/NO_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/NO_base64.txt) |
 | نپال (NP) | ۲ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/NP_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/NP_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/NP_base64.txt) |
 | نیوزیلند (NZ) | ۲ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/NZ_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/NZ_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/NZ_base64.txt) |
 | پرو (PE) | ۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/PE_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/PE_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/PE_base64.txt) |
 | فیلیپین (PH) | ۲ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/PH_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/PH_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/PH_base64.txt) |
-| لهستان (PL) | ۴۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/PL_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/PL_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/PL_base64.txt) |
+| لهستان (PL) | ۳۹ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/PL_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/PL_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/PL_base64.txt) |
 | پرتغال (PT) | ۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/PT_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/PT_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/PT_base64.txt) |
 | رومانی (RO) | ۴ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/RO_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/RO_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/RO_base64.txt) |
 | روسیه (RU) | ۱۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/RU_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/RU_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/RU_base64.txt) |
 | عربستان (SA) | ۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/SA_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/SA_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/SA_base64.txt) |
-| سوئد (SE) | ۳۶ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/SE_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/SE_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/SE_base64.txt) |
+| سوئد (SE) | ۳۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/SE_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/SE_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/SE_base64.txt) |
 | سوئد (SE) — فقط خانگی | ۶ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/countries/SE_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/countries/SE_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/countries/SE_base64.txt) |
-| سنگاپور (SG) | ۳۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/SG_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/SG_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/SG_base64.txt) |
+| سنگاپور (SG) | ۳۲ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/SG_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/SG_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/SG_base64.txt) |
 | سنگاپور (SG) — فقط خانگی | ۵ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/countries/SG_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/countries/SG_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/countries/SG_base64.txt) |
-| اسلواکی (SK) | ۴ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/SK_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/SK_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/SK_base64.txt) |
+| اسلواکی (SK) | ۶ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/SK_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/SK_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/SK_base64.txt) |
 | تایلند (TH) | ۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/TH_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/TH_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/TH_base64.txt) |
 | تایلند (TH) — فقط خانگی | ۱ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/countries/TH_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/countries/TH_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/countries/TH_base64.txt) |
 | تاجیکستان (TJ) | ۲ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/TJ_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/TJ_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/TJ_base64.txt) |
@@ -330,7 +330,7 @@ vless://5d7b401c-78fa-4254-872e-6d42bf7e75ec@104.17.52.187:443?allowInsecure=0&e
 | ترکیه (TR) — فقط خانگی | ۹ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/countries/TR_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/countries/TR_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/countries/TR_base64.txt) |
 | تایوان (TW) | ۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/TW_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/TW_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/TW_base64.txt) |
 | اوکراین (UA) | ۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/UA_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/UA_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/UA_base64.txt) |
-| آمریکا (US) | ۷۷۹ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/US_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/US_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/US_base64.txt) |
+| آمریکا (US) | ۷۷۷ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/US_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/US_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/US_base64.txt) |
 | آمریکا (US) — فقط خانگی | ۱۰ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/countries/US_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/countries/US_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/countries/US_base64.txt) |
 | آفریقای جنوبی (ZA) | ۳ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/countries/ZA_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/countries/ZA_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/countries/ZA_base64.txt) |
 
@@ -342,19 +342,19 @@ vless://5d7b401c-78fa-4254-872e-6d42bf7e75ec@104.17.52.187:443?allowInsecure=0&e
 
 | لیست | تعداد | raw | jsDelivr | Pages |
 |---|---:|---|---|---|
-| hysteria2 | ۳۵ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/protocols/hysteria2_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/protocols/hysteria2_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/protocols/hysteria2_base64.txt) |
-| ss | ۱۳۰۷ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/protocols/ss_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/protocols/ss_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/protocols/ss_base64.txt) |
+| hysteria2 | ۳۴ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/protocols/hysteria2_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/protocols/hysteria2_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/protocols/hysteria2_base64.txt) |
+| ss | ۱۳۱۰ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/protocols/ss_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/protocols/ss_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/protocols/ss_base64.txt) |
 | trojan | ۷ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/protocols/trojan_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/protocols/trojan_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/protocols/trojan_base64.txt) |
-| vless | ۵۱۷ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/protocols/vless_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/protocols/vless_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/protocols/vless_base64.txt) |
-| vmess | ۴۹ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/protocols/vmess_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/protocols/vmess_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/protocols/vmess_base64.txt) |
+| vless | ۵۱۸ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/protocols/vless_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/protocols/vless_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/protocols/vless_base64.txt) |
+| vmess | ۵۲ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/protocols/vmess_base64.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/protocols/vmess_base64.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/protocols/vmess_base64.txt) |
 
 <details>
 <summary>نمونه‌ی ۳ کانفیگ اول «hysteria2»</summary>
 
 ```
-hy2://b652305a-0c63-4527-8cb3-0ea582076124@23.82.99.162:2443?sni=dal3.freeguard.org#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20hysteria2%20%7C%20325ms
-hy2://b652305a-0c63-4527-8cb3-0ea582076124@23.106.44.13:2443?sni=sj5.freeguard.org#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20hysteria2%20%7C%20369ms
-hy2://b652305a-0c63-4527-8cb3-0ea582076124@23.80.89.75:2443?sni=la7.freeguard.org#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20hysteria2%20%7C%20425ms
+hy2://b652305a-0c63-4527-8cb3-0ea582076124@23.82.99.162:2443?sni=dal3.freeguard.org#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20hysteria2%20%7C%20465ms
+hy2://b652305a-0c63-4527-8cb3-0ea582076124@23.106.44.13:2443?sni=sj5.freeguard.org#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20hysteria2%20%7C%20429ms
+hy2://b652305a-0c63-4527-8cb3-0ea582076124@23.80.89.75:2443?sni=la7.freeguard.org#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20hysteria2%20%7C%20269ms
 ```
 
 </details>
@@ -367,19 +367,19 @@ hy2://b652305a-0c63-4527-8cb3-0ea582076124@23.80.89.75:2443?sni=la7.freeguard.or
 
 | لیست | تعداد | raw | jsDelivr | Pages |
 |---|---:|---|---|---|
-| همه‌ی کانفیگ‌های تلگرام | ۷۲۸ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/telegram_all.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/temporary/telegram_all.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/temporary/telegram_all.txt) |
-| همه‌ی کانفیگ‌های اشتراک‌ها | ۹۶۷۸ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/subscription_all.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/temporary/subscription_all.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/temporary/subscription_all.txt) |
+| همه‌ی کانفیگ‌های تلگرام | ۷۴۴ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/telegram_all.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/temporary/telegram_all.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/temporary/telegram_all.txt) |
+| همه‌ی کانفیگ‌های اشتراک‌ها | ۹۶۷۹ | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/subscription_all.txt) | [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/temporary/subscription_all.txt) | [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/temporary/subscription_all.txt) |
 
 ## 🩺 سلامت منابع
 
 | منبع | سالم | خطا | کانفیگ دریافتی |
 |---|---:|---:|---:|
-| کانال‌های تلگرام | ۱۴ | ۰ | ۹۶۶ |
-| لینک‌های اشتراک | ۴۱ | ۰ | ۱۶۹۰۳ |
+| کانال‌های تلگرام | ۱۴ | ۰ | ۹۶۴ |
+| لینک‌های اشتراک | ۴۱ | ۰ | ۱۶۹۱۲ |
 
-**بهترین کانال‌ها** (تعداد کانفیگ سالم): `v2all` (250)، `v2ray_alpha` (137)، `v2raysaman` (75)، `gang_connect` (64)، `v2ray313` (43)، `configx2ray` (29)، `cybrix_network` (26)، `prrofile_purple` (26)، `vpn_ete` (24)، `makbitvpn` (8)
+**بهترین کانال‌ها** (تعداد کانفیگ سالم): `v2all` (263)، `v2ray_alpha` (137)، `v2raysaman` (75)، `gang_connect` (64)، `v2ray313` (45)، `configx2ray` (29)، `cybrix_network` (26)، `prrofile_purple` (26)، `vpn_ete` (24)، `makbitvpn` (8)
 
-**کشف خودکار:** 5 نامزد جدید، 42 کانال و 200 لینک بررسی شد؛ 0 کانال و 0 لینک جدید اضافه شد. (جست‌وجوی کد گیت‌هاب: skipped: GitHub code search HTTP 429)
+**کشف خودکار:** 4 نامزد جدید، 42 کانال و 200 لینک بررسی شد؛ 0 کانال و 23 لینک جدید اضافه شد. (جست‌وجوی کد گیت‌هاب: skipped: GitHub code search HTTP 429)
 
 گزارش فنی کامل: [quality.md](quality.md) · آمار اجرا: [collector_stats.md](collector_stats.md) · سلامت کانال‌ها: [channels-health.md](channels-health.md) · سلامت اشتراک‌ها: [sources-health.md](sources-health.md)
 
@@ -399,16 +399,16 @@ hy2://b652305a-0c63-4527-8cb3-0ea582076124@23.80.89.75:2443?sni=la7.freeguard.or
 
 ## English (short)
 
-Updated `2026-12-28 02:52 UTC`. Every link below points to a file written by this run. Copy one into v2rayNG / Hiddify / NekoBox / Clash / sing-box as a subscription.
+Updated `2026-12-28 03:32 UTC`. Every link below points to a file written by this run. Copy one into v2rayNG / Hiddify / NekoBox / Clash / sing-box as a subscription.
 
 | File | Configs | Links |
 |---|---:|---|
 | `output/best/best_50_base64.txt` | 50 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/best/best_50_base64.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/best/best_50_base64.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/best/best_50_base64.txt) |
 | `output/best/best_200_base64.txt` | 200 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/best/best_200_base64.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/best/best_200_base64.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/best/best_200_base64.txt) |
-| `output/working/all_base64.txt` | 1915 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/all_base64.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/all_base64.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/all_base64.txt) |
+| `output/working/all_base64.txt` | 1921 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/working/all_base64.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/working/all_base64.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/working/all_base64.txt) |
 | `output/best/iran_base64.txt` | 200 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/best/iran_base64.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/best/iran_base64.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/best/iran_base64.txt) |
-| `output/clash/iran.yaml` | 160 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clash/iran.yaml) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clash/iran.yaml) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/clash/iran.yaml) |
-| `output/singbox/iran.json` | 160 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/singbox/iran.json) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/singbox/iran.json) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/singbox/iran.json) |
+| `output/clash/iran.yaml` | 161 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clash/iran.yaml) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clash/iran.yaml) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/clash/iran.yaml) |
+| `output/singbox/iran.json` | 161 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/singbox/iran.json) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/singbox/iran.json) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/singbox/iran.json) |
 | `output/best/fast_base64.txt` | 200 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/best/fast_base64.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/best/fast_base64.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/best/fast_base64.txt) |
 | `output/clash/fast.yaml` | 200 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clash/fast.yaml) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clash/fast.yaml) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/clash/fast.yaml) |
 | `output/singbox/fast.json` | 200 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/singbox/fast.json) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/singbox/fast.json) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/singbox/fast.json) |
@@ -418,17 +418,17 @@ Updated `2026-12-28 02:52 UTC`. Every link below points to a file written by thi
 | `output/best/light_base64.txt` | 20 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/best/light_base64.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/best/light_base64.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/best/light_base64.txt) |
 | `output/clash/light.yaml` | 20 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clash/light.yaml) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clash/light.yaml) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/clash/light.yaml) |
 | `output/singbox/light.json` | 20 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/singbox/light.json) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/singbox/light.json) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/singbox/light.json) |
-| `output/mtproto/proxies.txt` | 113 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/mtproto/proxies.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/mtproto/proxies.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/mtproto/proxies.txt) |
+| `output/mtproto/proxies.txt` | 119 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/mtproto/proxies.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/mtproto/proxies.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/mtproto/proxies.txt) |
 | `output/best/low_ping_base64.txt` | 100 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/best/low_ping_base64.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/best/low_ping_base64.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/best/low_ping_base64.txt) |
 | `output/residential/configs_base64.txt` | 96 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/residential/configs_base64.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/residential/configs_base64.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/residential/configs_base64.txt) |
-| `output/clean_ip/clean_configs_base64.txt` | 807 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clean_ip/clean_configs_base64.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clean_ip/clean_configs_base64.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/clean_ip/clean_configs_base64.txt) |
-| `output/ai/configs_base64.txt` | 828 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/ai/configs_base64.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/ai/configs_base64.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/ai/configs_base64.txt) |
-| `output/cdn_clean/configs_base64.txt` | 34 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/cdn_clean/configs_base64.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/cdn_clean/configs_base64.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/cdn_clean/configs_base64.txt) |
+| `output/clean_ip/clean_configs_base64.txt` | 801 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clean_ip/clean_configs_base64.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clean_ip/clean_configs_base64.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/clean_ip/clean_configs_base64.txt) |
+| `output/ai/configs_base64.txt` | 826 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/ai/configs_base64.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/ai/configs_base64.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/ai/configs_base64.txt) |
+| `output/cdn_clean/configs_base64.txt` | 30 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/cdn_clean/configs_base64.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/cdn_clean/configs_base64.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/cdn_clean/configs_base64.txt) |
 | `output/cdn_clean/ips.txt` | 20 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/cdn_clean/ips.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/cdn_clean/ips.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/cdn_clean/ips.txt) |
-| `output/clash/best.yaml` | 198 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clash/best.yaml) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clash/best.yaml) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/clash/best.yaml) |
-| `output/singbox/best.json` | 198 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/singbox/best.json) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/singbox/best.json) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/singbox/best.json) |
-| `output/temporary/telegram_all.txt` | 728 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/telegram_all.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/temporary/telegram_all.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/temporary/telegram_all.txt) |
-| `output/temporary/subscription_all.txt` | 9678 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/subscription_all.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/temporary/subscription_all.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/temporary/subscription_all.txt) |
+| `output/clash/best.yaml` | 196 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/clash/best.yaml) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/clash/best.yaml) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/clash/best.yaml) |
+| `output/singbox/best.json` | 196 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/singbox/best.json) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/singbox/best.json) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/singbox/best.json) |
+| `output/temporary/telegram_all.txt` | 744 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/telegram_all.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/temporary/telegram_all.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/temporary/telegram_all.txt) |
+| `output/temporary/subscription_all.txt` | 9679 | [raw](https://raw.githubusercontent.com/ramin00542/GO_V2rayCollector_V2/main/output/temporary/subscription_all.txt) · [jsDelivr](https://cdn.jsdelivr.net/gh/ramin00542/GO_V2rayCollector_V2@main/output/temporary/subscription_all.txt) · [Pages](https://ramin00542.github.io/GO_V2rayCollector_V2/sub/temporary/subscription_all.txt) |
 
 Per-country and per-protocol links are in the Persian sections above.
 

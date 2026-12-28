@@ -1,145 +1,145 @@
 {
   "configs": [
     {
-      "link": "vmess://eyJhZGQiOiIxNjkuMTk3LjE0Mi4yMiIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiMTY5LjE5Ny4xNDIuMjIiLCJpZCI6ImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsImluc2VjdXJlIjoiMCIsIm5ldCI6InRjcCIsInBhdGgiOiIiLCJwY3MiOiIiLCJwb3J0IjoiMTgwMDAiLCJwcyI6IvCfh7rwn4e4IFVTIHwgdm1lc3MgfCA5NG1zIiwic2N5IjoiYXV0byIsInNuaSI6IjE2OS4xOTcuMTQyLjIyIiwidGxzIjoiIiwidHlwZSI6Im5vbmUiLCJ2IjoiMiIsInZjbiI6IiJ9",
+      "link": "vmess://eyJhZGQiOiIxNjkuMTk3LjE0Mi4yMiIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiMTY5LjE5Ny4xNDIuMjIiLCJpZCI6ImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsImluc2VjdXJlIjoiMCIsIm5ldCI6InRjcCIsInBhdGgiOiIiLCJwY3MiOiIiLCJwb3J0IjoiMTgwMDAiLCJwcyI6IvCfh7rwn4e4IFVTIHwgdm1lc3MgfCA0NTg4bXMiLCJzY3kiOiJhdXRvIiwic25pIjoiMTY5LjE5Ny4xNDIuMjIiLCJ0bHMiOiIiLCJ0eXBlIjoibm9uZSIsInYiOiIyIiwidmNuIjoiIn0=",
       "country": "US",
       "protocol": "vmess",
-      "latency_ms": 94,
+      "latency_ms": 4588,
       "score": 1
     },
     {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@176.126.194.45:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%20120ms",
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@176.126.194.9:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%2038ms",
       "country": "GB",
       "protocol": "ss",
-      "latency_ms": 120,
+      "latency_ms": 38,
+      "score": 0.9998
+    },
+    {
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@37.120.147.10:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2074ms%20%7C%20%F0%9F%A4%96AI",
+      "country": "US",
+      "protocol": "ss",
+      "latency_ms": 74,
+      "score": 0.9997
+    },
+    {
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.232.182.117:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2093ms%20%7C%20%F0%9F%A4%96AI",
+      "country": "US",
+      "protocol": "ss",
+      "latency_ms": 93,
       "score": 0.9996
     },
     {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@176.126.194.36:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%20107ms",
-      "country": "GB",
-      "protocol": "ss",
-      "latency_ms": 107,
-      "score": 0.9994
-    },
-    {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@176.126.194.27:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%20112ms",
-      "country": "GB",
-      "protocol": "ss",
-      "latency_ms": 112,
-      "score": 0.9993
-    },
-    {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.232.182.153:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20137ms%20%7C%20%F0%9F%A4%96AI",
-      "country": "US",
-      "protocol": "ss",
-      "latency_ms": 137,
-      "score": 0.9993
-    },
-    {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.232.182.36:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20147ms%20%7C%20%F0%9F%A4%96AI",
-      "country": "US",
-      "protocol": "ss",
-      "latency_ms": 147,
-      "score": 0.9993
-    },
-    {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.232.182.117:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20138ms%20%7C%20%F0%9F%A4%96AI",
-      "country": "US",
-      "protocol": "ss",
-      "latency_ms": 138,
-      "score": 0.9992
-    },
-    {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.232.182.180:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20142ms%20%7C%20%F0%9F%A4%96AI",
-      "country": "US",
-      "protocol": "ss",
-      "latency_ms": 142,
-      "score": 0.9992
-    },
-    {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.232.182.45:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20141ms%20%7C%20%F0%9F%A4%96AI",
-      "country": "US",
-      "protocol": "ss",
-      "latency_ms": 141,
-      "score": 0.9991
-    },
-    {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.232.182.162:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20143ms%20%7C%20%F0%9F%A4%96AI",
-      "country": "US",
-      "protocol": "ss",
-      "latency_ms": 143,
-      "score": 0.999
-    },
-    {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.232.182.81:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20157ms%20%7C%20%F0%9F%A4%96AI",
-      "country": "US",
-      "protocol": "ss",
-      "latency_ms": 157,
-      "score": 0.999
-    },
-    {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.232.182.108:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20146ms%20%7C%20%F0%9F%A4%96AI",
-      "country": "US",
-      "protocol": "ss",
-      "latency_ms": 146,
-      "score": 0.9989
-    },
-    {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@45.89.173.226:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20109ms",
-      "country": "US",
-      "protocol": "ss",
-      "latency_ms": 109,
-      "score": 0.9988
-    },
-    {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@176.126.192.9:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%20115ms",
-      "country": "GB",
-      "protocol": "ss",
-      "latency_ms": 115,
-      "score": 0.9987
-    },
-    {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@45.89.173.210:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20115ms",
-      "country": "US",
-      "protocol": "ss",
-      "latency_ms": 115,
-      "score": 0.9987
-    },
-    {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@176.126.194.9:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%20116ms",
-      "country": "GB",
-      "protocol": "ss",
-      "latency_ms": 116,
-      "score": 0.9987
-    },
-    {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.242.5.114:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20110ms",
-      "country": "US",
-      "protocol": "ss",
-      "latency_ms": 110,
-      "score": 0.9986
-    },
-    {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@15.204.106.185:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2059ms%20%7C%20%F0%9F%A4%96AI",
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@158.173.4.209:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2059ms",
       "country": "US",
       "protocol": "ss",
       "latency_ms": 59,
-      "score": 0.9984
+      "score": 0.9995
     },
     {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@79.110.53.42:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20112ms",
-      "country": "US",
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@176.126.192.18:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%2052ms",
+      "country": "GB",
       "protocol": "ss",
-      "latency_ms": 112,
-      "score": 0.9984
+      "latency_ms": 52,
+      "score": 0.9992
     },
     {
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.232.182.90:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20141ms%20%7C%20%F0%9F%A4%96AI",
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@45.89.173.226:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2052ms",
       "country": "US",
       "protocol": "ss",
-      "latency_ms": 141,
-      "score": 0.9984
+      "latency_ms": 52,
+      "score": 0.9992
+    },
+    {
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.242.5.114:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2048ms",
+      "country": "US",
+      "protocol": "ss",
+      "latency_ms": 48,
+      "score": 0.9991
+    },
+    {
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.242.5.50:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2051ms",
+      "country": "US",
+      "protocol": "ss",
+      "latency_ms": 51,
+      "score": 0.9991
+    },
+    {
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@79.110.53.18:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2056ms",
+      "country": "US",
+      "protocol": "ss",
+      "latency_ms": 56,
+      "score": 0.9991
+    },
+    {
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@82.102.30.34:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2064ms",
+      "country": "US",
+      "protocol": "ss",
+      "latency_ms": 64,
+      "score": 0.9991
+    },
+    {
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@158.173.4.9:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2068ms",
+      "country": "US",
+      "protocol": "ss",
+      "latency_ms": 68,
+      "score": 0.9991
+    },
+    {
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.122.130.18:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%2088ms%20%7C%20%F0%9F%8F%A0%20%7C%20%F0%9F%A4%96AI",
+      "country": "GB",
+      "protocol": "ss",
+      "latency_ms": 88,
+      "score": 0.9991
+    },
+    {
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.232.201.54:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20110ms%20%7C%20%F0%9F%A4%96AI",
+      "country": "US",
+      "protocol": "ss",
+      "latency_ms": 110,
+      "score": 0.9991
+    },
+    {
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@79.110.53.42:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2062ms",
+      "country": "US",
+      "protocol": "ss",
+      "latency_ms": 62,
+      "score": 0.999
+    },
+    {
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@82.102.31.114:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2072ms",
+      "country": "US",
+      "protocol": "ss",
+      "latency_ms": 72,
+      "score": 0.999
+    },
+    {
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@176.126.192.9:19999#%F0%9F%87%AC%F0%9F%87%A7%20GB%20%7C%20ss%20%7C%2041ms",
+      "country": "GB",
+      "protocol": "ss",
+      "latency_ms": 41,
+      "score": 0.9989
+    },
+    {
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@173.232.201.36:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%20109ms%20%7C%20%F0%9F%A4%96AI",
+      "country": "US",
+      "protocol": "ss",
+      "latency_ms": 109,
+      "score": 0.9989
+    },
+    {
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@45.43.192.90:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2061ms%20%7C%20%F0%9F%A4%96AI",
+      "country": "US",
+      "protocol": "ss",
+      "latency_ms": 61,
+      "score": 0.9988
+    },
+    {
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@45.89.173.210:19999#%F0%9F%87%BA%F0%9F%87%B8%20US%20%7C%20ss%20%7C%2041ms",
+      "country": "US",
+      "protocol": "ss",
+      "latency_ms": 41,
+      "score": 0.9987
     }
   ],
-  "generated_at": "2026-12-28T02:45:37Z"
+  "generated_at": "2026-12-28T03:26:15Z"
 }

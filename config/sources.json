@@ -20,6 +20,42 @@
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/55prosek-lgtm/vpn_config_for_russia/HEAD/blacklist.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/55prosek-lgtm/vpn_config_for_russia/HEAD/whitelist.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/1.6.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/11.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/6.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/V2RayRoot/V2RayConfig/HEAD/Config/vless.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://raw.githubusercontent.com/arshiacomplus/v2rayExtractor/HEAD/loc/US%20%F0%9F%87%BA%F0%9F%87%B8.txt",
       "enabled": true,
       "name": "auto-discovered",
@@ -32,13 +68,61 @@
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/coldwater-10/V2rayCollectorVpnclashfa/HEAD/vless_iran.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coldwater-10/V2rayCollector_mahsaserver/HEAD/vless_iran.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://raw.githubusercontent.com/funykaly/V2ray-Configs-Tester/HEAD/configs/all_secure.txt",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/ja9er/scaling-sniffle/HEAD/any/reality.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kort0881/sbornik-vless/HEAD/subs/vless_034.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kort0881/sbornik-vless/HEAD/subs/vless_035.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kort0881/sbornik-vless/HEAD/subs/vless_042.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/lsq/cfw_config/HEAD/ssrsub-vless.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://raw.githubusercontent.com/mahdi-2/warpbig/HEAD/clash/Mix.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mehrdad-tat/vless-collector/HEAD/vless.txt",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
@@ -69,6 +153,30 @@
     },
     {
       "url": "https://raw.githubusercontent.com/parhelia512/zd/HEAD/sub/2502/250216.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/r943/Freev2/HEAD/vless.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/seitcomaev359-sudo/Net09/HEAD/VLESS.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/shabane/kamaji/HEAD/hub/QA.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/tepo80/tepo80/HEAD/vless.txt",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
@@ -194,6 +302,18 @@
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/zh466/filter_list/HEAD/valid_vless.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zieng2/wl/HEAD/vless.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://sub.speedest.org/sub/djMsMTM5MzMsMTc4OTA5MjAxNg.lVGtpcluVHnjq70bCRJvyuCvxYouBbskmw3vZSTc5yw",
       "enabled": true,
       "name": "auto-discovered",
@@ -261,6 +381,24 @@
     },
     {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODM3ODg5Ng.c3Z-TQK-FgTbmR3KPBzUXxGLOklwj63LdIK__3F6Wnc",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODM4MDA5Mg.SYIt46-lIgj1G2ImUEhVFGBiVOquxk6aqi7SYfxGDyY",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODM4MTI5Ng.Uz33vfW3M8k6idE8clbNkYRE3DN9rgR40bitu54yBxo",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODM4MjQ5OA.Dp9SnV1ybybwXD-W8ykAHmjEhZtGWlcBmYRClvhHhV4",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
