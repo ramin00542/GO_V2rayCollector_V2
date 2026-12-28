@@ -1080,6 +1080,78 @@
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wbnetpremium/wbnet-sub/main/wbnet.yaml",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wbnetpremium/wbnet-sub/main/ru.yaml",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wbnetpremium/wbnet-sub/main/radar.yaml",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wbnetpremium/wbnet-sub/main/ss.txt",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/verified-iran.txt",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/top.txt",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/sub1.txt",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_VLESS_RUS_mobile.txt",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-config/main/All_Configs_Sub.txt",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
+      "enabled": true,
+      "name": "manual",
+      "kind": "subscription"
     }
   ]
 }
