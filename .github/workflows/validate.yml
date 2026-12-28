@@ -73,3 +73,82 @@ jobs:
         # Informational: a newly published advisory must not block merges.
         continue-on-error: true
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
+  docker:
+    # Builds the container image for both published architectures and runs
+    # it, so a broken Dockerfile or base image is caught before merge. The
+    # image is never pushed. Superseded runs are cancelled by the workflow's
+    # concurrency group, and the build cache keeps unchanged layers cheap.
+    name: docker (${{ matrix.platform }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [linux/amd64, linux/arm64]
+    env:
+      IMAGE: v2collector:ci
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up QEMU
+        if: matrix.platform != 'linux/amd64'
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build image (not pushed)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: ${{ matrix.platform }}
+          push: false
+          load: true
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha,scope=docker-${{ matrix.platform }}
+          cache-to: type=gha,mode=max,scope=docker-${{ matrix.platform }}
+
+      - name: Image has the expected architecture
+        run: |
+          want="${PLATFORM#linux/}"
+          got="$(docker image inspect --format '{{.Architecture}}' "$IMAGE")"
+          echo "architecture: $got"
+          test "$got" = "$want"
+
+      - name: Runtime files, user and timezone data
+        run: |
+          docker run --rm --platform "$PLATFORM" --entrypoint sh "$IMAGE" -euc '
+            test -s /etc/ssl/certs/ca-certificates.crt
+            test -f /usr/share/zoneinfo/Asia/Tehran
+            test "$(TZ=Asia/Tehran date +%Z)" = "+0330"
+            test "$(id -u)" = 10001
+            test -d /app/config && test -d /app/web
+            cat /etc/alpine-release
+          '
+
+      - name: Binary runs and the bundled config is valid
+        run: docker run --rm --platform "$PLATFORM" "$IMAGE" check-config
+
+      - name: Web server refuses to start without a token
+        run: |
+          set +e
+          timeout 60 docker run --rm --platform "$PLATFORM" "$IMAGE"
+          code=$?
+          set -e
+          echo "exit code: $code"
+          # 0 would mean it started an unauthenticated server and exited;
+          # 124 means it kept running (timeout). Both are failures.
+          test "$code" -ne 0 && test "$code" -ne 124
+
+      - name: Web server answers with a token
+        run: |
+          docker run -d --name web --platform "$PLATFORM" -e V2C_WEB_TOKEN=ci-token -p 18080:8080 "$IMAGE"
+          for i in $(seq 1 60); do
+            code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/api/health || true)"
+            [ "$code" = 200 ] && break
+            sleep 1
+          done
+          docker logs web
+          test "$code" = 200
+          # Every other route needs the token.
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/api/stats)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer ci-token' http://127.0.0.1:18080/api/stats)" != 401
+          docker rm -f web
