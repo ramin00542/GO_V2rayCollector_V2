@@ -32,6 +32,12 @@
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/Dedseckms/MineDed/HEAD/crates/lc-vpn/src/subscription.rs",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/1.6.txt",
       "enabled": true,
       "name": "auto-discovered",
@@ -140,6 +146,12 @@
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/jahangirGH/sublinks/HEAD/tuicsub.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://raw.githubusercontent.com/kort0881/sbornik-vless/HEAD/subs/vless_034.txt",
       "enabled": true,
       "name": "auto-discovered",
@@ -189,6 +201,12 @@
     },
     {
       "url": "https://raw.githubusercontent.com/ndsphonemy/proxy-sub/HEAD/wl.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/newfpv/YaJarvis/HEAD/jarvis/core/src/vpn_sub.rs",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
@@ -819,6 +837,18 @@
     },
     {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQwNzEyNw.AJq_4VCpuvf5lv2li39F14zYws4MIRqhKqoj7gCf39Y",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQwODkzMA.4-DUK1z5UdOaY6E9KsO5QGyBXYNbf7TEG2H_zbobjvM",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQxMTMyMw.Eaws40XinHWcCZupshRf5rzgl-eDU6_LOddvAjOmbVc",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
