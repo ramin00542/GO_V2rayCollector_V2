@@ -163,6 +163,14 @@ func (s *IntelStore) ResolveHosts(ctx context.Context, hosts []string, lookup Lo
 			if err != nil && ctx.Err() != nil {
 				return
 			}
+			// Only authoritative negatives (NXDOMAIN / no such host) are
+			// cached for the full ttl. Timeouts, SERVFAIL, refused and
+			// other transient failures are deliberately NOT stored, so a
+			// momentary resolver hiccup does not make the host look dead
+			// for the whole ttl; the next run simply asks again.
+			if err != nil && !isPermanentLookupFailure(err) {
+				return
+			}
 			s.Data.Hosts[host] = &HostEntry{IP: chosen, ResolvedAt: now}
 			if chosen != "" {
 				result[host] = chosen
@@ -172,6 +180,13 @@ func (s *IntelStore) ResolveHosts(ctx context.Context, hosts []string, lookup Lo
 resolved:
 	wg.Wait()
 	return result
+}
+
+// isPermanentLookupFailure reports whether err means the name definitively
+// does not exist, as opposed to a temporary resolver failure.
+func isPermanentLookupFailure(err error) bool {
+	var dnsErr *net.DNSError
+	return errors.As(err, &dnsErr) && dnsErr.IsNotFound
 }
 
 func pickIP(ips []net.IP) string {
