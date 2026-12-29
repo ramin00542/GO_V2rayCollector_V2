@@ -129,6 +129,7 @@ func TestPipelineEndToEnd(t *testing.T) {
 		CDNScanner:      cdnScanner,
 		CDNHTTPClient:   cdnClient,
 		ListHTTPClient:  offlineLists("", ""),
+		RiskHTTPClient:  offlineRisk("Residential", 0, "no"),
 	}
 	summary, err := Run(context.Background(), data, opts)
 	if err != nil {

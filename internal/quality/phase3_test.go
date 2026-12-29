@@ -3,6 +3,7 @@ package quality
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -268,6 +269,7 @@ func TestPipelinePhase3ResidentialAndAI(t *testing.T) {
 		CDNScanner:     cdnScanner,
 		CDNHTTPClient:  cdnClient,
 		ListHTTPClient: offlineLists("11.0.0.77/32\n", "11.0.0.66/32\n"),
+		RiskHTTPClient: offlineRisk("Residential", 0, "no"),
 	}
 	summary, err := Run(context.Background(), data, opts)
 	if err != nil {
@@ -335,13 +337,24 @@ func TestPipelinePhase3ResidentialAndAI(t *testing.T) {
 		t.Fatalf("cached exit/AI results must not reopen tunnels: %d -> %d", before, tunnel.tunnels)
 	}
 
-	// After enough passing tests the residential, clean, AI-ready config
-	// reaches the strict tier.
+	// After enough passing tests the config is a strict candidate, but a
+	// hosting verdict from proxycheck.io keeps it out.
+	opts.RiskHTTPClient = offlineRisk("Hosting", 66, "no")
 	for run := 0; run < 3; run++ {
 		opts.Now = now.Add(time.Duration(run+1) * time.Hour)
 		if summary, err = Run(context.Background(), data, opts); err != nil {
 			t.Fatal(err)
 		}
+	}
+	if summary.Outputs.Strict != 0 || summary.Outputs.Residential != 1 {
+		t.Fatalf("hosting verdict: strict=%d residential=%d", summary.Outputs.Strict, summary.Outputs.Residential)
+	}
+	// Once that verdict expires, a residential one lets it in.
+	opts.RiskHTTPClient = offlineRisk("Residential", 0, "no")
+	opts.Settings.Quality.RiskCheck.CacheTTLHours = 1
+	opts.Now = now.Add(5 * time.Hour)
+	if summary, err = Run(context.Background(), data, opts); err != nil {
+		t.Fatal(err)
 	}
 	strict := readLines(t, filepath.Join(out, "strict", "configs.txt"))
 	if summary.Outputs.Strict != 1 || len(strict) != 1 || !strings.Contains(strict[0], "cdn.example") {
@@ -357,6 +370,18 @@ func TestPipelinePhase3ResidentialAndAI(t *testing.T) {
 	if summary.Outputs.Residential != 0 || summary.Outputs.Strict != 0 {
 		t.Fatalf("vpn-listed exit kept: residential=%d strict=%d", summary.Outputs.Residential, summary.Outputs.Strict)
 	}
+}
+
+// offlineRisk answers proxycheck.io lookups with one verdict for every IP.
+func offlineRisk(kind string, risk int, vpn string) *http.Client {
+	return &http.Client{Transport: routeTransport(func(r *http.Request) (int, string) {
+		_ = r.ParseForm()
+		body := `{"status":"ok"`
+		for _, ip := range strings.Split(r.PostForm.Get("ips"), ",") {
+			body += fmt.Sprintf(`,%q:{"type":%q,"risk":%d,"vpn":%q,"proxy":"no"}`, ip, kind, risk, vpn)
+		}
+		return 200, body + "}"
+	})}
 }
 
 // offlineLists serves the datacenter and VPN range lists without network.

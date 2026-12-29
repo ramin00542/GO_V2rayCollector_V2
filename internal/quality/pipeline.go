@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/cdnscan"
@@ -46,6 +47,8 @@ type Options struct {
 	CDNHTTPClient *http.Client
 	// ListHTTPClient downloads the IP range lists (tests replace it).
 	ListHTTPClient *http.Client
+	// RiskHTTPClient talks to proxycheck.io (tests replace it).
+	RiskHTTPClient *http.Client
 }
 
 // Run executes the quality pipeline over the collected state. Every network
@@ -295,6 +298,47 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 
 	// 6. Rank and write outputs.
 	ranked := rank(store, intel, infos, now, maxAge, len(zones) > 0, lists.Loaded(), now.Add(-24*time.Hour), q)
+
+	// 6b. proxycheck.io verdict for strict candidates only (small free
+	// quota), then rank again when any verdict changed.
+	if r := q.RiskCheck; domain.On(q.Strict.Enabled) && domain.On(r.Enabled) {
+		getenv := opts.Getenv
+		if getenv == nil {
+			getenv = os.Getenv
+		}
+		key := strings.TrimSpace(getenv(r.KeyEnv))
+		ttl := time.Duration(r.CacheTTLHours) * time.Hour
+		seen := map[string]bool{}
+		var pendingRisk []string
+		for _, item := range ranked {
+			if item.StrictBase && item.ExitIP != "" && !seen[item.ExitIP] && !RiskFresh(item.IPInfo, ttl, now) {
+				seen[item.ExitIP] = true
+				pendingRisk = append(pendingRisk, item.ExitIP)
+			}
+		}
+		sort.Strings(pendingRisk)
+		budget := riskBudget(intel, r, key != "", now)
+		if len(pendingRisk) > budget {
+			summary.RiskNote = fmt.Sprintf("%d candidates wait for quota", len(pendingRisk)-budget)
+			pendingRisk = pendingRisk[:budget]
+		}
+		if len(pendingRisk) > 0 {
+			client := &RiskClient{Endpoint: r.Endpoint, Key: key, HTTP: opts.RiskHTTPClient}
+			riskCtx, cancelRisk := context.WithTimeout(netCtx, time.Duration(r.TimeoutSeconds)*time.Second)
+			done, err := client.Lookup(riskCtx, intel, pendingRisk, now)
+			cancelRisk()
+			intel.Data.RiskQuota.Used += len(pendingRisk)
+			summary.RiskChecked = done
+			if err != nil {
+				summary.RiskNote = "stopped: " + redactKey(err.Error(), key)
+				summary.Notes = append(summary.Notes, "proxycheck.io lookup failed ("+summary.RiskNote+"); strict keeps the cached verdicts.")
+			}
+			if done > 0 {
+				ranked = rank(store, intel, infos, now, maxAge, len(zones) > 0, lists.Loaded(), now.Add(-24*time.Hour), q)
+			}
+		}
+		logf("risk check: candidates=%d looked_up=%d quota_used_today=%d key=%t %s", len(seen), summary.RiskChecked, intel.Data.RiskQuota.Used, key != "", summary.RiskNote)
+	}
 	outputs, err := WriteOutputs(opts.Paths.OutputDir, ranked, q, zones, now)
 	if err != nil {
 		return summary, fmt.Errorf("write quality outputs: %w", err)
@@ -445,9 +489,10 @@ func rank(store *Store, intel *IntelStore, infos map[string]linkinfo.Info, now t
 				(!requireDNSBL || item.IPInfo.DNSBLComplete)
 		}
 		item.AIOK = item.Working && record.AIStatus == AIOK && now.Sub(record.AIAt) <= 2*aiTTL
-		item.Strict = domain.On(q.Strict.Enabled) && listsLoaded && item.Residential && item.Clean && item.AIOK &&
+		item.StrictBase = domain.On(q.Strict.Enabled) && listsLoaded && item.Residential && item.Clean && item.AIOK &&
 			item.IPInfo.DNSBLComplete && !item.IPInfo.InDatacenterList && !item.IPInfo.InVPNList &&
 			AllProbesOK(record.AIProbes, q.AICheck) && Stable(record, q.Strict.MinTests, q.Strict.MinSuccessRate)
+		item.Strict = item.StrictBase && (!domain.On(q.RiskCheck.Enabled) || RiskPassed(item.IPInfo, q.RiskCheck, now))
 		remark := linkinfo.Remark(item.Country, record.Protocol, item.Latency)
 		if item.Residential {
 			remark += " | 🏠"
@@ -550,4 +595,12 @@ func NetBudget(configured time.Duration, deadline time.Time, now time.Time) time
 		return left
 	}
 	return configured
+}
+
+// redactKey keeps an API key out of logs and reports.
+func redactKey(text, key string) string {
+	if key == "" {
+		return text
+	}
+	return strings.ReplaceAll(text, key, "***")
 }

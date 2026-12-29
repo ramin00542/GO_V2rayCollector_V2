@@ -37,6 +37,9 @@ type Ranked struct {
 	// Strict: residential by ip-api and the range lists, clean, every AI
 	// probe ok and stable over the recent tests.
 	Strict bool
+	// StrictBase: every strict check except the proxycheck.io verdict
+	// (the candidates that verdict is looked up for).
+	StrictBase bool
 }
 
 // CleanEntry is one row of output/clean_ip/clean_ips.json.
@@ -679,8 +682,8 @@ func writeStrict(outputDir string, working []Ranked, settings domain.QualitySett
 	}
 	document := map[string]any{
 		"generated_at": now.UTC().Format(time.RFC3339),
-		"definition": fmt.Sprintf("working + exit IP residential by ip-api AND not in the public datacenter/VPN range lists + no DNSBL listing (all zones checked) + every AI probe ok + last %d tests passed and at least %.0f%% of recent tests passed",
-			settings.Strict.MinTests, settings.Strict.MinSuccessRate*100),
+		"definition": fmt.Sprintf("working + exit IP residential by ip-api AND not in the public datacenter/VPN range lists + no DNSBL listing (all zones checked) + every AI probe ok + last %d tests passed and at least %.0f%% of recent tests passed%s",
+			settings.Strict.MinTests, settings.Strict.MinSuccessRate*100, riskDefinition(settings.RiskCheck)),
 		"ai_probes": probes,
 		"note":      "The hardest tier. Checks run from GitHub Actions servers outside Iran with anonymous requests; no site can be guaranteed to accept an IP.",
 		"configs":   len(UniqueLinks(values(items))),
@@ -738,4 +741,11 @@ func writeAI(outputDir string, working []Ranked, settings domain.QualitySettings
 	dir.files["status.json"] = append(encoded, '\n')
 	stats.AIOK = len(UniqueLinks(values(items)))
 	return dir.commit()
+}
+
+func riskDefinition(r domain.RiskCheckSettings) string {
+	if !domain.On(r.Enabled) {
+		return ""
+	}
+	return fmt.Sprintf(" + proxycheck.io: type %s, no VPN/proxy flag, no attack history, risk <= %d", strings.Join(r.AllowedTypes, "/"), r.MaxRisk)
 }

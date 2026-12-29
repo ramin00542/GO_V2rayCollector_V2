@@ -38,6 +38,28 @@ type QualitySettings struct {
 	IPLists IPListSettings `json:"ip_lists"`
 	// Strict is the hardest tier: residential, clean, AI-ready and stable.
 	Strict StrictSettings `json:"strict"`
+	// RiskCheck asks proxycheck.io for the connection type, VPN/proxy
+	// flags and a 0-100 risk score of strict-tier candidate exit IPs.
+	RiskCheck RiskCheckSettings `json:"risk_check"`
+}
+
+// RiskCheckSettings controls the per-IP risk lookup used by the strict
+// tier. Without an API key proxycheck.io allows about 100 lookups a day, so
+// only strict candidates are looked up, results are cached, and a daily cap
+// is kept. A free key (env KeyEnv) raises the daily cap.
+type RiskCheckSettings struct {
+	Enabled       *bool  `json:"enabled,omitempty"`
+	Endpoint      string `json:"endpoint,omitempty"`
+	KeyEnv        string `json:"key_env,omitempty"`
+	MaxPerRun     int    `json:"max_per_run,omitempty"`
+	DailyLimit    int    `json:"daily_limit,omitempty"`
+	DailyLimitKey int    `json:"daily_limit_with_key,omitempty"`
+	MaxRisk       int    `json:"max_risk,omitempty"`
+	CacheTTLHours int    `json:"cache_ttl_hours,omitempty"`
+	// AllowedTypes are proxycheck.io connection types accepted as a home
+	// or mobile line (default Residential, Wireless).
+	AllowedTypes   []string `json:"allowed_types,omitempty"`
+	TimeoutSeconds int      `json:"timeout_seconds,omitempty"`
 }
 
 // IPListSettings points at public CIDR lists (one range per line, '#'
@@ -466,6 +488,34 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 	}
 	if st.MinSuccessRate <= 0 || st.MinSuccessRate > 1 {
 		st.MinSuccessRate = 0.9
+	}
+	r := &q.RiskCheck
+	if r.Endpoint == "" {
+		r.Endpoint = "https://proxycheck.io/v2/"
+	}
+	if r.KeyEnv == "" {
+		r.KeyEnv = "PROXYCHECK_API_KEY"
+	}
+	if r.MaxPerRun <= 0 {
+		r.MaxPerRun = 10
+	}
+	if r.DailyLimit <= 0 {
+		r.DailyLimit = 90
+	}
+	if r.DailyLimitKey <= 0 {
+		r.DailyLimitKey = 900
+	}
+	if r.MaxRisk <= 0 {
+		r.MaxRisk = 33
+	}
+	if r.CacheTTLHours <= 0 {
+		r.CacheTTLHours = 72
+	}
+	if len(r.AllowedTypes) == 0 {
+		r.AllowedTypes = []string{"Residential", "Wireless"}
+	}
+	if r.TimeoutSeconds <= 0 {
+		r.TimeoutSeconds = 20
 	}
 	return q
 }
