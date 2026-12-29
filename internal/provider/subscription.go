@@ -20,6 +20,13 @@ func NewSubscriptionProvider(client *fetch.Client, limiter *fetch.Limiter, keepU
 	return &SubscriptionProvider{client: client, limiter: limiter, keepUnknown: keepUnknown}
 }
 
+// subscriptionProxySource labels MTProto proxies found in a subscription with
+// the source's short ID, never its URL: the label is copied into the public
+// proxy list, and a subscription URL can carry a personal token.
+func subscriptionProxySource(rawURL string) string {
+	return "source:" + domain.SourceID(rawURL)
+}
+
 func (p *SubscriptionProvider) Fetch(ctx context.Context, source domain.Source) domain.ProviderResult {
 	result := domain.ProviderResult{SourceURL: source.URL, SourceKind: source.Kind}
 	if p == nil || p.client == nil {
@@ -38,7 +45,7 @@ func (p *SubscriptionProvider) Fetch(ctx context.Context, source domain.Source) 
 	result.BytesRead = len(response.Body)
 	body := string(response.Body)
 	result.Discovered = DiscoverPublicLinks(body)
-	result.MTProxies = mtproxy.Extract(body, "source:"+source.URL)
+	result.MTProxies = mtproxy.Extract(body, subscriptionProxySource(source.URL))
 	configs, rejected, stats := parser.ExtractWithStats(body, p.keepUnknown)
 	// Base64 is a fallback only. A normal source is never replaced merely because
 	// its raw text happens to also be valid base64.
@@ -46,7 +53,7 @@ func (p *SubscriptionProvider) Fetch(ctx context.Context, source domain.Source) 
 		if decoded, ok := parser.DecodeBase64Text(strings.TrimSpace(body)); ok {
 			configs, rejected, stats = parser.ExtractWithStats(decoded, p.keepUnknown)
 			result.Discovered = mergeLinks(result.Discovered, DiscoverPublicLinks(decoded))
-			result.MTProxies = mtproxy.Dedupe(result.MTProxies, mtproxy.Extract(decoded, "source:"+source.URL))
+			result.MTProxies = mtproxy.Dedupe(result.MTProxies, mtproxy.Extract(decoded, subscriptionProxySource(source.URL)))
 		}
 	}
 	// Deep extraction (code blocks, embedded or line-wrapped base64) only
