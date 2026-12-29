@@ -26,8 +26,18 @@ import (
 // never fail the collect run or block the other outputs.
 
 // profileChecker validates one rendered profile; a nil error means the
-// real client accepted it.
-type profileChecker func(content []byte) error
+// real client accepted it. The timeout bounds this one check.
+type profileChecker func(content []byte, timeout time.Duration) error
+
+// profileValidationBudget bounds all profile validation in one
+// WriteOutputs call. Bisection over five profiles in two formats used
+// to run one subprocess per node with only a per-check 30s cap, so a
+// bad batch could spend many minutes here — after the network budget,
+// before the quality state was saved.
+const profileValidationBudget = 90 * time.Second
+
+// profileCheckTimeout caps a single validator subprocess.
+const profileCheckTimeout = 30 * time.Second
 
 // profileValidators holds the checkers for both client formats. A nil
 // checker means that format is published without binary validation.
@@ -43,14 +53,14 @@ type profileValidators struct {
 func findValidators(settings domain.QualitySettings) profileValidators {
 	var v profileValidators
 	if binary := findClashBinary(settings.ClientFormats.ClashPath); binary != "" {
-		v.clash = func(content []byte) error {
-			return runProfileCheck(binary, "profile.yaml", content,
+		v.clash = func(content []byte, timeout time.Duration) error {
+			return runProfileCheck(binary, "profile.yaml", content, timeout,
 				func(path, dir string) []string { return []string{"-t", "-f", path, "-d", dir} })
 		}
 	}
 	if binary := singbox.FindBinary(settings.Tester.SingBoxPath); binary != "" {
-		v.singbox = func(content []byte) error {
-			return runProfileCheck(binary, "profile.json", content,
+		v.singbox = func(content []byte, timeout time.Duration) error {
+			return runProfileCheck(binary, "profile.json", content, timeout,
 				func(path, dir string) []string { return []string{"check", "-c", path} })
 		}
 	}
@@ -79,7 +89,7 @@ func findClashBinary(configured string) string {
 
 // runProfileCheck writes the profile to a temp file and asks the real
 // client binary to validate it, with a bounded runtime.
-func runProfileCheck(binary, name string, content []byte, args func(path, dir string) []string) error {
+func runProfileCheck(binary, name string, content []byte, timeout time.Duration, args func(path, dir string) []string) error {
 	dir, err := os.MkdirTemp("", "v2c-validate-*")
 	if err != nil {
 		return err
@@ -89,7 +99,10 @@ func runProfileCheck(binary, name string, content []byte, args func(path, dir st
 	if err := os.WriteFile(path, content, 0600); err != nil {
 		return err
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	if timeout <= 0 || timeout > profileCheckTimeout {
+		timeout = profileCheckTimeout
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, binary, args(path, dir)...)
 	cmd.Dir = dir
@@ -106,32 +119,131 @@ func runProfileCheck(binary, name string, content []byte, args func(path, dir st
 // dropped for breaking validation. With no checker the profile is
 // rendered as-is.
 func validatedProfile(proxies []clientfmt.Proxy, render func([]clientfmt.Proxy) ([]byte, int), check profileChecker) ([]byte, int, int) {
+	content, count, dropped, _ := validatedSelection(proxies, render, check, time.Time{})
+	return content, count, dropped
+}
+
+// validatedSelection is validatedProfile with a shared validation
+// deadline (zero means only the per-check cap) and the kept proxies, so
+// callers can backfill the slots validation emptied. When the deadline
+// is already spent before the first check, the profile is published as
+// rendered — the same best-effort fallback as having no binary —
+// instead of dropping everything or running unbounded subprocesses.
+func validatedSelection(proxies []clientfmt.Proxy, render func([]clientfmt.Proxy) ([]byte, int), check profileChecker, deadline time.Time) ([]byte, int, int, []clientfmt.Proxy) {
 	if check == nil || len(proxies) == 0 {
 		content, count := render(proxies)
-		return content, count, 0
+		return content, count, 0, proxies
 	}
-	kept := filterValid(proxies, render, check)
+	if !deadline.IsZero() && time.Until(deadline) <= 0 {
+		content, count := render(proxies)
+		return content, count, 0, proxies
+	}
+	kept := filterValid(proxies, render, check, deadline)
 	content, count := render(kept)
-	return content, count, len(proxies) - len(kept)
+	return content, count, len(proxies) - len(kept), kept
 }
 
 // filterValid returns the subset of proxies whose rendered profile the
 // checker accepts, found by bisection: a failing set is split in half
 // until the single offending configs are isolated and dropped. The
 // whole set is checked first, so a clean profile costs one validation.
-func filterValid(proxies []clientfmt.Proxy, render func([]clientfmt.Proxy) ([]byte, int), check profileChecker) []clientfmt.Proxy {
+// A branch that cannot be checked before the deadline is dropped
+// rather than published unproven inside a profile already known to
+// fail.
+func filterValid(proxies []clientfmt.Proxy, render func([]clientfmt.Proxy) ([]byte, int), check profileChecker, deadline time.Time) []clientfmt.Proxy {
 	if len(proxies) == 0 {
 		return proxies
 	}
+	timeout := profileCheckTimeout
+	if !deadline.IsZero() {
+		timeout = time.Until(deadline)
+		if timeout <= 0 {
+			return nil
+		}
+		if timeout > profileCheckTimeout {
+			timeout = profileCheckTimeout
+		}
+	}
 	content, _ := render(proxies)
-	if check(content) == nil {
+	if check(content, timeout) == nil {
 		return proxies
 	}
 	if len(proxies) == 1 {
 		return nil
 	}
 	mid := len(proxies) / 2
-	kept := filterValid(proxies[:mid], render, check)
-	kept = append(kept, filterValid(proxies[mid:], render, check)...)
+	kept := filterValid(proxies[:mid], render, check, deadline)
+	kept = append(kept, filterValid(proxies[mid:], render, check, deadline)...)
 	return kept
+}
+
+// profilePool is the ordered candidate list for one client profile: the
+// published top list first, then the rest of the eligible pool, so
+// configs the format cannot express (or the validator drops) are
+// backfilled from the same tier instead of shrinking the profile —
+// the Iran Clash/sing-box profiles used to publish ~155 of 200 while
+// hundreds of eligible configs waited unused.
+func profilePool(top, rest []Ranked, cap int) []Ranked {
+	seen := make(map[string]bool, len(top))
+	out := make([]Ranked, 0, len(top))
+	for _, item := range top {
+		if !seen[item.Key] {
+			seen[item.Key] = true
+			out = append(out, item)
+		}
+	}
+	for _, item := range rest {
+		if cap > 0 && len(out) >= cap {
+			break
+		}
+		if !seen[item.Key] {
+			seen[item.Key] = true
+			out = append(out, item)
+		}
+	}
+	return out
+}
+
+// buildProfile fills one client profile to limit proxies from the
+// ordered pool: unconvertible configs are skipped, validator drops are
+// backfilled from the pool in bounded rounds, and validation shares
+// the caller's deadline. It returns the rendered profile, how many
+// proxies it contains, and how many pool candidates were rejected
+// (unconvertible or dropped by the validator) while filling it.
+func buildProfile(pool []Ranked, limit int, toProxy func(Ranked) clientfmt.Proxy, convertible func(clientfmt.Proxy) bool, render func([]clientfmt.Proxy) ([]byte, int), check profileChecker, deadline time.Time) ([]byte, int, int) {
+	if limit <= 0 {
+		content, count := render(nil)
+		return content, count, 0
+	}
+	rejected := 0
+	next := 0
+	take := func(n int) []clientfmt.Proxy {
+		var out []clientfmt.Proxy
+		for next < len(pool) && len(out) < n {
+			proxy := toProxy(pool[next])
+			next++
+			if !convertible(proxy) {
+				rejected++
+				continue
+			}
+			out = append(out, proxy)
+		}
+		return out
+	}
+	selected := take(limit)
+	content, count, dropped, kept := validatedSelection(selected, render, check, deadline)
+	rejected += dropped
+	// Backfill validator drops from the pool. Each round revalidates
+	// the whole profile; three rounds bound the subprocess cost while
+	// covering the drop rates seen in production.
+	for round := 0; round < 3 && count < limit && next < len(pool); round++ {
+		extra := take(limit - count)
+		if len(extra) == 0 {
+			break
+		}
+		selected = append(append([]clientfmt.Proxy{}, kept...), extra...)
+		content, count, dropped, kept = validatedSelection(selected, render, check, deadline)
+		rejected += dropped
+	}
+	return content, count, rejected
 }

@@ -132,6 +132,9 @@ func writeJSONAtomic(path string, value any, indent bool) error {
 
 // Record adds a test result, trims history and applies the removal policy.
 func (r *Record) AddResult(result Result, historySize, removeAfter int) {
+	if historySize < 1 {
+		historySize = 1
+	}
 	r.History = append(r.History, result)
 	if len(r.History) > historySize {
 		r.History = append([]Result(nil), r.History[len(r.History)-historySize:]...)
@@ -253,7 +256,7 @@ func clamp(value, low, high float64) float64 {
 func (s *Store) Prune(before time.Time) int {
 	removed := 0
 	for key, record := range s.Data.Records {
-		if record.LastSeen.Before(before) {
+		if record == nil || record.LastSeen.Before(before) {
 			delete(s.Data.Records, key)
 			removed++
 		}

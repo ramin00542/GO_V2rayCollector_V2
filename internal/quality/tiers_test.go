@@ -87,7 +87,7 @@ func TestValidatedProfileDropsOnlyBroken(t *testing.T) {
 		return []byte(strings.Join(names, ",")), len(items)
 	}
 	// The fake client rejects any profile containing p3 or p6.
-	check := func(content []byte) error {
+	check := func(content []byte, _ time.Duration) error {
 		for _, broken := range []string{"p3", "p6"} {
 			for _, name := range strings.Split(string(content), ",") {
 				if name == broken {
@@ -109,7 +109,7 @@ func TestValidatedProfileDropsOnlyBroken(t *testing.T) {
 		t.Fatalf("unvalidated: count = %d dropped = %d", count, dropped)
 	}
 	// Clean profile: one check, nothing dropped.
-	clean := func(content []byte) error { return nil }
+	clean := func(content []byte, _ time.Duration) error { return nil }
 	if _, count, dropped := validatedProfile(proxies, render, clean); count != 8 || dropped != 0 {
 		t.Fatalf("clean: count = %d dropped = %d", count, dropped)
 	}

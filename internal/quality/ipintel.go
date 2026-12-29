@@ -98,12 +98,12 @@ func (s *IntelStore) Save() error { return writeJSONAtomic(s.path, s.Data, false
 // Prune drops entries older than the given age.
 func (s *IntelStore) Prune(now time.Time, maxAge time.Duration) {
 	for host, entry := range s.Data.Hosts {
-		if now.Sub(entry.ResolvedAt) > maxAge {
+		if entry == nil || now.Sub(entry.ResolvedAt) > maxAge {
 			delete(s.Data.Hosts, host)
 		}
 	}
 	for ip, info := range s.Data.IPs {
-		if now.Sub(info.GeoCheckedAt) > maxAge && now.Sub(info.DNSBLCheckedAt) > maxAge {
+		if info == nil || (now.Sub(info.GeoCheckedAt) > maxAge && now.Sub(info.DNSBLCheckedAt) > maxAge) {
 			delete(s.Data.IPs, ip)
 		}
 	}
@@ -123,7 +123,7 @@ func (s *IntelStore) ResolveHosts(ctx context.Context, hosts []string, lookup Lo
 			result[host] = ip.String()
 			continue
 		}
-		if entry, ok := s.Data.Hosts[host]; ok && now.Sub(entry.ResolvedAt) < ttl {
+		if entry, ok := s.Data.Hosts[host]; ok && entry != nil && now.Sub(entry.ResolvedAt) < ttl {
 			if entry.IP != "" {
 				result[host] = entry.IP
 			}
@@ -138,8 +138,15 @@ func (s *IntelStore) ResolveHosts(ctx context.Context, hosts []string, lookup Lo
 		if ctx.Err() != nil {
 			break
 		}
+		// Acquire the slot without blocking past the context: a full
+		// semaphore used to hold dispatch (and the phase) hostage
+		// until a worker finished, whatever the budget said.
+		select {
+		case sem <- struct{}{}:
+		case <-ctx.Done():
+			goto resolved
+		}
 		wg.Add(1)
-		sem <- struct{}{}
 		go func(host string) {
 			defer wg.Done()
 			defer func() { <-sem }()
@@ -161,6 +168,7 @@ func (s *IntelStore) ResolveHosts(ctx context.Context, hosts []string, lookup Lo
 			}
 		}(host)
 	}
+resolved:
 	wg.Wait()
 	return result
 }
@@ -571,20 +579,30 @@ func (c *DNSBLChecker) CheckAll(ctx context.Context, store *IntelStore, ips []st
 		if checked >= limit || ctx.Err() != nil {
 			break
 		}
+		select {
+		case sem <- struct{}{}:
+		case <-ctx.Done():
+			goto checkedAll
+		}
 		checked++
 		wg.Add(1)
-		sem <- struct{}{}
 		go func(ip string, info *IPInfo) {
 			defer wg.Done()
 			defer func() { <-sem }()
 			listed, complete := c.Check(ctx, ip, zones)
 			mu.Lock()
 			defer mu.Unlock()
-			info.Listed = listed
+			if complete {
+				info.Listed = listed
+			}
+			// An incomplete check (timeout, cancelled budget) keeps
+			// the previous listings: replacing them with a partial
+			// answer could mark a listed IP clean for this run.
 			info.DNSBLComplete = complete
 			info.DNSBLCheckedAt = now
 		}(ip, info)
 	}
+checkedAll:
 	wg.Wait()
 	return checked
 }
