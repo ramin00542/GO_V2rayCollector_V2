@@ -244,7 +244,7 @@ func TestPipelinePhase3ResidentialAndAI(t *testing.T) {
 	settings := domain.CollectorSettings{Quality: domain.QualitySettings{
 		Enabled:   &enabled,
 		BestSizes: []int{10},
-		GeoIP:     domain.GeoIPSettings{Endpoint: geo.URL},
+		GeoIP:     domain.GeoIPSettings{Endpoint: geo.URL, AllowInsecureHTTP: true},
 		CleanIP:   domain.CleanIPSettings{DNSBL: []string{"good.example"}},
 		ExitIP:    domain.ExitIPSettings{URLs: []string{"https://exit.test/cdn-cgi/trace"}},
 		AICheck: domain.AICheckSettings{MinOK: 2, Probes: []domain.AIProbe{

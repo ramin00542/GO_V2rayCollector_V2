@@ -103,7 +103,7 @@ func TestPipelineEndToEnd(t *testing.T) {
 	settings := domain.CollectorSettings{Quality: domain.QualitySettings{
 		Enabled:        &enabled,
 		BestSizes:      []int{2, 50},
-		GeoIP:          domain.GeoIPSettings{Endpoint: geo.URL},
+		GeoIP:          domain.GeoIPSettings{Endpoint: geo.URL, AllowInsecureHTTP: true},
 		CleanIP:        domain.CleanIPSettings{DNSBL: []string{"good.example"}},
 		ChannelScoring: domain.ChannelScoringPolicy{MinSamples: 2, MinWorkingRatio: 0.5, AutoDisable: true},
 		TelegramPost:   domain.TelegramPostSettings{Enabled: true, Top: 2},

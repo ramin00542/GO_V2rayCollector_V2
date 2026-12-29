@@ -191,44 +191,50 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 
 	// 4. GeoIP with cache.
 	if domain.On(q.GeoIP.Enabled) {
-		ttl := time.Duration(q.GeoIP.CacheTTLHours) * time.Hour
-		seen := map[string]bool{}
-		var pending []string
-		addPending := func(ip string) {
-			if ip == "" || seen[ip] {
-				return
-			}
-			seen[ip] = true
-			if info := intel.Data.IPs[ip]; info != nil && now.Sub(info.GeoCheckedAt) < ttl && info.GeoV >= geoFieldsVersion {
-				return
-			}
-			pending = append(pending, ip)
-		}
-		// Exit IPs of working configs first: they decide country,
-		// residential class and the AI check.
-		for _, key := range keys {
-			if record := store.Data.Records[key]; record.Working(now, maxAge) {
-				addPending(record.ExitIP)
-			}
-		}
-		for _, key := range keys {
-			addPending(store.Data.Records[key].IP)
-		}
-		spacing := opts.GeoSpacing
-		if spacing == 0 {
-			spacing = 4 * time.Second
-		}
-		client := &GeoClient{Endpoint: q.GeoIP.Endpoint, MaxBatches: q.GeoIP.MaxBatchesPerRun, Spacing: spacing}
-		geoCtx, cancelGeo := context.WithTimeout(netCtx, 2*time.Minute)
-		done, err := client.Lookup(geoCtx, intel, pending, now)
-		cancelGeo()
-		summary.GeoLookups = done
-		if err != nil {
-			note := fmt.Sprintf("GeoIP lookup stopped early (%v); %d of %d pending IPs done, the rest continue next run.", err, done, len(pending))
+		if err := ValidateGeoEndpoint(q.GeoIP.Endpoint, q.GeoIP.AllowInsecureHTTP); err != nil {
+			note := fmt.Sprintf("GeoIP skipped: %v", err)
 			summary.Notes = append(summary.Notes, note)
 			logf("%s", note)
-		} else if len(pending) > done {
-			summary.Notes = append(summary.Notes, fmt.Sprintf("GeoIP: %d IPs left for the next runs (per-run cap).", len(pending)-done))
+		} else {
+			ttl := time.Duration(q.GeoIP.CacheTTLHours) * time.Hour
+			seen := map[string]bool{}
+			var pending []string
+			addPending := func(ip string) {
+				if ip == "" || seen[ip] {
+					return
+				}
+				seen[ip] = true
+				if info := intel.Data.IPs[ip]; info != nil && now.Sub(info.GeoCheckedAt) < ttl && info.GeoV >= geoFieldsVersion {
+					return
+				}
+				pending = append(pending, ip)
+			}
+			// Exit IPs of working configs first: they decide country,
+			// residential class and the AI check.
+			for _, key := range keys {
+				if record := store.Data.Records[key]; record.Working(now, maxAge) {
+					addPending(record.ExitIP)
+				}
+			}
+			for _, key := range keys {
+				addPending(store.Data.Records[key].IP)
+			}
+			spacing := opts.GeoSpacing
+			if spacing == 0 {
+				spacing = 4 * time.Second
+			}
+			client := &GeoClient{Endpoint: q.GeoIP.Endpoint, AllowInsecureHTTP: q.GeoIP.AllowInsecureHTTP, MaxBatches: q.GeoIP.MaxBatchesPerRun, Spacing: spacing}
+			geoCtx, cancelGeo := context.WithTimeout(netCtx, 2*time.Minute)
+			done, err := client.Lookup(geoCtx, intel, pending, now)
+			cancelGeo()
+			summary.GeoLookups = done
+			if err != nil {
+				note := fmt.Sprintf("GeoIP lookup stopped early (%v); %d of %d pending IPs done, the rest continue next run.", err, done, len(pending))
+				summary.Notes = append(summary.Notes, note)
+				logf("%s", note)
+			} else if len(pending) > done {
+				summary.Notes = append(summary.Notes, fmt.Sprintf("GeoIP: %d IPs left for the next runs (per-run cap).", len(pending)-done))
+			}
 		}
 	}
 

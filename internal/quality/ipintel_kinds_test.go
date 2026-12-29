@@ -85,7 +85,7 @@ func TestGeoClientFillsASNCountry(t *testing.T) {
 	server := fakeGeoServer(t, "10", &requests)
 	defer server.Close()
 	store := OpenIntel(t.TempDir() + "/intel.json")
-	client := &GeoClient{Endpoint: server.URL, MaxBatches: 2,
+	client := &GeoClient{Endpoint: server.URL, AllowInsecureHTTP: true, MaxBatches: 2,
 		LookupTXT: func(ctx context.Context, name string) ([]string, error) {
 			if name != "AS1.asn.cymru.com" {
 				t.Fatalf("unexpected TXT query %s", name)

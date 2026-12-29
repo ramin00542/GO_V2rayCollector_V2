@@ -9,6 +9,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"sort"
 	"strconv"
@@ -204,12 +205,35 @@ func DefaultLookup(ctx context.Context, host string) ([]net.IP, error) {
 	return ips, nil
 }
 
+// ValidateGeoEndpoint checks the GeoIP endpoint URL. HTTPS is always
+// accepted; plain HTTP is only accepted when allowInsecureHTTP is set.
+func ValidateGeoEndpoint(endpoint string, allowInsecureHTTP bool) error {
+	u, err := url.Parse(strings.TrimSpace(endpoint))
+	if err != nil || u.Host == "" {
+		return fmt.Errorf("invalid geoip endpoint %q", endpoint)
+	}
+	switch u.Scheme {
+	case "https":
+		return nil
+	case "http":
+		if allowInsecureHTTP {
+			return nil
+		}
+		return fmt.Errorf("geoip endpoint %q uses plain HTTP; use HTTPS or set geoip.allow_insecure_http", endpoint)
+	default:
+		return fmt.Errorf("geoip endpoint %q must use https", endpoint)
+	}
+}
+
 // GeoClient queries the ip-api.com batch endpoint (free tier: 100 IPs per
 // request, 15 requests per minute, HTTP only).
 type GeoClient struct {
 	Endpoint   string
 	HTTP       *http.Client
 	MaxBatches int
+	// AllowInsecureHTTP permits an http:// Endpoint; see
+	// domain.GeoIPSettings.AllowInsecureHTTP.
+	AllowInsecureHTTP bool
 	// Spacing between batches; 4s keeps us under 15 requests/minute.
 	Spacing time.Duration
 	Sleep   func(ctx context.Context, d time.Duration) error
@@ -237,6 +261,9 @@ var ErrRateLimited = errors.New("geoip rate limited")
 // Lookup resolves countries for the IPs (in order) and stores them in the
 // intel store. It stops early on rate limits, returning how many were done.
 func (c *GeoClient) Lookup(ctx context.Context, store *IntelStore, ips []string, now time.Time) (int, error) {
+	if err := ValidateGeoEndpoint(c.Endpoint, c.AllowInsecureHTTP); err != nil {
+		return 0, err
+	}
 	if c.HTTP == nil {
 		c.HTTP = &http.Client{Timeout: 15 * time.Second}
 	}
@@ -294,6 +321,9 @@ func (c *GeoClient) Lookup(ctx context.Context, store *IntelStore, ips []string,
 }
 
 func (c *GeoClient) query(ctx context.Context, ips []string) ([]ipAPIRow, int, int, error) {
+	if err := ValidateGeoEndpoint(c.Endpoint, c.AllowInsecureHTTP); err != nil {
+		return nil, 0, 0, err
+	}
 	body, _ := json.Marshal(ips)
 	endpoint := c.Endpoint + "?fields=status,message,countryCode,isp,org,as,proxy,hosting,mobile,query"
 	request, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))

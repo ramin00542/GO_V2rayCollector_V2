@@ -24,10 +24,11 @@ type Config struct {
 	Retries        int
 	RetryBaseDelay time.Duration
 	// PublicOnly refuses connections to loopback, private, link-local and
-	// other non-public addresses. Collection fetches URLs found in public
-	// posts, so a crafted link must not reach the runner's own network
-	// (for example a cloud metadata endpoint). It is ignored when an
-	// explicit or environment proxy is used.
+	// other non-public addresses and non-http(s) schemes. Collection fetches
+	// URLs found in public posts, so a crafted link must not reach the
+	// runner's own network (for example a cloud metadata endpoint). When a
+	// proxy is used the dial happens in the proxy, so the target host is
+	// checked here before every request and redirect instead.
 	PublicOnly bool
 }
 
@@ -86,6 +87,10 @@ type Client struct {
 	userAgent  string
 	retries    int
 	retryDelay time.Duration
+	publicOnly bool
+	// lookupIP resolves host names for the PublicOnly preflight check. It is
+	// a field so tests can stub DNS.
+	lookupIP func(ctx context.Context, host string) ([]net.IPAddr, error)
 }
 
 func DefaultConfig() Config {
@@ -127,12 +132,23 @@ func NewClient(cfg Config) (*Client, error) {
 		}
 		transport.Proxy = http.ProxyURL(proxy)
 	}
+	result := &Client{
+		maxBody:    cfg.MaxBodyBytes,
+		userAgent:  cfg.UserAgent,
+		retries:    cfg.Retries,
+		retryDelay: cfg.RetryBaseDelay,
+		publicOnly: cfg.PublicOnly,
+		lookupIP:   net.DefaultResolver.LookupIPAddr,
+	}
 	client := &http.Client{
 		Timeout:   cfg.Timeout,
 		Transport: transport,
 		CheckRedirect: func(request *http.Request, via []*http.Request) error {
 			if len(via) > cfg.MaxRedirects {
 				return http.ErrUseLastResponse
+			}
+			if err := result.validatePublicTarget(request.Context(), request.URL); err != nil {
+				return err
 			}
 			// Allow HTTP redirects only if the original URL was HTTP
 			// or if it's a same-origin redirect (e.g., http://example.com -> http://example.com/path)
@@ -149,7 +165,50 @@ func NewClient(cfg Config) (*Client, error) {
 			return nil
 		},
 	}
-	return &Client{httpClient: client, maxBody: cfg.MaxBodyBytes, userAgent: cfg.UserAgent, retries: cfg.Retries, retryDelay: cfg.RetryBaseDelay}, nil
+	result.httpClient = client
+	return result, nil
+}
+
+// validatePublicTarget enforces PublicOnly before a request is sent. It is
+// needed in addition to the dialer Control hook because that hook never runs
+// when the connection is made through an HTTP proxy. It fails closed: a host
+// that cannot be resolved is refused.
+func (c *Client) validatePublicTarget(ctx context.Context, u *url.URL) error {
+	if !c.publicOnly || u == nil {
+		return nil
+	}
+	if u.Scheme != "http" && u.Scheme != "https" {
+		return fmt.Errorf("%w: unsupported scheme %q", ErrNonPublicAddress, u.Scheme)
+	}
+	host := u.Hostname()
+	if host == "" {
+		return fmt.Errorf("%w: empty host", ErrNonPublicAddress)
+	}
+	if ip := net.ParseIP(host); ip != nil {
+		if !IsPublicIP(ip) {
+			return fmt.Errorf("%w: %s", ErrNonPublicAddress, host)
+		}
+		return nil
+	}
+	lower := strings.ToLower(strings.TrimSuffix(host, "."))
+	if lower == "localhost" || strings.HasSuffix(lower, ".localhost") {
+		return fmt.Errorf("%w: %s", ErrNonPublicAddress, host)
+	}
+	if c.lookupIP == nil {
+		return fmt.Errorf("%w: no resolver configured for %s", ErrNonPublicAddress, host)
+	}
+	lookupCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	addrs, err := c.lookupIP(lookupCtx, host)
+	if err != nil || len(addrs) == 0 {
+		return fmt.Errorf("%w: cannot resolve %s: %v", ErrNonPublicAddress, host, err)
+	}
+	for _, addr := range addrs {
+		if !IsPublicIP(addr.IP) {
+			return fmt.Errorf("%w: %s resolves to %s", ErrNonPublicAddress, host, addr.IP)
+		}
+	}
+	return nil
 }
 
 func (c *Client) Get(ctx context.Context, rawURL string, limiter *Limiter) (Response, error) {
@@ -199,6 +258,9 @@ func (c *Client) Do(req *http.Request) (*http.Response, error) {
 	if req == nil {
 		return nil, fmt.Errorf("nil request")
 	}
+	if err := c.validatePublicTarget(req.Context(), req.URL); err != nil {
+		return nil, err
+	}
 	if req.Header.Get("User-Agent") == "" {
 		req.Header.Set("User-Agent", c.userAgent)
 	}
@@ -214,6 +276,9 @@ func (c *Client) Do(req *http.Request) (*http.Response, error) {
 func (c *Client) getOnce(ctx context.Context, rawURL string) (Response, bool, error) {
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
+		return Response{}, false, err
+	}
+	if err := c.validatePublicTarget(ctx, request.URL); err != nil {
 		return Response{}, false, err
 	}
 	request.Header.Set("User-Agent", c.userAgent)

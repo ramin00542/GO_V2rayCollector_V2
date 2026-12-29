@@ -246,6 +246,13 @@ type GeoIPSettings struct {
 	Endpoint         string `json:"endpoint,omitempty"`
 	CacheTTLHours    int    `json:"cache_ttl_hours,omitempty"`
 	MaxBatchesPerRun int    `json:"max_batches_per_run,omitempty"`
+	// AllowInsecureHTTP permits a plain http:// endpoint. The GeoIP answers
+	// (country, hosting/proxy flags) steer the clean/strict lists, so an
+	// on-path attacker could rewrite them; HTTPS is used whenever the
+	// endpoint supports it and HTTP is refused unless this is set. The
+	// ip-api.com free tier is HTTP-only, which is why the bundled
+	// config/collector.json opts in explicitly.
+	AllowInsecureHTTP bool `json:"allow_insecure_http,omitempty"`
 }
 
 type CleanIPSettings struct {

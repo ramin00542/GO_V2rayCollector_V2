@@ -54,7 +54,7 @@ func TestGeoClientBatchesAndCaches(t *testing.T) {
 		ips = append(ips, fmt.Sprintf("10.0.%d.%d", i/250, i%250))
 	}
 	slept := 0
-	client := &GeoClient{Endpoint: server.URL, MaxBatches: 5, Spacing: time.Second, Sleep: func(ctx context.Context, d time.Duration) error { slept++; return nil }}
+	client := &GeoClient{Endpoint: server.URL, AllowInsecureHTTP: true, MaxBatches: 5, Spacing: time.Second, Sleep: func(ctx context.Context, d time.Duration) error { slept++; return nil }}
 	done, err := client.Lookup(context.Background(), store, ips, time.Now())
 	if err != nil || done != 150 || requests != 2 || slept != 1 {
 		t.Fatalf("done=%d requests=%d slept=%d err=%v", done, requests, slept, err)
@@ -70,7 +70,7 @@ func TestGeoClientStopsOnRateLimit(t *testing.T) {
 		w.WriteHeader(http.StatusTooManyRequests)
 	}))
 	defer limited.Close()
-	client := &GeoClient{Endpoint: limited.URL, MaxBatches: 3}
+	client := &GeoClient{Endpoint: limited.URL, AllowInsecureHTTP: true, MaxBatches: 3}
 	_, err := client.Lookup(context.Background(), OpenIntel(t.TempDir()+"/x.json"), []string{"1.1.1.1"}, time.Now())
 	if err != ErrRateLimited {
 		t.Fatalf("expected ErrRateLimited, got %v", err)
@@ -79,7 +79,7 @@ func TestGeoClientStopsOnRateLimit(t *testing.T) {
 	exhausted := fakeGeoServer(t, "0", &requests)
 	defer exhausted.Close()
 	waits := []time.Duration{}
-	client = &GeoClient{Endpoint: exhausted.URL, MaxBatches: 3, Sleep: func(ctx context.Context, d time.Duration) error { waits = append(waits, d); return nil }}
+	client = &GeoClient{Endpoint: exhausted.URL, AllowInsecureHTTP: true, MaxBatches: 3, Sleep: func(ctx context.Context, d time.Duration) error { waits = append(waits, d); return nil }}
 	ips := make([]string, 0, 201)
 	for i := 0; i < 201; i++ {
 		ips = append(ips, fmt.Sprintf("10.1.%d.%d", i/250, i%250))
