@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
 )
 
 func TestQuarantineCriteria(t *testing.T) {
@@ -62,7 +64,8 @@ func TestFormatReportListsQuarantined(t *testing.T) {
 		{Target: "https://dead.example/sub", Status: StatusNotFound, Quarantined: true, Reason: "dead: not_found"},
 		{Target: "https://live.example/sub", Status: StatusActive},
 	})
-	if !strings.Contains(report, "Quarantined (1)") || !strings.Contains(report, "dead.example") {
+	// Sources are listed by their short ID, never by URL (R-07).
+	if !strings.Contains(report, "Quarantined (1)") || !strings.Contains(report, domain.SourceID("https://dead.example/sub")) || strings.Contains(report, "dead.example") {
 		t.Fatalf("report missing quarantine section:\n%s", report)
 	}
 }

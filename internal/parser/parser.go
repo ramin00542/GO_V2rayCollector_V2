@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html"
 	"net"
@@ -33,14 +34,33 @@ type Rejection struct {
 	Reason string
 }
 
+// ErrNotConfig marks an http(s) link that is a web page, a subscription
+// link or a bare host:port, not a proxy config. Such links are skipped, not
+// rejected: they are not counted as "Rejected candidates".
+var ErrNotConfig = errors.New("web URL, not a config")
+
+// Stats are extraction counts that never carry the values themselves.
+type Stats struct {
+	// SkippedWeb counts http(s) links skipped with ErrNotConfig.
+	SkippedWeb int
+}
+
 // Extract returns only syntactically valid, normalized protocol candidates.
 // Unknown URL schemes are intentionally not emitted.
 // For multiline protocols (OpenVPN, WireGuard), it attempts to extract complete blocks.
+// Web links (ErrNotConfig) are neither returned nor rejected.
 func Extract(text string, keepUnknown bool) ([]domain.ParsedConfig, []Rejection) {
+	configs, rejected, _ := ExtractWithStats(text, keepUnknown)
+	return configs, rejected
+}
+
+// ExtractWithStats is Extract plus the count of skipped web links.
+func ExtractWithStats(text string, keepUnknown bool) ([]domain.ParsedConfig, []Rejection, Stats) {
 	text = html.UnescapeString(text)
 	seen := make(map[string]bool)
 	configs := make([]domain.ParsedConfig, 0)
 	rejected := make([]Rejection, 0)
+	var stats Stats
 
 	// Extract Argo blocks
 	for _, block := range argoBlock.FindAllString(text, -1) {
@@ -107,6 +127,10 @@ func Extract(text string, keepUnknown bool) ([]domain.ParsedConfig, []Rejection)
 	for _, candidate := range uriCandidate.FindAllString(text, -1) {
 		candidate = trimCandidate(candidate)
 		parsed, err := Parse(candidate, keepUnknown)
+		if errors.Is(err, ErrNotConfig) {
+			stats.SkippedWeb++
+			continue
+		}
 		if err != nil {
 			rejected = append(rejected, Rejection{Value: candidate, Reason: err.Error()})
 			continue
@@ -144,7 +168,7 @@ func Extract(text string, keepUnknown bool) ([]domain.ParsedConfig, []Rejection)
 		}
 	}
 
-	return configs, rejected
+	return configs, rejected, stats
 }
 
 func Parse(raw string, keepUnknown bool) (domain.ParsedConfig, error) {
@@ -157,6 +181,11 @@ func Parse(raw string, keepUnknown bool) (domain.ParsedConfig, error) {
 		return domain.ParsedConfig{}, fmt.Errorf("oversized candidate")
 	}
 	protocol := detect(value)
+	if (protocol == domain.ProtocolHTTP || protocol == domain.ProtocolHTTPS) && !domain.IsHTTPProxyURL(value) {
+		// Only user:pass@host:port proxies are configs; web pages,
+		// subscription-panel links and bare host:port URLs are not.
+		return domain.ParsedConfig{}, ErrNotConfig
+	}
 	if protocol == domain.ProtocolUnknown && !keepUnknown {
 		return domain.ParsedConfig{}, fmt.Errorf("unknown protocol")
 	}

@@ -18,6 +18,27 @@ type SnapshotOptions struct {
 	WritePerChannel bool
 	WriteProtocols  bool
 	WriteCombined   bool
+	// PublishHTTPProxies writes http.txt/https.txt. When false (the
+	// default) http(s) proxies are held: no file for any tier, channel or
+	// source gets them.
+	PublishHTTPProxies bool
+}
+
+// IsHTTPProtocol reports whether a protocol is a generic http(s) proxy.
+func IsHTTPProtocol(protocol domain.Protocol) bool {
+	return protocol == domain.ProtocolHTTP || protocol == domain.ProtocolHTTPS
+}
+
+// HeldHTTPProxies counts the http(s) proxies among entries, the ones that
+// are kept in state but not published while PublishHTTPProxies is off.
+func HeldHTTPProxies(entries []state.Entry) int {
+	count := 0
+	for _, entry := range entries {
+		if IsHTTPProtocol(entry.Protocol) && domain.IsHTTPProxyURL(entry.Value) {
+			count++
+		}
+	}
+	return count
 }
 
 func Publish(root string, entries []state.Entry, start, end time.Time, options SnapshotOptions) error {
@@ -43,6 +64,12 @@ func writeSnapshot(root string, entries []state.Entry, start, end time.Time, opt
 	files := make(map[string]map[string]bool)
 	for _, entry := range entries {
 		if entry.Protocol == domain.ProtocolUnknown && !options.KeepUnknown {
+			continue
+		}
+		if IsHTTPProtocol(entry.Protocol) && (!options.PublishHTTPProxies || !domain.IsHTTPProxyURL(entry.Value)) {
+			continue
+		}
+		if domain.IsNonConfigValue(entry.Value) {
 			continue
 		}
 		info, ok := domain.ProtocolInfoFor(entry.Protocol)

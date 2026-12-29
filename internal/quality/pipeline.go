@@ -77,6 +77,9 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 	if err != nil {
 		return summary, err
 	}
+	if dropped := store.DropNonConfigs(); dropped > 0 {
+		logf("dropped %d non-config records (web or subscription links)", dropped)
+	}
 	intel := OpenIntel(filepath.Join(stateDir, "ipintel.json"))
 
 	// 1. Smart de-duplication of the last 24 hours.

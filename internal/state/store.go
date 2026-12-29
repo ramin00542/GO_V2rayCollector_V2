@@ -162,3 +162,18 @@ func EntriesForWindow(data Data, start, end time.Time) []Entry {
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Fingerprint < entries[j].Fingerprint })
 	return entries
 }
+
+// DropNonConfigs removes entries whose value is not a config: http(s) web
+// pages, subscription links and bare host:port URLs saved by older
+// versions, and any value carrying a third-party /sub/<token> link. It
+// returns how many entries were removed.
+func (s *Store) DropNonConfigs() int {
+	removed := 0
+	for fingerprint, entry := range s.data.Entries {
+		if domain.IsNonConfigValue(entry.Value) {
+			delete(s.data.Entries, fingerprint)
+			removed++
+		}
+	}
+	return removed
+}

@@ -119,7 +119,9 @@ func CheckSources(ctx context.Context, paths config.Paths, now time.Time) ([]Che
 		store.UpdateSource(source.URL, status, item.Error, now.UTC())
 		record, _ := store.Source(source.URL)
 		quarantined, reason := record.QuarantineReason(now.UTC())
-		results = append(results, CheckResult{Target: source.URL, Status: status, Accepted: item.Accepted, HTTPStatus: item.HTTPStatus, Error: item.Error, Quarantined: quarantined, Reason: reason})
+		// Reports name a source by its short ID, never by its URL (many
+		// sources are subscription links with a personal token).
+		results = append(results, CheckResult{Target: domain.SourceID(source.URL), Status: status, Accepted: item.Accepted, HTTPStatus: item.HTTPStatus, Error: domain.RedactSourceURL(item.Error, source.URL), Quarantined: quarantined, Reason: reason})
 	}
 	if err := store.Save(); err != nil {
 		return nil, err
@@ -160,7 +162,7 @@ func FormatReport(title string, results []CheckResult) string {
 	var quarantined []string
 	for _, result := range results {
 		if result.Quarantined {
-			quarantined = append(quarantined, fmt.Sprintf("- `%s` (%s)", result.Target, result.Reason))
+			quarantined = append(quarantined, fmt.Sprintf("- `%s` (%s)", reportTarget(result.Target), domain.RedactSubscriptionTokens(result.Reason)))
 		}
 	}
 	if len(quarantined) > 0 {
@@ -168,6 +170,15 @@ func FormatReport(title string, results []CheckResult) string {
 		report += fmt.Sprintf("\n## Quarantined (%d)\n\nSkipped by the 20-minute scan, probed daily; a successful probe reactivates automatically.\n\n%s\n", len(quarantined), strings.Join(quarantined, "\n"))
 	}
 	return report
+}
+
+// reportTarget is how a report names a checked entry: channels by name,
+// anything that is a URL by its short source ID.
+func reportTarget(target string) string {
+	if strings.Contains(target, "://") {
+		return domain.SourceID(target)
+	}
+	return target
 }
 
 // publicFetchConfig is the default fetch configuration restricted to public

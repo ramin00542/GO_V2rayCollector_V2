@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
 )
 
 type Status string
@@ -190,4 +192,27 @@ func (s *Store) MarkChannelAutoDisabled(name string, at time.Time) {
 	record := s.data.Channels[name]
 	record.AutoDisabledAt = at
 	s.data.Channels[name] = record
+}
+
+// RedactErrors rewrites saved error texts so they never hold a source URL
+// (replaced by its short source ID) or a third-party /sub/<token> link.
+// Older versions saved raw fetch errors, which embed the URL. It returns
+// how many records changed.
+func (s *Store) RedactErrors() int {
+	changed := 0
+	for key, record := range s.data.Sources {
+		if redacted := domain.RedactSourceURL(record.LastError, key); redacted != record.LastError {
+			record.LastError = redacted
+			s.data.Sources[key] = record
+			changed++
+		}
+	}
+	for key, record := range s.data.Channels {
+		if redacted := domain.RedactSubscriptionTokens(record.LastError); redacted != record.LastError {
+			record.LastError = redacted
+			s.data.Channels[key] = record
+			changed++
+		}
+	}
+	return changed
 }

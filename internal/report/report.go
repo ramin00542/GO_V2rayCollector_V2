@@ -21,6 +21,12 @@ type RunResult struct {
 	Accepted   int
 	Rejected   int
 	BytesRead  int
+	// SkippedWeb counts http(s) web/subscription links skipped as not
+	// configs; they are no longer part of Rejected.
+	SkippedWeb int
+	// HeldHTTPProxies counts http(s) proxies with credentials kept in
+	// state but not published (output.publish_http_proxies is off).
+	HeldHTTPProxies int
 }
 
 // Legacy reports that older versions wrote. They duplicated other pages
@@ -52,6 +58,7 @@ func Write(paths config.Paths, result RunResult, candidates state.CandidateData)
 
 func writeCollector(path string, r RunResult, data state.CandidateData) error {
 	body := fmt.Sprintf("# Collector Statistics\n\n## Run\n\n| Metric | Value |\n|---|---:|\n| Started (UTC) | `%s` |\n| Finished (UTC) | `%s` |\n| New fingerprints | `%d` |\n| Requests | `%d` |\n| Successful requests | `%d` |\n| Failed requests | `%d` |\n| Accepted configs | `%d` |\n| Rejected candidates | `%d` |\n| Bytes read | `%d` |\n", r.StartedAt.Format(time.RFC3339), r.FinishedAt.Format(time.RFC3339), r.NewConfigs, r.Requests, r.Succeeded, r.Failed, r.Accepted, r.Rejected, r.BytesRead)
+	body += fmt.Sprintf("| Skipped web/subscription links (not configs) | `%d` |\n| HTTP/HTTPS proxies with credentials (held, not published) | `%d` |\n", r.SkippedWeb, r.HeldHTTPProxies)
 	counts := map[state.CandidateStatus]int{}
 	for _, c := range data.Candidates {
 		counts[c.Status]++

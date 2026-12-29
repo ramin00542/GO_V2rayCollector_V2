@@ -236,3 +236,20 @@ func (s *CandidateStore) Save() error {
 	}
 	return os.Rename(tmp, s.path)
 }
+
+// DropSubscriptionTokens removes queued candidates whose value is a
+// third-party subscription-panel link (/sub/<token>). Other source
+// candidates are ordinary discovery and stay. It returns how many were
+// removed.
+func (s *CandidateStore) DropSubscriptionTokens() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	removed := 0
+	for id, candidate := range s.data.Candidates {
+		if domain.ContainsSubscriptionToken(candidate.Value) {
+			delete(s.data.Candidates, id)
+			removed++
+		}
+	}
+	return removed
+}

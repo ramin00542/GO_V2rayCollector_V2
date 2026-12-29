@@ -113,7 +113,7 @@ func TestRenderListsEveryExistingFileAndOnlyThose(t *testing.T) {
 	}
 	for _, want := range []string{
 		"dir=\"rtl\"", "۶ دی ۱۴۰۵", "2026-12-27 01:30", "2026-12-26 22:00 UTC", // Jalali + Gregorian Tehran + UTC
-		"<details>", "vless://a#top1", "good_chan", "https://example.com/sub", "English (short)",
+		"<details>", "vless://a#top1", "good_chan", domain.SourceID("https://example.com/sub"), "English (short)",
 		"[quality.md](quality.md)", "https://o.github.io/r/sub/best/best_50_base64.txt",
 	} {
 		if !strings.Contains(page, want) {
@@ -248,5 +248,22 @@ func TestHeadingsShowEmojiNotIconIDs(t *testing.T) {
 	}
 	if Emoji("no-such-icon") == "no-such-icon" {
 		t.Error("unknown icon id must not be printed")
+	}
+}
+
+// A failed source is named by its short ID, never by its URL (R-07).
+func TestFailedSourcesNeverShowTheirURL(t *testing.T) {
+	root := fixture(t)
+	source := "https://panel.example.com:2096/sub/FAKEtoken0123456789abcdefFAKE"
+	providers := []domain.ProviderResult{
+		{SourceURL: source, SourceKind: domain.SourceSubscription, Error: domain.RedactSourceURL("GET "+source+": HTTP 404", source), HTTPStatus: 404},
+		{SourceURL: "https://t.me/s/fake_channel", SourceKind: domain.SourceTelegram, Error: "timeout"},
+	}
+	page := Render(Input{Root: root, GeneratedAt: time.Date(2026, 12, 26, 22, 0, 0, 0, time.UTC), Repository: "o/r", Branch: "main", Providers: providers})
+	if strings.Contains(page, "FAKEtoken") || strings.Contains(page, "panel.example.com") {
+		t.Fatal("report shows a source URL")
+	}
+	if !strings.Contains(page, domain.SourceID(source)) || !strings.Contains(page, "fake_channel") {
+		t.Fatal("report must name the source by its ID and the channel by its name")
 	}
 }

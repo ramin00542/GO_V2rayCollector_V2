@@ -57,7 +57,12 @@ jobs:
           ./v2collector public-readme -out "$RUNNER_TEMP/README.md"
 
       - name: Check publish script syntax
-        run: bash -n deploy/publish-public.sh
+        run: |
+          bash -n deploy/publish-public.sh
+          bash -n deploy/check-subscription-tokens.sh
+
+      - name: Test the subscription-token safety net
+        run: bash deploy/check-subscription-tokens_test.sh
 
   lint:
     runs-on: ubuntu-latest

@@ -75,7 +75,9 @@ func TestTestConfigUsesTheProxy(t *testing.T) {
 	site := TargetSite{Name: "Local", URL: target.URL, Category: "test", ExpectedStatus: 200, TimeoutSeconds: 5}
 	settings := TestSettings{MaxConcurrentTests: 1, RequestTimeout: 5, RetryCount: 0, UserAgent: "tester/1.0"}
 
-	result := TestConfig(context.Background(), "http://"+proxyListener.Addr().String(), []TargetSite{site}, settings)
+	// Only user:pass@host:port http(s) links are proxy configs; the local
+	// test proxy ignores the credentials.
+	result := TestConfig(context.Background(), "http://user:pass@"+proxyListener.Addr().String(), []TargetSite{site}, settings)
 	if !result.IsValid {
 		t.Fatalf("config should be valid: %s", result.ValidationErr)
 	}

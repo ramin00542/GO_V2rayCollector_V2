@@ -11,7 +11,10 @@ go test ./...
 go test -race -count=1 ./...
 go run ./cmd/v2collector check-config
 go run ./cmd/v2collector build-site -out /tmp/site
+bash deploy/check-subscription-tokens_test.sh
 ```
+
+Web/subscription links (`parser.ErrNotConfig`), held http(s) proxies (`output.publish_http_proxies`), `purge-nonconfigs`, source-URL redaction and the publish safety net are covered by `internal/parser/notconfig_test.go`, `internal/output/snapshot_test.go`, `internal/purge`, `internal/domain/nonconfig_test.go`, the report tests and `deploy/check-subscription-tokens_test.sh`; the rules are described in `docs/PUBLIC-SPLIT.md`. Test data uses only fake hosts (`example.com`, `192.0.2.x`) and fake tokens.
 
 The `Validate` workflow runs exactly these on every push and pull request, plus short fuzzing of the share-link parsers and a `staticcheck` / `govulncheck` lint job.
 

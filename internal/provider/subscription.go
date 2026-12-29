@@ -39,12 +39,12 @@ func (p *SubscriptionProvider) Fetch(ctx context.Context, source domain.Source) 
 	body := string(response.Body)
 	result.Discovered = DiscoverPublicLinks(body)
 	result.MTProxies = mtproxy.Extract(body, "source:"+source.URL)
-	configs, rejected := parser.Extract(body, p.keepUnknown)
+	configs, rejected, stats := parser.ExtractWithStats(body, p.keepUnknown)
 	// Base64 is a fallback only. A normal source is never replaced merely because
 	// its raw text happens to also be valid base64.
 	if len(configs) == 0 {
 		if decoded, ok := parser.DecodeBase64Text(strings.TrimSpace(body)); ok {
-			configs, rejected = parser.Extract(decoded, p.keepUnknown)
+			configs, rejected, stats = parser.ExtractWithStats(decoded, p.keepUnknown)
 			result.Discovered = mergeLinks(result.Discovered, DiscoverPublicLinks(decoded))
 			result.MTProxies = mtproxy.Dedupe(result.MTProxies, mtproxy.Extract(decoded, "source:"+source.URL))
 		}
@@ -67,6 +67,7 @@ func (p *SubscriptionProvider) Fetch(ctx context.Context, source domain.Source) 
 	result.Accepted = len(configs)
 	result.Extracted = len(configs) + len(rejected)
 	result.Rejected = len(rejected)
+	result.SkippedWeb = stats.SkippedWeb
 	return result
 }
 

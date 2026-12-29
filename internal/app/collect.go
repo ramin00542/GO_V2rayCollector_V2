@@ -34,6 +34,9 @@ type RunResult struct {
 	Summary         provider.Summary
 	Quality         quality.Summary
 	Discovery       DiscoveryStats
+	// HeldHTTPProxies counts today's http(s) proxies with credentials that
+	// were kept in state but not published (output.publish_http_proxies).
+	HeldHTTPProxies int
 }
 
 // DiscoveryStats summarizes this run's candidate discovery.
@@ -65,6 +68,12 @@ func (o *observer) observe(result domain.ProviderResult, origin string) {
 }
 
 func (o *observer) add(link domain.DiscoveredLink, origin string) {
+	// Third-party subscription-panel links (/sub/<token>) never enter the
+	// queue: they are personal credentials, not public sources, and the
+	// parser skips them as not configs.
+	if domain.ContainsSubscriptionToken(link.Value) {
+		return
+	}
 	if !o.store.Known(link.Kind, link.Value) && o.stats.NewCandidates >= o.limit {
 		o.stats.SkippedByCap++
 		return
@@ -103,6 +112,11 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	healthStore, err := health.Open(filepath.Join(paths.DataDir, "state", "health.json"))
 	if err != nil {
 		return result, err
+	}
+	// Same filter as purge-nonconfigs, so restored or older state can never
+	// bring web/subscription links back as configs (idempotent).
+	if dropped, queued, redacted := store.DropNonConfigs(), candidates.DropSubscriptionTokens(), healthStore.RedactErrors(); dropped+queued+redacted > 0 {
+		fmt.Fprintf(os.Stderr, "state: dropped %d non-config entries and %d subscription-link candidates, redacted %d saved errors\n", dropped, queued, redacted)
 	}
 	// Quarantine: entries that keep failing (or never yield a working
 	// config) are skipped by this scan and probed daily instead; a
@@ -240,7 +254,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 			links, err := (&provider.CodeSearcher{Token: token}).Search(searchCtx, query, search.MaxResults)
 			cancel()
 			if err != nil {
-				result.Discovery.CodeSearchNote = "skipped: " + err.Error()
+				result.Discovery.CodeSearchNote = "skipped: " + domain.RedactSubscriptionTokens(err.Error())
 			}
 			result.Discovery.CodeSearchResults = len(links)
 			for _, link := range links {
@@ -276,8 +290,13 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	if err := store.Save(); err != nil {
 		return result, err
 	}
-	if err := publish(store.Data(), paths, settings, now.UTC()); err != nil {
+	held, err := publish(store.Data(), paths, settings, now.UTC())
+	if err != nil {
 		return result, err
+	}
+	result.HeldHTTPProxies = held
+	if held > 0 {
+		fmt.Fprintf(os.Stderr, "http proxies: %d with credentials held, not published (output.publish_http_proxies=false)\n", held)
 	}
 	// Telegram MTProto proxies found in the same public posts and sources:
 	// live-test each with a real handshake and publish only responders.
@@ -291,7 +310,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	for _, listURL := range mtproxy.PublicLists {
 		response, err := client.Get(ctx, listURL, sourceLimiter)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "mtproto list skipped:", err)
+			fmt.Fprintln(os.Stderr, "mtproto list skipped:", domain.RedactSourceURL(err.Error(), listURL))
 			continue
 		}
 		foundProxies = append(foundProxies, mtproxy.Extract(string(response.Body), "list:"+listURL)...)
@@ -312,7 +331,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	pruneGenerated(paths, settings, now.UTC())
 	result.Summary = provider.Summarize(result.ProviderResults)
 	result.FinishedAt = time.Now().UTC()
-	if err := report.Write(paths, report.RunResult{StartedAt: result.StartedAt, FinishedAt: result.FinishedAt, NewConfigs: result.NewConfigs, Requests: result.Summary.Requests, Succeeded: result.Summary.Succeeded, Failed: result.Summary.Failed, Accepted: result.Summary.Accepted, Rejected: result.Summary.Rejected, BytesRead: result.Summary.BytesRead}, candidates.Data()); err != nil {
+	if err := report.Write(paths, report.RunResult{StartedAt: result.StartedAt, FinishedAt: result.FinishedAt, NewConfigs: result.NewConfigs, Requests: result.Summary.Requests, Succeeded: result.Summary.Succeeded, Failed: result.Summary.Failed, Accepted: result.Summary.Accepted, Rejected: result.Summary.Rejected, BytesRead: result.Summary.BytesRead, SkippedWeb: result.Summary.SkippedWeb, HeldHTTPProxies: result.HeldHTTPProxies}, candidates.Data()); err != nil {
 		return result, err
 	}
 	d := result.Discovery
@@ -396,7 +415,7 @@ func rollover(store *state.Store, paths config.Paths, settings domain.CollectorS
 	if err != nil {
 		return fmt.Errorf("invalid saved current day: %w", err)
 	}
-	if err := output.PublishDaily(paths.ArchiveDir, output.SortedEntries(store.Data()), day, output.SnapshotOptions{KeepUnknown: settings.Output.KeepUnknown, WritePerChannel: settings.Output.WritePerChannel}); err != nil {
+	if err := output.PublishDaily(paths.ArchiveDir, output.SortedEntries(store.Data()), day, output.SnapshotOptions{KeepUnknown: settings.Output.KeepUnknown, WritePerChannel: settings.Output.WritePerChannel, PublishHTTPProxies: settings.Output.PublishHTTPProxies}); err != nil {
 		return err
 	}
 	return output.PruneDaily(paths.ArchiveDir, now, settings.Retention.DailyDays)
@@ -415,14 +434,20 @@ func addConfigs(store *state.Store, result domain.ProviderResult, channel string
 	return created
 }
 
-func publish(data state.Data, paths config.Paths, settings domain.CollectorSettings, now time.Time) error {
+// publish writes today's snapshot and the rolling archive. It returns how
+// many http(s) proxies were held back (0 when publishing them is on).
+func publish(data state.Data, paths config.Paths, settings domain.CollectorSettings, now time.Time) (int, error) {
 	start, end := output.DayBounds(now)
 	entries := state.EntriesForWindow(data, start, end)
-	options := output.SnapshotOptions{KeepUnknown: settings.Output.KeepUnknown, WritePerChannel: settings.Output.WritePerChannel, WriteProtocols: true, WriteCombined: true}
+	options := output.SnapshotOptions{KeepUnknown: settings.Output.KeepUnknown, WritePerChannel: settings.Output.WritePerChannel, WriteProtocols: true, WriteCombined: true, PublishHTTPProxies: settings.Output.PublishHTTPProxies}
 	if err := output.Publish(filepath.Join(paths.OutputDir, "temporary"), entries, start, end, options); err != nil {
-		return err
+		return 0, err
 	}
-	return output.PublishRolling(paths.ArchiveDir, output.SortedEntries(data), now, settings.Retention.RollingDays, options)
+	held := 0
+	if !settings.Output.PublishHTTPProxies {
+		held = output.HeldHTTPProxies(entries)
+	}
+	return held, output.PublishRolling(paths.ArchiveDir, output.SortedEntries(data), now, settings.Retention.RollingDays, options)
 }
 
 func validateCandidates(ctx context.Context, candidates *state.CandidateStore, channels []domain.Channel, sources []domain.Source, telegram *provider.TelegramProvider, subscription *provider.SubscriptionProvider, paths config.Paths, settings domain.CollectorSettings, now time.Time, stats *DiscoveryStats) error {
@@ -622,7 +647,7 @@ func quarantineFilter(store *health.Store, channels []domain.Channel, sources []
 	for _, source := range sources {
 		if record, ok := store.Source(source.URL); ok && source.Enabled && record.SkipScan(now) {
 			_, reason := record.QuarantineReason(now.UTC())
-			fmt.Fprintf(os.Stderr, "quarantine: skipping source %s (%s)\n", source.URL, reason)
+			fmt.Fprintf(os.Stderr, "quarantine: skipping source %s (%s)\n", domain.SourceID(source.URL), reason)
 			continue
 		}
 		keptSources = append(keptSources, source)

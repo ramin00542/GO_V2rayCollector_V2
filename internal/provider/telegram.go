@@ -118,7 +118,7 @@ func (p *TelegramProvider) Fetch(ctx context.Context, channel domain.Channel) do
 			}
 		}
 		result.MTProxies = mtproxy.Dedupe(result.MTProxies, mtproxy.Extract(body, "telegram:"+name))
-		configs, rejected := parser.ExtractDeep(body, p.keepUnknown)
+		configs, rejected, stats := parser.ExtractDeepWithStats(body, p.keepUnknown)
 		for _, config := range configs {
 			if !seen[config.Fingerprint] {
 				seen[config.Fingerprint] = true
@@ -126,6 +126,7 @@ func (p *TelegramProvider) Fetch(ctx context.Context, channel domain.Channel) do
 			}
 		}
 		result.Rejected += len(rejected)
+		result.SkippedWeb += stats.SkippedWeb
 	}
 	result.Accepted = len(result.Configs)
 	result.Extracted = result.Accepted + result.Rejected

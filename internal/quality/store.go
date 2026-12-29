@@ -91,6 +91,20 @@ func OpenStore(path string) (*Store, error) {
 }
 
 // Save writes the store atomically.
+// DropNonConfigs removes records whose value is not a config (an http(s)
+// web or subscription link, or a value carrying a third-party /sub/<token>
+// link). It returns how many records were removed.
+func (s *Store) DropNonConfigs() int {
+	removed := 0
+	for key, record := range s.Data.Records {
+		if record == nil || domain.IsNonConfigValue(record.Value) {
+			delete(s.Data.Records, key)
+			removed++
+		}
+	}
+	return removed
+}
+
 func (s *Store) Save() error {
 	return writeJSONAtomic(s.path, s.Data, false)
 }

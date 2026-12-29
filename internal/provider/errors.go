@@ -8,7 +8,10 @@ import (
 )
 
 func recordError(result *domain.ProviderResult, err error) {
-	result.Error = err.Error()
+	// Fetch errors embed the URL ("GET <url>: HTTP 404", `Get "<url>": ...`);
+	// the error reaches logs, reports and state, so the URL is replaced by
+	// its short source ID.
+	result.Error = domain.RedactSourceURL(err.Error(), result.SourceURL)
 	var httpError *fetch.HTTPError
 	if errors.As(err, &httpError) {
 		result.HTTPStatus = httpError.StatusCode
