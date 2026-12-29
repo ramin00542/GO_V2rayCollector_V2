@@ -19,10 +19,13 @@ import (
 
 // IPInfo is the cached intelligence for one server IP.
 type IPInfo struct {
-	Country      string    `json:"cc,omitempty"`
-	ISP          string    `json:"isp,omitempty"`
-	Org          string    `json:"org,omitempty"`
-	AS           string    `json:"as,omitempty"`
+	Country string `json:"cc,omitempty"`
+	ISP     string `json:"isp,omitempty"`
+	Org     string `json:"org,omitempty"`
+	AS      string `json:"as,omitempty"`
+	// ASNCountry is the registration country of the ASN (Team Cymru),
+	// used only as a mismatch signal against Country.
+	ASNCountry   string    `json:"asn_cc,omitempty"`
 	Proxy        bool      `json:"proxy,omitempty"`
 	Hosting      bool      `json:"hosting,omitempty"`
 	Mobile       bool      `json:"mobile,omitempty"`
@@ -202,6 +205,9 @@ type GeoClient struct {
 	// Spacing between batches; 4s keeps us under 15 requests/minute.
 	Spacing time.Duration
 	Sleep   func(ctx context.Context, d time.Duration) error
+	// LookupTXT resolves TXT records (ASN country via Team Cymru);
+	// nil uses the system resolver. Failures leave ASNCountry empty.
+	LookupTXT func(ctx context.Context, name string) ([]string, error)
 }
 
 type ipAPIRow struct {
@@ -266,6 +272,7 @@ func (c *GeoClient) Lookup(ctx context.Context, store *IntelStore, ips []string,
 			}
 			done++
 		}
+		c.fillASNCountry(ctx, store, rows)
 		if remaining == 0 && end < len(ips) {
 			if resetIn <= 0 || resetIn > 60 {
 				return done, ErrRateLimited
@@ -318,6 +325,156 @@ func sleepContext(ctx context.Context, d time.Duration) error {
 	case <-timer.C:
 		return nil
 	}
+}
+
+// asnNumber extracts the AS number from an ip-api "as" field
+// ("AS14618 Amazon.com, Inc." -> "14618").
+func asnNumber(as string) string {
+	fields := strings.Fields(as)
+	if len(fields) == 0 || !strings.HasPrefix(strings.ToUpper(fields[0]), "AS") {
+		return ""
+	}
+	num := fields[0][2:]
+	for _, r := range num {
+		if r < '0' || r > '9' {
+			return ""
+		}
+	}
+	return num
+}
+
+// parseASNCountry reads the country field of a Team Cymru ASN TXT answer
+// ("14618 | US | arin | 2004-08-03 | AMAZON - Amazon.com, Inc., US").
+func parseASNCountry(txts []string) string {
+	for _, txt := range txts {
+		parts := strings.Split(txt, "|")
+		if len(parts) < 2 {
+			continue
+		}
+		cc := strings.ToUpper(strings.TrimSpace(parts[1]))
+		if len(cc) == 2 && cc[0] >= 'A' && cc[0] <= 'Z' && cc[1] >= 'A' && cc[1] <= 'Z' {
+			return cc
+		}
+	}
+	return ""
+}
+
+// fillASNCountry looks up the registration country of each distinct ASN in
+// the batch (one TXT query per ASN, cached in the store rows).
+func (c *GeoClient) fillASNCountry(ctx context.Context, store *IntelStore, rows []ipAPIRow) {
+	lookup := c.LookupTXT
+	if lookup == nil {
+		lookup = net.DefaultResolver.LookupTXT
+	}
+	seen := map[string]string{}
+	for _, row := range rows {
+		if row.Status != "success" {
+			continue
+		}
+		num := asnNumber(row.AS)
+		if num == "" {
+			continue
+		}
+		cc, ok := seen[num]
+		if !ok {
+			lookupCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+			txts, err := lookup(lookupCtx, "AS"+num+".asn.cymru.com")
+			cancel()
+			if err == nil {
+				cc = parseASNCountry(txts)
+			}
+			seen[num] = cc
+		}
+		if cc != "" {
+			if info := store.Data.IPs[row.Query]; info != nil {
+				info.ASNCountry = cc
+			}
+		}
+	}
+}
+
+// ASNCountryMismatch reports whether the ASN registration country differs
+// from the IP country. It is a weak signal only (anycast, leased ranges
+// and multinational ISPs mismatch legitimately), never a verdict.
+func (info *IPInfo) ASNCountryMismatch() bool {
+	return info != nil && info.ASNCountry != "" && info.Country != "" &&
+		!strings.EqualFold(info.ASNCountry, info.Country)
+}
+
+// DNSBL kinds. A listing means different things per list, so the kind is
+// kept with the zone:
+//   - abuse: the IP was seen abusing (spam, attacks, brute force)
+//   - proxy: the IP is a known proxy/Tor/anonymizer exit
+//   - advisory: an infrastructure observation (no reverse DNS, dynamic
+//     range, backscatter); it never makes an IP "dirty" by itself
+const (
+	DNSBLAbuse    = "abuse"
+	DNSBLProxy    = "proxy"
+	DNSBLAdvisory = "advisory"
+)
+
+// dnsblKinds classifies known zones. Zones that need registration or an
+// API key (SpamRATS, Barracuda, Abusix, Spamhaus public mirrors) are
+// classified here for operators who configure them with their own key,
+// but they are not in the default zone list: their terms require an API
+// key / registered resolver and forbid shared-hosting query sources such
+// as CI runners.
+var dnsblKinds = map[string]string{
+	"bl.spamcop.net":         DNSBLAbuse,
+	"psbl.surriel.com":       DNSBLAbuse,
+	"bl.blocklist.de":        DNSBLAbuse,
+	"bl.0spam.org":           DNSBLAbuse,
+	"dnsbl.spfbl.net":        DNSBLAbuse,
+	"dnsbl.dronebl.org":      DNSBLProxy,
+	"tor.dan.me.uk":          DNSBLProxy,
+	"ips.backscatterer.org":  DNSBLAdvisory,
+	"noptr.spamrats.com":     DNSBLAdvisory,
+	"dyna.spamrats.com":      DNSBLAdvisory,
+	"spam.spamrats.com":      DNSBLAbuse,
+	"auth.spamrats.com":      DNSBLAbuse,
+	"b.barracudacentral.org": DNSBLAbuse,
+	"dnsbl-1.uceprotect.net": DNSBLAbuse,
+}
+
+// DNSBLKindOf returns the kind of a zone; unknown zones count as abuse
+// (the conservative reading of a listing).
+func DNSBLKindOf(zone string) string {
+	if kind, ok := dnsblKinds[strings.ToLower(strings.TrimSpace(zone))]; ok {
+		return kind
+	}
+	return DNSBLAbuse
+}
+
+// ListedKinds returns the kinds of the lists this IP is on.
+func (info *IPInfo) ListedKinds() []string {
+	if info == nil || len(info.Listed) == 0 {
+		return nil
+	}
+	seen := map[string]bool{}
+	var kinds []string
+	for _, zone := range info.Listed {
+		kind := DNSBLKindOf(zone)
+		if !seen[kind] {
+			seen[kind] = true
+			kinds = append(kinds, kind)
+		}
+	}
+	sort.Strings(kinds)
+	return kinds
+}
+
+// FlaggedListing reports an abuse or proxy listing. Advisory listings
+// alone never flag an IP.
+func (info *IPInfo) FlaggedListing() bool {
+	if info == nil {
+		return false
+	}
+	for _, zone := range info.Listed {
+		if DNSBLKindOf(zone) != DNSBLAdvisory {
+			return true
+		}
+	}
+	return false
 }
 
 // LookupHostFunc resolves a DNS name to addresses (DNSBL queries).

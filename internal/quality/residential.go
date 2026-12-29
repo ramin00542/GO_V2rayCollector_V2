@@ -12,14 +12,18 @@ const (
 
 // geoFieldsVersion marks cache rows that include the "mobile" field; older
 // rows are looked up again once.
-const geoFieldsVersion = 2
+const geoFieldsVersion = 3
 
 // Classify returns the class of an IP from its ip-api.com fields and DNSBL
 // answers:
 //
-//   - flagged: ip-api marks it as proxy/VPN/Tor, a DNSBL lists it, or it
-//     is in a public VPN range list
-//   - residential: a mobile network, or neither hosting nor proxy
+//   - flagged: ip-api marks it as proxy/VPN/Tor, an abuse/proxy DNSBL
+//     lists it, it is in a public VPN range list, or the risk check saw
+//     VPN/proxy/attack history. Advisory DNSBL listings (no reverse DNS,
+//     dynamic range, backscatter) never flag by themselves.
+//   - residential: a mobile network, or neither hosting nor proxy; a
+//     datacenter or abuse-flagged IP is never residential, even when the
+//     mobile flag is set
 //   - datacenter: a hosting/cloud range (ip-api, name keywords or a public
 //     datacenter range list)
 //   - unknown: no GeoIP answer yet
@@ -30,19 +34,18 @@ func Classify(info *IPInfo, datacenterKeywords ...string) string {
 	if info == nil || !info.GeoOK {
 		return ClassUnknown
 	}
-	if info.Proxy || len(info.Listed) > 0 || info.InVPNList {
+	if info.Proxy || info.FlaggedListing() || info.InVPNList ||
+		info.RiskVPN || info.RiskProxy || info.RiskAttacks > 0 {
 		return ClassFlagged
 	}
 	// A range in a public datacenter list is hosting even when ip-api
-	// (or its mobile flag) says otherwise.
-	if info.InDatacenterList {
+	// (or its mobile flag) says otherwise, and a hosting name beats the
+	// mobile flag too: datacenter never becomes "residential clean".
+	if info.InDatacenterList || info.Hosting || HostingName(info, datacenterKeywords) {
 		return ClassDatacenter
 	}
 	if info.Mobile {
 		return ClassResidential
-	}
-	if info.Hosting || HostingName(info, datacenterKeywords) {
-		return ClassDatacenter
 	}
 	return ClassResidential
 }

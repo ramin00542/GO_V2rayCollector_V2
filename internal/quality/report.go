@@ -88,11 +88,15 @@ func WriteReport(path string, s Summary, clean []CleanEntry) error {
 	}
 
 	b.WriteString("\n## 🧼 Clean IP\n\n")
-	b.WriteString("Clean = working + not listed on any checked DNSBL + not flagged as proxy/VPN by ip-api.com. Hosting/datacenter IPs are allowed and marked.\n\n")
+	b.WriteString("Clean = working + no abuse/proxy DNSBL listing (advisory listings are reported, not dirty) + not flagged as proxy/VPN by ip-api.com. Hosting/datacenter IPs are allowed and marked, never labelled residential.\n\n")
 	if len(s.DNSBLZones) == 0 {
 		b.WriteString("DNSBL zones checked: none answered this run, so no IP could be confirmed clean.\n\n")
 	} else {
-		b.WriteString("DNSBL zones checked: `" + strings.Join(s.DNSBLZones, "`, `") + "`\n\n")
+		kinds := make([]string, 0, len(s.DNSBLZones))
+		for _, zone := range s.DNSBLZones {
+			kinds = append(kinds, zone+" ("+DNSBLKindOf(zone)+")")
+		}
+		b.WriteString("DNSBL zones checked: `" + strings.Join(kinds, "`, `") + "`\n\n")
 	}
 	b.WriteString(fmt.Sprintf("Clean configs: `%d` on `%d` IPs.\n\n", s.Outputs.Clean, s.Outputs.CleanIPs))
 	if len(clean) > 0 {

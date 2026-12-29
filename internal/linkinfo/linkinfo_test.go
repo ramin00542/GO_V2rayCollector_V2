@@ -206,3 +206,20 @@ func TestServerKeyCollapsesRepostsOfOneInbound(t *testing.T) {
 		t.Error("CDN-fronted configs with different hosts must stay apart")
 	}
 }
+
+func TestFlagOnlyRealISOCountries(t *testing.T) {
+	if Flag("DE") != "🇩🇪" || Flag("uk") != "🇬🇧" {
+		t.Fatalf("valid flags wrong: %q %q", Flag("DE"), Flag("uk"))
+	}
+	for _, bad := range []string{"XX", "ZZ", "T1", "", "USA", "1A"} {
+		if Flag(bad) != "🌐" {
+			t.Fatalf("Flag(%q) invented a flag: %q", bad, Flag(bad))
+		}
+	}
+	if got := Remark("XX", domain.ProtocolVLESS, 42); got != "🌐 XX | vless | 42ms" {
+		t.Fatalf("remark for unknown country = %q", got)
+	}
+	if got := Remark("uk", domain.ProtocolVLESS, 42); got != "🇬🇧 GB | vless | 42ms" {
+		t.Fatalf("remark for UK alias = %q", got)
+	}
+}

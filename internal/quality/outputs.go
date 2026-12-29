@@ -55,6 +55,12 @@ type CleanEntry struct {
 	Configs   int      `json:"configs"`
 	Score     float64  `json:"best_score"`
 	DNSBL     []string `json:"dnsbl_checked"`
+	// AdvisoryListings are informational DNSBL hits (no reverse DNS,
+	// backscatter); they are reported but do not make the IP dirty.
+	AdvisoryListings []string `json:"advisory_listings,omitempty"`
+	ASNCountry       string   `json:"asn_country,omitempty"`
+	// ASNCountryMismatch is a weak signal only, never a verdict.
+	ASNCountryMismatch bool `json:"asn_country_mismatch,omitempty"`
 }
 
 // dirWriter collects files for one output directory and swaps it in
@@ -120,16 +126,19 @@ func UniqueLinks(values []string) []string { return linkinfo.UniqueLinks(values)
 
 // ResidentialEntry is one row of output/residential/ips.json.
 type ResidentialEntry struct {
-	ExitIP    string   `json:"exit_ip"`
-	Country   string   `json:"country"`
-	ISP       string   `json:"isp,omitempty"`
-	Org       string   `json:"org,omitempty"`
-	ASN       string   `json:"asn,omitempty"`
-	Mobile    bool     `json:"mobile"`
-	LatencyMs int      `json:"latency_ms"`
-	Protocols []string `json:"protocols"`
-	Configs   int      `json:"configs"`
-	AIOK      bool     `json:"ai_ok"`
+	ExitIP     string   `json:"exit_ip"`
+	Country    string   `json:"country"`
+	ISP        string   `json:"isp,omitempty"`
+	Org        string   `json:"org,omitempty"`
+	ASN        string   `json:"asn,omitempty"`
+	Mobile     bool     `json:"mobile"`
+	LatencyMs  int      `json:"latency_ms"`
+	Protocols  []string `json:"protocols"`
+	Configs    int      `json:"configs"`
+	AIOK       bool     `json:"ai_ok"`
+	ASNCountry string   `json:"asn_country,omitempty"`
+	// ASNCountryMismatch is a weak signal only, never a verdict.
+	ASNCountryMismatch bool `json:"asn_country_mismatch,omitempty"`
 }
 
 // OutputStats summarizes the written outputs.
@@ -359,7 +368,8 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 				// hosting flag misses many VPS ranges (Datacamp, IPXO, ...),
 				// which were labelled "residential/business" here.
 				hosting := item.IPInfo.Hosting || HostingName(item.IPInfo, settings.Residential.DatacenterKeywords)
-				entry = &CleanEntry{IP: item.IP, Country: item.Country, ISP: item.IPInfo.ISP, Org: item.IPInfo.Org, AS: item.IPInfo.AS, Hosting: hosting, LatencyMs: item.Latency, Score: item.Score, DNSBL: cleanZones}
+				entry = &CleanEntry{IP: item.IP, Country: item.Country, ISP: item.IPInfo.ISP, Org: item.IPInfo.Org, AS: item.IPInfo.AS, Hosting: hosting, LatencyMs: item.Latency, Score: item.Score, DNSBL: cleanZones,
+					AdvisoryListings: advisoryListings(item.IPInfo), ASNCountry: item.IPInfo.ASNCountry, ASNCountryMismatch: item.IPInfo.ASNCountryMismatch()}
 				perIP[item.IP] = entry
 			}
 			entry.Configs++
@@ -394,7 +404,7 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 		clean.lines("clean_ips.txt", lines)
 		document := map[string]any{
 			"generated_at": now.UTC().Format(time.RFC3339),
-			"definition":   "working (real connectivity test) + not listed on any checked DNSBL + not flagged as proxy/VPN by ip-api.com; hosting/datacenter IPs are allowed and reported",
+			"definition":   "working (real connectivity test) + no abuse/proxy DNSBL listing (advisory listings are reported, not dirty) + not flagged as proxy/VPN by ip-api.com; hosting/datacenter IPs are allowed and reported, never labelled residential",
 			"note":         "Checks run from GitHub Actions servers outside Iran; reachability inside Iran may differ.",
 			"dnsbl_zones":  cleanZones,
 			"ips":          entries,
@@ -609,7 +619,7 @@ func writeResidential(outputDir string, working []Ranked, settings domain.Qualit
 		items = append(items, item)
 		entry := perIP[item.ExitIP]
 		if entry == nil {
-			entry = &ResidentialEntry{ExitIP: item.ExitIP, Country: item.Country, ISP: item.IPInfo.ISP, Org: item.IPInfo.Org, ASN: item.IPInfo.AS, Mobile: item.IPInfo.Mobile, LatencyMs: item.Latency}
+			entry = &ResidentialEntry{ExitIP: item.ExitIP, Country: item.Country, ISP: item.IPInfo.ISP, Org: item.IPInfo.Org, ASN: item.IPInfo.AS, Mobile: item.IPInfo.Mobile, LatencyMs: item.Latency, ASNCountry: item.IPInfo.ASNCountry, ASNCountryMismatch: item.IPInfo.ASNCountryMismatch()}
 			perIP[item.ExitIP] = entry
 		}
 		entry.Configs++
@@ -645,7 +655,7 @@ func writeResidential(outputDir string, working []Ranked, settings domain.Qualit
 	})
 	document := map[string]any{
 		"generated_at": now.UTC().Format(time.RFC3339),
-		"definition":   "working (real test) + exit IP seen through the tunnel is residential (ip-api: mobile, or neither hosting nor proxy) + not flagged (ip-api proxy or DNSBL listing)",
+		"definition":   "working (real test) + exit IP seen through the tunnel is residential (ip-api: mobile, or neither hosting nor proxy) + never datacenter and never abuse/proxy-flagged (advisory DNSBL listings do not dirty)",
 		"note":         "Classification comes from public databases and checks run from GitHub Actions servers outside Iran; results inside Iran may differ.",
 		"ips":          entries,
 	}
@@ -726,7 +736,7 @@ func writeAI(outputDir string, working []Ranked, settings domain.QualitySettings
 	}
 	document := map[string]any{
 		"generated_at": now.UTC().Format(time.RFC3339),
-		"definition":   fmt.Sprintf("working + no probe answered 'region blocked' + at least %d of the probes answered ok, through the config's own tunnel", settings.AICheck.MinOK),
+		"definition":   "working + every AI probe answered ok through the config's own tunnel + known exit IP with a clean, unflagged reputation (flagged/unknown exits are excluded)",
 		"probes":       probes,
 		"note":         "Anonymous requests only (no login, no account). Passing does not guarantee a service will accept the IP; checks run outside Iran.",
 		"configs":      len(UniqueLinks(values(items))),
@@ -745,4 +755,19 @@ func riskDefinition(r domain.RiskCheckSettings) string {
 		return ""
 	}
 	return fmt.Sprintf(" + proxycheck.io: type %s, no VPN/proxy flag, no attack history, risk <= %d", strings.Join(r.AllowedTypes, "/"), r.MaxRisk)
+}
+
+// advisoryListings returns only the advisory DNSBL zones an IP is listed
+// on (informational; never makes the IP dirty by itself).
+func advisoryListings(info *IPInfo) []string {
+	if info == nil {
+		return nil
+	}
+	var out []string
+	for _, zone := range info.Listed {
+		if DNSBLKindOf(zone) == DNSBLAdvisory {
+			out = append(out, zone)
+		}
+	}
+	return out
 }

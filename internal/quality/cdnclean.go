@@ -108,8 +108,16 @@ func RunCDNClean(ctx context.Context, outputDir string, working []Ranked, opts C
 		scanner.Timeout = time.Duration(settings.TimeoutMillis) * time.Millisecond
 	}
 	scanCtx, cancelScan := context.WithTimeout(ctx, time.Duration(settings.ScanSeconds)*time.Second)
-	clean := scanner.Scan(scanCtx, sample)
+	scanned := scanner.Scan(scanCtx, sample)
 	cancelScan()
+	// Strict: only IPs inside the official Cloudflare ranges may be
+	// published as "Cloudflare clean", whatever the scanner returned.
+	clean := scanned[:0]
+	for _, result := range scanned {
+		if cdnscan.Contains(ranges, result.IP) {
+			clean = append(clean, result)
+		}
+	}
 	if len(clean) > settings.KeepTop {
 		clean = clean[:settings.KeepTop]
 	}

@@ -10,6 +10,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/linkinfo"
 )
 
 // ExitInfo is what an exit IP lookup through a tunnel returns.
@@ -102,14 +104,6 @@ func ParseTrace(body string) map[string]string {
 }
 
 func normalizeCountry(value string) string {
-	value = strings.ToUpper(strings.TrimSpace(value))
-	if len(value) != 2 || value == "XX" || value == "T1" {
-		return ""
-	}
-	for _, r := range value {
-		if r < 'A' || r > 'Z' {
-			return ""
-		}
-	}
-	return value
+	// Real ISO codes only (UK -> GB); XX/T1/ZZ are not countries.
+	return linkinfo.NormalizeCountryCode(value)
 }

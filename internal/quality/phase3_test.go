@@ -66,7 +66,8 @@ func TestClassify(t *testing.T) {
 		{&IPInfo{GeoOK: false}, ClassUnknown},
 		{&IPInfo{GeoOK: true}, ClassResidential},
 		{&IPInfo{GeoOK: true, Hosting: true}, ClassDatacenter},
-		{&IPInfo{GeoOK: true, Hosting: true, Mobile: true}, ClassResidential},
+		// Datacenter never becomes residential, even with the mobile flag.
+		{&IPInfo{GeoOK: true, Hosting: true, Mobile: true}, ClassDatacenter},
 		{&IPInfo{GeoOK: true, Proxy: true}, ClassFlagged},
 		{&IPInfo{GeoOK: true, Mobile: true, Listed: []string{"zone"}}, ClassFlagged},
 		{&IPInfo{GeoOK: true, ISP: "GTHost", AS: "AS63023 GTHost"}, ClassDatacenter},
