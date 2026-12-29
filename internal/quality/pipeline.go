@@ -324,10 +324,15 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 		}
 		if len(pendingRisk) > 0 {
 			client := &RiskClient{Endpoint: r.Endpoint, Key: key, HTTP: opts.RiskHTTPClient}
-			riskCtx, cancelRisk := context.WithTimeout(netCtx, time.Duration(r.TimeoutSeconds)*time.Second)
+			// One small request after the network stages: it has its own
+			// short timeout (inside the write margin) rather than netCtx,
+			// which is usually spent by now.
+			riskCtx, cancelRisk := context.WithTimeout(ctx, time.Duration(r.TimeoutSeconds)*time.Second)
 			done, err := client.Lookup(riskCtx, intel, pendingRisk, now)
 			cancelRisk()
-			intel.Data.RiskQuota.Used += len(pendingRisk)
+			if err == nil {
+				intel.Data.RiskQuota.Used += len(pendingRisk)
+			}
 			summary.RiskChecked = done
 			if err != nil {
 				summary.RiskNote = "stopped: " + redactKey(err.Error(), key)
