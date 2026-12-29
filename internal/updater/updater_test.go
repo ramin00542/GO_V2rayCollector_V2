@@ -2,6 +2,7 @@ package updater
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -84,19 +85,132 @@ func TestSaveThenLoadUpdaterConfigRoundTrips(t *testing.T) {
 	}
 }
 
-func TestSanitizeFilename(t *testing.T) {
-	got := sanitizeFilename("https://example.com/sub?a=1&b=2#frag")
-	if got != "example.com_sub_a_1_b_2_frag" {
-		t.Fatalf("sanitizeFilename = %q", got)
+func TestSubscriptionStateAndFilesNeverHoldTheURL(t *testing.T) {
+	const secret = "SECRET-SUB-TOKEN-7f3a"
+	cs := &contentServer{}
+	cs.set(http.StatusOK, "vless://id@example.com:443?security=tls#one\n")
+	server := httptest.NewServer(cs)
+	defer server.Close()
+	u := newTestUpdater(t)
+	sub := domain.Source{URL: server.URL + "/sub?token=" + secret, Enabled: true}
+
+	if err := u.updateSubscription(context.Background(), sub); err != nil {
+		t.Fatalf("updateSubscription: %v", err)
 	}
-	for _, bad := range []string{"/", "?", "=", "&", "#", "://"} {
-		if strings.Contains(got, bad) {
-			t.Fatalf("sanitizeFilename kept %q in %q", bad, got)
+	if err := u.saveState(); err != nil {
+		t.Fatalf("saveState: %v", err)
+	}
+	id := domain.SourceID(sub.URL)
+	state, ok := u.GetState(sub.URL)
+	if !ok || state.Source != id || !state.Updated {
+		t.Fatalf("state = %+v (ok=%v), want Source=%s", state, ok, id)
+	}
+	if states := u.GetAllStates(); len(states) != 1 || states[id].Source != id {
+		t.Fatalf("states = %+v", states)
+	}
+
+	raw, err := os.ReadFile(u.stateFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []string{secret, "token=", "://", `"url"`} {
+		if strings.Contains(string(raw), bad) {
+			t.Fatalf("state file holds %q: %s", bad, raw)
 		}
 	}
-	long := sanitizeFilename("https://example.com/" + strings.Repeat("x", 300))
-	if len(long) != 100 {
-		t.Fatalf("long name length = %d; want 100", len(long))
+	if !strings.Contains(string(raw), `"source": "`+id+`"`) {
+		t.Fatalf("state file is not keyed/fielded by source ID: %s", raw)
+	}
+
+	entries, err := os.ReadDir(filepath.Join(u.paths.DataDir, "subscriptions"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 1 || entries[0].Name() != id+".txt" {
+		t.Fatalf("subscription files = %v, want only %s.txt", entries, id)
+	}
+}
+
+func TestLegacyStateURLsAreMigratedToSourceIDs(t *testing.T) {
+	u := newTestUpdater(t)
+	const legacyURL = "https://panel.example.com/sub/SECRET-TOKEN-123"
+	const keyedURL = "https://example.com/other?key=SECRET-KEY-9"
+	day := "2026-12-01T00:00:00Z"
+	legacy := map[string]map[string]interface{}{
+		legacyURL: {
+			"url": legacyURL, "last_update": day, "last_hash": "sha256:abc", "last_configs": 2,
+			"current_hash": "sha256:abc", "current_configs": 2, "updated": false,
+			"error": `Get "` + legacyURL + `": dial tcp: connection refused`,
+		},
+		// Old entry without the "url" field: only the map key held the URL.
+		keyedURL: {"last_update": day, "last_hash": "sha256:def"},
+	}
+	data, err := json.Marshal(legacy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Dir(u.stateFile), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(u.stateFile, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	reloaded := newTestUpdater(t)
+	reloaded.stateFile = u.stateFile
+	if err := reloaded.loadState(); err != nil {
+		t.Fatalf("loadState: %v", err)
+	}
+	id := domain.SourceID(legacyURL)
+	states := reloaded.GetAllStates()
+	state, ok := states[id]
+	if !ok || len(states) != 2 {
+		t.Fatalf("states after load = %+v, want 2 keyed by source ID", states)
+	}
+	if state.Source != id || state.LastHash != "sha256:abc" || state.LastConfigs != 2 || state.Updated {
+		t.Fatalf("migrated state = %+v", state)
+	}
+	if !strings.Contains(state.Error, "connection refused") || strings.Contains(state.Error, "SECRET") || strings.Contains(state.Error, "panel.example.com") {
+		t.Fatalf("stored error not redacted: %q", state.Error)
+	}
+	if got, ok := reloaded.GetState(legacyURL); !ok || got.Source != id {
+		t.Fatalf("GetState(legacy URL) = %+v, %v", got, ok)
+	}
+	if got, ok := reloaded.GetState(keyedURL); !ok || got.LastHash != "sha256:def" || got.Source != domain.SourceID(keyedURL) {
+		t.Fatalf("GetState(keyed URL) = %+v, %v", got, ok)
+	}
+
+	if err := reloaded.saveState(); err != nil {
+		t.Fatalf("saveState: %v", err)
+	}
+	raw, err := os.ReadFile(u.stateFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []string{"SECRET-TOKEN-123", "SECRET-KEY-9", "panel.example.com", "example.com", `"url"`} {
+		if strings.Contains(string(raw), bad) {
+			t.Fatalf("saved state still holds %q: %s", bad, raw)
+		}
+	}
+}
+
+func TestFetchErrorIsStoredWithoutTheURL(t *testing.T) {
+	cs := &contentServer{}
+	cs.set(http.StatusOK, "vless://id@example.com:443#one\n")
+	server := httptest.NewServer(cs)
+	sub := domain.Source{URL: server.URL + "/sub?token=SECRET-DEAD-TOKEN", Enabled: true}
+	server.Close() // connection refused: net/http puts the URL in the error
+
+	u := newTestUpdater(t)
+	if err := u.updateSubscription(context.Background(), sub); err == nil {
+		t.Fatal("updateSubscription succeeded against a closed server")
+	}
+	state, ok := u.GetState(sub.URL)
+	if !ok || state.Error == "" {
+		t.Fatalf("state after fetch failure = %+v, %v", state, ok)
+	}
+	if strings.Contains(state.Error, "SECRET-DEAD-TOKEN") || strings.Contains(state.Error, server.URL) || strings.Contains(state.Error, "/sub") {
+		t.Fatalf("stored error leaks the subscription URL: %q", state.Error)
 	}
 }
 
@@ -163,12 +277,12 @@ func TestUpdateSubscriptionDetectsChangesAndSavesContent(t *testing.T) {
 	if !ok || !state.Updated || state.CurrentConfigs != 2 || state.Error != "" {
 		t.Fatalf("after first fetch state = %+v", state)
 	}
-	saved := filepath.Join(u.paths.DataDir, "subscriptions", sanitizeFilename(sub.URL)+".txt")
+	saved := filepath.Join(u.paths.DataDir, "subscriptions", domain.SourceID(sub.URL)+".txt")
 	data, err := os.ReadFile(saved)
 	if err != nil || string(data) != first {
 		t.Fatalf("saved content = %q, %v", data, err)
 	}
-	if got := u.GetUpdatedSubscriptions(); len(got) != 1 || got[0].URL != sub.URL {
+	if got := u.GetUpdatedSubscriptions(); len(got) != 1 || got[0].Source != domain.SourceID(sub.URL) {
 		t.Fatalf("GetUpdatedSubscriptions = %+v", got)
 	}
 
@@ -258,10 +372,10 @@ func TestLoadStateRejectsCorruptFile(t *testing.T) {
 
 func TestGetAllStatesReturnsACopy(t *testing.T) {
 	u := newTestUpdater(t)
-	u.states["x"] = SubscriptionState{URL: "x"}
+	u.states["x"] = SubscriptionState{Source: "x"}
 	copied := u.GetAllStates()
 	delete(copied, "x")
-	if _, ok := u.GetState("x"); !ok {
+	if got, ok := u.GetAllStates()["x"]; !ok || got.Source != "x" {
 		t.Fatal("changing the returned map changed the updater's state")
 	}
 }
