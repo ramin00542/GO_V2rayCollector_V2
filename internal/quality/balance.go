@@ -37,6 +37,7 @@ func BalancedTop(ranked []Ranked, size int, policy domain.BalanceSettings) []Ran
 	if size <= 0 {
 		return nil
 	}
+	ranked = uniqueServers(uniqueRanked(ranked))
 	if len(ranked) <= size {
 		return append([]Ranked(nil), ranked...)
 	}

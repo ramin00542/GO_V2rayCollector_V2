@@ -386,3 +386,70 @@ func TestLiveRefreshAndStaleBanner(t *testing.T) {
 		t.Error("stale banner must start hidden")
 	}
 }
+
+// A stale top.json whose rows are one farm (same /24, one shared
+// password) must render as distinct rows only, never backfilled with
+// the duplicates; the live-refresh script carries the same guard.
+func TestReadTopConfigsHidesFarmDuplicates(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "top.json")
+	doc := `{"configs":[` +
+		`{"link":"ss://YWVzLTI1Ni1nY206cGFzcw==@173.232.182.108:19999#a","country":"US","protocol":"ss","latency_ms":63},` +
+		`{"link":"ss://YWVzLTI1Ni1nY206cGFzcw==@173.232.182.162:19999#b","country":"US","protocol":"ss","latency_ms":64},` +
+		`{"link":"ss://YWVzLTI1Ni1nY206cGFzcw==@216.106.178.169:19999#c","country":"US","protocol":"ss","latency_ms":91},` +
+		`{"link":"vless://652c1a22-1b2a-42f0-8b01-16de5ca99da3@198.51.100.7:443?security=reality&sni=www.microsoft.com&pbk=K#d","country":"DE","protocol":"vless","latency_ms":90}` +
+		`]}`
+	if err := os.WriteFile(path, []byte(doc), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got := readTopConfigs(path, 20)
+	if len(got) != 2 {
+		t.Fatalf("readTopConfigs = %d rows, want 2 distinct options: %+v", len(got), got)
+	}
+	if !strings.Contains(pageHTML, "distinctTop(top.configs,20)") {
+		t.Error("live refresh does not de-duplicate the top table")
+	}
+}
+
+// The Telegram proxy table caps one /24 at two rows and backfills.
+func TestReadMTProxiesCapsSubnet(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "proxies.json")
+	doc := `{"proxies":[` +
+		`{"server":"85.133.219.1","port":8443,"link":"https://t.me/proxy?server=85.133.219.1","latency_ms":250},` +
+		`{"server":"85.133.219.2","port":8443,"link":"https://t.me/proxy?server=85.133.219.2","latency_ms":251},` +
+		`{"server":"85.133.219.3","port":8443,"link":"https://t.me/proxy?server=85.133.219.3","latency_ms":252},` +
+		`{"server":"62.60.190.5","port":2020,"link":"https://t.me/proxy?server=62.60.190.5","latency_ms":253}` +
+		`]}`
+	if err := os.WriteFile(path, []byte(doc), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got, total := readMTProxies(path, 30)
+	if total != 4 || len(got) != 3 || got[2].Server != "62.60.190.5" {
+		t.Fatalf("readMTProxies = %+v, want two from the /24 plus the backfill", got)
+	}
+}
+
+// Chips show Persian in the search box, tables carry subset labels,
+// the guide appears once and counts use the right unit.
+func TestPageLabelsAndChips(t *testing.T) {
+	for _, want := range []string{
+		`data-query="کشورها" data-match="country"`,
+		`id="result-count"`,
+		"مرتب‌سازی: پیش‌فرض",
+		"پروکسی برتر از",
+		"آی‌پی برتر از",
+		"سرور و انتقال",
+		"endpointLabel(cfg.link)",
+	} {
+		if !strings.Contains(pageHTML, want) {
+			t.Errorf("page template lacks %q", want)
+		}
+	}
+	if strings.Contains(pageHTML, "چطور استفاده کنم؟") {
+		t.Error("duplicate guide card is still on the page")
+	}
+	if strings.Contains(pageHTML, `data-query="country"`) {
+		t.Error("country chip still puts English in the search box")
+	}
+}

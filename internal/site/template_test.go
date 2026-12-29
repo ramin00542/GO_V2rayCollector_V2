@@ -30,8 +30,8 @@ func TestSignalStationPage(t *testing.T) {
 		"کشور", "پروتکل", "لینک اشتراک",
 		`id="countdown"`, `id="cycle-fill"`, `id="age"`,
 		"تا چرخه‌ی بعدی به‌روزرسانی (تقریبی)",
-		`data-query="residential"`, `data-query="country"`, `data-query="protocol"`,
-		`id="sort"`, "مرتب‌سازی بر اساس تعداد کانفیگ",
+		`data-query="آی‌پی خانگی" data-match="residential strict"`, `data-query="کشورها" data-match="country"`, `data-query="پروتکل‌ها" data-match="protocol"`,
+		`id="sort"`, "مرتب‌سازی: پیش‌فرض", `id="result-count"`,
 		`data-count="3"`, // best_50 row carries its count for sorting
 		`id="toast"`, "لینک کپی شد",
 		"lat-bar", // clean-IP latency bars

@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"html/template"
 	"io"
+	"net"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -21,6 +22,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/linkinfo"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/qr"
 )
 
@@ -91,6 +93,7 @@ type Link struct {
 	Note     string
 	Path     string // repository path, e.g. output/best/best_50_base64.txt
 	Count    int    // configs (or IPs); -1 when unknown
+	Unit     string // what Count counts: کانفیگ, آی‌پی or پروکسی
 	Raw      string
 	JSDelivr string
 	Pages    string
@@ -141,6 +144,10 @@ type TopConfig struct {
 	LatencyMs int     `json:"latency_ms"`
 	Score     float64 `json:"score"`
 	Name      string  `json:"-"`
+	// Endpoint distinguishes rows that share country, protocol and
+	// ping: masked host, port and transport/security, e.g.
+	// "173.232.•.•:19999 · tcp". The full host stays in the copy link.
+	Endpoint string `json:"-"`
 }
 
 // CleanIP is one row of the Cloudflare clean-IP table.
@@ -160,8 +167,10 @@ type Page struct {
 	Map          []MapCountry
 	MapList      []MapCountry
 	MTProxies    []MTProxyRow
+	MTProxyTotal int // all live proxies, for the "top 30 of N" label
 	TopConfigs   []TopConfig
 	CleanIPs     []CleanIP
+	CleanIPTotal int
 	CleanIPsText string
 	Empty        bool
 }
@@ -235,10 +244,10 @@ func Build(opts Options) (Result, error) {
 		RepoURL:    "https://github.com/" + opts.Repository,
 		PagesURL:   opts.PagesURL,
 		Sections:   sections,
-		MTProxies:  readMTProxies(filepath.Join(output, "mtproto", "proxies.json"), 30),
 		TopConfigs: readTopConfigs(filepath.Join(output, "best", "top.json"), 20),
-		CleanIPs:   readCleanIPs(filepath.Join(output, "cdn_clean", "ips.json"), 10),
 	}
+	page.MTProxies, page.MTProxyTotal = readMTProxies(filepath.Join(output, "mtproto", "proxies.json"), 30)
+	page.CleanIPs, page.CleanIPTotal = readCleanIPs(filepath.Join(output, "cdn_clean", "ips.json"), 10)
 	if raw, err := os.ReadFile(filepath.Join(output, "cdn_clean", "ips.txt")); err == nil {
 		page.CleanIPsText = strings.TrimSpace(string(raw))
 	}
@@ -314,29 +323,36 @@ func (b *builder) link(rel, title, note string) (Link, bool) {
 		return Link{}, false
 	}
 	repoPath := "output/" + rel
+	// note is "display text|search tokens"; either side may be empty.
+	displayNote, searchTokens, _ := strings.Cut(note, "|")
 	id := b.uniqueID(strings.TrimSuffix(strings.NewReplacer("/", "-", "_", "-", ".", "-").Replace(rel), "-txt"))
 	l := Link{
 		ID:       id,
 		Title:    title,
-		Note:     note,
+		Note:     displayNote,
 		Path:     repoPath,
 		Count:    countConfigs(full, content),
 		Raw:      "https://raw.githubusercontent.com/" + b.opts.Repository + "/" + b.opts.Branch + "/" + repoPath,
 		JSDelivr: "https://cdn.jsdelivr.net/gh/" + b.opts.Repository + "@" + b.opts.Branch + "/" + repoPath,
 		Pages:    b.opts.PagesURL + "sub/" + rel,
+		Unit:     "کانفیگ",
 	}
-	l.Search = strings.ToLower(strings.Join([]string{title, note, rel}, " "))
+	switch {
+	case strings.HasPrefix(rel, "cdn_clean/ips"):
+		l.Unit = "آی‌پی"
+	case strings.HasPrefix(rel, "mtproto/"):
+		l.Unit = "پروکسی"
+	}
+	l.Search = strings.ToLower(strings.Join([]string{title, displayNote, searchTokens, rel}, " "))
 	if b.catalog {
 		return l, true
 	}
 	b.files["sub/"+rel] = content
 	b.mirrored++
-	// One-tap buttons on the main lists only: the ~80 per-country and
-	// per-protocol cards would add ~70 KB of near-identical links to a
-	// page many people open on slow mobile connections.
-	if !strings.Contains(rel, "/countries/") && !strings.HasPrefix(rel, "working/protocols/") {
-		l.Apps = ImportLinks(rel, l.Pages, title)
-	}
+	// One-tap buttons on every card that a client can import, country
+	// and protocol cards included: a button that appears on one card
+	// and not its neighbour reads as a bug.
+	l.Apps = ImportLinks(rel, l.Pages, title)
 	for _, mirror := range []struct{ label, kind, url string }{{"GitHub Pages", "pages", l.Pages}, {"raw", "raw", l.Raw}, {"jsDelivr", "jsdelivr", l.JSDelivr}} {
 		code, err := qr.Encode([]byte(mirror.url))
 		if err != nil {
@@ -449,9 +465,9 @@ func (b *builder) sections() []Section {
 	}
 	sort.Ints(sizes)
 	for _, n := range sizes {
-		b.add(&best, fmt.Sprintf("best/best_%d_base64.txt", n), fmt.Sprintf("%s کانفیگ برتر", Digits(strconv.Itoa(n))), "best top")
+		b.add(&best, fmt.Sprintf("best/best_%d_base64.txt", n), fmt.Sprintf("%s کانفیگ برتر", Digits(strconv.Itoa(n))), "معیار: امتیاز ترکیبی شکل کانفیگ (۵۵٪) و کیفیت اندازه‌گیری‌شده (۴۵٪)، با سهم متعادل پروتکل‌ها و سقف تنوع سرور و زیرشبکه.|best top")
 	}
-	b.add(&best, "working/all_base64.txt", "همه‌ی کانفیگ‌های سالم", "all working")
+	b.add(&best, "working/all_base64.txt", "همه‌ی کانفیگ‌های سالم", "معیار: هر کانفیگی که در تست اخیر سالم بوده، به همان ترتیب امتیاز ترکیبی.|all working")
 	push(best)
 
 	chunks := Section{ID: "chunks", Icon: "split", Title: "اشتراک تکه‌تکه", Intro: fmt.Sprintf("همه‌ی کانفیگ‌های سالم در فایل‌های حداکثر %sتایی، به همان ترتیب امتیاز (تکه‌ی ۱ بهترین‌ها را دارد). برای برنامه‌هایی که اشتراک بزرگ را باز نمی‌کنند یا روی گوشی کند می‌شوند؛ یک یا چند تکه را جداگانه اضافه کنید.", Digits(strconv.Itoa(ChunkSize)))}
@@ -461,35 +477,35 @@ func (b *builder) sections() []Section {
 	push(chunks)
 
 	iran := Section{ID: "iran", Icon: "shield", Title: "سطح ایران", Intro: "کانفیگ‌های سالمی که شکل ترافیکشان، مثل Reality با دامنه‌ی معتبر یا TLS پشت CDN روی پورت ۴۴۳، احتمال ماندن و دسترسی از داخل ایران را بیشتر می‌کند. این برآورد بر اساس ویژگی خود کانفیگ است؛ تست‌ها از سرورهای خارج از ایران انجام می‌شوند و اندازه‌گیری از داخل ایران نیست، پس اگر یکی کار نکرد بعدی را امتحان کنید."}
-	b.add(&iran, "best/iran_base64.txt", "کانفیگ‌های سطح ایران", "iran tehran access reality cdn")
-	b.add(&iran, "clash/iran.yaml", "سطح ایران برای Clash", "iran clash mihomo yaml")
-	b.add(&iran, "singbox/iran.json", "سطح ایران برای sing-box", "iran sing-box singbox hiddify json")
+	b.add(&iran, "best/iran_base64.txt", "کانفیگ‌های سطح ایران", "معیار: امتیاز شکل کانفیگ دست‌کم ۶۰ از ۱۰۰ (Reality با SNI معتبر و TLS پشت CDN روی ۴۴۳ بالاترین امتیاز را می‌گیرند)؛ برآورد است، نه اندازه‌گیری داخل ایران.|iran tehran access reality cdn")
+	b.add(&iran, "clash/iran.yaml", "سطح ایران برای Clash", "شمارش این قالب ممکن است کمتر از اشتراک باشد: کانفیگ‌هایی که در این قالب جا نمی‌شوند یا اعتبارسنجی باینری واقعی ردشان می‌کند کنار می‌روند و جای خالی از بقیه‌ی واجدهای همان سطح پر می‌شود؛ اگر واجد کافی نباشد، فهرست کوتاه‌تر می‌ماند.|iran clash mihomo yaml")
+	b.add(&iran, "singbox/iran.json", "سطح ایران برای sing-box", "شمارش این قالب ممکن است کمتر از اشتراک باشد: کانفیگ‌هایی که در این قالب جا نمی‌شوند یا اعتبارسنجی باینری واقعی ردشان می‌کند کنار می‌روند و جای خالی از بقیه‌ی واجدهای همان سطح پر می‌شود؛ اگر واجد کافی نباشد، فهرست کوتاه‌تر می‌ماند.|iran sing-box singbox hiddify json")
 	push(iran)
 
 	fast := Section{ID: "fast", Icon: "gauge", Title: "سطح سریع", Intro: "کانفیگ‌های سالمی که کمترین تأخیر اندازه‌گیری‌شده و سابقه‌ی پایدار دارند. تأخیر از سرورهای گیت‌هاب خارج از ایران سنجیده شده، پس سرعت داخل ایران ممکن است فرق کند."}
-	b.add(&fast, "best/fast_base64.txt", "کانفیگ‌های سطح سریع", "fast low latency speed")
-	b.add(&fast, "clash/fast.yaml", "سطح سریع برای Clash", "fast clash mihomo yaml")
-	b.add(&fast, "singbox/fast.json", "سطح سریع برای sing-box", "fast sing-box singbox hiddify json")
+	b.add(&fast, "best/fast_base64.txt", "کانفیگ‌های سطح سریع", "معیار: تأخیر اندازه‌گیری‌شده حداکثر ۲۵۰ میلی‌ثانیه و امتیاز پایداری دست‌کم ۰٫۵۵، مرتب‌شده با شکل کانفیگ و کیفیت.|fast low latency speed")
+	b.add(&fast, "clash/fast.yaml", "سطح سریع برای Clash", "شمارش این قالب ممکن است کمتر از اشتراک باشد: کانفیگ‌هایی که در این قالب جا نمی‌شوند یا اعتبارسنجی باینری واقعی ردشان می‌کند کنار می‌روند و جای خالی از بقیه‌ی واجدهای همان سطح پر می‌شود؛ اگر واجد کافی نباشد، فهرست کوتاه‌تر می‌ماند.|fast clash mihomo yaml")
+	b.add(&fast, "singbox/fast.json", "سطح سریع برای sing-box", "شمارش این قالب ممکن است کمتر از اشتراک باشد: کانفیگ‌هایی که در این قالب جا نمی‌شوند یا اعتبارسنجی باینری واقعی ردشان می‌کند کنار می‌روند و جای خالی از بقیه‌ی واجدهای همان سطح پر می‌شود؛ اگر واجد کافی نباشد، فهرست کوتاه‌تر می‌ماند.|fast sing-box singbox hiddify json")
 	push(fast)
 
 	secure := Section{ID: "secure", Icon: "lock", Title: "سطح امن", Intro: "فقط کانفیگ‌هایی با Reality یا TLS با گواهی قابل‌بررسی؛ هیچ‌کدام allowInsecure ندارند، یعنی بررسی گواهی خاموش نیست و کسی وسط راه نمی‌تواند خودش را جای سرور جا بزند. «امن‌تر» یعنی همین، نه بیشتر: این‌ها کانفیگ رایگان عمومی‌اند و صاحب سرور، مثل هر ارائه‌دهنده‌ی VPN، ترافیکی را که از سرورش بیرون می‌رود می‌بیند؛ برای کار حساس روی هیچ کانفیگ رایگانی حساب نکنید."}
-	b.add(&secure, "best/secure_base64.txt", "کانفیگ‌های سطح امن", "secure tls reality verified")
-	b.add(&secure, "clash/secure.yaml", "سطح امن برای Clash", "secure clash mihomo yaml")
-	b.add(&secure, "singbox/secure.json", "سطح امن برای sing-box", "secure sing-box singbox hiddify json")
+	b.add(&secure, "best/secure_base64.txt", "کانفیگ‌های سطح امن", "معیار: فقط Reality با کلید عمومی و SNI دامنه‌ای، یا TLS با گواهی قابل‌بررسی؛ هر allowInsecure حذف می‌شود.|secure tls reality verified")
+	b.add(&secure, "clash/secure.yaml", "سطح امن برای Clash", "شمارش این قالب ممکن است کمتر از اشتراک باشد: کانفیگ‌هایی که در این قالب جا نمی‌شوند یا اعتبارسنجی باینری واقعی ردشان می‌کند کنار می‌روند و جای خالی از بقیه‌ی واجدهای همان سطح پر می‌شود؛ اگر واجد کافی نباشد، فهرست کوتاه‌تر می‌ماند.|secure clash mihomo yaml")
+	b.add(&secure, "singbox/secure.json", "سطح امن برای sing-box", "شمارش این قالب ممکن است کمتر از اشتراک باشد: کانفیگ‌هایی که در این قالب جا نمی‌شوند یا اعتبارسنجی باینری واقعی ردشان می‌کند کنار می‌روند و جای خالی از بقیه‌ی واجدهای همان سطح پر می‌شود؛ اگر واجد کافی نباشد، فهرست کوتاه‌تر می‌ماند.|secure sing-box singbox hiddify json")
 	push(secure)
 
 	light := Section{ID: "light", Icon: "package", Title: "بسته‌ی سبک", Intro: "فقط ۲۰ کانفیگ برتر با سهم متعادل از هر پروتکل؛ برای اینترنت ضعیف، گوشی ضعیف یا وقتی می‌خواهید سریع شروع کنید. اگر یکی کار نکرد، بعدی را امتحان کنید یا سراغ «بهترین کانفیگ‌ها» بروید."}
-	b.add(&light, "best/light_base64.txt", "بسته‌ی سبک ۲۰تایی", "light small pack weak")
-	b.add(&light, "clash/light.yaml", "بسته‌ی سبک برای Clash", "light clash mihomo yaml")
-	b.add(&light, "singbox/light.json", "بسته‌ی سبک برای sing-box", "light sing-box singbox hiddify json")
+	b.add(&light, "best/light_base64.txt", "بسته‌ی سبک ۲۰تایی", "معیار: ۲۰ کانفیگ برتر با سهم متعادل پروتکل‌ها و سقف تنوع سرور و زیرشبکه.|light small pack weak")
+	b.add(&light, "clash/light.yaml", "بسته‌ی سبک برای Clash", "شمارش این قالب ممکن است کمتر از اشتراک باشد: کانفیگ‌هایی که در این قالب جا نمی‌شوند یا اعتبارسنجی باینری واقعی ردشان می‌کند کنار می‌روند و جای خالی از بقیه‌ی واجدهای همان سطح پر می‌شود؛ اگر واجد کافی نباشد، فهرست کوتاه‌تر می‌ماند.|light clash mihomo yaml")
+	b.add(&light, "singbox/light.json", "بسته‌ی سبک برای sing-box", "شمارش این قالب ممکن است کمتر از اشتراک باشد: کانفیگ‌هایی که در این قالب جا نمی‌شوند یا اعتبارسنجی باینری واقعی ردشان می‌کند کنار می‌روند و جای خالی از بقیه‌ی واجدهای همان سطح پر می‌شود؛ اگر واجد کافی نباشد، فهرست کوتاه‌تر می‌ماند.|light sing-box singbox hiddify json")
 	push(light)
 
 	mtproto := Section{ID: "mtproto", Icon: "send", Title: "پروکسی تلگرام", Intro: "پروکسی‌های MTProto که همین حالا با دست‌دهی واقعی تست شده‌اند و بر اساس تأخیر مرتب‌اند؛ با دکمه‌ی اتصال مستقیم در تلگرام فعال می‌شوند و برنامه‌ی دیگری لازم نیست. پروکسی فقط ترافیک تلگرام را می‌برد، نه بقیه‌ی اینترنت را، و صاحب پروکسی می‌تواند فراداده‌ی اتصال، مثل زمان و حجم ترافیک، را ببیند؛ محتوای پیام‌ها همچنان رمزنگاری‌شده‌ی خود تلگرام است."}
-	b.add(&mtproto, "mtproto/proxies.txt", "فهرست پروکسی‌های تلگرام", "telegram mtproto proxy")
+	b.add(&mtproto, "mtproto/proxies.txt", "فهرست پروکسی‌های تلگرام", "معیار: دست‌دهی واقعی MTProto در همین اجرا موفق بوده و بر اساس تأخیر مرتب شده‌اند.|telegram mtproto proxy")
 	push(mtproto)
 
 	low := Section{ID: "low-ping", Icon: "gauge", Title: "کم‌ترین پینگ", Intro: "مرتب‌شده بر اساس تأخیر از سرورهای گیت‌هاب."}
-	b.add(&low, "best/low_ping_base64.txt", "کم‌پینگ‌ترین‌ها", "low ping latency")
+	b.add(&low, "best/low_ping_base64.txt", "کم‌پینگ‌ترین‌ها", "معیار: کمترین تأخیر اندازه‌گیری‌شده از سرورهای گیت‌هاب، با سقف تنوع تا یک مزرعه فهرست را پر نکند.|low ping latency")
 	push(low)
 
 	home := Section{ID: "residential", Icon: "home", Title: "آی‌پی خانگی و تمیز", Intro: "آی‌پی خروجی واقعی هر کانفیگ از داخل تونل خوانده می‌شود. «خانگی» یعنی اینترنت خانگی یا موبایل که هرگز دیتاسنتر نیست و در هیچ لیست سوءاستفاده یا پروکسی نیست (لیست‌های صرفاً اطلاعی مثل نبود reverse DNS آن را کثیف نمی‌کنند). «سخت‌گیرانه» علاوه بر این در لیست‌های عمومی دیتاسنتر و VPN هم نیست، همه‌ی تست‌های AI را رد کرده و در چند تست پشت‌سرهم سالم بوده؛ برای سایت‌هایی که به آی‌پی حساس‌اند اول این را امتحان کنید."}
@@ -499,24 +515,24 @@ func (b *builder) sections() []Section {
 	push(home)
 
 	ai := Section{ID: "ai", Icon: "cpu", Title: "مناسب هوش مصنوعی", Intro: "کانفیگ‌هایی که همه‌ی تست‌های ChatGPT، Claude و Gemini را از داخل همان تونل رد کردند و آی‌پی خروجی‌شان تمیز و بدون پرچم سوءاستفاده یا پروکسی است (فقط درخواست ناشناس). تضمینی نیست؛ اگر یکی کار نکرد، بعدی را امتحان کنید."}
-	b.add(&ai, "ai/configs_base64.txt", "مناسب ChatGPT / Gemini / Claude", "ai chatgpt gemini claude openai")
+	b.add(&ai, "ai/configs_base64.txt", "مناسب ChatGPT / Gemini / Claude", "معیار: هر چهار تست داخل تونل موفق و آی‌پی خروجی شناخته‌شده، تمیز و بدون پرچم سوءاستفاده یا پروکسی.|ai chatgpt gemini claude openai")
 	push(ai)
 
 	cdn := Section{ID: "cdn-clean", Icon: "cloud", Title: "آی‌پی تمیز Cloudflare", Intro: "کانفیگ‌های پشت Cloudflare که روی سریع‌ترین آی‌پی‌های Cloudflare تست شده‌اند. بهترین آی‌پی تمیز به اپراتور اینترنت شما بستگی دارد و این اسکن از سرورهای خارج از ایران انجام شده؛ چند آی‌پی را روی اینترنت خودتان امتحان کنید."}
-	b.add(&cdn, "cdn_clean/configs_base64.txt", "کانفیگ‌های CDN با آی‌پی تمیز", "cdn cloudflare clean ip")
+	b.add(&cdn, "cdn_clean/configs_base64.txt", "کانفیگ‌های CDN با آی‌پی تمیز", "معیار: کانفیگ پشت Cloudflare که روی آی‌پی‌های تمیز و سریع Cloudflare با تست واقعی سالم بوده است.|cdn cloudflare clean ip")
 	b.add(&cdn, "cdn_clean/ips.txt", "لیست آی‌پی‌های تمیز Cloudflare", "cloudflare ips list")
 	push(cdn)
 
 	clients := Section{ID: "clients", Icon: "phone", Title: "پروفایل Clash و sing-box", Intro: "این لینک‌ها را در برنامه به‌عنوان پروفایل (نه اشتراک v2ray) اضافه کنید."}
-	b.add(&clients, "clash/best.yaml", "Clash Meta / Mihomo / Clash Verge", "clash mihomo yaml")
-	b.add(&clients, "singbox/best.json", "sing-box / Hiddify / NekoBox", "sing-box singbox hiddify json")
+	b.add(&clients, "clash/best.yaml", "Clash Meta / Mihomo / Clash Verge", "معیار: همان بهترین‌های متعادل، در قالب پروفایل Clash. شمارش این قالب ممکن است کمتر از اشتراک باشد: کانفیگ‌هایی که در این قالب جا نمی‌شوند یا اعتبارسنجی باینری واقعی ردشان می‌کند کنار می‌روند و جای خالی از بقیه‌ی واجدهای همان سطح پر می‌شود؛ اگر واجد کافی نباشد، فهرست کوتاه‌تر می‌ماند.|clash mihomo yaml")
+	b.add(&clients, "singbox/best.json", "sing-box / Hiddify / NekoBox", "معیار: همان بهترین‌های متعادل، در قالب پروفایل sing-box. شمارش این قالب ممکن است کمتر از اشتراک باشد: کانفیگ‌هایی که در این قالب جا نمی‌شوند یا اعتبارسنجی باینری واقعی ردشان می‌کند کنار می‌روند و جای خالی از بقیه‌ی واجدهای همان سطح پر می‌شود؛ اگر واجد کافی نباشد، فهرست کوتاه‌تر می‌ماند.|sing-box singbox hiddify json")
 	push(clients)
 
 	countries := Section{ID: "countries", Icon: "globe", Title: "بر اساس کشور", Intro: "کشور بر اساس آی‌پی خروجی هر کانفیگ."}
 	for _, code := range filesWithSuffix(filepath.Join(b.output, "working", "countries"), "_base64.txt") {
 		name := CountryName(code)
 		b.add(&countries, "working/countries/"+code+"_base64.txt", name+" ("+code+")", code+" country "+strings.ToLower(code))
-		b.add(&countries, "residential/countries/"+code+"_base64.txt", name+" ("+code+") — فقط خانگی", code+" residential")
+		b.add(&countries, "residential/countries/"+code+"_base64.txt", name+" ("+code+") — فقط خانگی", code+" country residential")
 	}
 	push(countries)
 
@@ -662,38 +678,100 @@ func latestGeneratedAt(output string) time.Time {
 	return latest
 }
 
-func readCleanIPs(path string, limit int) []CleanIP {
+func readCleanIPs(path string, limit int) ([]CleanIP, int) {
 	content, err := os.ReadFile(path)
 	if err != nil {
-		return nil
+		return nil, 0
 	}
 	var doc struct {
 		IPs []CleanIP `json:"ips"`
 	}
 	if json.Unmarshal(content, &doc) != nil {
-		return nil
+		return nil, 0
 	}
+	total := len(doc.IPs)
 	if len(doc.IPs) > limit {
 		doc.IPs = doc.IPs[:limit]
 	}
-	return doc.IPs
+	return doc.IPs, total
 }
 
-func readMTProxies(path string, limit int) []MTProxyRow {
+func readMTProxies(path string, limit int) ([]MTProxyRow, int) {
 	content, err := os.ReadFile(path)
 	if err != nil {
-		return nil
+		return nil, 0
 	}
 	var doc struct {
 		Proxies []MTProxyRow `json:"proxies"`
 	}
 	if json.Unmarshal(content, &doc) != nil {
-		return nil
+		return nil, 0
 	}
-	if len(doc.Proxies) > limit {
-		doc.Proxies = doc.Proxies[:limit]
+	// The table shows different options, not one operator's range:
+	// one row per server:port and at most two per /24, backfilled
+	// from later proxies. The full list stays in proxies.txt.
+	out := make([]MTProxyRow, 0, limit)
+	servers := map[string]bool{}
+	subnets := map[string]int{}
+	for _, proxy := range doc.Proxies {
+		if len(out) >= limit {
+			break
+		}
+		server := proxy.Server + ":" + strconv.Itoa(proxy.Port)
+		subnet := subnetOf(proxy.Server)
+		if servers[server] || (subnet != "" && subnets[subnet] >= 2) {
+			continue
+		}
+		servers[server] = true
+		subnets[subnet]++
+		out = append(out, proxy)
 	}
-	return doc.Proxies
+	return out, len(doc.Proxies)
+}
+
+// subnetOf is the /24 (IPv4) or /64 (IPv6) of a literal-IP host, or
+// "" for a domain host.
+func subnetOf(host string) string {
+	ip := net.ParseIP(strings.Trim(strings.TrimSpace(host), "[]"))
+	if ip == nil {
+		return ""
+	}
+	if v4 := ip.To4(); v4 != nil {
+		return fmt.Sprintf("%d.%d.%d.0/24", v4[0], v4[1], v4[2])
+	}
+	return ip.Mask(net.CIDRMask(64, 128)).String() + "/64"
+}
+
+// endpointLabel is the masked host, port and transport/security of a
+// config link, so table rows with the same country, protocol and ping
+// can still be told apart.
+func endpointLabel(link string) string {
+	info, err := linkinfo.Parse(link)
+	if err != nil || info.Server == "" {
+		return "—"
+	}
+	host := strings.Trim(info.Server, "[]")
+	if ip := net.ParseIP(host); ip != nil {
+		if v4 := ip.To4(); v4 != nil {
+			host = fmt.Sprintf("%d.%d.•.•", v4[0], v4[1])
+		} else {
+			host = "IPv6"
+		}
+	} else if parts := strings.Split(host, "."); len(parts) > 2 {
+		host = "*." + strings.Join(parts[len(parts)-2:], ".")
+	}
+	label := host
+	if info.Port > 0 {
+		label += ":" + strconv.Itoa(info.Port)
+	}
+	transport := strings.ToLower(info.Network)
+	if transport == "" {
+		transport = "tcp"
+	}
+	if security := strings.ToLower(info.Security); security != "" && security != "none" {
+		transport += "/" + security
+	}
+	return label + " · " + transport
 }
 
 // readTopConfigs reads output/best/top.json for the top-configs table.
@@ -708,16 +786,55 @@ func readTopConfigs(path string, limit int) []TopConfig {
 	if json.Unmarshal(content, &doc) != nil {
 		return nil
 	}
-	out := doc.Configs[:0]
+	// Second line of defence behind the generator's diversity caps:
+	// a stale top.json from before those caps must not render as a
+	// table of near-identical rows. One row per server account, per
+	// /24 and per shared credential; rows are never backfilled with
+	// farm duplicates, so a stale file shows a shorter, honest table
+	// until the next publish replaces it with twenty distinct rows.
+	out := make([]TopConfig, 0, limit)
+	seen := map[string]bool{}
+	countries := map[string]int{}
+	protocols := map[string]int{}
 	for _, c := range doc.Configs {
-		if c.Link == "" {
+		if c.Link == "" || len(out) >= limit {
 			continue
 		}
-		c.Name = CountryName(c.Country)
-		out = append(out, c)
-		if len(out) >= limit {
-			break
+		keys := []string{"link:" + c.Link}
+		if info, err := linkinfo.Parse(c.Link); err == nil {
+			keys = append(keys, "server:"+info.ServerKey())
+			if subnet := subnetOf(info.Server); subnet != "" {
+				keys = append(keys, "subnet:"+subnet)
+			}
+			credential := info.UUID
+			if info.Password != "" {
+				credential += ":" + info.Method + ":" + info.Password
+			}
+			if strings.Trim(credential, ":") != "" {
+				keys = append(keys, "credential:"+c.Protocol+"|"+strconv.Itoa(info.Port)+"|"+credential)
+			}
 		}
+		if (c.Country != "" && countries[c.Country] >= 6) || protocols[c.Protocol] >= 8 {
+			continue
+		}
+		duplicate := false
+		for _, key := range keys {
+			if seen[key] {
+				duplicate = true
+				break
+			}
+		}
+		if duplicate {
+			continue
+		}
+		for _, key := range keys {
+			seen[key] = true
+		}
+		countries[c.Country]++
+		protocols[c.Protocol]++
+		c.Name = CountryName(c.Country)
+		c.Endpoint = endpointLabel(c.Link)
+		out = append(out, c)
 	}
 	return out
 }

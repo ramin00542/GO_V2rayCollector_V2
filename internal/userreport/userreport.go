@@ -253,7 +253,7 @@ func render(in Input, style pageStyle) string {
 	w("</div>\n\n---\n\n")
 
 	w("## English (short)\n\n")
-	w("Updated `%s UTC`. Every link below points to a file written by this run. Copy one into v2rayNG / Hiddify / NekoBox / Clash / sing-box as a subscription.\n\n", in.GeneratedAt.UTC().Format("2006-01-02 15:04"))
+	w("Updated `%s UTC`; refreshed every 6 hours. Every link below points to a file written by this run. Copy one into v2rayNG / Hiddify / NekoBox / Clash / sing-box as a subscription.\n\n", in.GeneratedAt.UTC().Format("2006-01-02 15:04"))
 	if len(sections) == 0 {
 		w("No output files yet; links appear after the first successful Collect run.\n\n")
 	} else {
@@ -327,7 +327,7 @@ func writeIndexStatus(b *strings.Builder, root string) {
 // writeRussian adds the short Russian section with the main subscriptions.
 func writeRussian(b *strings.Builder, in Input, sections []site.Section) {
 	b.WriteString("\n## Русский (кратко)\n\n")
-	fmt.Fprintf(b, "Бесплатные проверенные конфигурации V2Ray, обновляются каждые 20 минут. Обновлено: `%s UTC`. Сайт: %s\n\n", in.GeneratedAt.UTC().Format("2006-01-02 15:04"), in.SiteURL)
+	fmt.Fprintf(b, "Бесплатные проверенные конфигурации V2Ray, обновляются каждые 6 часов. Обновлено: `%s UTC`. Сайт: %s\n\n", in.GeneratedAt.UTC().Format("2006-01-02 15:04"), in.SiteURL)
 	names := map[string]string{
 		"output/best/light_base64.txt":    "лёгкий пакет",
 		"output/best/best_50_base64.txt":  "лучшие 50",

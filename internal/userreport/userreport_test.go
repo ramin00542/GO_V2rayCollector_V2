@@ -190,6 +190,9 @@ func TestLinksNeverPointToThePrivateRepository(t *testing.T) {
 		"reports/README.md": Render(Input{Root: root, GeneratedAt: at}),
 		"public README.md":  RenderPublic(Input{Root: root, GeneratedAt: at}),
 	} {
+		if strings.Contains(page, "20 минут") || strings.Contains(page, "۲۰ دقیقه") {
+			t.Errorf("%s still claims a 20-minute refresh", name)
+		}
 		if strings.Contains(page, "GO_V2rayCollector_V2") {
 			t.Errorf("%s links the private source repository", name)
 		}

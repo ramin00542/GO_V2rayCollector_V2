@@ -290,7 +290,7 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 		Score     float64 `json:"score"`
 		IranScore int     `json:"iran_score"`
 	}
-	top := diverseTop(uniqueWorking, 20)
+	top := topTableTop(uniqueWorking, 20)
 	entries := make([]topEntry, 0, len(top))
 	for _, item := range top {
 		entries = append(entries, topEntry{Link: item.Value, Country: item.Country, Protocol: linkinfo.ShortProtocol(item.Protocol), LatencyMs: item.Latency, Score: RankScore(item), IranScore: IranScore(item.Info)})
@@ -565,6 +565,9 @@ func uniqueRanked(items []Ranked) []Ranked {
 	out := make([]Ranked, 0, len(items))
 	for _, item := range items {
 		key := item.Value
+		if key == "" {
+			key = item.Key
+		}
 		if info, err := linkinfo.Parse(item.Value); err == nil {
 			key = info.IdentityKey()
 		}
@@ -601,6 +604,9 @@ func uniqueServers(items []Ranked) []Ranked {
 	out := make([]Ranked, 0, len(items))
 	for _, item := range items {
 		key := item.Value
+		if key == "" {
+			key = item.Key
+		}
 		if info, err := linkinfo.Parse(item.Value); err == nil {
 			key = info.ServerKey()
 		}
