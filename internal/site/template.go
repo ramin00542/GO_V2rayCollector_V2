@@ -140,6 +140,12 @@ h1{font-size:clamp(1.7rem,4.4vw,2.5rem);line-height:1.35;margin:0 0 10px;font-we
   border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);border-radius:var(--radius);
   padding:11px 16px;margin:18px 0 4px;font-size:.93rem}
 .warn svg{color:var(--amber);margin-top:5px}
+.stale{display:none;gap:10px;align-items:flex-start;background:var(--amber-bg);color:var(--ink);
+  border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);border-radius:var(--radius);
+  padding:12px 16px;margin:22px 0 0;font-size:.95rem}
+.stale.show{display:flex}
+.stale svg{color:var(--amber);margin-top:3px;flex:none}
+.stale b{font-weight:800}
 
 /* toolbar */
 .toolbar{position:sticky;top:57px;z-index:15;background:var(--paper);padding:14px 0 10px;
@@ -348,11 +354,15 @@ footer .sep{opacity:.5}
 </header>
 
 <div class="wrap">
+  <div class="stale" id="stale-banner" role="status" aria-live="polite">
+    <svg class="ic"><use href="#i-alert"/></svg>
+    <span><b>انتشار موقتاً متوقف است.</b> <span id="stale-text">داده‌های این صفحه از آخرین انتشار موفق است و هنوز تازه نشده‌اند.</span> لینک‌های اشتراک همچنان کار می‌کنند و به محض ازسرگیری انتشار، این نوار خودکار ناپدید می‌شود.</span>
+  </div>
   {{if not .Empty}}{{$s := stats .Sections}}
   <div class="ledger-strip" aria-label="وضعیت ایستگاه">
-    <div class="cell"><span class="num">{{count $s.Working}}</span><span class="lbl">کانفیگ سالم تست‌شده</span></div>
-    <div class="cell"><span class="num">{{fa $s.Countries}}</span><span class="lbl">کشور</span></div>
-    <div class="cell"><span class="num">{{fa $s.Protocols}}</span><span class="lbl">پروتکل</span></div>
+    <div class="cell"><span class="num" id="stat-working">{{count $s.Working}}</span><span class="lbl">کانفیگ سالم تست‌شده</span></div>
+    <div class="cell"><span class="num" id="stat-countries">{{fa $s.Countries}}</span><span class="lbl">کشور</span></div>
+    <div class="cell"><span class="num" id="stat-protocols">{{fa $s.Protocols}}</span><span class="lbl">پروتکل</span></div>
     <div class="cell"><span class="num">{{fa $s.Links}}</span><span class="lbl">لینک اشتراک</span></div>
     <div class="cell cycle">
       <span class="num" id="countdown">—</span>
@@ -462,7 +472,7 @@ footer .sep{opacity:.5}
         <span class="sec-meta">{{fa (len .TopConfigs)}} کانفیگ<svg class="ic chev"><use href="#i-chev"/></svg></span>
       </summary>
       <div class="sec-body">
-        <div class="table-wrap"><table class="top-table"><thead><tr><th>کشور خروجی</th><th>پروتکل</th><th class="num">پینگ</th><th>کپی کانفیگ</th></tr></thead><tbody>
+        <div class="table-wrap"><table class="top-table"><thead><tr><th>کشور خروجی</th><th>پروتکل</th><th class="num">پینگ</th><th>کپی کانفیگ</th></tr></thead><tbody id="top-body">
         {{range .TopConfigs}}<tr><td>{{.Name}}{{if .Country}} ({{.Country}}){{end}}</td><td class="mono" dir="ltr">{{.Protocol}}</td><td class="num">{{if .LatencyMs}}{{fa .LatencyMs}} میلی‌ثانیه{{else}}—{{end}}</td><td><button type="button" data-copy="{{.Link}}"><svg class="ic"><use href="#i-copy"/></svg>کپی</button></td></tr>{{end}}
         </tbody></table></div>
       </div>
@@ -485,7 +495,7 @@ footer .sep{opacity:.5}
     {{if $.CleanIPsText}}<p><button type="button" class="copyall" data-copy="{{$.CleanIPsText}}"><svg class="ic"><use href="#i-copy"/></svg>کپی همه‌ی آی‌پی‌ها</button></p>{{end}}
     {{end}}
     {{if and (eq $s.ID "mtproto") $.MTProxies}}
-    <div class="table-wrap"><table><thead><tr><th>سرور پروکسی</th><th>تأخیر</th><th>اتصال</th></tr></thead><tbody>
+    <div class="table-wrap"><table><thead><tr><th>سرور پروکسی</th><th>تأخیر</th><th>اتصال</th></tr></thead><tbody id="mtproto-body">
     {{range $.MTProxies}}<tr><td class="ip">{{.Server}}:{{.Port}}</td><td><span class="lat">{{fa .Latency}} میلی‌ثانیه</span></td><td><a class="connect" href="{{.Link}}" rel="noopener"><svg class="ic"><use href="#i-send"/></svg>اتصال در تلگرام</a> <button type="button" data-copy="{{.Link}}"><svg class="ic"><use href="#i-copy"/></svg>کپی لینک</button></td></tr>{{end}}
     </tbody></table></div>
     {{end}}
@@ -531,28 +541,149 @@ footer .sep{opacity:.5}
   var faDigits=function(s){return String(s).replace(/[0-9]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})};
   var pad=function(n){return (n<10?'0':'')+n};
 
-  /* live 6-hour cycle countdown from the last update */
+  /* Self-refreshing status: the page is static, but on open (and every
+     10 minutes while open) it reads the live summary from the public
+     configs repository and replaces counters, the update time and the
+     top/proxy tables. Any failure keeps the built-in data silently.
+     Data older than the 6-hour cycle plus an hour of slack is stale:
+     an honest banner says publishing is paused, and it disappears by
+     itself as soon as fresh data arrives. */
   var updated=document.getElementById('updated');
   var countdown=document.getElementById('countdown');
   var fill=document.getElementById('cycle-fill');
   var age=document.getElementById('age');
-  if(updated&&countdown){
-    var start=Date.parse(updated.getAttribute('datetime'));
-    var cycle=6*60*60*1000;
-    var tick=function(){
-      var now=Date.now(),elapsed=now-start;
-      if(isNaN(start)||elapsed<0){countdown.textContent='—';return}
-      var into=elapsed%cycle,left=cycle-into;
-      var h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000);
-      countdown.textContent=faDigits(h+':'+pad(m));
-      if(fill){fill.style.width=(into/cycle*100).toFixed(1)+'%'}
-      if(age){
-        var mins=Math.floor(elapsed/60000);
-        age.textContent=mins<1?'(همین حالا)':'('+faDigits(mins)+' دقیقه پیش)';
-      }
-    };
-    tick();setInterval(tick,1000);
+  var staleBanner=document.getElementById('stale-banner');
+  var staleText=document.getElementById('stale-text');
+  var cycle=6*60*60*1000, staleAfter=7*60*60*1000;
+  var start=updated?Date.parse(updated.getAttribute('datetime')):NaN;
+  function ageText(elapsed){
+    var mins=Math.floor(elapsed/60000);
+    if(mins<1){return 'همین حالا'}
+    if(mins<60){return faDigits(mins)+' دقیقه پیش'}
+    var hours=Math.floor(mins/60);
+    if(hours<48){return faDigits(hours)+' ساعت پیش'}
+    return faDigits(Math.floor(hours/24))+' روز پیش';
   }
+  function tick(){
+    if(isNaN(start)){if(countdown){countdown.textContent='—'}return}
+    var elapsed=Date.now()-start;
+    if(elapsed<0){elapsed=0}
+    var stale=elapsed>staleAfter;
+    if(staleBanner){staleBanner.classList.toggle('show',stale)}
+    if(stale&&staleText){
+      staleText.textContent='آخرین انتشار موفق '+ageText(elapsed)+' بوده و داده‌های نمایش‌داده‌شده مربوط به همان زمان است.';
+    }
+    if(age){age.textContent='('+ageText(elapsed)+')'}
+    if(countdown){
+      if(stale){countdown.textContent='متوقف';if(fill){fill.style.width='100%'}}
+      else{
+        var into=elapsed%cycle,left=cycle-into;
+        var h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000);
+        countdown.textContent=faDigits(h+':'+pad(m));
+        if(fill){fill.style.width=(into/cycle*100).toFixed(1)+'%'}}
+    }
+  }
+  tick();setInterval(tick,1000);
+
+  var liveBase='https://raw.githubusercontent.com/{{.Repository}}/main/output/';
+  function liveJSON(path){
+    return fetch(liveBase+path+'?t='+Date.now(),{cache:'no-store'}).then(function(r){
+      if(!r.ok){throw new Error(r.status)}
+      return r.json();
+    });
+  }
+  function setStat(id,value){
+    var el=document.getElementById(id);
+    if(el&&typeof value==='number'&&isFinite(value)&&value>=0){
+      el.textContent=faDigits(value.toLocaleString('en-US').replace(/,/g,'٬'));
+    }
+  }
+  function cell(text,cls){
+    var td=document.createElement('td');
+    if(cls){td.className=cls}
+    td.textContent=text;
+    return td;
+  }
+  function copyCell(link){
+    var td=document.createElement('td');
+    var button=document.createElement('button');
+    button.type='button';button.setAttribute('data-copy',link);
+    button.innerHTML='<svg class="ic"><use href="#i-copy"/></svg>کپی';
+    td.appendChild(button);
+    return td;
+  }
+  var regionNames=null;
+  try{regionNames=new Intl.DisplayNames(['fa'],{type:'region'})}catch(e){}
+  function countryLabel(code){
+    if(!code){return '—'}
+    var name=code;
+    if(regionNames){try{name=regionNames.of(code)||code}catch(e){}}
+    return name===code?code:name+' ('+code+')';
+  }
+  function refreshLive(){
+    liveJSON('index.json').then(function(index){
+      if(!index||typeof index!=='object'){return}
+      setStat('stat-working',index.working_configs);
+      setStat('stat-countries',index.countries);
+      if(index.working_by_protocol&&typeof index.working_by_protocol==='object'){
+        setStat('stat-protocols',Object.keys(index.working_by_protocol).length);
+      }
+      var generated=Date.parse(index.generated_at||'');
+      if(!isNaN(generated)&&generated>start){
+        start=generated;
+        if(updated){
+          updated.setAttribute('datetime',new Date(generated).toISOString());
+          try{
+            updated.textContent=new Intl.DateTimeFormat('fa-IR',{
+              timeZone:'Asia/Tehran',day:'numeric',month:'long',
+              hour:'2-digit',minute:'2-digit'}).format(generated);
+          }catch(e){}
+        }
+      }
+      tick();
+    }).catch(function(){});
+    liveJSON('best/top.json').then(function(top){
+      var body=document.getElementById('top-body');
+      if(!body||!top||!Array.isArray(top.configs)||!top.configs.length){return}
+      var rows=document.createDocumentFragment();
+      top.configs.slice(0,20).forEach(function(cfg){
+        if(!cfg||typeof cfg.link!=='string'||!cfg.link){return}
+        var tr=document.createElement('tr');
+        tr.appendChild(cell(countryLabel(cfg.country)));
+        var proto=cell(String(cfg.protocol||'—'),'mono');proto.dir='ltr';
+        tr.appendChild(proto);
+        tr.appendChild(cell(cfg.latency_ms?faDigits(cfg.latency_ms)+' میلی‌ثانیه':'—','num'));
+        tr.appendChild(copyCell(cfg.link));
+        rows.appendChild(tr);
+      });
+      if(rows.childNodes.length){body.textContent='';body.appendChild(rows)}
+    }).catch(function(){});
+    liveJSON('mtproto/proxies.json').then(function(data){
+      var body=document.getElementById('mtproto-body');
+      if(!body||!data||!Array.isArray(data.proxies)||!data.proxies.length){return}
+      var rows=document.createDocumentFragment();
+      data.proxies.slice(0,30).forEach(function(proxy){
+        if(!proxy||typeof proxy.link!=='string'||proxy.link.indexOf('https://t.me/proxy')!==0){return}
+        var tr=document.createElement('tr');
+        tr.appendChild(cell(String(proxy.server||'')+':'+String(proxy.port||''),'ip'));
+        var lat=cell('');var span=document.createElement('span');span.className='lat';
+        span.textContent=proxy.latency_ms?faDigits(proxy.latency_ms)+' میلی‌ثانیه':'—';
+        lat.appendChild(span);tr.appendChild(lat);
+        var actions=document.createElement('td');
+        var connect=document.createElement('a');
+        connect.className='connect';connect.href=proxy.link;connect.rel='noopener';
+        connect.innerHTML='<svg class="ic"><use href="#i-send"/></svg>اتصال در تلگرام';
+        actions.appendChild(connect);actions.appendChild(document.createTextNode(' '));
+        var button=document.createElement('button');
+        button.type='button';button.setAttribute('data-copy',proxy.link);
+        button.innerHTML='<svg class="ic"><use href="#i-copy"/></svg>کپی لینک';
+        actions.appendChild(button);tr.appendChild(actions);
+        rows.appendChild(tr);
+      });
+      if(rows.childNodes.length){body.textContent='';body.appendChild(rows)}
+    }).catch(function(){});
+  }
+  if(window.fetch){refreshLive();setInterval(refreshLive,10*60*1000)}
 
   var toast=document.getElementById('toast'),toastTimer=null;
   function showToast(){

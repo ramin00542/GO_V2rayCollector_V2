@@ -349,3 +349,40 @@ func TestTopConfigsTable(t *testing.T) {
 		t.Error("top section must start closed like the rest")
 	}
 }
+
+// The static page refreshes itself from the public repository and is
+// honest about stale data: live summary fetch, a stale banner that
+// only shows past the 7-hour threshold, and the 6-hour cycle.
+func TestLiveRefreshAndStaleBanner(t *testing.T) {
+	root := fixture(t)
+	out := filepath.Join(t.TempDir(), "site")
+	if _, err := Build(Options{Root: root, OutDir: out, Repository: "Owner/Repo", Branch: "main"}); err != nil {
+		t.Fatal(err)
+	}
+	page, err := os.ReadFile(filepath.Join(out, "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(page)
+	for _, want := range []string{
+		`id="stale-banner"`, "انتشار موقتاً متوقف است",
+		`id="stat-working"`, `id="stat-countries"`, `id="stat-protocols"`,
+		"https://raw.githubusercontent.com/Owner/Repo/main/output/",
+		"liveJSON('index.json')", "liveJSON('best/top.json')",
+		"liveJSON('mtproto/proxies.json')",
+		"staleAfter=7*60*60*1000", "cycle=6*60*60*1000",
+		"classList.toggle('show',stale)", "setInterval(refreshLive,10*60*1000)",
+		".catch(function(){})", // failed fetch keeps built-in data silently
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("page misses %q", want)
+		}
+	}
+	if strings.Contains(text, "۲۰ دقیقه") {
+		t.Error("page still mentions the old 20-minute cycle")
+	}
+	// The banner starts hidden; only the stale check may show it.
+	if strings.Contains(text, `class="stale show"`) {
+		t.Error("stale banner must start hidden")
+	}
+}
