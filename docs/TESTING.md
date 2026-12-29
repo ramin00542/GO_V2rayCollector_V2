@@ -96,3 +96,12 @@ AI probes also accept `blocked_headers` (for example
 `{"cf-mitigated": "challenge"}`) to treat a Cloudflare bot challenge as
 blocked; it is not enabled by default because challenges also hit
 non-browser clients on good IPs.
+
+## Which source a config came from
+
+`data/state/configs.json` records each sighting under `observations`:
+`telegram:<channel>` for a Telegram channel and `subscription:src-xxxxxxxxxx`
+for a subscription source. The `src-` label is the first 10 hex digits of
+the SHA-256 of the source URL in `config/sources.json`, so state files never
+store subscription links. Sightings saved before this change show only
+`subscription:`.

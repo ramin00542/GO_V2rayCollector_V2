@@ -218,7 +218,8 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	for _, item := range sourceResults {
 		healthStore.UpdateSource(item.SourceURL, health.Classify(item), item.Error, now.UTC())
 		result.ProviderResults = append(result.ProviderResults, item)
-		result.NewConfigs += addConfigs(store, item, "", now.UTC())
+		// The short source ID (not the URL) tells which source a config came from.
+		result.NewConfigs += addConfigs(store, item, domain.SourceID(item.SourceURL), now.UTC())
 		obs.observe(item, "source:"+item.SourceURL)
 	}
 
