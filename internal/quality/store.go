@@ -209,7 +209,12 @@ func Stable(r *Record, minTests int, minRate float64) bool {
 }
 
 // Score combines success rate (55%), latency (25%) and freshness of the
-// last success (20%) into a value between 0 and 1.
+// last success (20%) into a value between 0 and 1. No component
+// saturates: the rate carries a small prior so one lucky test is not a
+// perfect record, and the latency curve keeps distinguishing below
+// 100ms instead of flattening to 1 — with the old formula every fresh,
+// once-tested, sub-100ms config scored exactly 1 and ranking between
+// strong configs was arbitrary.
 func (r *Record) Score(now time.Time) float64 {
 	if len(r.History) == 0 {
 		return 0
@@ -223,9 +228,12 @@ func (r *Record) Score(now time.Time) float64 {
 	if successes == 0 {
 		return 0
 	}
-	rate := float64(successes) / float64(len(r.History))
+	// Bayesian smoothing towards 1/2: 1/1 -> 0.60, 5/5 -> 0.78,
+	// 20/20 -> 0.92; a long clean history still approaches 1.
+	rate := (float64(successes) + 2) / (float64(len(r.History)) + 4)
 	latency := float64(r.LatencyMillis())
-	latencyScore := 1 - clamp((latency-100)/2900, 0, 1)
+	// 30ms -> 0.83, 100ms -> 0.60, 250ms -> 0.38, 1000ms -> 0.13.
+	latencyScore := 1 / (1 + latency/150)
 	freshness := 1 - clamp(now.Sub(r.LastSuccess()).Hours()/24, 0, 1)
 	score := 0.55*rate + 0.25*latencyScore + 0.20*freshness
 	return math.Round(score*10000) / 10000

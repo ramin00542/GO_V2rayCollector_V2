@@ -522,17 +522,9 @@ func rank(store *Store, intel *IntelStore, infos map[string]linkinfo.Info, now t
 	return ranked
 }
 
-func sortBest(items []Ranked) {
-	sort.SliceStable(items, func(i, j int) bool {
-		if items[i].Score != items[j].Score {
-			return items[i].Score > items[j].Score
-		}
-		if items[i].Latency != items[j].Latency {
-			return items[i].Latency < items[j].Latency
-		}
-		return items[i].Key < items[j].Key
-	})
-}
+// sortBest orders by RankScore (Iran-reachable shape weighted over
+// measured quality), the same order the curated outputs use.
+func sortBest(items []Ranked) { sortRanked(items) }
 
 func cleanTable(ranked []Ranked, zones []string) []CleanEntry {
 	best := map[string]CleanEntry{}

@@ -222,7 +222,11 @@ func (p *AutoProber) ProbeTunnel(ctx context.Context, value string, info linkinf
 // SelectForTesting orders records for this run: half of the slots go to
 // configs that worked last time (oldest test first, to keep the best lists
 // fresh), then never-tested configs, then failing ones. Removed configs
-// are only retested after the cool-down.
+// are only retested after the cool-down. Never-tested configs are
+// ordered by Iran-reachable shape and source-channel quality inside
+// each protocol (see freshPriority), and farm duplicates are deferred
+// (see deferFarms), so the bulk aggregator pool cannot crowd out the
+// scarce Reality/CDN configs the curated lists need.
 func SelectForTesting(store *Store, keys []string, now time.Time, settings domain.QualitySettings) []string {
 	return SelectForTestingWith(store, keys, now, settings, Probeable)
 }
@@ -270,7 +274,7 @@ func SelectForTestingWith(store *Store, keys []string, now time.Time, settings d
 	}
 	byOldest(good)
 	byOldest(failing)
-	fresh = interleaveByProtocol(store, fresh)
+	fresh = interleaveByProtocol(store, fresh, now)
 	// Scarce protocols (under a tenth of the eligible pool: trojan,
 	// hysteria2 and tuic in practice) go first in every bucket, so a
 	// capped run never starves the protocols the best lists are short
@@ -291,10 +295,97 @@ func SelectForTestingWith(store *Store, keys []string, now time.Time, settings d
 	order = append(order, failingScarce...)
 	order = append(order, failingCommon...)
 	order = append(order, goodCommon[half:]...)
+	order = deferFarms(store, order, limit)
 	if len(order) > limit {
 		order = order[:limit]
 	}
 	return order
+}
+
+// deferFarms moves farm duplicates (same /24, port+provider or shared
+// credential over a tight cap) behind every other candidate, so one
+// operator's hundreds of near-identical endpoints cannot consume the
+// run's test budget; deferred entries still backfill if slots remain.
+func deferFarms(store *Store, order []string, limit int) []string {
+	if limit <= 0 || len(order) <= 1 {
+		return order
+	}
+	// Caps are ~1% of the run: tracker size limit/3 with the 3% caps.
+	tracker := newDiversityTracker(max(limit/3, 20))
+	kept := make([]string, 0, len(order))
+	deferred := make([]string, 0)
+	for _, key := range order {
+		item := rankedOfRecord(store.Data.Records[key])
+		if tracker.canTake(item, 0) {
+			tracker.take(item)
+			kept = append(kept, key)
+		} else {
+			deferred = append(deferred, key)
+		}
+	}
+	return append(kept, deferred...)
+}
+
+// rankedOfRecord exposes a record's parsed shape for the farm keys;
+// unparseable values simply have no keys and are never deferred.
+func rankedOfRecord(record *Record) Ranked {
+	if record == nil {
+		return Ranked{}
+	}
+	item := Ranked{IP: record.IP, Protocol: record.Protocol}
+	if info, err := linkinfo.Parse(record.Value); err == nil {
+		item.Info = info
+	}
+	return item
+}
+
+// channelQuality is each Telegram channel's smoothed working ratio
+// over the records attributed to it: (working+2)/(tested+4), so a
+// channel with two lucky configs does not outrank a proven one.
+func channelQuality(store *Store) map[string]float64 {
+	tested := map[string]int{}
+	working := map[string]int{}
+	for _, record := range store.Data.Records {
+		if record == nil || len(record.Channels) == 0 {
+			continue
+		}
+		last, ok := record.Last()
+		if !ok {
+			continue
+		}
+		for _, channel := range record.Channels {
+			tested[channel]++
+			if last.OK && record.RemovedAt.IsZero() {
+				working[channel]++
+			}
+		}
+	}
+	quality := make(map[string]float64, len(tested))
+	for channel, n := range tested {
+		quality[channel] = (float64(working[channel]) + 2) / (float64(n) + 4)
+	}
+	return quality
+}
+
+// freshPriority orders never-tested configs: Iran-reachable shape
+// (65%) first, then the best source channel's proven quality (25%),
+// then recency (10%). Newest-first alone let bulk aggregator dumps of
+// bare Shadowsocks/VMess consume every fresh slot while Reality and
+// CDN configs from quality channels waited untested.
+func freshPriority(store *Store, quality map[string]float64, key string, now time.Time) float64 {
+	record := store.Data.Records[key]
+	shape := 0.0
+	if info, err := linkinfo.Parse(record.Value); err == nil {
+		shape = float64(IranScore(info)) / 100
+	}
+	channel := 0.5 // unknown source: neutral
+	for _, name := range record.Channels {
+		if q, ok := quality[name]; ok && q > channel {
+			channel = q
+		}
+	}
+	recency := clamp(1-now.Sub(record.LastSeen).Hours()/24, 0, 1)
+	return 0.65*shape + 0.25*channel + 0.10*recency
 }
 
 // scarceProtocols marks protocols making up under a tenth of the
@@ -328,19 +419,28 @@ func splitScarce(store *Store, keys []string, scarce map[domain.Protocol]bool) (
 	return rare, common
 }
 
-// interleaveByProtocol orders never-tested configs newest first within each
-// protocol and then takes them round-robin across protocols, so a capped run
-// covers every protocol instead of the alphabetically first one.
-func interleaveByProtocol(store *Store, keys []string) []string {
+// interleaveByProtocol orders never-tested configs by freshPriority
+// within each protocol and then takes them round-robin across
+// protocols, so a capped run covers every protocol instead of the
+// alphabetically first one.
+func interleaveByProtocol(store *Store, keys []string, now time.Time) []string {
 	groups := map[domain.Protocol][]string{}
 	for _, key := range keys {
 		protocol := store.Data.Records[key].Protocol
 		groups[protocol] = append(groups[protocol], key)
 	}
+	quality := channelQuality(store)
+	priority := make(map[string]float64, len(keys))
+	for _, key := range keys {
+		priority[key] = freshPriority(store, quality, key, now)
+	}
 	protocols := make([]string, 0, len(groups))
 	for protocol, list := range groups {
 		protocols = append(protocols, string(protocol))
 		sort.SliceStable(list, func(i, j int) bool {
+			if priority[list[i]] != priority[list[j]] {
+				return priority[list[i]] > priority[list[j]]
+			}
 			a, b := store.Data.Records[list[i]].LastSeen, store.Data.Records[list[j]].LastSeen
 			if !a.Equal(b) {
 				return a.After(b)

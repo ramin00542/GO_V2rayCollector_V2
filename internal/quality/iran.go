@@ -174,8 +174,9 @@ func cdnShaped(info linkinfo.Info, host, sni string) bool {
 const IranThreshold = 60
 
 // IranTop returns up to limit working configs at or above IranThreshold,
-// best IranScore first, quality Score breaking ties. The second return
-// value is how many working configs cleared the threshold in total.
+// best IranScore first, quality Score breaking ties, under the farm
+// diversity caps. The second return value is how many working configs
+// cleared the threshold in total.
 func IranTop(working []Ranked, limit int) ([]Ranked, int) {
 	eligible := make([]Ranked, 0, len(working))
 	for _, item := range working {
@@ -197,8 +198,8 @@ func IranTop(working []Ranked, limit int) ([]Ranked, int) {
 		return eligible[i].Key < eligible[j].Key
 	})
 	total := len(eligible)
-	if limit > 0 && len(eligible) > limit {
-		eligible = eligible[:limit]
+	if limit > 0 {
+		eligible = diverseTop(eligible, limit)
 	}
 	return eligible, total
 }

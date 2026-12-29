@@ -15,8 +15,12 @@ import (
 //     (floor(share*size), at least one), filled with its own best items;
 //  2. the remaining slots are filled in ranked order, skipping a protocol
 //     once it reaches its maximum share (ceil(share*size));
-//  3. only if slots are still empty (not enough other protocols) the cap
-//     is relaxed, so a list is never shorter than the working pool allows.
+//  3. farm diversity caps (see ranking.go) bound how many slots one
+//     /24, one port+provider or one shared credential may take, in the
+//     reserved phase as well as the fill;
+//  4. only if slots are still empty (not enough other protocols, or the
+//     whole pool is one farm) the caps relax step by step, so a list is
+//     never shorter than the working pool allows.
 //
 // Reserved slots additionally require a minimum quality score, so a
 // barely-working config never enters a best list just to fill a
@@ -33,18 +37,22 @@ func BalancedTop(ranked []Ranked, size int, policy domain.BalanceSettings) []Ran
 	if size <= 0 {
 		return nil
 	}
-	if !domain.On(policy.Enabled) || len(ranked) <= size {
-		if len(ranked) > size {
-			return append([]Ranked(nil), ranked[:size]...)
-		}
+	if len(ranked) <= size {
 		return append([]Ranked(nil), ranked...)
+	}
+	if !domain.On(policy.Enabled) {
+		// Protocol balance off still keeps the farm caps: one operator
+		// must not fill the list just because balancing is disabled.
+		return diverseTop(ranked, size)
 	}
 	chosen := make([]bool, len(ranked))
 	counts := map[string]int{}
 	total := 0
+	tracker := newDiversityTracker(size)
 	take := func(index int) {
 		chosen[index] = true
 		counts[linkinfo.ShortProtocol(ranked[index].Protocol)]++
+		tracker.take(ranked[index])
 		total++
 	}
 
@@ -67,7 +75,7 @@ func BalancedTop(ranked []Ranked, size int, policy domain.BalanceSettings) []Ran
 			if total >= size || counts[protocol] >= reserved {
 				break
 			}
-			if !chosen[index] && ranked[index].Score >= reservedScoreFloor && linkinfo.ShortProtocol(ranked[index].Protocol) == protocol {
+			if !chosen[index] && ranked[index].Score >= reservedScoreFloor && tracker.canTake(ranked[index], 0) && linkinfo.ShortProtocol(ranked[index].Protocol) == protocol {
 				take(index)
 			}
 		}
@@ -85,22 +93,28 @@ func BalancedTop(ranked []Ranked, size int, policy domain.BalanceSettings) []Ran
 		}
 		return limit
 	}
-	for index := range ranked {
-		if total >= size {
-			break
-		}
-		protocol := linkinfo.ShortProtocol(ranked[index].Protocol)
-		if !chosen[index] && counts[protocol] < capFor(protocol) {
-			take(index)
+	// 2b/3. Fill under the protocol caps, relaxing the farm caps step
+	// by step; then relax the protocol caps too, rather than return a
+	// short list.
+	for relax := 0; relax <= 3 && total < size; relax++ {
+		for index := range ranked {
+			if total >= size {
+				break
+			}
+			protocol := linkinfo.ShortProtocol(ranked[index].Protocol)
+			if !chosen[index] && counts[protocol] < capFor(protocol) && tracker.canTake(ranked[index], relax) {
+				take(index)
+			}
 		}
 	}
-	// 3. Relax the caps rather than return a short list.
-	for index := range ranked {
-		if total >= size {
-			break
-		}
-		if !chosen[index] {
-			take(index)
+	for relax := 0; relax <= 3 && total < size; relax++ {
+		for index := range ranked {
+			if total >= size {
+				break
+			}
+			if !chosen[index] && tracker.canTake(ranked[index], relax) {
+				take(index)
+			}
 		}
 	}
 
