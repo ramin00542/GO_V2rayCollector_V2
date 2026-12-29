@@ -49,7 +49,7 @@ var pageTemplate = template.Must(template.New("page").Funcs(template.FuncMap{
 }).Parse(pageHTML))
 
 // The page is a signal station, not a card gallery: a dark status bar and
-// ledger strip (last update, live 20-minute cycle countdown, headline
+// ledger strip (last update, live 6-hour cycle countdown, headline
 // counts), a help sequence, then each section as a ledger of subscription
 // rows. Icons are inline SVG symbols (stroke, currentColor); no emoji.
 const pageHTML = `<!doctype html>
@@ -58,7 +58,7 @@ const pageHTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لینک‌های اشتراک V2Ray تست‌شده</title>
-<meta name="description" content="لینک‌های اشتراک V2Ray، Clash و sing-box که هر ۲۰ دقیقه تست و به‌روز می‌شوند.">
+<meta name="description" content="لینک‌های اشتراک V2Ray، Clash و sing-box که هر ۶ ساعت تست و به‌روز می‌شوند.">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171616'/%3E%3Ccircle cx='16' cy='20' r='2.6' fill='%2335b6c9'/%3E%3Cpath d='M8.5 15.5a10 10 0 0 1 15 0M5 11a15.5 15.5 0 0 1 22 0' stroke='%2335b6c9' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -339,7 +339,7 @@ footer .sep{opacity:.5}
   <div class="topbar-in">
     <div class="brand">
       <span class="mark"><svg><use href="#i-mark"/></svg></span>
-      <span>V2Ray Collector<small>اشتراک‌های تست‌شده، هر ۲۰ دقیقه تازه</small></span>
+      <span>V2Ray Collector<small>اشتراک‌های تست‌شده، هر ۶ ساعت تازه</small></span>
     </div>
     <p class="readout"><span class="dot" aria-hidden="true"></span>
       آخرین به‌روزرسانی: <time id="updated" datetime="{{.UpdatedISO}}">{{.UpdatedFa}}</time>
@@ -358,7 +358,7 @@ footer .sep{opacity:.5}
       <span class="num" id="countdown">—</span>
       <span class="lbl">تا چرخه‌ی بعدی به‌روزرسانی (تقریبی)</span>
       <div class="cycle-bar" aria-hidden="true"><i id="cycle-fill"></i></div>
-      <span class="sub">تست و انتشار هر ۲۰ دقیقه تکرار می‌شود</span>
+      <span class="sub">تست و انتشار هر ۶ ساعت تکرار می‌شود</span>
     </div>
   </div>
   {{end}}
@@ -366,7 +366,7 @@ footer .sep{opacity:.5}
   <div class="intro-grid">
     <div>
       <h1>لینک اشتراک را بردارید،<br>بقیه‌اش خودکار تازه می‌ماند</h1>
-      <p class="lede">این صفحه از منابع عمومی کانفیگ جمع می‌کند، تک‌تک آن‌ها را با Xray و sing-box تست می‌کند و سالم‌ها را بر اساس نیاز شما دسته‌بندی می‌کند: <b>بهترین‌ها، کم‌پینگ‌ترین‌ها، آی‌پی خانگی، مناسب هوش مصنوعی، کشور و پروتکل.</b> کافی است یک لینک اشتراک را یک‌بار به برنامه‌تان بدهید؛ بعد از آن هر ۲۰ دقیقه خودش به‌روز می‌شود.</p>
+      <p class="lede">این صفحه از منابع عمومی کانفیگ جمع می‌کند، تک‌تک آن‌ها را با Xray و sing-box تست می‌کند و سالم‌ها را بر اساس نیاز شما دسته‌بندی می‌کند: <b>بهترین‌ها، کم‌پینگ‌ترین‌ها، آی‌پی خانگی، مناسب هوش مصنوعی، کشور و پروتکل.</b> کافی است یک لینک اشتراک را یک‌بار به برنامه‌تان بدهید؛ بعد از آن هر ۶ ساعت خودش به‌روز می‌شود.</p>
     </div>
     <div class="steps">
       <h2><svg class="ic"><use href="#i-book"/></svg> چطور استفاده کنم؟</h2>
@@ -417,7 +417,7 @@ footer .sep{opacity:.5}
         <ol class="guide-steps">
           <li><b>برنامه را نصب کنید:</b> در اندروید v2rayNG یا Hiddify، در آیفون Streisand یا Hiddify، و در ویندوز v2rayN یا Hiddify را از منبع رسمی خودش بگیرید.</li>
           <li><b>لینک اشتراک را کپی کنید:</b> از بخش «بسته‌ی سبک» برای شروع سریع یا «سطح ایران» برای احتمال دسترسی بیشتر، روی دکمه‌ی کپی کنار یکی از لینک‌ها بزنید.</li>
-          <li><b>در برنامه اضافه و وصل شوید:</b> در برنامه گزینه‌ی افزودن اشتراک (Subscription) را بزنید، لینک را بچسبانید، به‌روزرسانی کنید و یکی از کانفیگ‌ها را انتخاب و وصل شوید. اگر یکی کار نکرد، بعدی را امتحان کنید؛ کانفیگ‌ها هر ۲۰ دقیقه تازه می‌شوند و کافی است اشتراک را دوباره به‌روزرسانی کنید.</li>
+          <li><b>در برنامه اضافه و وصل شوید:</b> در برنامه گزینه‌ی افزودن اشتراک (Subscription) را بزنید، لینک را بچسبانید، به‌روزرسانی کنید و یکی از کانفیگ‌ها را انتخاب و وصل شوید. اگر یکی کار نکرد، بعدی را امتحان کنید؛ کانفیگ‌ها هر ۶ ساعت تازه می‌شوند و کافی است اشتراک را دوباره به‌روزرسانی کنید.</li>
         </ol>
         <p class="intro">برای Clash یا sing-box لینک پروفایل همان سطح را در بخش پروفایل برنامه اضافه کنید، نه در بخش اشتراک v2ray. این‌ها کانفیگ رایگان عمومی‌اند؛ برای کار حساس روی هیچ‌کدام حساب نکنید.</p>
       </div>
@@ -531,20 +531,20 @@ footer .sep{opacity:.5}
   var faDigits=function(s){return String(s).replace(/[0-9]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})};
   var pad=function(n){return (n<10?'0':'')+n};
 
-  /* live 20-minute cycle countdown from the last update */
+  /* live 6-hour cycle countdown from the last update */
   var updated=document.getElementById('updated');
   var countdown=document.getElementById('countdown');
   var fill=document.getElementById('cycle-fill');
   var age=document.getElementById('age');
   if(updated&&countdown){
     var start=Date.parse(updated.getAttribute('datetime'));
-    var cycle=20*60*1000;
+    var cycle=6*60*60*1000;
     var tick=function(){
       var now=Date.now(),elapsed=now-start;
       if(isNaN(start)||elapsed<0){countdown.textContent='—';return}
       var into=elapsed%cycle,left=cycle-into;
-      var m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
-      countdown.textContent=faDigits(pad(m)+':'+pad(s));
+      var h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000);
+      countdown.textContent=faDigits(h+':'+pad(m));
       if(fill){fill.style.width=(into/cycle*100).toFixed(1)+'%'}
       if(age){
         var mins=Math.floor(elapsed/60000);
