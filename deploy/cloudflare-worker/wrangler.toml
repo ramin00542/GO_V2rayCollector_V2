@@ -1,4 +1,4 @@
-# Cloudflare Worker that triggers the Collect workflow every 20 minutes.
+# Cloudflare Worker that triggers the Collect workflow every 6 hours.
 # Setup guide: docs/SCHEDULING.md
 #
 # Deploy with:  npx wrangler deploy
@@ -11,7 +11,7 @@ compatibility_date = "2025-01-01"
 workers_dev = true
 
 [triggers]
-crons = ["*/20 * * * *"]
+crons = ["7 */6 * * *"]
 
 [vars]
 REPO_OWNER = "ramin00542"
