@@ -41,8 +41,9 @@ jobs:
       - name: Restore generated files from the public repository
         # output/, reports/ and archive/ are never committed here. Restoring
         # the published copy keeps reports/history.csv and archive/daily/
-        # continuous between runs. Best effort: on failure they start fresh.
-        continue-on-error: true
+        # continuous between runs. A failed restore fails the job instead of
+        # being ignored: publishing from an empty workspace would wipe the
+        # published history/archive and every run would start from scratch.
         timeout-minutes: 3
         run: |
           set -euo pipefail

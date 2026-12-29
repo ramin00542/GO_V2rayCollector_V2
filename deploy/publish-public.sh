@@ -10,6 +10,8 @@
 # Required environment:
 #   PUBLIC_REPO         owner/name of the public repository
 #   PUBLIC_REPO_TOKEN   fine-grained PAT, Contents read/write on PUBLIC_REPO only
+#                       (sent as an Authorization header by push-public.sh,
+#                       never embedded in the remote URL)
 #   V2COLLECTOR_BIN     path to the built v2collector binary
 # Optional:
 #   PUBLISH_DRY_RUN=1   assemble the tree and print it, push nothing
@@ -99,6 +101,7 @@ git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 git add -A
 git commit -q -m "chore: refresh tested configs $(date -u +%Y-%m-%dT%H:%MZ)"
 # Single orphan commit every time: history stays flat, repo stays small.
-git push -q --force \
-  "https://x-access-token:${PUBLIC_REPO_TOKEN}@github.com/${PUBLIC_REPO}.git" main
+# push-public.sh authenticates with a header and refuses to overwrite a
+# concurrent update (--force-with-lease) instead of blindly force-pushing.
+bash "$script_dir/push-public.sh"
 echo "published to ${PUBLIC_REPO}"

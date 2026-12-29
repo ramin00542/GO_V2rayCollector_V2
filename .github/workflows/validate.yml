@@ -59,10 +59,14 @@ jobs:
       - name: Check publish script syntax
         run: |
           bash -n deploy/publish-public.sh
+          bash -n deploy/push-public.sh
           bash -n deploy/check-subscription-tokens.sh
 
       - name: Test the subscription-token safety net
         run: bash deploy/check-subscription-tokens_test.sh
+
+      - name: Test the publish push (lease, header auth, no token in output)
+        run: bash deploy/push-public_test.sh
 
   lint:
     runs-on: ubuntu-latest
