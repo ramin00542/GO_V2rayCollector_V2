@@ -18,7 +18,7 @@ Shadowsocks `aes-*-cfb` methods need `cipher.NewCFBEncrypter/Decrypter`
 
 ## Freshness alerting
 
-Collect is dispatched every 20 minutes by the Cloudflare scheduler
+Collect is dispatched every 6 hours by the Cloudflare scheduler
 Worker, with the GitHub schedule and the freshness watchdog workflow as
 fallbacks. If output stops refreshing for over an hour, the usual causes
 are expired tokens, in this order: the scheduler Worker's GitHub token,
