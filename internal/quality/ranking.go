@@ -75,6 +75,15 @@ type diversityTracker struct {
 	subnets     map[string]int
 	providers   map[string]int
 	credentials map[string]int
+	countries   map[string]int
+	protocols   map[string]int
+	// Optional stricter caps for one selection pass (the top table);
+	// zero means the size-scaled default cap.
+	capSubnet     int
+	capProvider   int
+	capCredential int
+	capCountry    int
+	capProtocol   int
 }
 
 func newDiversityTracker(size int) *diversityTracker {
@@ -83,6 +92,8 @@ func newDiversityTracker(size int) *diversityTracker {
 		subnets:     map[string]int{},
 		providers:   map[string]int{},
 		credentials: map[string]int{},
+		countries:   map[string]int{},
+		protocols:   map[string]int{},
 	}
 }
 
@@ -93,17 +104,35 @@ func newDiversityTracker(size int) *diversityTracker {
 // so a list is never shorter than the pool allows.
 func (d *diversityTracker) canTake(item Ranked, relax int) bool {
 	if relax < 2 {
-		if key := subnetKey(item); key != "" && d.subnets[key] >= subnetCap(d.size) {
+		limit := subnetCap(d.size)
+		if d.capSubnet > 0 {
+			limit = d.capSubnet
+		}
+		if key := subnetKey(item); key != "" && d.subnets[key] >= limit {
 			return false
 		}
 	}
 	if relax < 1 {
-		if key := providerKey(item); key != "" && d.providers[key] >= providerCap(d.size, item.Info.Port) {
+		limit := providerCap(d.size, item.Info.Port)
+		if d.capProvider > 0 {
+			limit = d.capProvider
+		}
+		if key := providerKey(item); key != "" && d.providers[key] >= limit {
 			return false
 		}
 	}
+	if d.capCountry > 0 && item.Country != "" && d.countries[item.Country] >= d.capCountry {
+		return false
+	}
+	if d.capProtocol > 0 && d.protocols[protocolKey(item)] >= d.capProtocol {
+		return false
+	}
 	if relax < 3 {
-		if key := credentialKey(item); key != "" && d.credentials[key] >= credentialCap(d.size) {
+		limit := credentialCap(d.size)
+		if d.capCredential > 0 {
+			limit = d.capCredential
+		}
+		if key := credentialKey(item); key != "" && d.credentials[key] >= limit {
 			return false
 		}
 	}
@@ -120,6 +149,17 @@ func (d *diversityTracker) take(item Ranked) {
 	if key := credentialKey(item); key != "" {
 		d.credentials[key]++
 	}
+	if item.Country != "" {
+		d.countries[item.Country]++
+	}
+	d.protocols[protocolKey(item)]++
+}
+
+func protocolKey(item Ranked) string {
+	if item.Protocol != "" {
+		return string(item.Protocol)
+	}
+	return string(item.Info.Protocol)
 }
 
 // diverseTop picks up to size items from ranked (best-first), skipping
@@ -127,19 +167,42 @@ func (d *diversityTracker) take(item Ranked) {
 // caps relax only if the list would otherwise come up short. The
 // result keeps the ranked order.
 func diverseTop(ranked []Ranked, size int) []Ranked {
+	return selectDiverse(ranked, size, nil)
+}
+
+// topTableTop picks the site's top-configs table. Twenty rows are only
+// useful as twenty different options, so the first pass allows at most
+// one row per /24 and per shared credential (two per provider+port,
+// at most six rows from one exit country and eight of one protocol,
+// so the table is never one country or one protocol);
+// only when the pool cannot fill the table that way do the caps loosen
+// to the curated-list defaults, and only then relax as in diverseTop.
+// Without this, one farm of near-identical endpoints on neighbouring
+// IPs with one password filled 17 of the 20 rows.
+func topTableTop(ranked []Ranked, size int) []Ranked {
+	return selectDiverse(ranked, size, [][5]int{{1, 2, 1, 6, 8}, {1, 0, 1, 10, 12}, {2, 0, 2, 10, 12}})
+}
+
+// selectDiverse is diverseTop with optional stricter cap passes first
+// (subnet, provider, credential, country, protocol; zero = no cap). Exact and
+// same-server duplicates are dropped before any cap pass, so no
+// curated list ever lists one server account twice, even when the
+// pool is smaller than the list.
+func selectDiverse(ranked []Ranked, size int, passes [][5]int) []Ranked {
 	if size <= 0 {
 		return nil
 	}
+	ranked = uniqueServers(uniqueRanked(ranked))
 	if len(ranked) <= size {
 		return append([]Ranked(nil), ranked...)
 	}
 	chosen := make([]bool, len(ranked))
 	tracker := newDiversityTracker(size)
 	total := 0
-	for relax := 0; relax <= 3 && total < size; relax++ {
+	scan := func(relax int) {
 		for index, item := range ranked {
 			if total >= size {
-				break
+				return
 			}
 			if !chosen[index] && tracker.canTake(item, relax) {
 				chosen[index] = true
@@ -147,6 +210,19 @@ func diverseTop(ranked []Ranked, size int) []Ranked {
 				total++
 			}
 		}
+	}
+	for _, pass := range passes {
+		tracker.capSubnet, tracker.capProvider, tracker.capCredential = pass[0], pass[1], pass[2]
+		tracker.capCountry, tracker.capProtocol = pass[3], pass[4]
+		scan(0)
+		if total >= size {
+			break
+		}
+	}
+	tracker.capSubnet, tracker.capProvider, tracker.capCredential = 0, 0, 0
+	tracker.capCountry, tracker.capProtocol = 0, 0
+	for relax := 0; relax <= 3 && total < size; relax++ {
+		scan(relax)
 	}
 	out := make([]Ranked, 0, total)
 	for index, item := range ranked {

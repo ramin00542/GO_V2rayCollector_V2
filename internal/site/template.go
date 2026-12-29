@@ -176,7 +176,8 @@ nav a:hover,.chip:hover{border-color:var(--signal)}
 #active-filter{font-weight:700}
 
 /* sections as ledgers */
-section{margin:14px 0;scroll-margin-top:160px}
+section{margin:14px 0;scroll-margin-top:170px}
+article.link{scroll-margin-top:170px}
 details.sec>summary{cursor:pointer;list-style:none}
 details.sec>.link summary::-webkit-details-marker{display:none}
 .sec-head{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
@@ -200,6 +201,9 @@ details.sec[open] .sec-meta .chev{transform:rotate(180deg)}
 .link-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:9px}
 .link-top h3{font-size:1.04rem;margin:0;font-weight:700}
 .count{margin-inline-start:auto;display:flex;align-items:baseline;gap:6px;color:var(--muted);font-size:.82rem;white-space:nowrap}
+.link-note{color:var(--muted);font-size:.88rem;margin:-4px 0 10px;max-width:76ch}
+.table-caption{color:var(--muted);font-size:.9rem;margin:0 2px 8px}
+.result-count{color:var(--muted);font-size:.88rem;margin:8px 2px 0;min-height:1.4em}
 .count b{font-size:1.3rem;color:var(--ink);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
 .mirrors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mirror{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel2)}
@@ -239,7 +243,7 @@ td.ip{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,mono
 .map-box svg{display:block;width:100%;height:auto;touch-action:pan-y}
 .map-box.zoomed svg{cursor:grab}
 .map-box.zoomed svg:active{cursor:grabbing}
-.map-zoom{position:absolute;inset-inline-end:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.map-zoom{position:absolute;inset-inline-end:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
 .map-zoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line-strong);
   background:var(--panel);color:var(--ink);font-size:1.15rem;line-height:1;cursor:pointer;
   display:flex;align-items:center;justify-content:center}
@@ -276,6 +280,8 @@ a:hover .map-country.has,a:focus-visible .map-country.has{filter:brightness(1.3)
   figure img{width:148px;height:148px}
   .mirror .tag{padding:0 8px}
   footer .wrap{flex-direction:column;align-items:flex-start}
+  footer .sep{display:none}
+  section,article.link{scroll-margin-top:196px}
 }
 .empty{background:var(--panel);border:1.5px dashed var(--line-strong);border-radius:var(--radius);
   padding:26px;text-align:center;color:var(--muted)}
@@ -378,15 +384,6 @@ footer .sep{opacity:.5}
       <h1>لینک اشتراک را بردارید،<br>بقیه‌اش خودکار تازه می‌ماند</h1>
       <p class="lede">این صفحه از منابع عمومی کانفیگ جمع می‌کند، تک‌تک آن‌ها را با Xray و sing-box تست می‌کند و سالم‌ها را بر اساس نیاز شما دسته‌بندی می‌کند: <b>بهترین‌ها، کم‌پینگ‌ترین‌ها، آی‌پی خانگی، مناسب هوش مصنوعی، کشور و پروتکل.</b> کافی است یک لینک اشتراک را یک‌بار به برنامه‌تان بدهید؛ بعد از آن هر ۶ ساعت خودش به‌روز می‌شود.</p>
     </div>
-    <div class="steps">
-      <h2><svg class="ic"><use href="#i-book"/></svg> چطور استفاده کنم؟</h2>
-      <ol>
-        <li>از بخش موردنظرتان یک لینک را با دکمه‌ی «کپی» بردارید.</li>
-        <li><span class="app mono" dir="ltr">v2rayNG</span>: منوی اصلی، گروه اشتراک، افزودن، لینک را بچسبانید و ذخیره کنید؛ بعد «به‌روزرسانی اشتراک».</li>
-        <li><span class="app mono" dir="ltr">Hiddify / NekoBox / Streisand</span>: افزودن از کلیپ‌بورد، یا اسکن کد QR با گوشی.</li>
-        <li>اگر آدرسی باز نشد، آینه‌ی دیگر همان لینک (Pages، ‏raw یا jsDelivr) را امتحان کنید.</li>
-      </ol>
-    </div>
   </div>
 
   <p class="warn"><svg class="ic"><use href="#i-alert"/></svg>
@@ -398,18 +395,19 @@ footer .sep{opacity:.5}
       <input id="filter" type="search" placeholder="جستجو: کشور، پروتکل، هوش مصنوعی، خانگی، Clash…" aria-label="جستجو"><kbd>/</kbd></label>
     <div class="tool-row">
       <button type="button" class="chip" id="tools-toggle" aria-expanded="false" aria-controls="tools-panel"><svg class="ic"><use href="#i-sliders"/></svg>فیلترها<span id="active-filter"></span><svg class="ic chev"><use href="#i-chev"/></svg></button>
-      <button type="button" class="chip sort-btn" aria-pressed="false"><svg class="ic"><use href="#i-sort"/></svg>مرتب‌سازی</button>
+      <button type="button" class="chip sort-btn" aria-pressed="false"><svg class="ic"><use href="#i-sort"/></svg><span class="sort-label">مرتب‌سازی: پیش‌فرض</span></button>
     </div>
     <div class="tools" id="tools-panel">
       <button type="button" class="chip" data-query="" aria-pressed="true">همه</button>
-      <button type="button" class="chip" data-query="residential" aria-pressed="false">آی‌پی خانگی</button>
-      <button type="button" class="chip" data-query="ai chatgpt" aria-pressed="false">هوش مصنوعی</button>
-      <button type="button" class="chip" data-query="country" aria-pressed="false">کشورها</button>
-      <button type="button" class="chip" data-query="protocol" aria-pressed="false">پروتکل‌ها</button>
+      <button type="button" class="chip" data-query="آی‌پی خانگی" data-match="residential strict" aria-pressed="false">آی‌پی خانگی</button>
+      <button type="button" class="chip" data-query="هوش مصنوعی" data-match="ai chatgpt gemini claude" aria-pressed="false">هوش مصنوعی</button>
+      <button type="button" class="chip" data-query="کشورها" data-match="country" aria-pressed="false">کشورها</button>
+      <button type="button" class="chip" data-query="پروتکل‌ها" data-match="protocol" aria-pressed="false">پروتکل‌ها</button>
       <nav>{{if .TopConfigs}}<a href="#top"><svg class="ic"><use href="#i-gauge"/></svg>برترین‌ها با پینگ</a>{{end}}{{if .MapList}}<a href="#map"><svg class="ic"><use href="#i-globe"/></svg>نقشه‌ی کشورها</a>{{end}}{{range .Sections}}<a href="#{{.ID}}"><svg class="ic"><use href="#i-{{.Icon}}"/></svg>{{.Title}}</a>{{end}}</nav>
       <button type="button" class="chip" id="toggle-all" aria-pressed="false">باز کردن همه‌ی بخش‌ها</button>
-      <button type="button" class="chip sort-btn" id="sort" aria-pressed="false"><svg class="ic"><use href="#i-sort"/></svg>مرتب‌سازی بر اساس تعداد کانفیگ</button>
+      <button type="button" class="chip sort-btn" id="sort" aria-pressed="false"><svg class="ic"><use href="#i-sort"/></svg><span class="sort-label">مرتب‌سازی: پیش‌فرض</span></button>
     </div>
+    <p class="result-count" id="result-count" role="status" aria-live="polite"></p>
   </div>
   {{end}}
 
@@ -429,7 +427,7 @@ footer .sep{opacity:.5}
           <li><b>لینک اشتراک را کپی کنید:</b> از بخش «بسته‌ی سبک» برای شروع سریع یا «سطح ایران» برای احتمال دسترسی بیشتر، روی دکمه‌ی کپی کنار یکی از لینک‌ها بزنید.</li>
           <li><b>در برنامه اضافه و وصل شوید:</b> در برنامه گزینه‌ی افزودن اشتراک (Subscription) را بزنید، لینک را بچسبانید، به‌روزرسانی کنید و یکی از کانفیگ‌ها را انتخاب و وصل شوید. اگر یکی کار نکرد، بعدی را امتحان کنید؛ کانفیگ‌ها هر ۶ ساعت تازه می‌شوند و کافی است اشتراک را دوباره به‌روزرسانی کنید.</li>
         </ol>
-        <p class="intro">برای Clash یا sing-box لینک پروفایل همان سطح را در بخش پروفایل برنامه اضافه کنید، نه در بخش اشتراک v2ray. این‌ها کانفیگ رایگان عمومی‌اند؛ برای کار حساس روی هیچ‌کدام حساب نکنید.</p>
+        <p class="intro">در v2rayNG از «گروه اشتراک» و افزودن اشتراک استفاده کنید؛ در Hiddify و NekoBox و Streisand «افزودن از کلیپ‌بورد» یا اسکن کد QR کافی است و دکمه‌های «افزودن با یک لمس» روی هر کارت همان کار را مستقیم انجام می‌دهند. برای Clash یا sing-box لینک پروفایل همان سطح را در بخش پروفایل برنامه اضافه کنید، نه در بخش اشتراک v2ray. اگر آینه‌ای باز نشد، آینه‌ی دیگر همان لینک (Pages، raw یا jsDelivr) را امتحان کنید. این‌ها کانفیگ رایگان عمومی‌اند؛ برای کار حساس روی هیچ‌کدام حساب نکنید.</p>
       </div>
     </details>
   </section>
@@ -468,12 +466,12 @@ footer .sep{opacity:.5}
       <summary class="sec-head">
         <span class="sec-ic"><svg><use href="#i-gauge"/></svg></span>
         <span class="grow"><h2>برترین کانفیگ‌ها با پینگ</h2>
-        <p class="intro">بیست کانفیگ با بالاترین امتیاز پایداری و سرعت پاسخ در تست اخیر. پینگ از سرورهای خارج از ایران سنجیده شده و سرعت دانلود اندازه‌گیری نمی‌شود، پس عددی برایش نشان نمی‌دهیم. هر کانفیگ را جداگانه می‌توانید کپی کنید.</p></span>
+        <p class="intro">بیست گزینه‌ی متفاوت با بالاترین امتیاز ترکیبی شکل کانفیگ و کیفیت اندازه‌گیری‌شده؛ از هر زیرشبکه و اعتبار مشترک فقط یک ردیف و از هر کشور حداکثر شش ردیف می‌آید تا جدول تکراری نشود. پینگ از سرورهای خارج از ایران سنجیده شده و سرعت دانلود اندازه‌گیری نمی‌شود، پس عددی برایش نشان نمی‌دهیم. هر کانفیگ را جداگانه می‌توانید کپی کنید.</p></span>
         <span class="sec-meta">{{fa (len .TopConfigs)}} کانفیگ<svg class="ic chev"><use href="#i-chev"/></svg></span>
       </summary>
       <div class="sec-body">
-        <div class="table-wrap"><table class="top-table"><thead><tr><th>کشور خروجی</th><th>پروتکل</th><th class="num">پینگ</th><th>کپی کانفیگ</th></tr></thead><tbody id="top-body">
-        {{range .TopConfigs}}<tr><td>{{.Name}}{{if .Country}} ({{.Country}}){{end}}</td><td class="mono" dir="ltr">{{.Protocol}}</td><td class="num">{{if .LatencyMs}}{{fa .LatencyMs}} میلی‌ثانیه{{else}}—{{end}}</td><td><button type="button" data-copy="{{.Link}}"><svg class="ic"><use href="#i-copy"/></svg>کپی</button></td></tr>{{end}}
+        <div class="table-wrap"><table class="top-table"><thead><tr><th>کشور خروجی</th><th>پروتکل</th><th>سرور و انتقال</th><th class="num">پینگ</th><th>کپی کانفیگ</th></tr></thead><tbody id="top-body">
+        {{range .TopConfigs}}<tr><td>{{.Name}}{{if .Country}} ({{.Country}}){{end}}</td><td class="mono" dir="ltr">{{.Protocol}}</td><td class="mono" dir="ltr">{{.Endpoint}}</td><td class="num">{{if .LatencyMs}}{{fa .LatencyMs}} میلی‌ثانیه{{else}}—{{end}}</td><td><button type="button" data-copy="{{.Link}}"><svg class="ic"><use href="#i-copy"/></svg>کپی</button></td></tr>{{end}}
         </tbody></table></div>
       </div>
     </details>
@@ -489,12 +487,14 @@ footer .sep{opacity:.5}
       </summary>
       <div class="sec-body">
     {{if and (eq $s.ID "cdn-clean") $.CleanIPs}}
+    <p class="table-caption">{{fa (len $.CleanIPs)}} آی‌پی برتر از {{fa $.CleanIPTotal}} آی‌پی تمیز، بر اساس تأخیر دست‌دادن TLS؛ فهرست کامل در کارت «لیست آی‌پی‌های تمیز Cloudflare» است.</p>
     <div class="table-wrap"><table><thead><tr><th>آی‌پی تمیز</th><th>تأخیر دست‌دادن TLS</th></tr></thead><tbody>
     {{range $.CleanIPs}}<tr><td class="ip">{{.IP}}</td><td><span class="lat">{{fa .Latency}} میلی‌ثانیه<span class="lat-bar" aria-hidden="true"><i style="width:min(100%,{{.Latency}}%)"></i></span></span></td></tr>{{end}}
     </tbody></table></div>
     {{if $.CleanIPsText}}<p><button type="button" class="copyall" data-copy="{{$.CleanIPsText}}"><svg class="ic"><use href="#i-copy"/></svg>کپی همه‌ی آی‌پی‌ها</button></p>{{end}}
     {{end}}
     {{if and (eq $s.ID "mtproto") $.MTProxies}}
+    <p class="table-caption">{{fa (len $.MTProxies)}} پروکسی برتر از {{fa $.MTProxyTotal}} پروکسی سالم، بر اساس تأخیر؛ از هر زیرشبکه حداکثر دو ردیف می‌آید و فهرست کامل در کارت زیر است.</p>
     <div class="table-wrap"><table><thead><tr><th>سرور پروکسی</th><th>تأخیر</th><th>اتصال</th></tr></thead><tbody id="mtproto-body">
     {{range $.MTProxies}}<tr><td class="ip">{{.Server}}:{{.Port}}</td><td><span class="lat">{{fa .Latency}} میلی‌ثانیه</span></td><td><a class="connect" href="{{.Link}}" rel="noopener"><svg class="ic"><use href="#i-send"/></svg>اتصال در تلگرام</a> <button type="button" data-copy="{{.Link}}"><svg class="ic"><use href="#i-copy"/></svg>کپی لینک</button></td></tr>{{end}}
     </tbody></table></div>
@@ -504,8 +504,9 @@ footer .sep{opacity:.5}
     <article class="link" id="{{.ID}}" data-search="{{$s.Title}} {{.Search}}" data-count="{{.Count}}">
       <div class="link-top">
         <h3>{{.Title}}</h3>
-        <span class="count"><b>{{count .Count}}</b> کانفیگ</span>
+        <span class="count"><b>{{count .Count}}</b> {{.Unit}}</span>
       </div>
+      {{if .Note}}<p class="link-note">{{.Note}}</p>{{end}}
       <div class="mirrors">
         <div class="mirror"><span class="tag mono">Pages</span><input readonly value="{{.Pages}}" aria-label="لینک GitHub Pages"><button type="button" data-copy="{{.Pages}}"><svg class="ic"><use href="#i-copy"/></svg>کپی</button></div>
         <div class="mirror"><span class="tag mono">raw</span><input readonly value="{{.Raw}}" aria-label="لینک raw"><button type="button" data-copy="{{.Raw}}"><svg class="ic"><use href="#i-copy"/></svg>کپی</button></div>
@@ -624,6 +625,66 @@ footer .sep{opacity:.5}
     if(regionNames){try{name=regionNames.of(code)||code}catch(e){}}
     return name===code?code:name+' ('+code+')';
   }
+  /* The top table must show different options, never one farm's
+     near-identical rows: one row per server, per /24 and per shared
+     credential, matching the generator and the static table. */
+  function topRowKeys(link){
+    var keys=['link:'+link];
+    try{
+      var host='',port='',cred='',proto='';
+      if(link.indexOf('vmess://')===0){
+        var doc=JSON.parse(atob(link.slice(8).split('#')[0]));
+        host=String(doc.add||'');port=String(doc.port||'');cred=String(doc.id||'');proto='vmess';
+      }else{
+        var u=new URL(link);
+        host=u.hostname;port=u.port;cred=decodeURIComponent(u.username||'');proto=u.protocol;
+      }
+      if(host){keys.push('server:'+host+':'+port)}
+      var parts=host.split('.');
+      if(parts.length===4&&parts.every(function(x){return /^\d+$/.test(x)})){
+        keys.push('subnet:'+parts.slice(0,3).join('.')+'.0/24');
+      }
+      if(cred){keys.push('credential:'+proto+'|'+port+'|'+cred)}
+    }catch(e){}
+    return keys;
+  }
+  function distinctTop(configs,limit){
+    var seen={},out=[],countries={},protocols={};
+    configs.forEach(function(cfg){
+      if(out.length>=limit||!cfg||typeof cfg.link!=='string'||!cfg.link){return}
+      if((cfg.country&&(countries[cfg.country]||0)>=6)||(protocols[cfg.protocol]||0)>=8){return}
+      var keys=topRowKeys(cfg.link);
+      if(keys.some(function(k){return seen[k]})){return}
+      keys.forEach(function(k){seen[k]=true});
+      countries[cfg.country]=(countries[cfg.country]||0)+1;
+      protocols[cfg.protocol]=(protocols[cfg.protocol]||0)+1;
+      out.push(cfg);
+    });
+    return out;
+  }
+  function endpointLabel(link){
+    try{
+      var host='',port='',transport='tcp',security='';
+      if(link.indexOf('vmess://')===0){
+        var doc=JSON.parse(atob(link.slice(8).split('#')[0]));
+        host=String(doc.add||'');port=String(doc.port||'');
+        transport=String(doc.net||'tcp');security=String(doc.tls||'');
+      }else{
+        var u=new URL(link);
+        host=u.hostname;port=u.port;
+        transport=u.searchParams.get('type')||'tcp';
+        security=u.searchParams.get('security')||'';
+      }
+      var parts=host.split('.');
+      if(parts.length===4&&parts.every(function(x){return /^\d+$/.test(x)})){
+        host=parts[0]+'.'+parts[1]+'.•.•';
+      }else if(parts.length>2){
+        host='*.'+parts.slice(-2).join('.');
+      }
+      var label=host+(port?':'+port:'');
+      return label+' · '+transport+(security&&security!=='none'?'/'+security:'');
+    }catch(e){return '—'}
+  }
   function refreshLive(){
     liveJSON('index.json').then(function(index){
       if(!index||typeof index!=='object'){return}
@@ -650,12 +711,14 @@ footer .sep{opacity:.5}
       var body=document.getElementById('top-body');
       if(!body||!top||!Array.isArray(top.configs)||!top.configs.length){return}
       var rows=document.createDocumentFragment();
-      top.configs.slice(0,20).forEach(function(cfg){
+      distinctTop(top.configs,20).forEach(function(cfg){
         if(!cfg||typeof cfg.link!=='string'||!cfg.link){return}
         var tr=document.createElement('tr');
         tr.appendChild(cell(countryLabel(cfg.country)));
         var proto=cell(String(cfg.protocol||'—'),'mono');proto.dir='ltr';
         tr.appendChild(proto);
+        var endpoint=cell(endpointLabel(cfg.link),'mono');endpoint.dir='ltr';
+        tr.appendChild(endpoint);
         tr.appendChild(cell(cfg.latency_ms?faDigits(cfg.latency_ms)+' میلی‌ثانیه':'—','num'));
         tr.appendChild(copyCell(cfg.link));
         rows.appendChild(tr);
@@ -666,8 +729,16 @@ footer .sep{opacity:.5}
       var body=document.getElementById('mtproto-body');
       if(!body||!data||!Array.isArray(data.proxies)||!data.proxies.length){return}
       var rows=document.createDocumentFragment();
-      data.proxies.slice(0,30).forEach(function(proxy){
-        if(!proxy||typeof proxy.link!=='string'||proxy.link.indexOf('https://t.me/proxy')!==0){return}
+      var seenServer={},subnetCount={},shown=0;
+      data.proxies.forEach(function(proxy){
+        if(shown>=30||!proxy||typeof proxy.link!=='string'||proxy.link.indexOf('https://t.me/proxy')!==0){return}
+        var serverKey=String(proxy.server||'')+':'+String(proxy.port||'');
+        var octets=String(proxy.server||'').split('.');
+        var subnet=octets.length===4?octets.slice(0,3).join('.'):'';
+        if(seenServer[serverKey]||(subnet&&(subnetCount[subnet]||0)>=2)){return}
+        seenServer[serverKey]=true;
+        if(subnet){subnetCount[subnet]=(subnetCount[subnet]||0)+1}
+        shown++;
         var tr=document.createElement('tr');
         tr.appendChild(cell(String(proxy.server||'')+':'+String(proxy.port||''),'ip'));
         var lat=cell('');var span=document.createElement('span');span.className='lat';
@@ -784,31 +855,41 @@ footer .sep{opacity:.5}
   var filter=document.getElementById('filter');
   if(!filter){return}
   function applyFilter(){
-    var query=filter.value.trim().toLowerCase(),any=false;
+    var query=filter.value.trim().toLowerCase();
+    var chip=document.querySelector('.chip[data-match][aria-pressed="true"]');
+    var chipMode=!!(chip&&chip.getAttribute('data-query')===filter.value.trim());
+    var tokens=chipMode?chip.getAttribute('data-match').split(/\s+/)
+      :query.split(/\s+/).filter(Boolean);
+    function matches(text){
+      if(!tokens.length){return true}
+      text=text.toLowerCase();
+      return chipMode?tokens.some(function(t){return text.indexOf(t)>=0})
+        :tokens.every(function(t){return text.indexOf(t)>=0});
+    }
+    var any=false,results=0;
     document.querySelectorAll('main section').forEach(function(section){
       var details=section.querySelector('details.sec');
-      if(section.id==='map'||section.id==='top'){
-        var mapText=(section.getAttribute('data-search')||'').toLowerCase();
-        var mapMatch=!query||mapText.indexOf(query)>=0;
-        section.classList.toggle('hidden',!mapMatch);
-        if(details){details.open=!!query&&mapMatch}
-        if(mapMatch){any=true}
-        return;
-      }
+      var head=section.querySelector('.sec-head');
+      var sectionMatch=matches((section.getAttribute('data-search')||'')+' '+(head?head.textContent:''));
+      var items=section.querySelectorAll('.link,.map-list a,tbody tr');
       var shown=0;
-      section.querySelectorAll('.link').forEach(function(link){
-        var text=(link.getAttribute('data-search')+' '+link.querySelector('h3').textContent).toLowerCase();
-        var match=!query||text.indexOf(query)>=0;
-        link.classList.toggle('hidden',!match);
-        if(match){shown++}
+      items.forEach(function(item){
+        var match=!tokens.length||sectionMatch&&!item.classList.contains('link')
+          ?true:matches((item.getAttribute('data-search')||'')+' '+item.textContent);
+        if(!tokens.length){match=true}
+        item.classList.toggle('hidden',!match);
+        if(match){shown++;if(item.classList.contains('link')){results++}}
       });
-      section.classList.toggle('hidden',shown===0);
-      if(details){
-        details.open=!!query&&shown>0;
-      }
-      if(shown){any=true}
+      var visible=!tokens.length||shown>0||sectionMatch;
+      section.classList.toggle('hidden',!visible);
+      if(details){details.open=!!tokens.length&&visible}
+      if(visible){any=true}
     });
     document.getElementById('no-results').classList.toggle('hidden',any);
+    var count=document.getElementById('result-count');
+    if(count){
+      count.textContent=tokens.length?faDigits(results)+' نتیجه برای «'+filter.value.trim()+'»':'';
+    }
     if(toggleAll){allOpen=false;toggleAll.setAttribute('aria-pressed','false');
       toggleAll.textContent='باز کردن همه‌ی بخش‌ها'}
   }
@@ -898,7 +979,11 @@ footer .sep{opacity:.5}
   if(sortBtns.length){
     sortBtns.forEach(function(sortBtn){sortBtn.addEventListener('click',function(){
       sorted=!sorted;
-      sortBtns.forEach(function(b){b.setAttribute('aria-pressed',sorted?'true':'false')});
+      sortBtns.forEach(function(b){
+        b.setAttribute('aria-pressed',sorted?'true':'false');
+        var label=b.querySelector('.sort-label');
+        if(label){label.textContent=sorted?'مرتب‌سازی: تعداد کانفیگ':'مرتب‌سازی: پیش‌فرض'}
+      });
       document.querySelectorAll('main .ledger').forEach(function(ledger){
         var rows=Array.prototype.slice.call(ledger.querySelectorAll('.link'));
         rows.sort(function(a,b){

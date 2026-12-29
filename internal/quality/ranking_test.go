@@ -240,3 +240,84 @@ func TestReportShowsBestShape(t *testing.T) {
 		t.Fatalf("report lacks shape row %q:\n%s", want, content)
 	}
 }
+
+// The reported bug: 17 of the 20 top-table rows were one farm —
+// neighbouring IPs in a single /24 sharing one Shadowsocks password
+// (and the rest one VLESS UUID). The table must be twenty different
+// options: at most one row per /24 and per shared credential.
+func TestTopTableTopIsTwentyDistinctOptions(t *testing.T) {
+	var ranked []Ranked
+	for i := 0; i < 17; i++ {
+		ranked = append(ranked, bareSSRanked(fmt.Sprintf("farm-%02d", i), fmt.Sprintf("173.232.182.%d", i+1), 1.0, 60+i))
+	}
+	for i := 0; i < 40; i++ {
+		item := realityRanked(fmt.Sprintf("reality-%02d", i), fmt.Sprintf("198.51.%d.%d", i, i+1), 0.9, 120+i)
+		item.Country = []string{"DE", "NL", "FR", "GB", "CA", "CH", "FI", "SE"}[i%8]
+		item.IPInfo = &IPInfo{AS: fmt.Sprintf("AS%d Provider%d", 64500+i, i)}
+		switch i % 4 {
+		case 1:
+			item.Protocol = domain.ProtocolTrojan
+			item.Info.Protocol = domain.ProtocolTrojan
+			item.Info.Password = fmt.Sprintf("pass-%d", i)
+			item.Info.UUID = ""
+		case 2:
+			item.Protocol = domain.ProtocolVMess
+			item.Info.Protocol = domain.ProtocolVMess
+		case 3:
+			item.Protocol = domain.ProtocolHysteria2
+			item.Info.Protocol = domain.ProtocolHysteria2
+			item.Info.Password = fmt.Sprintf("pass-%d", i)
+			item.Info.UUID = ""
+		}
+		ranked = append(ranked, item)
+	}
+	for i := range ranked[:17] {
+		ranked[i].Country = "US"
+	}
+	top := topTableTop(ranked, 20)
+	if len(top) != 20 {
+		t.Fatalf("len = %d, want 20", len(top))
+	}
+	subnets, credentials, servers := map[string]int{}, map[string]int{}, map[string]int{}
+	countries, protocols := map[string]int{}, map[string]int{}
+	for _, item := range top {
+		subnets[subnetKey(item)]++
+		credentials[credentialKey(item)]++
+		servers[item.Info.Server]++
+		countries[item.Country]++
+		protocols[string(item.Protocol)]++
+	}
+	for country, n := range countries {
+		if n > 6 {
+			t.Errorf("country %s has %d rows, cap 6", country, n)
+		}
+	}
+	for protocol, n := range protocols {
+		if n > 8 {
+			t.Errorf("protocol %s has %d rows, cap 8", protocol, n)
+		}
+	}
+	for name, counts := range map[string]map[string]int{"subnet": subnets, "credential": credentials, "server": servers} {
+		for key, n := range counts {
+			if key != "" && n > 1 {
+				t.Errorf("%s %q appears %d times in the top table", name, key, n)
+			}
+		}
+	}
+}
+
+// A pool smaller than the list must still not list one server twice.
+func TestDiverseTopDropsSameServerDuplicates(t *testing.T) {
+	const id = "b831381d-6324-4d53-ad4f-8cda48b30811"
+	mk := func(sni string) Ranked {
+		return Ranked{Key: sni, Value: "vless://" + id + "@203.0.113.10:443?security=reality&sni=" + sni + "&pbk=K#" + sni,
+			Working: true, Score: 0.9, Protocol: domain.ProtocolVLESS,
+			Info: linkinfo.Info{Protocol: domain.ProtocolVLESS, Server: "203.0.113.10", Port: 443, Security: "reality", SNI: sni, UUID: id}}
+	}
+	if got := diverseTop([]Ranked{mk("a.example.com"), mk("b.example.com")}, 20); len(got) != 1 {
+		t.Fatalf("diverseTop kept %d rows of one server, want 1", len(got))
+	}
+	if got := BalancedTop([]Ranked{mk("a.example.com"), mk("b.example.com")}, 20, domain.BalanceSettings{}); len(got) != 1 {
+		t.Fatalf("BalancedTop kept %d rows of one server, want 1", len(got))
+	}
+}

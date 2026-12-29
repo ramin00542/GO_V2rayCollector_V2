@@ -90,15 +90,15 @@ func TestHeadersFileSkipsUnsafeSiteURL(t *testing.T) {
 	}
 }
 
-func TestNoAppButtonsOnCountryCards(t *testing.T) {
+func TestAppButtonsOnCountryCardsToo(t *testing.T) {
 	root := fixture(t)
 	out := filepath.Join(t.TempDir(), "site")
 	if _, err := Build(Options{Root: root, OutDir: out, Repository: "o/r", Branch: "main"}); err != nil {
 		t.Fatal(err)
 	}
 	page, _ := os.ReadFile(filepath.Join(out, "index.html"))
-	if strings.Contains(string(page), "hiddify://import/https://o.github.io/r/sub/working/countries/") {
-		t.Error("country cards carry app buttons")
+	if !strings.Contains(string(page), "hiddify://import/https://o.github.io/r/sub/working/countries/") {
+		t.Error("country cards lack the one-tap buttons other cards have")
 	}
 }
 
