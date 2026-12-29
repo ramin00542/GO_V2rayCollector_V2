@@ -2,7 +2,7 @@ name: Collect public sources
 on:
   workflow_dispatch:
   schedule:
-    - cron: '7,27,47 * * * *'
+    - cron: '17 */6 * * *'
 permissions:
   contents: write
 concurrency:
