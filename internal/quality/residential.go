@@ -17,9 +17,11 @@ const geoFieldsVersion = 2
 // Classify returns the class of an IP from its ip-api.com fields and DNSBL
 // answers:
 //
-//   - flagged: ip-api marks it as proxy/VPN/Tor, or a DNSBL lists it
+//   - flagged: ip-api marks it as proxy/VPN/Tor, a DNSBL lists it, or it
+//     is in a public VPN range list
 //   - residential: a mobile network, or neither hosting nor proxy
-//   - datacenter: a hosting/cloud range
+//   - datacenter: a hosting/cloud range (ip-api, name keywords or a public
+//     datacenter range list)
 //   - unknown: no GeoIP answer yet
 //
 // datacenterKeywords also mark an IP as datacenter when its ISP, org or AS
@@ -28,8 +30,13 @@ func Classify(info *IPInfo, datacenterKeywords ...string) string {
 	if info == nil || !info.GeoOK {
 		return ClassUnknown
 	}
-	if info.Proxy || len(info.Listed) > 0 {
+	if info.Proxy || len(info.Listed) > 0 || info.InVPNList {
 		return ClassFlagged
+	}
+	// A range in a public datacenter list is hosting even when ip-api
+	// (or its mobile flag) says otherwise.
+	if info.InDatacenterList {
+		return ClassDatacenter
 	}
 	if info.Mobile {
 		return ClassResidential

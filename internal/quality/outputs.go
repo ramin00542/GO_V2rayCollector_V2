@@ -34,6 +34,9 @@ type Ranked struct {
 	Class       string
 	Residential bool // working + residential exit + not flagged
 	AIOK        bool
+	// Strict: residential by ip-api and the range lists, clean, every AI
+	// probe ok and stable over the recent tests.
+	Strict bool
 }
 
 // CleanEntry is one row of output/clean_ip/clean_ips.json.
@@ -157,6 +160,8 @@ type OutputStats struct {
 	Residential          int
 	ResidentialIPs       int
 	AIOK                 int
+	Strict               int
+	StrictIPs            int
 	Classes              map[string]int
 	WorkingByCountry     map[string]int
 	WorkingByProtocol    map[string]int
@@ -288,6 +293,9 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 		return stats, err
 	}
 	if err := writeAI(outputDir, working, settings, now, &stats); err != nil {
+		return stats, err
+	}
+	if err := writeStrict(outputDir, working, settings, now, &stats); err != nil {
 		return stats, err
 	}
 
@@ -648,6 +656,43 @@ func writeResidential(outputDir string, working []Ranked, settings domain.Qualit
 	dir.files["ips.json"] = append(encoded, '\n')
 	stats.Residential = len(UniqueLinks(values(items)))
 	stats.ResidentialIPs = len(entries)
+	return dir.commit()
+}
+
+func writeStrict(outputDir string, working []Ranked, settings domain.QualitySettings, now time.Time, stats *OutputStats) error {
+	if !domain.On(settings.Strict.Enabled) {
+		return nil
+	}
+	dir := newDir(filepath.Join(outputDir, "strict"))
+	var items []Ranked
+	ips := map[string]bool{}
+	for _, item := range working {
+		if item.Strict {
+			items = append(items, item)
+			ips[item.ExitIP] = true
+		}
+	}
+	dir.subscription("configs", values(items))
+	probes := make([]string, 0, len(settings.AICheck.Probes))
+	for _, probe := range settings.AICheck.Probes {
+		probes = append(probes, probe.Name)
+	}
+	document := map[string]any{
+		"generated_at": now.UTC().Format(time.RFC3339),
+		"definition": fmt.Sprintf("working + exit IP residential by ip-api AND not in the public datacenter/VPN range lists + no DNSBL listing (all zones checked) + every AI probe ok + last %d tests passed and at least %.0f%% of recent tests passed",
+			settings.Strict.MinTests, settings.Strict.MinSuccessRate*100),
+		"ai_probes": probes,
+		"note":      "The hardest tier. Checks run from GitHub Actions servers outside Iran with anonymous requests; no site can be guaranteed to accept an IP.",
+		"configs":   len(UniqueLinks(values(items))),
+		"exit_ips":  len(ips),
+	}
+	encoded, err := json.MarshalIndent(document, "", "  ")
+	if err != nil {
+		return err
+	}
+	dir.files["status.json"] = append(encoded, '\n')
+	stats.Strict = len(UniqueLinks(values(items)))
+	stats.StrictIPs = len(ips)
 	return dir.commit()
 }
 

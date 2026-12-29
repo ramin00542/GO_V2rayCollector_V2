@@ -46,8 +46,35 @@ func EvaluateAIProbe(ctx context.Context, client *http.Client, probe domain.AIPr
 		return AIUnknown
 	}
 	defer response.Body.Close()
+	if headerBlocked(probe.BlockedHeaders, response.Header) {
+		return AIBlocked
+	}
 	body, _ := io.ReadAll(io.LimitReader(response.Body, 2<<20))
 	return judgeAI(probe, response.StatusCode, response.Header.Get("Location"), string(body))
+}
+
+// headerBlocked reports whether any configured header contains its value.
+func headerBlocked(rules map[string]string, header http.Header) bool {
+	for name, value := range rules {
+		got := strings.ToLower(header.Get(name))
+		if got != "" && strings.Contains(got, strings.ToLower(value)) {
+			return true
+		}
+	}
+	return false
+}
+
+// AllProbesOK reports whether every probe of a stored AI result said ok.
+func AllProbesOK(probes map[string]string, settings domain.AICheckSettings) bool {
+	if len(settings.Probes) == 0 {
+		return false
+	}
+	for _, probe := range settings.Probes {
+		if probes[probe.Name] != AIOK {
+			return false
+		}
+	}
+	return true
 }
 
 func judgeAI(probe domain.AIProbe, status int, location, body string) string {

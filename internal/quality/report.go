@@ -14,24 +14,27 @@ import (
 
 // Summary is everything the quality report shows.
 type Summary struct {
-	GeneratedAt  time.Time
-	Engine       string
-	Candidates   int
-	Tests        TestStats
-	AI           AIStats
-	Outputs      OutputStats
-	GeoLookups   int
-	GeoNote      string
-	DNSBLZones   []string
-	DNSBLChecked int
-	Removed      int
-	Channels     []ChannelScore
-	Disabled     []string
-	Posted       bool
-	Notes        []string
-	TopCountries []string
-	CDN          CDNStats
-	MTProto      mtproxy.Stats
+	GeneratedAt time.Time
+	Engine      string
+	Candidates  int
+	Tests       TestStats
+	AI          AIStats
+	Outputs     OutputStats
+	GeoLookups  int
+	// Cached IPs found in the public datacenter / VPN range lists.
+	ListDatacenter int
+	ListVPN        int
+	GeoNote        string
+	DNSBLZones     []string
+	DNSBLChecked   int
+	Removed        int
+	Channels       []ChannelScore
+	Disabled       []string
+	Posted         bool
+	Notes          []string
+	TopCountries   []string
+	CDN            CDNStats
+	MTProto        mtproxy.Stats
 }
 
 // WriteReport writes reports/quality.md.
@@ -104,10 +107,12 @@ func WriteReport(path string, s Summary, clean []CleanEntry) error {
 		{"Working configs with a known exit IP", fmt.Sprint(s.Outputs.ExitKnown)},
 		{"Residential exits", fmt.Sprint(s.Outputs.Classes[ClassResidential])},
 		{"Datacenter exits", fmt.Sprint(s.Outputs.Classes[ClassDatacenter])},
-		{"Flagged exits (proxy/DNSBL)", fmt.Sprint(s.Outputs.Classes[ClassFlagged])},
+		{"Flagged exits (proxy/VPN list/DNSBL)", fmt.Sprint(s.Outputs.Classes[ClassFlagged])},
+		{"Cached IPs in public datacenter / VPN range lists", fmt.Sprintf("%d / %d", s.ListDatacenter, s.ListVPN)},
 		{"Clean residential configs", fmt.Sprintf("%d on %d IPs", s.Outputs.Residential, s.Outputs.ResidentialIPs)},
 		{"AI checks this run", fmt.Sprintf("%d (ok %d, blocked %d, unknown %d, tunnel failed %d, not reached %d)", s.AI.Checked, s.AI.OK, s.AI.Blocked, s.AI.Unknown, s.AI.Failed, s.AI.Skipped)},
 		{"ai_ok configs", fmt.Sprint(s.Outputs.AIOK)},
+		{"Strict tier (residential + range lists + clean + all AI probes + stable)", fmt.Sprintf("%d on %d IPs", s.Outputs.Strict, s.Outputs.StrictIPs)},
 		{"Low ping list", fmt.Sprint(s.Outputs.LowPing)},
 		{"Iran tier (estimated reachability)", fmt.Sprintf("%d published of %d eligible", s.Outputs.Iran, s.Outputs.IranEligible)},
 		{"Fast tier (latency <= 250ms, stable)", fmt.Sprintf("%d published of %d eligible", s.Outputs.Fast, s.Outputs.FastEligible)},

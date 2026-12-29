@@ -44,3 +44,44 @@ After a successful test the same tunnel is used for the exit IP lookup (`quality
 - Tests run from wherever the binary runs. In GitHub Actions that is outside Iran, so results inside Iran may differ.
 - Each test has a timeout (`quality.tester.timeout_seconds`), the tests a budget (`budget_seconds`), and all network stages together `quality.total_budget_seconds`, so a run always finishes in time.
 - The Cloudflare clean-IP scan (`quality.cdn_clean`) also runs outside Iran: the IPs that are fastest from an Iranian ISP can differ, so treat `output/cdn_clean/ips.txt` as candidates to try on your own connection.
+
+## Strict tier and IP range lists
+
+ip-api.com labels many VPS, IP-leasing and VPN ranges as ordinary
+residential ISPs. Each run therefore also downloads two public CIDR lists
+(X4BNet `lists_vpn`, updated daily; configurable in `quality.ip_lists`):
+
+- an exit IP in the **datacenter** list is classified `datacenter`, never
+  residential;
+- an exit IP in the **VPN** list is `flagged` and also leaves `clean_ip`.
+
+If a list cannot be downloaded, classification falls back to ip-api only and
+`output/strict/` stays empty for that run (a note is written to the report).
+
+`output/strict/configs.txt` (and `_base64.txt`) is the hardest tier. A config
+is listed only when all of these hold:
+
+1. working in a real test, with the exit IP read through the tunnel;
+2. residential by ip-api and not in either range list;
+3. no DNSBL listing, with every answering zone checked;
+4. every AI probe answered ok (not just `min_ok` of them);
+5. the last `strict.min_tests` tests (default 3) passed and at least
+   `strict.min_success_rate` (default 90%) of the kept history passed.
+
+`status.json` in the same folder records the definition and counts. All
+checks are anonymous and run from GitHub Actions outside Iran; no site can be
+guaranteed to accept an IP.
+
+### What happens to a working config on the next run
+
+A config stays published while its latest test passed within
+`tester.working_max_age_hours` (6 h). Each run re-tests up to
+`max_tests_per_run` configs; one failed test does not remove a config, it is
+removed after `history.remove_after_failures` (3) failures in a row and
+re-tested again after `retest_removed_after_hours` (24 h). Records not seen
+in any source for `history.retention_days` (7) are dropped.
+
+AI probes also accept `blocked_headers` (for example
+`{"cf-mitigated": "challenge"}`) to treat a Cloudflare bot challenge as
+blocked; it is not enabled by default because challenges also hit
+non-browser clients on good IPs.
