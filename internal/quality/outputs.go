@@ -137,6 +137,9 @@ type OutputStats struct {
 	Best map[int]int
 	// BestByProtocol is the protocol mix of each best_N list.
 	BestByProtocol map[int]map[string]int
+	// BestShape is the config-shape mix (Reality / port 443 / raw IP)
+	// of each best_N list, for the quality report.
+	BestShape map[int]ShapeStats
 	// BalanceNotes explains unfilled protocol reservations per best_N.
 	BalanceNotes []string
 	LowPing      int
@@ -183,22 +186,16 @@ type OutputStats struct {
 // WriteOutputs writes best/, working/, split/, clean_ip/, clash/ and
 // singbox/ under outputDir.
 func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySettings, cleanZones []string, now time.Time) (OutputStats, error) {
-	stats := OutputStats{Best: map[int]int{}, BestByProtocol: map[int]map[string]int{}, Classes: map[string]int{}, WorkingByCountry: map[string]int{}, WorkingByProtocol: map[string]int{}, ResidentialByCountry: map[string]int{}, AIByCountry: map[string]int{}, ProfileDropped: map[string]int{}, ProfileValidated: map[string]bool{}}
+	stats := OutputStats{Best: map[int]int{}, BestByProtocol: map[int]map[string]int{}, BestShape: map[int]ShapeStats{}, Classes: map[string]int{}, WorkingByCountry: map[string]int{}, WorkingByProtocol: map[string]int{}, ResidentialByCountry: map[string]int{}, AIByCountry: map[string]int{}, ProfileDropped: map[string]int{}, ProfileValidated: map[string]bool{}}
 	working := make([]Ranked, 0)
 	for _, item := range all {
 		if item.Working {
 			working = append(working, item)
 		}
 	}
-	sort.SliceStable(working, func(i, j int) bool {
-		if working[i].Score != working[j].Score {
-			return working[i].Score > working[j].Score
-		}
-		if working[i].Latency != working[j].Latency {
-			return working[i].Latency < working[j].Latency
-		}
-		return working[i].Key < working[j].Key
-	})
+	// Curated order: Iran-reachable shape weighted over measured
+	// quality (RankScore), not US latency alone.
+	sortRanked(working)
 	stats.Working = len(working)
 
 	best := newDir(filepath.Join(outputDir, "best"))
@@ -214,6 +211,7 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 		best.subscription(fmt.Sprintf("best_%d", size), values(top))
 		stats.Best[size] = len(top)
 		stats.BestByProtocol[size] = protocolCounts(top)
+		stats.BestShape[size] = shapeStats(top)
 		for _, short := range BalanceShortfalls(uniqueWorking, size, settings.BestBalance) {
 			stats.BalanceNotes = append(stats.BalanceNotes, fmt.Sprintf("best_%d: %s reserved %d slots but only %d working configs pass the quality floor", size, short.Protocol, short.Reserved, short.Available))
 		}
@@ -230,9 +228,7 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 		}
 		return lowPing[i].Key < lowPing[j].Key
 	})
-	if len(lowPing) > settings.LowPingSize {
-		lowPing = lowPing[:settings.LowPingSize]
-	}
+	lowPing = diverseTop(lowPing, settings.LowPingSize)
 	best.subscription("low_ping", values(lowPing))
 	stats.LowPing = len(lowPing)
 	// Iran tier: working configs whose shape is most likely to stay
@@ -258,23 +254,24 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 	lightTop := BalancedTop(uniqueWorking, 20, settings.BestBalance)
 	best.subscription("light", values(lightTop))
 	stats.Light = len(lightTop)
-	// top.json: the highest-scored working configs with their measured
-	// latency, for the site's top-configs table. No speed is published:
-	// none is measured, and a fabricated number would mislead.
+	// top.json: the highest RankScore working configs with their
+	// measured latency, for the site's top-configs table, under the
+	// farm caps so one operator cannot fill the table. The published
+	// score is the combined RankScore (shape + quality), with the
+	// IranScore beside it. No speed is published: none is measured,
+	// and a fabricated number would mislead.
 	type topEntry struct {
 		Link      string  `json:"link"`
 		Country   string  `json:"country"`
 		Protocol  string  `json:"protocol"`
 		LatencyMs int     `json:"latency_ms"`
 		Score     float64 `json:"score"`
+		IranScore int     `json:"iran_score"`
 	}
-	top := uniqueWorking
-	if len(top) > 20 {
-		top = top[:20]
-	}
+	top := diverseTop(uniqueWorking, 20)
 	entries := make([]topEntry, 0, len(top))
 	for _, item := range top {
-		entries = append(entries, topEntry{Link: item.Value, Country: item.Country, Protocol: linkinfo.ShortProtocol(item.Protocol), LatencyMs: item.Latency, Score: item.Score})
+		entries = append(entries, topEntry{Link: item.Value, Country: item.Country, Protocol: linkinfo.ShortProtocol(item.Protocol), LatencyMs: item.Latency, Score: RankScore(item), IranScore: IranScore(item.Info)})
 	}
 	if encoded, err := json.MarshalIndent(map[string]any{"generated_at": now.UTC().Format(time.RFC3339), "configs": entries}, "", "  "); err == nil {
 		best.files["top.json"] = append(encoded, '\n')

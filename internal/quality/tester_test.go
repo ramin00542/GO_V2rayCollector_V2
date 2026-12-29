@@ -234,7 +234,7 @@ func TestInterleaveByProtocol(t *testing.T) {
 		"vl-1": {Protocol: domain.ProtocolVLESS, LastSeen: now.Add(-time.Minute)},
 		"vl-2": {Protocol: domain.ProtocolVLESS, LastSeen: now},
 	}}}
-	got := interleaveByProtocol(store, []string{"ss-1", "ss-2", "ss-3", "vl-1", "vl-2"})
+	got := interleaveByProtocol(store, []string{"ss-1", "ss-2", "ss-3", "vl-1", "vl-2"}, now)
 	want := []string{"ss-1", "vl-2", "ss-2", "vl-1", "ss-3"}
 	for i := range want {
 		if got[i] != want[i] {

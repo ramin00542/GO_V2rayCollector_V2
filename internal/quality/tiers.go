@@ -23,8 +23,10 @@ const (
 
 // FastTop returns up to limit working configs at or under
 // FastMaxLatencyMs with a quality Score of at least FastMinScore,
-// lowest latency first. The second return value is how many working
-// configs qualified in total.
+// ordered by FastRankScore (Iran-reachable shape first, then quality,
+// then latency) under the farm diversity caps, so one fast
+// Shadowsocks farm cannot fill the tier. The second return value is
+// how many working configs qualified in total.
 func FastTop(working []Ranked, limit int) ([]Ranked, int) {
 	eligible := make([]Ranked, 0, len(working))
 	for _, item := range working {
@@ -33,17 +35,17 @@ func FastTop(working []Ranked, limit int) ([]Ranked, int) {
 		}
 	}
 	sort.SliceStable(eligible, func(i, j int) bool {
+		if a, b := FastRankScore(eligible[i]), FastRankScore(eligible[j]); a != b {
+			return a > b
+		}
 		if eligible[i].Latency != eligible[j].Latency {
 			return eligible[i].Latency < eligible[j].Latency
-		}
-		if eligible[i].Score != eligible[j].Score {
-			return eligible[i].Score > eligible[j].Score
 		}
 		return eligible[i].Key < eligible[j].Key
 	})
 	total := len(eligible)
-	if limit > 0 && len(eligible) > limit {
-		eligible = eligible[:limit]
+	if limit > 0 {
+		eligible = diverseTop(eligible, limit)
 	}
 	return eligible, total
 }
@@ -99,8 +101,8 @@ func SecureEligible(info linkinfo.Info) bool {
 }
 
 // SecureTop returns up to limit working configs that pass SecureEligible,
-// best quality Score first. The second return value is how many working
-// configs qualified in total.
+// best RankScore first under the farm diversity caps. The second return
+// value is how many working configs qualified in total.
 func SecureTop(working []Ranked, limit int) ([]Ranked, int) {
 	eligible := make([]Ranked, 0, len(working))
 	for _, item := range working {
@@ -108,18 +110,10 @@ func SecureTop(working []Ranked, limit int) ([]Ranked, int) {
 			eligible = append(eligible, item)
 		}
 	}
-	sort.SliceStable(eligible, func(i, j int) bool {
-		if eligible[i].Score != eligible[j].Score {
-			return eligible[i].Score > eligible[j].Score
-		}
-		if eligible[i].Latency != eligible[j].Latency {
-			return eligible[i].Latency < eligible[j].Latency
-		}
-		return eligible[i].Key < eligible[j].Key
-	})
+	sortRanked(eligible)
 	total := len(eligible)
-	if limit > 0 && len(eligible) > limit {
-		eligible = eligible[:limit]
+	if limit > 0 {
+		eligible = diverseTop(eligible, limit)
 	}
 	return eligible, total
 }

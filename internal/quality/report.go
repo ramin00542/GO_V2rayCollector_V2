@@ -69,6 +69,13 @@ func WriteReport(path string, s Summary, clean []CleanEntry) error {
 	sort.Ints(sizes)
 	for _, size := range sizes {
 		b.WriteString(fmt.Sprintf("| best_%d entries | `%d` %s |\n", size, s.Outputs.Best[size], formatMix(s.Outputs.BestByProtocol[size])))
+		if shape, ok := s.Outputs.BestShape[size]; ok && shape.Total > 0 {
+			b.WriteString(fmt.Sprintf("| best_%d shape | reality %d (%d%%), port 443 %d (%d%%), raw IP %d (%d%%) |\n",
+				size,
+				shape.Reality, shape.Reality*100/shape.Total,
+				shape.Port443, shape.Port443*100/shape.Total,
+				shape.RawIP, shape.RawIP*100/shape.Total))
+		}
 	}
 	if len(s.Outputs.WorkingByProtocol) > 0 {
 		b.WriteString(fmt.Sprintf("| Working protocol mix | `%d` %s |\n", s.Outputs.Working, formatMix(s.Outputs.WorkingByProtocol)))
