@@ -3,6 +3,7 @@ package web
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"mime"
@@ -10,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -217,23 +219,43 @@ type ConfigResponse struct {
 	ShortValue  string    `json:"short_value"`
 }
 
+// Paging bounds for /api/configs: a single request must not be able to ask
+// for the whole (multi-megabyte) config state, and nonsense values get a 400
+// instead of silently falling back to "every entry".
+const (
+	defaultConfigsLimit = 100
+	maxConfigsLimit     = 500
+)
+
+// ErrInvalidPagination is returned for non-numeric or negative limit/offset
+// query values.
+var ErrInvalidPagination = errors.New("invalid pagination parameter")
+
 // GetConfigs returns a list of configs
 func (h *APIHandler) GetConfigs(protocol, limitStr, offsetStr string) ([]ConfigResponse, int, error) {
 	// Parse limit and offset
-	limit := 100
-	if limitStr != "" {
-		fmt.Sscanf(limitStr, "%d", &limit)
-	}
-	if limit < 0 {
-		limit = 0
+	limit := defaultConfigsLimit
+	if s := strings.TrimSpace(limitStr); s != "" {
+		n, err := strconv.Atoi(s)
+		if err != nil || n < 0 {
+			return nil, 0, fmt.Errorf("%w: limit must be a non-negative integer", ErrInvalidPagination)
+		}
+		if n == 0 {
+			n = defaultConfigsLimit
+		}
+		if n > maxConfigsLimit {
+			n = maxConfigsLimit
+		}
+		limit = n
 	}
 
 	offset := 0
-	if offsetStr != "" {
-		fmt.Sscanf(offsetStr, "%d", &offset)
-	}
-	if offset < 0 {
-		offset = 0
+	if s := strings.TrimSpace(offsetStr); s != "" {
+		n, err := strconv.Atoi(s)
+		if err != nil || n < 0 {
+			return nil, 0, fmt.Errorf("%w: offset must be a non-negative integer", ErrInvalidPagination)
+		}
+		offset = n
 	}
 
 	// Load state
@@ -250,13 +272,14 @@ func (h *APIHandler) GetConfigs(protocol, limitStr, offsetStr string) ([]ConfigR
 		}
 	}
 
-	// Apply pagination
+	// Apply pagination. limit is clamped to maxConfigsLimit and start to
+	// len(filtered), so start+limit cannot overflow.
 	start := offset
 	if start > len(filtered) {
 		start = len(filtered)
 	}
 	end := start + limit
-	if end > len(filtered) || limit == 0 {
+	if end > len(filtered) {
 		end = len(filtered)
 	}
 
@@ -413,7 +436,11 @@ func (h *APIHandler) GetConfigsHandler(s *Server) http.HandlerFunc {
 		query := r.URL.Query()
 		configs, total, err := h.GetConfigs(query.Get("protocol"), query.Get("limit"), query.Get("offset"))
 		if err != nil {
-			writeError(w, http.StatusInternalServerError, err.Error())
+			status := http.StatusInternalServerError
+			if errors.Is(err, ErrInvalidPagination) {
+				status = http.StatusBadRequest
+			}
+			writeError(w, status, err.Error())
 			return
 		}
 
