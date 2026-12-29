@@ -100,6 +100,11 @@ type wsConn struct {
 const (
 	wsHeaderMinSize = 2
 	wsMaxFrameSize  = 1 << 20
+	// wsMaxMessageSize caps a reassembled (fragmented) message. Each frame
+	// is limited to wsMaxFrameSize, but without a total cap a hostile server
+	// could stream continuation frames forever and grow c.fragments until
+	// the process runs out of memory.
+	wsMaxMessageSize = 8 << 20
 )
 
 func (c *wsConn) Read(out []byte) (int, error) {
@@ -211,7 +216,9 @@ func (c *wsConn) readFrame() error {
 
 	switch opcode {
 	case 0x0: // continuation of a fragmented message
-		c.fragments = append(c.fragments, chunk...)
+		if err := c.appendFragment(chunk); err != nil {
+			return err
+		}
 		if !fin {
 			c.pending = nil
 			return nil
@@ -222,12 +229,17 @@ func (c *wsConn) readFrame() error {
 	case 0x2: // binary
 		if !fin {
 			// Start of a fragmented message: keep collecting.
-			c.fragments = append(c.fragments, chunk...)
+			if err := c.appendFragment(chunk); err != nil {
+				return err
+			}
 			c.pending = nil
 			return nil
 		}
 		if len(c.fragments) > 0 {
-			c.pending = append(c.fragments, chunk...)
+			if err := c.appendFragment(chunk); err != nil {
+				return err
+			}
+			c.pending = c.fragments
 			c.fragments = nil
 		} else {
 			c.pending = chunk
@@ -242,6 +254,17 @@ func (c *wsConn) readFrame() error {
 	default:
 		return fmt.Errorf("unsupported websocket opcode: 0x%02x", opcode)
 	}
+}
+
+// appendFragment adds a frame payload to the fragmented message buffer and
+// refuses to grow it past wsMaxMessageSize.
+func (c *wsConn) appendFragment(chunk []byte) error {
+	if len(c.fragments)+len(chunk) > wsMaxMessageSize {
+		c.fragments = nil
+		return fmt.Errorf("websocket message exceeds %d bytes", wsMaxMessageSize)
+	}
+	c.fragments = append(c.fragments, chunk...)
+	return nil
 }
 
 func (c *wsConn) writeControl(opcode byte, payload []byte) error {
