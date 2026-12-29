@@ -3,12 +3,15 @@ package repository
 import (
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/url"
 	"os"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/fetch"
 )
 
 type sourceFile struct {
@@ -56,13 +59,66 @@ func LoadSources(path string) ([]domain.Source, error) {
 	return result, nil
 }
 
+// NormalizeSourceURL validates and canonicalises a source URL. Besides
+// requiring HTTPS it rejects hosts that can only point at the local machine
+// or a private network (localhost names, single-label hostnames and
+// non-public IP literals) as a first line of defence; the fetch client
+// still resolves and re-checks every address before connecting.
 func NormalizeSourceURL(raw string) (string, bool) {
 	parsed, err := url.Parse(strings.TrimSpace(raw))
 	if err != nil || parsed.Scheme != "https" || parsed.Host == "" {
 		return "", false
 	}
+	if !isPublicSourceHost(parsed.Hostname()) {
+		return "", false
+	}
 	parsed.Fragment = ""
 	return parsed.String(), true
+}
+
+var localHostSuffixes = []string{".local", ".internal", ".home.arpa", ".lan", ".intranet", ".corp"}
+
+// isPublicSourceHost is the offline part of the SSRF guard: it rejects names
+// and addresses that are obviously local without touching the network.
+func isPublicSourceHost(host string) bool {
+	host = strings.TrimSuffix(strings.ToLower(strings.TrimSpace(host)), ".")
+	if host == "" {
+		return false
+	}
+	if ip := net.ParseIP(host); ip != nil {
+		return fetch.IsPublicIP(ip)
+	}
+	if isLegacyIPv4Host(host) {
+		// "127.1", "0177.0.0.1" or "0x7f.0.0.1": numeric forms some resolvers
+		// still treat as IPv4 addresses.
+		return false
+	}
+	if host == "localhost" || strings.HasSuffix(host, ".localhost") {
+		return false
+	}
+	for _, suffix := range localHostSuffixes {
+		if strings.HasSuffix(host, suffix) {
+			return false
+		}
+	}
+	// Single-label names are resolved through local search domains.
+	return strings.Contains(host, ".")
+}
+
+func isLegacyIPv4Host(host string) bool {
+	parts := strings.Split(host, ".")
+	if len(parts) > 4 {
+		return false
+	}
+	for _, part := range parts {
+		if part == "" {
+			return false
+		}
+		if _, err := strconv.ParseUint(part, 0, 32); err != nil {
+			return false
+		}
+	}
+	return true
 }
 
 func AddSource(path string, source domain.Source) error {
