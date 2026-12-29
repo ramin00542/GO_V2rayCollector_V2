@@ -270,12 +270,13 @@ func (u *Updater) updateAll(ctx context.Context) error {
 	return nil
 }
 
-// updateSubscription updates a single subscription
+// updateSubscription updates a single subscription. The state lock is only
+// held around map access, never across the network fetch, and every value
+// the async notification needs is copied before the goroutine starts.
 func (u *Updater) updateSubscription(ctx context.Context, sub domain.Source) error {
-	u.mu.Lock()
-	defer u.mu.Unlock()
-
+	u.mu.RLock()
 	state, exists := u.states[sub.URL]
+	u.mu.RUnlock()
 	if !exists {
 		state = SubscriptionState{
 			URL:        sub.URL,
@@ -283,11 +284,13 @@ func (u *Updater) updateSubscription(ctx context.Context, sub domain.Source) err
 		}
 	}
 
-	// Fetch the subscription content
+	// Fetch the subscription content (without holding the lock).
 	content, err := u.fetchSubscription(ctx, sub.URL)
 	if err != nil {
 		state.Error = err.Error()
+		u.mu.Lock()
 		u.states[sub.URL] = state
+		u.mu.Unlock()
 		return err
 	}
 
@@ -305,7 +308,9 @@ func (u *Updater) updateSubscription(ctx context.Context, sub domain.Source) err
 	// Check if content has changed
 	if state.LastHash == currentHash {
 		state.Updated = false
+		u.mu.Lock()
 		u.states[sub.URL] = state
+		u.mu.Unlock()
 		return nil
 	}
 
@@ -324,30 +329,38 @@ func (u *Updater) updateSubscription(ctx context.Context, sub domain.Source) err
 	if state.LastConfigs == 0 && state.CurrentConfigs > 0 {
 		state.LastConfigs = state.CurrentConfigs
 	}
+	// The change is measured against the previous run's count, and the new
+	// count is persisted as the baseline for the next run. (Previously
+	// LastConfigs was updated on the local copy after the map had been
+	// written, so every run reported the whole list as "new".)
+	change := state.CurrentConfigs - state.LastConfigs
+	state.LastConfigs = state.CurrentConfigs
+	newConfigs := state.CurrentConfigs
 
+	u.mu.Lock()
 	u.states[sub.URL] = state
+	u.mu.Unlock()
 
 	// Save the new content to file
 	if err := u.saveSubscriptionContent(sub.URL, content); err != nil {
 		u.logger.Error("failed to save subscription content", "url", sub.URL, "error", err)
 	}
 
-	// Send notification if configured
+	// Send notification if configured. Only copied values are captured: the
+	// closure must not read `state` while the function is still running.
 	if u.config.NotifyOnUpdate && u.notifier != nil {
+		subURL := sub.URL
 		go func() {
 			if err := u.notifier.Send(ctx, "سب آپدیت شد!", map[string]interface{}{
-				"url":         sub.URL,
-				"new_configs": state.CurrentConfigs,
-				"change":      state.CurrentConfigs - state.LastConfigs,
+				"url":         subURL,
+				"new_configs": newConfigs,
+				"change":      change,
 				"time":        time.Now().Format(time.RFC3339),
 			}); err != nil {
 				u.logger.Error("failed to send update notification", "error", err)
 			}
 		}()
 	}
-
-	// Update last configs
-	state.LastConfigs = state.CurrentConfigs
 
 	return nil
 }
@@ -422,14 +435,41 @@ func (u *Updater) loadState() error {
 	return nil
 }
 
-// saveState saves the updater state to file
+// stateSnapshot copies the state map. The caller must hold u.mu (read or
+// write).
+func (u *Updater) stateSnapshot() map[string]SubscriptionState {
+	states := make(map[string]SubscriptionState, len(u.states))
+	for k, v := range u.states {
+		states[k] = v
+	}
+	return states
+}
+
+// saveState saves the updater state to file. The map is snapshotted under
+// the read lock so a concurrent update (or Stop during an update cycle)
+// cannot race with the marshal.
 func (u *Updater) saveState() error {
+	u.mu.RLock()
+	states := u.stateSnapshot()
+	u.mu.RUnlock()
+	return u.writeState(states)
+}
+
+// saveStateLocked is saveState for callers that already hold u.mu's write
+// lock (AddSubscription/RemoveSubscription); taking the read lock again
+// there would deadlock.
+func (u *Updater) saveStateLocked() error {
+	return u.writeState(u.stateSnapshot())
+}
+
+// writeState atomically writes a state snapshot to disk.
+func (u *Updater) writeState(states map[string]SubscriptionState) error {
 	// Create directory if it doesn't exist
 	if err := os.MkdirAll(filepath.Dir(u.stateFile), 0755); err != nil {
 		return err
 	}
 
-	data, err := json.MarshalIndent(u.states, "", "  ")
+	data, err := json.MarshalIndent(states, "", "  ")
 	if err != nil {
 		return err
 	}
@@ -578,7 +618,7 @@ func (u *Updater) AddSubscription(url string) error {
 	}
 
 	// Save state
-	return u.saveState()
+	return u.saveStateLocked()
 }
 
 // RemoveSubscription removes a subscription from the updater
@@ -589,5 +629,5 @@ func (u *Updater) RemoveSubscription(url string) error {
 	delete(u.states, url)
 
 	// Save state
-	return u.saveState()
+	return u.saveStateLocked()
 }
