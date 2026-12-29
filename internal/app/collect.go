@@ -116,7 +116,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	// Same filter as purge-nonconfigs, so restored or older state can never
 	// bring web/subscription links back as configs (idempotent).
 	if dropped, queued, redacted := store.DropNonConfigs(), candidates.DropSubscriptionTokens(), healthStore.RedactErrors(); dropped+queued+redacted > 0 {
-		fmt.Fprintf(os.Stderr, "state: dropped %d non-config entries and %d subscription-link candidates, redacted %d saved errors\n", dropped, queued, redacted)
+		fmt.Fprintf(os.Stderr, "state: dropped %d non-config entries and %d subscription-link candidates, cleaned %d health records\n", dropped, queued, redacted)
 	}
 	// Quarantine: entries that keep failing (or never yield a working
 	// config) are skipped by this scan and probed daily instead; a

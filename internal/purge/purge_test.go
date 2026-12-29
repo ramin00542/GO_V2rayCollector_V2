@@ -90,14 +90,21 @@ func TestStatePurge(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	h, err := health.Open(filepath.Join(stateDir, "health.json"))
+	// health.json as an older version wrote it: the record is keyed by the raw
+	// source URL and its error embeds that URL.
+	legacyHealth, err := json.Marshal(map[string]interface{}{
+		"channels": map[string]interface{}{},
+		"sources": map[string]interface{}{
+			panelURL: map[string]interface{}{
+				"status": health.StatusNotFound, "last_checked_at": now,
+				"consecutive_failures": 1, "last_error": "GET " + panelURL + ": HTTP 404",
+			},
+		},
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	h.UpdateSource(panelURL, health.StatusNotFound, "GET "+panelURL+": HTTP 404", now)
-	if err := h.Save(); err != nil {
-		t.Fatal(err)
-	}
+	writeFile(t, filepath.Join(stateDir, "health.json"), string(legacyHealth))
 
 	counts, err := State(stateDir)
 	if err != nil {
@@ -122,6 +129,12 @@ func TestStatePurge(t *testing.T) {
 		t.Fatal("ordinary source candidates must stay")
 	}
 	healthContent := read(t, filepath.Join(stateDir, "health.json"))
+	if strings.Contains(healthContent, fakeToken) || strings.Contains(healthContent, "panel.example.com") {
+		t.Fatal("health.json still holds the source URL")
+	}
+	if !strings.Contains(healthContent, `"`+domain.SourceID(panelURL)+`"`) {
+		t.Fatal("health record is not keyed by the source ID")
+	}
 	if !strings.Contains(healthContent, domain.SourceID(panelURL)+": HTTP 404") {
 		t.Fatal("health error not redacted to the source ID")
 	}
