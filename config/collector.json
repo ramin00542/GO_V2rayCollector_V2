@@ -77,8 +77,12 @@
       "dnsbl": [
         "bl.spamcop.net",
         "psbl.surriel.com",
+        "bl.blocklist.de",
+        "bl.0spam.org",
+        "dnsbl.spfbl.net",
         "dnsbl.dronebl.org",
-        "b.barracudacentral.org"
+        "tor.dan.me.uk",
+        "ips.backscatterer.org"
       ],
       "timeout_ms": 1500,
       "cache_ttl_hours": 24,

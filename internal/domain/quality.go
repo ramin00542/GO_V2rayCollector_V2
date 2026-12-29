@@ -340,7 +340,12 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 	}
 	c := &q.CleanIP
 	if len(c.DNSBL) == 0 {
-		c.DNSBL = []string{"bl.spamcop.net", "psbl.surriel.com", "dnsbl.dronebl.org", "b.barracudacentral.org"}
+		// Only zones whose terms allow automated queries without
+		// registration or an API key. SpamRATS, Barracuda, Abusix and
+		// Spamhaus public mirrors require a key/registered resolver
+		// and forbid shared-hosting query sources (CI runners), so
+		// they are deliberately not defaults.
+		c.DNSBL = []string{"bl.spamcop.net", "psbl.surriel.com", "bl.blocklist.de", "bl.0spam.org", "dnsbl.spfbl.net", "dnsbl.dronebl.org", "tor.dan.me.uk", "ips.backscatterer.org"}
 	}
 	if c.TimeoutMillis <= 0 {
 		c.TimeoutMillis = 1500

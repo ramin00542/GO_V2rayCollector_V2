@@ -51,7 +51,7 @@
 | سرویس | Endpoint | روش/سقف | اعتبار | محل |
 |---|---|---|---|---|
 | ip-api.com | `http://ip-api.com/batch?fields=...` (**HTTP ساده**) | POST، ۱۰۰ IP/batch، ۱۰ batch/اجرا، فاصله‌ی ۴s، احترام به `X-Rl`/`X-Ttl` | بدون کلید (free tier) | `quality.GeoClient` |
-| DNSBL | `bl.spamcop.net`، `psbl.surriel.com`، `dnsbl.dronebl.org`، `b.barracudacentral.org` | DNS، ۱۵۰۰ms، ≤۵۰۰ IP، cache ۲۴ ساعت؛ zone فقط اگر به entry آزمایشی جواب دهد | — | `quality.DNSBLChecker` |
+| DNSBL | `bl.spamcop.net`، `psbl.surriel.com`، `bl.blocklist.de`، `bl.0spam.org`، `dnsbl.spfbl.net` (سوءاستفاده)، `dnsbl.dronebl.org`، `tor.dan.me.uk` (پروکسی)، `ips.backscatterer.org` (اطلاعی)؛ SpamRATS/Barracuda/Abusix/Spamhaus به‌علت نیاز به کلید/ثبت‌نام و منع منبع اشتراکی مثل runner پیش‌فرض نیستند | DNS، ۱۵۰۰ms، ≤۵۰۰ IP، cache ۲۴ ساعت؛ zone فقط اگر به entry آزمایشی جواب دهد | — | `quality.DNSBLChecker` |
 | X4BNet lists_vpn | `.../X4BNet/lists_vpn/main/output/datacenter/ipv4.txt` و `.../vpn/ipv4.txt` | هر اجرا دانلود، timeout ۲۰s | — | `quality.FetchRanges` |
 | proxycheck.io | `https://proxycheck.io/v2/?vpn=3&asn=1&risk=2[&key=...]` | POST فرم `ips`، ≤۱۰/اجرا، ۹۰/روز (۹۰۰ با کلید)، cache ۷۲ ساعت، timeout ۲۰s مستقل | `PROXYCHECK_API_KEY` اختیاری؛ در یادداشت‌ها با `redactKey` حذف می‌شود | `quality/riskcheck.go` |
 | exit IP | `cloudflare.com/cdn-cgi/trace`، `api.ipify.org` | از داخل تونل، ≤۸۰۰/اجرا، TTL ۱۲ ساعت | — | `quality.ExitDetector` |

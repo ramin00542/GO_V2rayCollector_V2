@@ -489,14 +489,27 @@ func rank(store *Store, intel *IntelStore, infos map[string]linkinfo.Info, now t
 			}
 			item.Score = record.Score(now)
 		}
+		// Clean: no abuse/proxy DNSBL listing (advisory listings are
+		// reported, not dirty), not proxy/VPN flagged. Hosting is
+		// allowed here and marked; the residential tier is stricter.
 		item.Clean = item.Working && dnsblAvailable && item.IPInfo != nil && item.IPInfo.GeoOK && !item.IPInfo.Proxy &&
-			!item.IPInfo.InVPNList && item.IPInfo.DNSBLComplete && len(item.IPInfo.Listed) == 0
+			!item.IPInfo.InVPNList && item.IPInfo.DNSBLComplete && !item.IPInfo.FlaggedListing() &&
+			!item.IPInfo.RiskVPN && !item.IPInfo.RiskProxy && item.IPInfo.RiskAttacks == 0
 		if exitKnown {
 			item.Class = Classify(item.IPInfo, q.Residential.DatacenterKeywords...)
+			// Residential clean: residential class (never datacenter,
+			// never abuse/proxy-flagged) and, when DNSBL is required,
+			// a complete check with no abuse/proxy listing.
 			item.Residential = domain.On(q.Residential.Enabled) && item.Class == ClassResidential &&
-				(!requireDNSBL || item.IPInfo.DNSBLComplete)
+				(!requireDNSBL || (item.IPInfo.DNSBLComplete && !item.IPInfo.FlaggedListing()))
 		}
-		item.AIOK = item.Working && record.AIStatus == AIOK && now.Sub(record.AIAt) <= 2*aiTTL
+		// AI-ready is strict: every probe ok through the tunnel, a
+		// known exit IP, a clean (unflagged) reputation and a known
+		// class. A datacenter exit may pass only when it is clean;
+		// flagged or unknown exits never carry the AI tag.
+		item.AIOK = item.Working && record.AIStatus == AIOK && now.Sub(record.AIAt) <= 2*aiTTL &&
+			exitKnown && item.Clean && item.Class != ClassFlagged && item.Class != ClassUnknown &&
+			AllProbesOK(record.AIProbes, q.AICheck)
 		item.StrictBase = domain.On(q.Strict.Enabled) && listsLoaded && item.Residential && item.Clean && item.AIOK &&
 			item.IPInfo.DNSBLComplete && !item.IPInfo.InDatacenterList && !item.IPInfo.InVPNList &&
 			AllProbesOK(record.AIProbes, q.AICheck) && Stable(record, q.Strict.MinTests, q.Strict.MinSuccessRate)
