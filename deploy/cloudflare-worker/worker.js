@@ -2,7 +2,7 @@
 //
 // GitHub's own `schedule` events are best-effort: they are routinely
 // delayed by hours or dropped entirely, so they cannot keep the
-// published configs fresh every 20 minutes. This Worker runs on a
+// published configs fresh every 6 hours. This Worker runs on a
 // Cloudflare Cron Trigger and asks GitHub to start the Collect
 // workflow through the workflow_dispatch API instead.
 //
