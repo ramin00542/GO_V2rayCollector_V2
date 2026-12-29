@@ -104,6 +104,7 @@ func (s *Server) Addr() string {
 // Handler returns the full HTTP handler with security middleware applied.
 func (s *Server) Handler() http.Handler {
 	var h http.Handler = s.createRouter()
+	h = csrfProtection(h)
 	h = limitTests(s.limiter, h)
 	h = authMiddleware(s.token, h)
 	return securityHeaders(h)
@@ -207,7 +208,7 @@ func (s *Server) createRouter() *http.ServeMux {
 // Page Handlers
 
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
-	s.serveTemplate(w, "index.html", nil)
+	s.serveTemplate(w, r, "index.html", nil)
 }
 
 func (s *Server) handleDashboard(w http.ResponseWriter, r *http.Request) {
@@ -216,7 +217,7 @@ func (s *Server) handleDashboard(w http.ResponseWriter, r *http.Request) {
 		stats = map[string]interface{}{}
 	}
 
-	s.serveTemplate(w, "dashboard.html", stats)
+	s.serveTemplate(w, r, "dashboard.html", stats)
 }
 
 func (s *Server) handleConfigsPage(w http.ResponseWriter, r *http.Request) {
@@ -225,7 +226,7 @@ func (s *Server) handleConfigsPage(w http.ResponseWriter, r *http.Request) {
 		configs = []interface{}{}
 	}
 
-	s.serveTemplate(w, "configs.html", map[string]interface{}{
+	s.serveTemplate(w, r, "configs.html", map[string]interface{}{
 		"configs": configs,
 	})
 }
@@ -236,7 +237,7 @@ func (s *Server) handleReportsPage(w http.ResponseWriter, r *http.Request) {
 		reports = []interface{}{}
 	}
 
-	s.serveTemplate(w, "reports.html", map[string]interface{}{
+	s.serveTemplate(w, r, "reports.html", map[string]interface{}{
 		"reports": reports,
 	})
 }
@@ -248,14 +249,14 @@ func (s *Server) handleTestPage(w http.ResponseWriter, r *http.Request) {
 		if config != "" {
 			result, err := s.testConfig(config)
 			if err != nil {
-				s.serveTemplate(w, "test.html", map[string]interface{}{
+				s.serveTemplate(w, r, "test.html", map[string]interface{}{
 					"error":  err.Error(),
 					"config": config,
 				})
 				return
 			}
 
-			s.serveTemplate(w, "test.html", map[string]interface{}{
+			s.serveTemplate(w, r, "test.html", map[string]interface{}{
 				"result": result,
 				"config": config,
 			})
@@ -263,20 +264,20 @@ func (s *Server) handleTestPage(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	s.serveTemplate(w, "test.html", nil)
+	s.serveTemplate(w, r, "test.html", nil)
 }
 
 // Helper functions
 
-func (s *Server) serveTemplate(w http.ResponseWriter, name string, data interface{}) {
+func (s *Server) serveTemplate(w http.ResponseWriter, r *http.Request, name string, data interface{}) {
 	// Try to load template from web/templates directory
 	templatePath := filepath.Join(s.paths.Root, "web", "templates", name)
 
 	// Check if template exists
 	if _, err := os.Stat(templatePath); os.IsNotExist(err) {
 		// Try to create a simple HTML response
-		w.Header().Set("Content-Type", "text/html")
-		fmt.Fprintf(w, "<html><body><h1>Template not found: %s</h1></body></html>", name)
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		fmt.Fprintf(w, "<html><body><h1>Template not found: %s</h1></body></html>", template.HTMLEscapeString(name))
 		return
 	}
 
@@ -287,8 +288,23 @@ func (s *Server) serveTemplate(w http.ResponseWriter, name string, data interfac
 		return
 	}
 
+	// Every page gets the CSRF token so forms can embed it; page data is
+	// passed through unchanged.
+	values := map[string]interface{}{}
+	switch typed := data.(type) {
+	case nil:
+	case map[string]interface{}:
+		for key, value := range typed {
+			values[key] = value
+		}
+	default:
+		values["data"] = typed
+	}
+	values["csrf_token"] = csrfTokenFromRequest(r)
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	// Execute template
-	if err := tmpl.Execute(w, data); err != nil {
+	if err := tmpl.Execute(w, values); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}

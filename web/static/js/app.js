@@ -1,29 +1,28 @@
 // V2ray Collector Web App JavaScript
+//
+// Authentication uses the browser's HTTP Basic prompt (the token is the
+// password) or an explicit Authorization header. Tokens are never read from
+// the URL and never stored in localStorage.
 
-// API token support: open the dashboard once with ?token=YOUR_TOKEN and the
-// token is kept in localStorage and sent with every /api/ request.
 (function () {
-    const params = new URLSearchParams(window.location.search);
-    const fromUrl = params.get('token');
-    if (fromUrl) {
-        localStorage.setItem('v2c_token', fromUrl);
-        params.delete('token');
-        const query = params.toString();
-        history.replaceState(null, '', window.location.pathname + (query ? '?' + query : ''));
-    }
-    const nativeFetch = window.fetch.bind(window);
-    window.fetch = function (input, init) {
-        const token = localStorage.getItem('v2c_token');
-        const url = typeof input === 'string' ? input : (input && input.url) || '';
-        if (token && (url.startsWith('/api/') || url.startsWith('/reports/'))) {
-            init = Object.assign({}, init);
-            const headers = new Headers(init.headers || {});
-            headers.set('Authorization', 'Bearer ' + token);
-            init.headers = headers;
-        }
-        return nativeFetch(input, init);
-    };
+    // Drop tokens that older builds kept in localStorage.
+    try { localStorage.removeItem('v2c_token'); } catch (e) { /* storage unavailable */ }
 })();
+
+// createEl builds a DOM node safely: text always goes through textContent so
+// server-provided strings are never parsed as HTML.
+function createEl(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+}
+
+// csrfToken returns the double-submit token the server sets on page loads.
+function csrfToken() {
+    const match = document.cookie.match(/(?:^|;\s*)v2c_csrf=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : '';
+}
 
 // Utility functions
 const utility = {
@@ -37,6 +36,7 @@ const utility = {
     formatDate(dateString) {
         if (!dateString) return '-';
         const date = new Date(dateString);
+        if (isNaN(date.getTime())) return '-';
         return date.toLocaleString('fa-IR', {
             year: 'numeric',
             month: 'long',
@@ -58,13 +58,14 @@ const utility = {
     // Truncate text
     truncate(text, length = 50) {
         if (!text) return '-';
-        if (text.length <= length) return text;
-        return text.substring(0, length) + '...';
+        const value = String(text);
+        if (value.length <= length) return value;
+        return value.substring(0, length) + '...';
     },
     
     // Copy to clipboard
     copyToClipboard(text) {
-        navigator.clipboard.writeText(text).then(() => {
+        navigator.clipboard.writeText(String(text)).then(() => {
             this.showToast('کپی شد!', 'success');
         }).catch(err => {
             this.showToast('خطا در کپی', 'error');
@@ -73,12 +74,15 @@ const utility = {
     
     // Show toast notification
     showToast(message, type = 'info') {
-        const toast = document.createElement('div');
-        toast.className = `toast toast-${type}`;
-        toast.innerHTML = `
-            <span>${message}</span>
-            <button onclick="this.parentElement.remove()">×</button>
-        `;
+        const allowed = ['success', 'warning', 'danger', 'error', 'info'];
+        const kind = allowed.includes(type) ? type : 'info';
+        const toast = createEl('div', `toast toast-${kind}`);
+        toast.appendChild(createEl('span', '', message));
+        const close = createEl('button', '', '×');
+        close.type = 'button';
+        close.setAttribute('aria-label', 'بستن');
+        close.addEventListener('click', () => toast.remove());
+        toast.appendChild(close);
         document.body.appendChild(toast);
         
         setTimeout(() => {
@@ -136,7 +140,7 @@ const api = {
     
     // Get config details
     async getConfig(fingerprint) {
-        return this.fetch(`/api/configs/${fingerprint}`);
+        return this.fetch(`/api/configs/${encodeURIComponent(fingerprint)}`);
     },
     
     // Get sites
@@ -148,16 +152,31 @@ const api = {
     async getReports() {
         return this.fetch('/api/reports');
     },
+
+    // Headers for state-changing requests: JSON body plus the CSRF token.
+    postHeaders() {
+        return {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken()
+        };
+    },
     
     // Test config
     async testConfig(config) {
-        return fetch('/api/test', {
+        const response = await fetch('/api/test', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: this.postHeaders(),
             body: JSON.stringify({ config })
-        }).then(response => response.json());
+        });
+        if (!response.ok) {
+            let message = `HTTP error! status: ${response.status}`;
+            try {
+                const payload = await response.json();
+                if (payload && payload.error) message = payload.error;
+            } catch (e) { /* keep the generic message */ }
+            throw new Error(message);
+        }
+        return response.json();
     }
 };
 
@@ -232,9 +251,10 @@ async function loadRecentActivity() {
         const reports = await api.getReports();
         const activityContainer = document.querySelector('.recent-activity');
         if (!activityContainer) return;
+        activityContainer.replaceChildren();
         
         if (!reports || reports.length === 0) {
-            activityContainer.innerHTML = '<p>هیچ فعالیت اخیری یافت نشد</p>';
+            activityContainer.appendChild(createEl('p', '', 'هیچ فعالیت اخیری یافت نشد'));
             return;
         }
         
@@ -244,20 +264,15 @@ async function loadRecentActivity() {
         // Take first 5
         const recentReports = reports.slice(0, 5);
         
-        let html = '<ul>';
+        const list = createEl('ul');
         recentReports.forEach(report => {
-            const date = utility.formatDate(report.mod_time);
-            const name = utility.truncate(report.name, 30);
-            html += `
-                <li>
-                    <span class="activity-date">${date}</span>
-                    <span class="activity-name">${name}</span>
-                </li>
-            `;
+            const item = createEl('li');
+            item.appendChild(createEl('span', 'activity-date', utility.formatDate(report.mod_time)));
+            item.appendChild(createEl('span', 'activity-name', utility.truncate(report.name, 30)));
+            list.appendChild(item);
         });
-        html += '</ul>';
         
-        activityContainer.innerHTML = html;
+        activityContainer.appendChild(list);
         
     } catch (error) {
         console.error('Error loading recent activity:', error);
@@ -290,23 +305,22 @@ function renderProtocolChart(data) {
     if (!container) return;
     
     // Simple bar chart
-    let html = '<div class="chart">';
-    const max = Math.max(...Object.values(data));
+    const chart = createEl('div', 'chart');
+    const counts = Object.values(data).map(value => Number(value) || 0);
+    const max = Math.max(1, ...counts);
     
     for (const [protocol, count] of Object.entries(data)) {
-        const percentage = (count / max) * 100;
-        html += `
-            <div class="chart-bar">
-                <div class="chart-label">${protocol}</div>
-                <div class="chart-bar-fill" style="width: ${percentage}%">
-                    <span class="chart-value">${utility.formatNumber(count)}</span>
-                </div>
-            </div>
-        `;
+        const numeric = Number(count) || 0;
+        const percentage = Math.max(0, Math.min(100, (numeric / max) * 100));
+        const bar = createEl('div', 'chart-bar');
+        bar.appendChild(createEl('div', 'chart-label', protocol));
+        const fill = createEl('div', 'chart-bar-fill');
+        fill.style.width = `${percentage}%`;
+        fill.appendChild(createEl('span', 'chart-value', utility.formatNumber(numeric)));
+        bar.appendChild(fill);
+        chart.appendChild(bar);
     }
-    html += '</div>';
-    
-    container.innerHTML = html;
+    container.replaceChildren(chart);
 }
 
 // Render site accessibility chart
@@ -315,27 +329,33 @@ function renderSiteChart(data) {
     if (!container) return;
     
     // Simple table chart
-    let html = '<table class="chart-table"><thead><tr><th>سایت</th><th>دسترسی</th><th>موفقیت</th></tr></thead><tbody>';
+    const table = createEl('table', 'chart-table');
+    const head = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    ['سایت', 'دسترسی', 'موفقیت'].forEach(label => headRow.appendChild(createEl('th', '', label)));
+    head.appendChild(headRow);
+    table.appendChild(head);
     
+    const body = document.createElement('tbody');
     for (const [site, info] of Object.entries(data)) {
-        const successRate = ((info.success || 0) / (info.tested || 1)) * 100;
-        html += `
-            <tr>
-                <td>${site}</td>
-                <td>${utility.formatNumber(info.tested || 0)}</td>
-                <td>
-                    <div class="progress-bar">
-                        <div class="progress-fill" style="width: ${successRate}%">
-                            ${successRate.toFixed(1)}%
-                        </div>
-                    </div>
-                </td>
-            </tr>
-        `;
+        const tested = Number(info.tested) || 0;
+        const success = Number(info.success) || 0;
+        const successRate = Math.max(0, Math.min(100, (success / (tested || 1)) * 100));
+        const row = document.createElement('tr');
+        row.appendChild(createEl('td', '', site));
+        row.appendChild(createEl('td', '', utility.formatNumber(tested)));
+        const rateCell = document.createElement('td');
+        const progress = createEl('div', 'progress-bar');
+        const fill = createEl('div', 'progress-fill');
+        fill.style.width = `${successRate}%`;
+        fill.textContent = `${successRate.toFixed(1)}%`;
+        progress.appendChild(fill);
+        rateCell.appendChild(progress);
+        row.appendChild(rateCell);
+        body.appendChild(row);
     }
-    html += '</tbody></table>';
-    
-    container.innerHTML = html;
+    table.appendChild(body);
+    container.replaceChildren(table);
 }
 
 // Configs page initialization
@@ -368,38 +388,41 @@ async function loadConfigs(protocol = '', limit = 100, offset = 0) {
 function renderConfigs(configs) {
     const container = document.querySelector('.configs-table tbody');
     if (!container) return;
+    container.replaceChildren();
     
     if (!configs || configs.length === 0) {
-        container.innerHTML = '<tr><td colspan="5" class="text-center">هیچ کانفیگی یافت نشد</td></tr>';
+        const row = document.createElement('tr');
+        const cell = createEl('td', 'text-center', 'هیچ کانفیگی یافت نشد');
+        cell.colSpan = 5;
+        row.appendChild(cell);
+        container.appendChild(row);
         return;
     }
     
-    let html = '';
+    const fragment = document.createDocumentFragment();
     configs.forEach(config => {
-        const shortValue = utility.truncate(config.value, 40);
-        const firstSeen = utility.formatDate(config.first_seen);
-        const lastSeen = utility.formatDate(config.last_seen);
+        const row = document.createElement('tr');
+        row.appendChild(createEl('td', '', utility.truncate(config.value, 40)));
         
-        html += `
-            <tr>
-                <td>${shortValue}</td>
-                <td><span class="badge badge-info">${config.protocol}</span></td>
-                <td>${firstSeen}</td>
-                <td>${lastSeen}</td>
-                <td>
-                    <button class="btn btn-small" onclick="copyConfig('${config.value}')">کپی</button>
-                    <a href="/configs/${config.fingerprint}" class="btn btn-small btn-secondary">جزئیات</a>
-                </td>
-            </tr>
-        `;
+        const protocolCell = document.createElement('td');
+        protocolCell.appendChild(createEl('span', 'badge badge-info', config.protocol));
+        row.appendChild(protocolCell);
+        
+        row.appendChild(createEl('td', '', utility.formatDate(config.first_seen)));
+        row.appendChild(createEl('td', '', utility.formatDate(config.last_seen)));
+        
+        const actionsCell = document.createElement('td');
+        const copyButton = createEl('button', 'btn btn-small', 'کپی');
+        copyButton.type = 'button';
+        copyButton.addEventListener('click', () => utility.copyToClipboard(config.value || ''));
+        const detailsLink = createEl('a', 'btn btn-small btn-secondary', 'جزئیات');
+        detailsLink.href = `/configs/${encodeURIComponent(config.fingerprint || '')}`;
+        actionsCell.append(copyButton, detailsLink);
+        row.appendChild(actionsCell);
+        
+        fragment.appendChild(row);
     });
-    
-    container.innerHTML = html;
-}
-
-// Copy config to clipboard
-function copyConfig(config) {
-    utility.copyToClipboard(config);
+    container.appendChild(fragment);
 }
 
 // Setup config filters
@@ -424,7 +447,7 @@ function setupConfigSearch() {
         
         rows.forEach(row => {
             const text = row.textContent.toLowerCase();
-            row.style.display = text.includes(searchTerm) ? '' : 'none';
+            row.hidden = !text.includes(searchTerm);
         });
     }, 300);
     
@@ -464,17 +487,18 @@ async function testConfig() {
     }
     
     // Show loading
-    if (loadingIndicator) loadingIndicator.style.display = 'block';
-    resultsContainer.innerHTML = '';
+    if (loadingIndicator) loadingIndicator.hidden = false;
+    resultsContainer.replaceChildren();
     
     try {
         const result = await api.testConfig(config);
         renderTestResults(result);
     } catch (error) {
+        console.error('Error testing config:', error);
         utility.showToast('خطا در تست کانفیگ', 'error');
-        resultsContainer.innerHTML = '<p class="text-danger">خطا در تست کانفیگ</p>';
+        resultsContainer.appendChild(createEl('p', 'text-danger', 'خطا در تست کانفیگ'));
     } finally {
-        if (loadingIndicator) loadingIndicator.style.display = 'none';
+        if (loadingIndicator) loadingIndicator.hidden = true;
     }
 }
 
@@ -482,40 +506,61 @@ async function testConfig() {
 function renderTestResults(result) {
     const container = document.getElementById('test-results');
     if (!container) return;
+    container.replaceChildren();
     
     if (!result || !result.site_results) {
-        container.innerHTML = '<p>هیچ نتیجه‌ای یافت نشد</p>';
+        container.appendChild(createEl('p', '', 'هیچ نتیجه‌ای یافت نشد'));
         return;
     }
     
-    let html = '<div class="test-results">';
-    html += `<p><strong>کانفیگ:</strong> ${utility.truncate(result.config, 50)}</p>`;
-    html += `<p><strong>معتبر:</strong> ${result.valid ? '✅ بله' : '❌ خیر'}</p>`;
+    const wrapper = createEl('div', 'test-results');
+    
+    const configLine = document.createElement('p');
+    configLine.appendChild(createEl('strong', '', 'کانفیگ:'));
+    configLine.appendChild(document.createTextNode(' ' + utility.truncate(result.config, 50)));
+    wrapper.appendChild(configLine);
+    
+    const validLine = document.createElement('p');
+    validLine.appendChild(createEl('strong', '', 'معتبر:'));
+    validLine.appendChild(document.createTextNode(result.valid ? ' ✅ بله' : ' ❌ خیر'));
+    wrapper.appendChild(validLine);
     
     if (result.error) {
-        html += `<p class="text-danger">خطا: ${result.error}</p>`;
+        const errorLine = document.createElement('p');
+        errorLine.className = 'text-danger';
+        errorLine.appendChild(createEl('strong', '', 'خطا:'));
+        errorLine.appendChild(document.createTextNode(' ' + String(result.error)));
+        wrapper.appendChild(errorLine);
     } else {
-        html += '<p><strong>نتایج تست سایت‌ها:</strong></p>';
-        html += '<table class="test-results-table"><thead><tr><th>سایت</th><th>وضعیت</th><th>تاخیر</th></tr></thead><tbody>';
+        wrapper.appendChild(createEl('p', '', 'نتایج تست سایت‌ها:'));
         
+        const table = createEl('table', 'test-results-table');
+        const head = document.createElement('thead');
+        const headRow = document.createElement('tr');
+        ['سایت', 'وضعیت', 'تاخیر'].forEach(label => headRow.appendChild(createEl('th', '', label)));
+        head.appendChild(headRow);
+        table.appendChild(head);
+        
+        const body = document.createElement('tbody');
         for (const [site, info] of Object.entries(result.site_results)) {
             const status = info.success ? '✅ موفق' : '❌ ناموفق';
             const latency = info.latency ? `${Math.round(info.latency / 1000000)}ms` : '-';
-            html += `
-                <tr>
-                    <td>${site}</td>
-                    <td>${status}</td>
-                    <td>${latency}</td>
-                </tr>
-            `;
+            const row = document.createElement('tr');
+            row.appendChild(createEl('td', '', site));
+            row.appendChild(createEl('td', '', status));
+            row.appendChild(createEl('td', '', latency));
+            body.appendChild(row);
         }
+        table.appendChild(body);
+        wrapper.appendChild(table);
         
-        html += '</tbody></table>';
-        html += `<p><strong>موفقیت:</strong> ${result.total_success || 0}/${result.total_tested || 0} سایت</p>`;
+        const totalLine = document.createElement('p');
+        totalLine.appendChild(createEl('strong', '', 'موفقیت:'));
+        totalLine.appendChild(document.createTextNode(` ${result.total_success || 0}/${result.total_tested || 0} سایت`));
+        wrapper.appendChild(totalLine);
     }
     
-    html += '</div>';
-    container.innerHTML = html;
+    container.appendChild(wrapper);
 }
 
 // Load sites for dropdown
@@ -535,171 +580,3 @@ async function loadSites() {
         console.error('Error loading sites:', error);
     }
 }
-
-// Add CSS for toast notifications
-const toastStyle = document.createElement('style');
-toastStyle.textContent = `
-    .toast {
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        padding: 1rem 1.5rem;
-        border-radius: 8px;
-        background: #1e293b;
-        color: white;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-        z-index: 1000;
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        animation: slideIn 0.3s ease;
-    }
-    
-    .toast button {
-        background: none;
-        border: none;
-        color: white;
-        cursor: pointer;
-        font-size: 1.2rem;
-        opacity: 0.7;
-    }
-    
-    .toast button:hover {
-        opacity: 1;
-    }
-    
-    .toast-success {
-        border-left: 4px solid #22c55e;
-    }
-    
-    .toast-warning {
-        border-left: 4px solid #f59e0b;
-    }
-    
-    .toast-danger {
-        border-left: 4px solid #ef4444;
-    }
-    
-    .toast-info {
-        border-left: 4px solid #6366f1;
-    }
-    
-    @keyframes slideIn {
-        from {
-            transform: translateX(100%);
-            opacity: 0;
-        }
-        to {
-            transform: translateX(0);
-            opacity: 1;
-        }
-    }
-    
-    .progress-bar {
-        width: 100%;
-        height: 20px;
-        background: var(--card-bg);
-        border-radius: 10px;
-        overflow: hidden;
-    }
-    
-    .progress-fill {
-        height: 100%;
-        background: linear-gradient(90deg, var(--primary-color), var(--success-color));
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        padding-right: 5px;
-        color: white;
-        font-size: 0.75rem;
-        font-weight: 600;
-    }
-    
-    .chart {
-        width: 100%;
-    }
-    
-    .chart-bar {
-        margin-bottom: 0.5rem;
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-    }
-    
-    .chart-label {
-        width: 80px;
-        font-size: 0.875rem;
-        color: var(--text-secondary);
-    }
-    
-    .chart-bar-fill {
-        height: 20px;
-        background: var(--primary-color);
-        border-radius: 4px;
-        position: relative;
-        flex: 1;
-    }
-    
-    .chart-value {
-        position: absolute;
-        right: 5px;
-        top: 50%;
-        transform: translateY(-50%);
-        font-size: 0.75rem;
-        color: white;
-    }
-    
-    .chart-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-    
-    .chart-table th,
-    .chart-table td {
-        padding: 0.5rem;
-        text-align: right;
-        border-bottom: 1px solid var(--card-border);
-    }
-    
-    .btn-small {
-        padding: 0.25rem 0.75rem;
-        font-size: 0.8rem;
-    }
-    
-    .text-center {
-        text-align: center !important;
-    }
-    
-    .text-danger {
-        color: var(--danger-color) !important;
-    }
-    
-    .text-success {
-        color: var(--success-color) !important;
-    }
-    
-    .recent-activity ul {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-    }
-    
-    .recent-activity li {
-        padding: 0.5rem 0;
-        border-bottom: 1px solid var(--card-border);
-        display: flex;
-        justify-content: space-between;
-    }
-    
-    .activity-date {
-        color: var(--text-secondary);
-        font-size: 0.875rem;
-    }
-    
-    .test-results-table {
-        width: 100%;
-        margin-top: 1rem;
-    }
-`;
-document.head.appendChild(toastStyle);

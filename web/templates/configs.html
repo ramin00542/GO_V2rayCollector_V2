@@ -99,33 +99,6 @@
     </div>
 
     <script src="/static/js/app.js"></script>
-    <script>
-        // Load configs on page load
-        document.addEventListener('DOMContentLoaded', function() {
-            loadConfigs();
-        });
-        
-        // Pagination
-        let currentPage = 1;
-        const itemsPerPage = 50;
-        
-        document.getElementById('prev-page').addEventListener('click', function() {
-            if (currentPage > 1) {
-                currentPage--;
-                loadConfigs('', itemsPerPage, (currentPage - 1) * itemsPerPage);
-                updatePagination();
-            }
-        });
-        
-        document.getElementById('next-page').addEventListener('click', function() {
-            currentPage++;
-            loadConfigs('', itemsPerPage, (currentPage - 1) * itemsPerPage);
-            updatePagination();
-        });
-        
-        function updatePagination() {
-            document.getElementById('page-info').textContent = `صفحه ${currentPage} از 1`;
-        }
-    </script>
+    <script src="/static/js/pages.js"></script>
 </body>
 </html>

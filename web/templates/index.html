@@ -119,17 +119,6 @@
     </div>
 
     <script src="/static/js/app.js"></script>
-    <script>
-        // Load quick stats
-        fetch('/api/stats')
-            .then(response => response.json())
-            .then(data => {
-                document.getElementById('total-configs').textContent = data.total_configs || '0';
-                document.getElementById('valid-configs').textContent = data.valid_configs || '0';
-                document.getElementById('working-configs').textContent = data.working_configs || '0';
-                document.getElementById('last-update').textContent = new Date().toLocaleString('fa-IR');
-            })
-            .catch(err => console.error('Error loading stats:', err));
-    </script>
+    <script src="/static/js/pages.js"></script>
 </body>
 </html>

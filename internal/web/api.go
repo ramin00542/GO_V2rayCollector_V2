@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"mime"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -449,6 +450,14 @@ func (h *APIHandler) GetTestHandler(s *Server) http.HandlerFunc {
 			return
 		}
 
+		// Only JSON is accepted here: form-encoded POSTs belong to the HTML
+		// test page (/test) and would be a simple cross-site request.
+		mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+		if err != nil || mediaType != "application/json" {
+			writeError(w, http.StatusUnsupportedMediaType, "Content-Type must be application/json")
+			return
+		}
+
 		var payload struct {
 			Config string `json:"config"`
 		}
@@ -457,14 +466,9 @@ func (h *APIHandler) GetTestHandler(s *Server) http.HandlerFunc {
 			writeError(w, http.StatusBadRequest, "failed to read request body")
 			return
 		}
-		if len(body) > 0 {
-			if err := json.Unmarshal(body, &payload); err != nil {
-				writeError(w, http.StatusBadRequest, "invalid JSON body")
-				return
-			}
-		}
-		if payload.Config == "" {
-			payload.Config = r.FormValue("config")
+		if err := json.Unmarshal(body, &payload); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid JSON body")
+			return
 		}
 
 		config := strings.TrimSpace(payload.Config)

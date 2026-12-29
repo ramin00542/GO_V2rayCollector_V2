@@ -37,6 +37,7 @@
             <!-- Test Form -->
             <section class="form-section">
                 <form id="test-form" class="test-form">
+                    <input type="hidden" name="csrf_token" value="{{.csrf_token}}">
                     <div class="form-group">
                         <label for="config-input">کانفیگ:</label>
                         <textarea 
@@ -50,12 +51,12 @@
                     
                     <div class="form-actions">
                         <button type="submit" class="btn btn-primary">
-                            <span id="test-loading" style="display: none;">
+                            <span id="test-loading" hidden>
                                 <span class="loading"></span> در حال تست...
                             </span>
                             <span id="test-button-text">تست کن</span>
                         </button>
-                        <button type="button" class="btn btn-secondary" onclick="clearResults()">پاک کردن</button>
+                        <button type="button" class="btn btn-secondary" id="clear-results">پاک کردن</button>
                     </div>
                 </form>
             </section>
@@ -73,9 +74,9 @@
                 <h3>تست سریع</h3>
                 <p>یا یکی از کانفیگ‌های نمونه را تست کنید:</p>
                 <div class="quick-test-buttons">
-                    <button class="btn btn-secondary" onclick="testSampleConfig('vless')">تست VLESS نمونه</button>
-                    <button class="btn btn-secondary" onclick="testSampleConfig('vmess')">تست VMESS نمونه</button>
-                    <button class="btn btn-secondary" onclick="testSampleConfig('trojan')">تست Trojan نمونه</button>
+                    <button type="button" class="btn btn-secondary" data-sample="vless">تست VLESS نمونه</button>
+                    <button type="button" class="btn btn-secondary" data-sample="vmess">تست VMESS نمونه</button>
+                    <button type="button" class="btn btn-secondary" data-sample="trojan">تست Trojan نمونه</button>
                 </div>
             </section>
         </main>
@@ -87,26 +88,6 @@
     </div>
 
     <script src="/static/js/app.js"></script>
-    <script>
-        // Sample configs for quick testing
-        const sampleConfigs = {
-            vless: 'vless://test@example.com:443?type=ws&path=/vless&encryption=none',
-            vmess: 'vmess://eyJ2IjogIiIsInBvcnQiOiA0NDMsImhvc3QiOiAibG9jYWxob3N0IiwiaWQiOiAiY2FiY2RlZmdoIiwibmV0IjogIm5ldCIsInNuaSIjogInRlc3QiLCAidGxzIjogInRyd2UiLCJhbHBuIjogInRlc3QifQ==',
-            trojan: 'trojan://test@example.com:443'
-        };
-        
-        // Test sample config
-        function testSampleConfig(type) {
-            const configInput = document.getElementById('config-input');
-            configInput.value = sampleConfigs[type];
-            testConfig();
-        }
-        
-        // Clear results
-        function clearResults() {
-            document.getElementById('test-results').innerHTML = '<p class="text-secondary">نتایج در اینجا نمایش داده خواهد شد...</p>';
-            document.getElementById('config-input').value = '';
-        }
-    </script>
+    <script src="/static/js/pages.js"></script>
 </body>
 </html>
