@@ -41,8 +41,16 @@ func HeldHTTPProxies(entries []state.Entry) int {
 	return count
 }
 
+// renamePath is os.Rename; tests replace it to simulate a failing swap.
+var renamePath = os.Rename
+
+// Publish writes the snapshot into a sibling directory and swaps it into
+// place. The previous snapshot is moved aside (not deleted) before the new
+// one is activated and is restored if activation fails, so an interrupted
+// publish never leaves the output directory missing or half-written.
 func Publish(root string, entries []state.Entry, start, end time.Time, options SnapshotOptions) error {
 	next := root + ".next"
+	old := root + ".prev"
 	if err := os.RemoveAll(next); err != nil {
 		return err
 	}
@@ -50,11 +58,33 @@ func Publish(root string, entries []state.Entry, start, end time.Time, options S
 		os.RemoveAll(next)
 		return err
 	}
-	if err := os.RemoveAll(root); err != nil {
+
+	// Move the current snapshot aside. Removing it first (the old behaviour)
+	// left a window where neither the old nor the new tree existed.
+	hadOld := false
+	if _, err := os.Stat(root); err == nil {
+		_ = os.RemoveAll(old)
+		if err := renamePath(root, old); err != nil {
+			os.RemoveAll(next)
+			return fmt.Errorf("move previous snapshot aside: %w", err)
+		}
+		hadOld = true
+	} else if !os.IsNotExist(err) {
 		os.RemoveAll(next)
 		return err
 	}
-	return os.Rename(next, root)
+
+	if err := renamePath(next, root); err != nil {
+		if hadOld {
+			_ = renamePath(old, root)
+		}
+		os.RemoveAll(next)
+		return fmt.Errorf("activate new snapshot: %w", err)
+	}
+	if hadOld {
+		_ = os.RemoveAll(old)
+	}
+	return nil
 }
 
 func writeSnapshot(root string, entries []state.Entry, start, end time.Time, options SnapshotOptions) error {
