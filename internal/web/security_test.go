@@ -106,7 +106,32 @@ func TestStartAllowsLoopbackWithoutToken(t *testing.T) {
 	if err := s.Start(); err != nil {
 		t.Fatalf("loopback without token should start for local development: %v", err)
 	}
-	_ = s.Stop()
+	defer func() { _ = s.Stop() }()
+
+	// Port 0 is ephemeral: the OS picked a port and the server is actually
+	// reachable there, independent of whatever else listens on this machine.
+	port := s.Port()
+	if port == 0 {
+		t.Fatal("ephemeral port was not recorded after Start")
+	}
+	client := &http.Client{Timeout: 5 * time.Second}
+	resp, err := client.Get("http://" + s.Addr() + "/api/health")
+	if err != nil {
+		t.Fatalf("health request to ephemeral port %d failed: %v", port, err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("health status = %d, want 200", resp.StatusCode)
+	}
+}
+
+func TestStartRejectsInvalidPort(t *testing.T) {
+	t.Setenv(TokenEnvVar, "")
+	s := NewServer(ServerConfig{Host: "127.0.0.1", Port: 70000, Paths: config.Paths{Root: t.TempDir()}})
+	if err := s.Start(); err == nil {
+		_ = s.Stop()
+		t.Fatal("Start should reject a port above 65535")
+	}
 }
 
 func TestAuthMiddlewareDisabledWithoutToken(t *testing.T) {
@@ -179,8 +204,8 @@ func TestNewServerDefaults(t *testing.T) {
 	if s.host != "127.0.0.1" {
 		t.Fatalf("default host = %q, want 127.0.0.1", s.host)
 	}
-	if s.port != 8080 {
-		t.Fatalf("default port = %d, want 8080", s.port)
+	if s.port != 0 {
+		t.Fatalf("omitted port = %d, want 0 (ephemeral; the CLI passes 8080 explicitly)", s.port)
 	}
 	if s.token != "from-env" {
 		t.Fatalf("token = %q, want value from env", s.token)

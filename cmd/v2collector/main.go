@@ -469,7 +469,6 @@ func runWebServer(paths config.Paths) {
 		exitError(err)
 	}
 
-	fmt.Printf("Starting web server on %s:%d\n", *host, *port)
 	fmt.Println("Press Ctrl+C to stop")
 
 	// Create context for graceful shutdown
@@ -488,6 +487,8 @@ func runWebServer(paths config.Paths) {
 	if err := server.Start(); err != nil {
 		exitError(err)
 	}
+	// Print the real listening address: with -port 0 the OS picked the port.
+	fmt.Printf("Web server listening on http://%s\n", server.Addr())
 
 	// Wait for interrupt signal
 	<-ctx.Done()

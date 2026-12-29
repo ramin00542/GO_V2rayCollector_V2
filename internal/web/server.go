@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -62,10 +63,10 @@ func NewServer(cfg ServerConfig) *Server {
 	if host == "" {
 		host = "127.0.0.1"
 	}
+	// Port 0 means "let the OS pick a free port" (ephemeral); the CLI passes
+	// 8080 explicitly as its default. Tests use 0 so they never collide with
+	// whatever is listening on the machine.
 	port := cfg.Port
-	if port == 0 {
-		port = 8080
-	}
 
 	token := cfg.Token
 	if token == "" {
@@ -96,9 +97,21 @@ func NewServer(cfg ServerConfig) *Server {
 	}
 }
 
-// Addr returns the address the server listens on
+// Addr returns the address the server listens on. For an ephemeral port
+// (Port 0) it returns the port actually assigned by the OS after Start.
 func (s *Server) Addr() string {
-	return fmt.Sprintf("%s:%d", s.host, s.port)
+	s.mu.RLock()
+	port := s.port
+	s.mu.RUnlock()
+	return net.JoinHostPort(s.host, strconv.Itoa(port))
+}
+
+// Port returns the configured (or, after Start with Port 0, the assigned)
+// port.
+func (s *Server) Port() int {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.port
 }
 
 // Handler returns the full HTTP handler with security middleware applied.
@@ -117,6 +130,10 @@ func (s *Server) Start() error {
 		return fmt.Errorf("refusing to bind %s without a token: set -token or %s, or bind a loopback host for local development", s.host, TokenEnvVar)
 	}
 
+	if p := s.Port(); p < 0 || p > 65535 {
+		return fmt.Errorf("invalid port %d: must be between 0 and 65535", p)
+	}
+
 	s.server = &http.Server{
 		Addr:              s.Addr(),
 		Handler:           s.Handler(),
@@ -131,6 +148,15 @@ func (s *Server) Start() error {
 	if err != nil {
 		return fmt.Errorf("listen on %s: %w", s.server.Addr, err)
 	}
+
+	// With Port 0 the kernel chose the port; remember it so Addr() and Port()
+	// report the real listening address (and callers can build URLs).
+	if tcp, ok := listener.Addr().(*net.TCPAddr); ok {
+		s.mu.Lock()
+		s.port = tcp.Port
+		s.mu.Unlock()
+	}
+	s.server.Addr = listener.Addr().String()
 
 	s.logger.Info("Starting web server", "address", listener.Addr().String())
 

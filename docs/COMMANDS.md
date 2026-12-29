@@ -40,6 +40,7 @@ XRAY_PATH=/usr/local/bin/xray ./v2collector quality   # use a specific Xray bina
 ./v2collector build-site -out /tmp/site               # then open /tmp/site/index.html
 
 ./v2collector web -port 8080                                  # http://localhost:8080
+./v2collector web -port 0                                     # let the OS pick a free port (printed on start)
 ./v2collector web -host 0.0.0.0 -port 8080 -token "long-random-secret"
 ```
 
