@@ -38,10 +38,12 @@ func (r *recordingNotifier) count() int {
 	return len(r.sent)
 }
 
-func (r *recordingNotifier) last() map[string]interface{} {
+func (r *recordingNotifier) all() []map[string]interface{} {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return r.sent[len(r.sent)-1]
+	out := make([]map[string]interface{}, len(r.sent))
+	copy(out, r.sent)
+	return out
 }
 
 // TestUpdatePersistsLastConfigsAndNotifiesDelta pins the baseline count and
@@ -78,16 +80,31 @@ func TestUpdatePersistsLastConfigsAndNotifiesDelta(t *testing.T) {
 		t.Fatalf("after second update: CurrentConfigs=%d LastConfigs=%d, want 3/3 (baseline must advance)", state.CurrentConfigs, state.LastConfigs)
 	}
 
+	// Notifications are sent from their own goroutines, so they may arrive in
+	// any order. Wait for the second update's notification by content instead
+	// of assuming the last recorded one is the newest.
 	deadline := time.Now().Add(2 * time.Second)
-	for rec.count() < 2 && time.Now().Before(deadline) {
+	var second map[string]interface{}
+	for time.Now().Before(deadline) {
+		for _, sent := range rec.all() {
+			if sent["new_configs"] == 3 {
+				second = sent
+				break
+			}
+		}
+		if second != nil && rec.count() >= 2 {
+			break
+		}
 		time.Sleep(5 * time.Millisecond)
+	}
+	if second == nil {
+		t.Fatalf("no notification with new_configs=3 among %v", rec.all())
+	}
+	if second["change"] != 1 {
+		t.Fatalf("second update notification = %v, want change=1", second)
 	}
 	if rec.count() != 2 {
 		t.Fatalf("recorded %d notifications, want 2", rec.count())
-	}
-	last := rec.last()
-	if last["new_configs"] != 3 || last["change"] != 1 {
-		t.Fatalf("second notification details = %v, want new_configs=3 change=1", last)
 	}
 
 	// The saved state file must carry the advanced baseline too.
