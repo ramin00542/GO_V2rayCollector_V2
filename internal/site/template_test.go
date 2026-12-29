@@ -26,7 +26,7 @@ func TestSignalStationPage(t *testing.T) {
 	for _, want := range []string{
 		`class="ledger-strip"`,
 		"کانفیگ سالم تست‌شده", // working/all has 4 configs in the fixture
-		"<span class=\"num\">۴</span>",
+		"<span class=\"num\" id=\"stat-working\">۴</span>",
 		"کشور", "پروتکل", "لینک اشتراک",
 		`id="countdown"`, `id="cycle-fill"`, `id="age"`,
 		"تا چرخه‌ی بعدی به‌روزرسانی (تقریبی)",
