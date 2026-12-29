@@ -1934,6 +1934,12 @@
       "kind": "subscription"
     },
     {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ3MTM0NA.fTz6PH5gGwuDliN2JZaH4HSog_tf-Cd3VUCVAoOZ2cY",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ3MTM0NQ.6KpKKSrsFhyevEZjvK7qgxNVNxmbOep8A6eZ3Gfw83s",
       "enabled": true,
       "name": "auto-discovered",
@@ -1970,6 +1976,12 @@
       "kind": "subscription"
     },
     {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ3Mzc0NQ.kr5pRRV06565GT2cwJ2K2m00Avl78A9MfD2WBCJ8rDw",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ3Mzc2Mw.0fcNQkEG3T3JvhwhfZOoMx22-BNcVS1LQph-mu__P3Q",
       "enabled": true,
       "name": "auto-discovered",
@@ -1983,6 +1995,12 @@
     },
     {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ3MzgwMA.taZNv5wuAWz5MMcgdTO5hz8zGlQMPQ1GXoaXcmx0SLE",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ3MzgxOA.TuguJxpZzP9j1VMwa7EZnLhrSY78-J1Eb_Ip2eAfoag",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
@@ -2024,7 +2042,19 @@
       "kind": "subscription"
     },
     {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ3NjIxMg.Y-KZEBdUO-rfFx_6JJvDXqfjK0jBnMcfjnjIqelmPvQ",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ3NjIyNw.P6Enfa9FCxBswOEN8UuHV68iNm7Sxr9-AgR5JyyhIMU",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ3ODU0OA.mkpuQOnlUfKgS0TgjaTVLs2XYsw41Cjk7msjVNIrZZk",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
@@ -2049,6 +2079,12 @@
     },
     {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ3ODU5MA.3YH0giyubGBNna1fdtwLMSoEPcQNTUrlfI12Ovj_4SY",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ3ODUzNA.4ZGfjgshsHlMFf_a1tBNNPpodth9nr4XhvjvEsxn_08",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
@@ -2090,6 +2126,12 @@
       "kind": "subscription"
     },
     {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4MTA0OQ.27kf6AzbQadUfqtYRO9zzpZsApW4sIbTeZsEAVh0-Jg",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4MTAxMg.er2TZSID1gbZOOvwbQpIG3ltgWpVfSz-VYykJVNFUjU",
       "enabled": true,
       "name": "auto-discovered",
@@ -2115,6 +2157,30 @@
     },
     {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4MjE1OQ.77aLbTFtTlotTn4jHBhRzog5m1e4t6v-hBIzxzol8c0",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4MjE3NQ.HQJ6P5ftFcRl03ya_I1O61sYjcYGsLmXV95yRaxcTvo",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4MjE5MA.SoYlFZQZ90kKuzkZhZdXlqbtPbRV9K1GJcIT8CvNnqc",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4MjI1MQ.DemJ5O-s3WyGh0x6E_vhe3v73aI_GRCxjDc3ynRuUqw",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4MjIwNA.2rEjTFv5EiJBMJF8LYVHO2FnPO6-WbGIzdUPgKNWbZg",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
@@ -2150,6 +2216,18 @@
       "kind": "subscription"
     },
     {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4NDU4Ng.iAFhZM9IhYF8cTa8lu23ywBIZ0WOI1xXFVEzyaRUn_U",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4NDYyNg.mQS0ltbH8TegDbXk8DPmndVc8IQhqzgnvM1oaXGfAMo",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4Njk0NQ.PQpFSxlnKkI1z8PHUarRI7LcHPq9O6ZdPt2DpYr304A",
       "enabled": true,
       "name": "auto-discovered",
@@ -2162,7 +2240,25 @@
       "kind": "subscription"
     },
     {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4Njk2NA.yvuJDc0B7L3iH15Jnt26Z_-KRKFwKrnNlK6wT0gBQ4s",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4Njk2NQ.dkUKAVEOXBMIOS9l4MkRGupNYmi13yfiAH4eLJB4QiU",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4Njk4Mw.hClPnU9bF17aDdM0gsMf9HIRuMpjgg_DY8X0lZAuNqo",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4NzA1Nw.RI0UF75AkkqhOfgzNlsJ6AiRVXYE1ZdTypeRNi8LUBM",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
@@ -2180,7 +2276,19 @@
       "kind": "subscription"
     },
     {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4NzAzOA._BaoxRBW44eOG-kYwdySoYgWKeflSQ3fOXPfxzYseWI",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4NzAzOQ.bLORtIKCxxWuvEILso_nbr5HWj53zUNIFRGRGbjILkc",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4NzExMQ.DwM2hSmV-tUrXl5rk-bL1mtJvf5AT2bjb_aWMmL54Us",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
@@ -2198,13 +2306,49 @@
       "kind": "subscription"
     },
     {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4ODE3NA.zX4ETSKxWJq1LfUFn2o6B48hSq_7cFgz2WmJieLugIM",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4ODE4OA.6velXLVXQ7F_L9ScoQHAMb6M6tVDjjjw1eUaxyLDgFA",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4ODEzMg.PtPlETozhLaDirjbV1MatbAtj_XTq_Kdwrt19gphR3s",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
     },
     {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4ODEzMw.CnSaOAxi_qXxHuMxKoY6lSU4s4oWELLUnSZrw2Xkwpg",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4ODI0Mg.qndUIT1D1ssi2QPaB0zZXTYadMfJZV8hODAjTbPb35E",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4ODI1NQ.Qjn73nYhYM9ra-NBkwjtcZMBgC7vaLma-5Nsty8swNU",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4ODIwMg.UNQrYdbrSiuFtfXjD2KV1s-Iyj9DZfyZ_z6Sz6qNEqE",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ4ODIxNQ.xsH89Vc9pgQ6vgK7R0SV8Qf19xKXyxnuyd6DKd8mWTQ",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
@@ -2240,6 +2384,12 @@
       "kind": "subscription"
     },
     {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5MDY5OA.T64g8CYKveDV5vvnYZ6mwlnUeAhmZT9mPMjteH1OYP4",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5MDYwNg.jMM6y-3kMiTUTLEn6P4piUVGhASbjnAxx_lYs1wR3Es",
       "enabled": true,
       "name": "auto-discovered",
@@ -2247,6 +2397,156 @@
     },
     {
       "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5MDYyNQ.tZDSAxkakmPEjd6VyffT3FyfRNLZRuIhHAGxBSTOQFw",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5MTc0Mg.FG6AUqNpLk_IUBy24t3oChmhvfQhn9JqlB2BC-0AzxA",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5MTc0Mw.MQ7Y-IxHUsENKEjkKug8JtJXRrNgdE2qntE8VmmzdB8",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5MTc1Mg.eUJ8lWeBwRnow1djVitFTIhv1Oilu4VswUVHjhDaZbA",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5MTc2MQ.ILddDCIRBpfj-d-v6GuIr0Yx837yPamXrJ4JEpXPleo",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5MTc2Mg.EJd4eUfbEMOUXZbq0bZ5EqhcCViv38IXlYneeIqzSUI",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5MTc3MQ.7Ze8pzPSkfm87DXViEJ8VhMzWYQBYsUkS-x9GpDC9Pk",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5MTc4MQ.2E6HXOBDeoxINDxbKqic3hHyZj_FA9NgtwH3hit4yfY",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5MTc5MQ.s1dQPMWvhN8j-yh8YbgJh2G8vDXKCf7SLZ-tXOblKq8",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5MTcyMg.mVtI-wwdyUeLpRbz5-IoGrKWxFCMyy77dFG7CiY6rBI",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5MTczMg.pJouYPh3PLK1kesP4oFOVvvsKwazJUEk1Kn8Pg4aBFA",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5MTgwMA.sHdTBbJVUzx-jNLT2B8MvV3L7kS6bspBsyAZM9kV3JI",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5MTgxMA.ujuWT2-u-_JBEvDbCwgR2WJpNUPjDdK7hb8fXoScK2U",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5MTgxOQ.exlD0-28oozw1aU_TvT5mNhn0eGavg7ypaWMGsjPqU4",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5NDE1NQ.w12wJh0yXYBWWvAAOrZP6Ojdk5urVxt9crDGT31uvOc",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5NDE2OA.sRPAyoIOzWW158dH83G5DwR48n-HMJwoghT6pMmZWm4",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5NDE4Mw.N_BhAj5xLoDiuUAvcvJkwEvY4DuhzFpc4cjpC6v8cQU",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5NDE5OQ.aQ41q48xTipQ7RdbXdVZEX4cc1mzr3Wck8XhrLP6O-M",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5NDEzOQ.tGouUKOcnMleQvCqeYghS5uTmchuXTSIwgaLyqfMW0o",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5NDI0Ng._cjVPsC8NahyS7fEmHF-2M2XlKTQoVdknC5yVL6oMpQ",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5NDI3Nw.50tLPEpRauMIbiwXKIBgus4qjcwqyEqIqdDPSVpsVGE",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5NDI5Mg.5sCufyo8DRaumRrbTdVlL3ZFKYyO3xnwySCWY-GPRaw",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5NDIxNQ.5FlEKk29gMzhz3Q6yONbHEHYj_E3Ldts-mntXrYztLU",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5NDIzMQ.OhUQ5abvBkRz5olC98XBQSiepBkFHthbSWjOZsYNLPI",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5NDMwNA.Z0D9ie6c8N4yBZh62zMnp4Gta1S5xO0ZRMpPgh6MmX4",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
+      "url": "https://sub.speedest.org/sub/djMsMzI0MzIsMTc5ODQ5NDMwNw._dEYOeVVRet553VegF01x9fDrsHhfTdFpO9vX4XsZRM",
       "enabled": true,
       "name": "auto-discovered",
       "kind": "subscription"
