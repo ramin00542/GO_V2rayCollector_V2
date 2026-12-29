@@ -3,6 +3,7 @@ package domain
 import (
 	"net/url"
 	"regexp"
+	"sort"
 	"strings"
 )
 
@@ -100,21 +101,111 @@ func lastURL(match string) string {
 // `Get "<url>": ...`) by replacing it with SourceID(sourceURL), and removes
 // any other third-party /sub/<token> URL. Use it before an error reaches a
 // log, a report or a state file.
+//
+// The link is matched in the spellings it takes when it travels through
+// error text: as written, normalised by net/url, with the password masked
+// by URL.Redacted, with or without a trailing slash, with a lower-case
+// host, percent-encoded, and with JSON-escaped slashes. Credential-like
+// pieces of the link (16+ character path segments, query values and a
+// userinfo password) are replaced on their own too, because one of them can
+// reach a message escaped or quoted without the rest of the URL.
 func RedactSourceURL(message, sourceURL string) string {
 	sourceURL = strings.TrimSpace(sourceURL)
 	if sourceURL != "" {
 		id := SourceID(sourceURL)
-		variants := []string{sourceURL}
-		if parsed, err := url.Parse(sourceURL); err == nil {
-			variants = append(variants, parsed.String(), parsed.Redacted())
+		for _, variant := range sourceURLVariants(sourceURL) {
+			message = strings.ReplaceAll(message, variant, id)
 		}
-		for _, variant := range variants {
-			if variant != "" {
-				message = strings.ReplaceAll(message, variant, id)
-			}
+		for _, secret := range sourceURLSecrets(sourceURL) {
+			message = strings.ReplaceAll(message, secret, id)
 		}
 	}
 	return RedactSubscriptionTokens(message)
+}
+
+// sourceURLVariants lists the spellings of a source link in error text,
+// longest first so a longer spelling is never half-replaced by a shorter
+// one.
+func sourceURLVariants(sourceURL string) []string {
+	seen := map[string]bool{}
+	var out []string
+	add := func(v string) {
+		if v != "" && !seen[v] {
+			seen[v] = true
+			out = append(out, v)
+		}
+	}
+	add(sourceURL)
+	add(strings.ReplaceAll(sourceURL, "/", `\/`))
+	add(url.QueryEscape(sourceURL))
+	add(url.PathEscape(sourceURL))
+	if parsed, err := url.Parse(sourceURL); err == nil {
+		add(parsed.String())
+		add(parsed.Redacted())
+		if parsed.Host != "" {
+			lower := *parsed
+			lower.Host = strings.ToLower(parsed.Host)
+			add(lower.String())
+		}
+		if path := parsed.Path; path != "" && path != "/" {
+			trimmed := strings.TrimSuffix(path, "/")
+			withoutSlash := *parsed
+			withoutSlash.Path = trimmed
+			withSlash := *parsed
+			withSlash.Path = trimmed + "/"
+			add(withoutSlash.String())
+			add(withSlash.String())
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return len(out[i]) > len(out[j]) })
+	return out
+}
+
+// minRedactedSecretLen is the shortest credential-like piece redacted on
+// its own (without the surrounding URL). Subscription tokens, panel keys
+// and UUIDs are longer; ordinary words in a URL path are not matched.
+const minRedactedSecretLen = 16
+
+// sourceURLSecrets returns the credential-like pieces of a source link:
+// the userinfo password, and every path segment (raw and percent-decoded)
+// and query value of minRedactedSecretLen or more characters, each also in
+// its percent-encoded spellings.
+func sourceURLSecrets(sourceURL string) []string {
+	parsed, err := url.Parse(sourceURL)
+	if err != nil {
+		return nil
+	}
+	seen := map[string]bool{}
+	var out []string
+	add := func(raw string) {
+		if len(raw) < minRedactedSecretLen {
+			return
+		}
+		for _, v := range []string{raw, url.QueryEscape(raw), url.PathEscape(raw)} {
+			if !seen[v] {
+				seen[v] = true
+				out = append(out, v)
+			}
+		}
+	}
+	if parsed.User != nil {
+		if password, ok := parsed.User.Password(); ok {
+			add(password)
+		}
+	}
+	for _, segment := range strings.Split(parsed.EscapedPath(), "/") {
+		add(segment)
+	}
+	for _, segment := range strings.Split(parsed.Path, "/") {
+		add(segment)
+	}
+	for _, values := range parsed.Query() {
+		for _, value := range values {
+			add(value)
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return len(out[i]) > len(out[j]) })
+	return out
 }
 
 // proxyQueryKeys are the query keys an http(s) proxy link may carry: remark

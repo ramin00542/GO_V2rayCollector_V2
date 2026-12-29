@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -65,6 +66,53 @@ func TestRedactSourceURL(t *testing.T) {
 	}
 	if got := RedactSourceURL("plain error", ""); got != "plain error" {
 		t.Fatalf("message changed: %q", got)
+	}
+}
+
+// The same link reaches error text in several spellings; every one of them
+// must be redacted, and ordinary text must stay untouched.
+func TestRedactSourceURLSpellings(t *testing.T) {
+	const queryToken = fakeToken + "Q"
+	source := "https://panel.example.com:2096/sub/" + fakeToken + "?token=" + queryToken
+	id := SourceID(source)
+
+	spellings := []string{
+		source,
+		"https://PANEL.Example.COM:2096/sub/" + fakeToken + "?token=" + queryToken, // host case differs
+		source + "/",                                  // trailing slash
+		strings.ReplaceAll(source, "/", `\/`),         // JSON-escaped slashes
+		url.QueryEscape(source),                       // percent-encoded whole link
+		url.PathEscape(source),                        // same, path-escaped form
+		`Get "` + source + `": dial tcp: i/o timeout`, // net/http spelling
+		"GET " + source + ": HTTP 404",                // fetch.HTTPError spelling
+		"callback failed for " + fakeToken,            // lone path token
+		"callback failed for " + queryToken,           // lone query value
+		"encoded token " + url.QueryEscape(fakeToken), // escaped lone token
+	}
+	for _, spelling := range spellings {
+		got := RedactSourceURL("error: "+spelling+" (retry)", source)
+		if strings.Contains(got, fakeToken) || strings.Contains(got, queryToken) {
+			t.Fatalf("spelling not redacted: %q -> %q", spelling, got)
+		}
+		if !strings.Contains(got, id) && !strings.Contains(got, RedactedURL) {
+			t.Fatalf("redaction left no source ID: %q -> %q", spelling, got)
+		}
+	}
+
+	// URL.Redacted() masks the password; that spelling embeds the token link.
+	withPassword := "https://user:FAKEPASSWORD123456@panel.example.com:2096/sub/" + fakeToken
+	parsed, err := url.Parse(withPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := RedactSourceURL("fetch "+parsed.Redacted()+" failed", withPassword); strings.Contains(got, fakeToken) || strings.Contains(got, "panel.example.com") {
+		t.Fatalf("masked-password spelling not redacted: %q", got)
+	}
+
+	// Short path words are not credential-like and must not be replaced.
+	plain := "https://example.com/news/today"
+	if got := RedactSourceURL("the news today", plain); got != "the news today" {
+		t.Fatalf("ordinary text changed: %q", got)
 	}
 }
 

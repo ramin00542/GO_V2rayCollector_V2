@@ -17,6 +17,7 @@ import (
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/cdn"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/compare"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/config"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/health"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/logging"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/notification"
@@ -180,8 +181,8 @@ func purgeNonConfigs(paths config.Paths) {
 	if err != nil {
 		exitError(err)
 	}
-	fmt.Printf("purge-nonconfigs: state configs=%d candidates=%d quality=%d health_errors_redacted=%d; files scanned=%d changed=%d entries_removed=%d\n",
-		counts.ConfigsDropped, counts.CandidatesDropped, counts.QualityDropped, counts.HealthRedacted, counts.FilesScanned, counts.FilesChanged, counts.EntriesRemoved)
+	fmt.Printf("purge-nonconfigs: state configs=%d candidates=%d quality=%d health_errors_redacted=%d origins_hashed=%d; files scanned=%d changed=%d entries_removed=%d\n",
+		counts.ConfigsDropped, counts.CandidatesDropped, counts.QualityDropped, counts.HealthRedacted, counts.OriginsHashed, counts.FilesScanned, counts.FilesChanged, counts.EntriesRemoved)
 }
 
 func collect(paths config.Paths) {
@@ -705,7 +706,7 @@ func testManual(paths config.Paths, input string) {
 	timestamp := time.Now().Format("20060102_150405")
 	reportConfig := tester.ReportConfig{
 		OutputDir:      paths.ReportsDir,
-		ReportName:     fmt.Sprintf("manual_test_%s_%s", timestamp, sanitizeFilename(input)),
+		ReportName:     fmt.Sprintf("manual_test_%s_%s", timestamp, inputReportName(input)),
 		MarkdownReport: true,
 		JSONReport:     true,
 	}
@@ -787,6 +788,16 @@ func removeDuplicateConfigs(configs []string) []string {
 		}
 	}
 	return result
+}
+
+// inputReportName is the file-name part taken from a CLI input (a config
+// link or a pasted list): only whether text was given and a short hash of
+// it. Config links carry credentials, so they never reach a file name.
+func inputReportName(input string) string {
+	if strings.TrimSpace(input) == "" {
+		return "input"
+	}
+	return domain.SourceID(input)
 }
 
 func sanitizeFilename(input string) string {

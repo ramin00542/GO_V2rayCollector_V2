@@ -18,3 +18,17 @@ func SourceID(url string) string {
 	sum := sha256.Sum256([]byte(url))
 	return "src-" + hex.EncodeToString(sum[:5])
 }
+
+// IsSourceID reports whether s has the shape of a SourceID value: "src-"
+// followed by 10 lowercase hex digits.
+func IsSourceID(s string) bool {
+	if len(s) != len("src-")+10 || !strings.HasPrefix(s, "src-") {
+		return false
+	}
+	for _, r := range s[len("src-"):] {
+		if (r < '0' || r > '9') && (r < 'a' || r > 'f') {
+			return false
+		}
+	}
+	return true
+}

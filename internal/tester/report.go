@@ -1,6 +1,8 @@
 package tester
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -8,6 +10,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
 )
 
 // ReportConfig contains configuration for generating reports
@@ -41,10 +45,32 @@ func GenerateAndSaveReport(results []ConfigTestResult, sites []TargetSite, confi
 	return report, nil
 }
 
+// subscriptionFilename is the name used for a subscription's report files
+// and directories: its source ID. The URL is never used, because a
+// subscription link can carry a personal token and these names end up in
+// file listings and paths.
+func subscriptionFilename(subURL string) string {
+	id := domain.SourceID(subURL)
+	if id == "" {
+		return ""
+	}
+	return "subscription_" + id
+}
+
+// configReportName is the file-name stem for a single config's report: a
+// hash of the config value. The value itself embeds credentials (UUIDs,
+// passwords) and must not appear in a file name.
+func configReportName(configValue string) string {
+	if strings.TrimSpace(configValue) == "" {
+		return ""
+	}
+	sum := sha256.Sum256([]byte(configValue))
+	return "config_" + hex.EncodeToString(sum[:8])
+}
+
 // SaveSubscriptionTestReport saves a report for a specific subscription
 func SaveSubscriptionTestReport(report TestReport, subURL string, outputDir string) error {
-	// Create a safe filename from the URL
-	filename := sanitizeFilename(subURL)
+	filename := subscriptionFilename(subURL)
 	if filename == "" {
 		filename = "subscription_test_" + time.Now().Format("20060102_150405")
 	}
@@ -94,8 +120,7 @@ func SaveIndividualConfigReports(results []ConfigTestResult, outputDir string) e
 	}
 
 	for _, result := range results {
-		// Create a safe filename
-		filename := sanitizeFilename(result.ConfigValue)
+		filename := configReportName(result.ConfigValue)
 		if filename == "" {
 			filename = fmt.Sprintf("config_%d", time.Now().UnixNano())
 		}
@@ -307,35 +332,6 @@ func GenerateDailyReport(reports []TestReport, path string) error {
 	return os.WriteFile(path, []byte(sb.String()), 0644)
 }
 
-// sanitizeFilename creates a safe filename from a string
-func sanitizeFilename(input string) string {
-	// Remove invalid characters
-	input = strings.ReplaceAll(input, "/", "_")
-	input = strings.ReplaceAll(input, "\\", "_")
-	input = strings.ReplaceAll(input, ":", "_")
-	input = strings.ReplaceAll(input, "*", "_")
-	input = strings.ReplaceAll(input, "?", "_")
-	input = strings.ReplaceAll(input, "\"", "_")
-	input = strings.ReplaceAll(input, "<", "_")
-	input = strings.ReplaceAll(input, ">", "_")
-	input = strings.ReplaceAll(input, "|", "_")
-
-	// Trim to reasonable length
-	if len(input) > 100 {
-		input = input[:100]
-	}
-
-	// Remove leading/trailing spaces and dots
-	input = strings.TrimSpace(input)
-	input = strings.Trim(input, ".")
-
-	if input == "" {
-		return ""
-	}
-
-	return input
-}
-
 // GetReportPath returns the path for a report based on timestamp
 func GetReportPath(outputDir string, reportType string) string {
 	timestamp := time.Now().Format("20060102_150405")
@@ -345,7 +341,7 @@ func GetReportPath(outputDir string, reportType string) string {
 
 // GetSubscriptionReportPath returns the path for a subscription report
 func GetSubscriptionReportPath(outputDir string, subURL string) string {
-	filename := sanitizeFilename(subURL)
+	filename := subscriptionFilename(subURL)
 	if filename == "" {
 		filename = "subscription_" + time.Now().Format("20060102_150405")
 	}

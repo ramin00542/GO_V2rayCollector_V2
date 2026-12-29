@@ -24,7 +24,11 @@ import (
 
 // SubscriptionState tracks the state of a subscription
 type SubscriptionState struct {
-	URL            string    `json:"url"`
+	// Source is the subscription's short source ID (domain.SourceID). The URL
+	// is never stored here: a subscription link can carry a personal token,
+	// and this struct is written to updater_state.json and passed to logs and
+	// notification channels.
+	Source         string    `json:"source"`
 	LastUpdate     time.Time `json:"last_update"`
 	LastHash       string    `json:"last_hash"`
 	LastConfigs    int       `json:"last_configs"`
@@ -245,15 +249,19 @@ func (u *Updater) updateAll(ctx context.Context) error {
 		}
 
 		if err := u.updateSubscription(ctx, sub); err != nil {
-			u.logger.Error("failed to update subscription", "url", sub.URL, "error", err)
+			// Fetch errors embed the URL; neither the log nor the notification
+			// may carry it, so both get the source ID and a redacted error.
+			sourceID := domain.SourceID(sub.URL)
+			errText := domain.RedactSourceURL(err.Error(), sub.URL)
+			u.logger.Error("failed to update subscription", "source", sourceID, "error", errText)
 
 			// Send notification if configured
 			if u.config.NotifyOnError && u.notifier != nil {
 				go func() {
 					if err := u.notifier.Send(ctx, "خطا در آپدیت ساب", map[string]interface{}{
-						"url":   sub.URL,
-						"error": err.Error(),
-						"time":  time.Now().Format(time.RFC3339),
+						"source": sourceID,
+						"error":  errText,
+						"time":   time.Now().Format(time.RFC3339),
 					}); err != nil {
 						u.logger.Error("failed to send error notification", "error", err)
 					}
@@ -274,12 +282,13 @@ func (u *Updater) updateAll(ctx context.Context) error {
 // held around map access, never across the network fetch, and every value
 // the async notification needs is copied before the goroutine starts.
 func (u *Updater) updateSubscription(ctx context.Context, sub domain.Source) error {
+	id := domain.SourceID(sub.URL)
 	u.mu.RLock()
-	state, exists := u.states[sub.URL]
+	state, exists := u.states[id]
 	u.mu.RUnlock()
 	if !exists {
 		state = SubscriptionState{
-			URL:        sub.URL,
+			Source:     id,
 			LastUpdate: time.Now().UTC(),
 		}
 	}
@@ -287,9 +296,10 @@ func (u *Updater) updateSubscription(ctx context.Context, sub domain.Source) err
 	// Fetch the subscription content (without holding the lock).
 	content, err := u.fetchSubscription(ctx, sub.URL)
 	if err != nil {
-		state.Error = err.Error()
+		// Fetch errors embed the URL (net/http does); redact before storing.
+		state.Error = domain.RedactSourceURL(err.Error(), sub.URL)
 		u.mu.Lock()
-		u.states[sub.URL] = state
+		u.states[id] = state
 		u.mu.Unlock()
 		return err
 	}
@@ -309,7 +319,7 @@ func (u *Updater) updateSubscription(ctx context.Context, sub domain.Source) err
 	if state.LastHash == currentHash {
 		state.Updated = false
 		u.mu.Lock()
-		u.states[sub.URL] = state
+		u.states[id] = state
 		u.mu.Unlock()
 		return nil
 	}
@@ -338,21 +348,20 @@ func (u *Updater) updateSubscription(ctx context.Context, sub domain.Source) err
 	newConfigs := state.CurrentConfigs
 
 	u.mu.Lock()
-	u.states[sub.URL] = state
+	u.states[id] = state
 	u.mu.Unlock()
 
 	// Save the new content to file
 	if err := u.saveSubscriptionContent(sub.URL, content); err != nil {
-		u.logger.Error("failed to save subscription content", "url", sub.URL, "error", err)
+		u.logger.Error("failed to save subscription content", "source", id, "error", domain.RedactSourceURL(err.Error(), sub.URL))
 	}
 
 	// Send notification if configured. Only copied values are captured: the
 	// closure must not read `state` while the function is still running.
 	if u.config.NotifyOnUpdate && u.notifier != nil {
-		subURL := sub.URL
 		go func() {
 			if err := u.notifier.Send(ctx, "سب آپدیت شد!", map[string]interface{}{
-				"url":         subURL,
+				"source":      id,
 				"new_configs": newConfigs,
 				"change":      change,
 				"time":        time.Now().Format(time.RFC3339),
@@ -395,9 +404,10 @@ func (u *Updater) fetchSubscription(ctx context.Context, url string) ([]byte, er
 }
 
 // saveSubscriptionContent saves the content of a subscription to a file
+// named after the source ID: the URL itself can carry a token, so it is
+// never part of the file name.
 func (u *Updater) saveSubscriptionContent(url string, content []byte) error {
-	// Create safe filename
-	filename := sanitizeFilename(url) + ".txt"
+	filename := domain.SourceID(url) + ".txt"
 	subDir := filepath.Join(u.paths.DataDir, "subscriptions")
 
 	// Create directory if it doesn't exist
@@ -426,13 +436,53 @@ func (u *Updater) loadState() error {
 		return err
 	}
 
-	var states map[string]SubscriptionState
-	if err := json.Unmarshal(data, &states); err != nil {
+	var raw map[string]legacySubscriptionState
+	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
 	}
 
-	u.states = states
+	u.states = decodeStates(raw)
 	return nil
+}
+
+// legacySubscriptionState is the on-disk entry written by older versions:
+// the map key and the "url" field held the full subscription URL.
+type legacySubscriptionState struct {
+	URL string `json:"url"`
+	SubscriptionState
+}
+
+// decodeStates reads the state file, accepting both the current shape (map
+// keyed by source ID, "source" field) and the legacy one (URL key and "url"
+// field). Legacy entries are re-keyed and their error text redacted against
+// the URL, so no URL survives the next save.
+func decodeStates(raw map[string]legacySubscriptionState) map[string]SubscriptionState {
+	states := make(map[string]SubscriptionState, len(raw))
+	for key, entry := range raw {
+		state := entry.SubscriptionState
+		legacyURL := entry.URL
+		if legacyURL == "" && state.Source == "" && !domain.IsSourceID(key) {
+			// Old entry without a "url" field: the map key was the URL.
+			legacyURL = key
+		}
+		if state.Source == "" {
+			if legacyURL != "" {
+				state.Source = domain.SourceID(legacyURL)
+			} else {
+				state.Source = key
+			}
+		}
+		if legacyURL != "" {
+			state.Error = domain.RedactSourceURL(state.Error, legacyURL)
+		} else {
+			state.Error = domain.RedactSubscriptionTokens(state.Error)
+		}
+		if prev, exists := states[state.Source]; exists && prev.LastUpdate.After(state.LastUpdate) {
+			continue
+		}
+		states[state.Source] = state
+	}
+	return states
 }
 
 // stateSnapshot copies the state map. The caller must hold u.mu (read or
@@ -487,7 +537,7 @@ func (u *Updater) GetState(url string) (SubscriptionState, bool) {
 	u.mu.RLock()
 	defer u.mu.RUnlock()
 
-	state, exists := u.states[url]
+	state, exists := u.states[domain.SourceID(url)]
 	return state, exists
 }
 
@@ -563,27 +613,6 @@ func isLegacyHash(h string) bool {
 	return true
 }
 
-// sanitizeFilename creates a safe filename from a URL
-func sanitizeFilename(url string) string {
-	// Remove protocol
-	url = strings.TrimPrefix(url, "http://")
-	url = strings.TrimPrefix(url, "https://")
-
-	// Remove special characters
-	url = strings.ReplaceAll(url, "/", "_")
-	url = strings.ReplaceAll(url, "?", "_")
-	url = strings.ReplaceAll(url, "=", "_")
-	url = strings.ReplaceAll(url, "&", "_")
-	url = strings.ReplaceAll(url, "#", "_")
-
-	// Trim to reasonable length
-	if len(url) > 100 {
-		url = url[:100]
-	}
-
-	return url
-}
-
 // UpdateSubscriptionNow updates a specific subscription immediately
 func (u *Updater) UpdateSubscriptionNow(ctx context.Context, url string) error {
 	// Load subscriptions to find the one with matching URL
@@ -598,7 +627,7 @@ func (u *Updater) UpdateSubscriptionNow(ctx context.Context, url string) error {
 		}
 	}
 
-	return fmt.Errorf("subscription not found: %s", url)
+	return fmt.Errorf("subscription not found: %s", domain.SourceID(url))
 }
 
 // AddSubscription adds a new subscription to the updater
@@ -606,14 +635,15 @@ func (u *Updater) AddSubscription(url string) error {
 	u.mu.Lock()
 	defer u.mu.Unlock()
 
+	id := domain.SourceID(url)
 	// Check if already exists
-	if _, exists := u.states[url]; exists {
+	if _, exists := u.states[id]; exists {
 		return nil
 	}
 
 	// Add to state
-	u.states[url] = SubscriptionState{
-		URL:        url,
+	u.states[id] = SubscriptionState{
+		Source:     id,
 		LastUpdate: time.Now().UTC(),
 	}
 
@@ -626,7 +656,7 @@ func (u *Updater) RemoveSubscription(url string) error {
 	u.mu.Lock()
 	defer u.mu.Unlock()
 
-	delete(u.states, url)
+	delete(u.states, domain.SourceID(url))
 
 	// Save state
 	return u.saveStateLocked()

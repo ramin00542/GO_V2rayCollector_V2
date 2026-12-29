@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
@@ -43,6 +44,11 @@ type Data struct {
 type Store struct {
 	path string
 	data Data
+	// migrated counts records an older version stored under the raw source
+	// URL; Open re-keys them under the source ID and RedactErrors reports
+	// them so the caller still rewrites the file (collect and purge both
+	// save only when RedactErrors reports work).
+	migrated int
 }
 
 func Open(path string) (*Store, error) {
@@ -63,7 +69,55 @@ func Open(path string) (*Store, error) {
 	if store.data.Sources == nil {
 		store.data.Sources = map[string]Record{}
 	}
+	store.migrated = store.migrateSourceKeys()
 	return store, nil
+}
+
+// sourceKey is where a source's health record is stored: its short source ID,
+// never its URL. Most sources are subscription links that carry a personal
+// token, and health.json is committed to the repository on every run.
+func sourceKey(url string) string {
+	url = strings.TrimSpace(url)
+	if isSourceKey(url) {
+		return url
+	}
+	return domain.SourceID(url)
+}
+
+// isSourceKey reports whether s has the shape of a domain.SourceID value
+// ("src-" followed by 10 lowercase hex digits).
+func isSourceKey(s string) bool {
+	if len(s) != len("src-")+10 || !strings.HasPrefix(s, "src-") {
+		return false
+	}
+	for _, r := range s[len("src-"):] {
+		if (r < '0' || r > '9') && (r < 'a' || r > 'f') {
+			return false
+		}
+	}
+	return true
+}
+
+// migrateSourceKeys re-keys records that an older version stored under the
+// raw source URL. The error text of such a record is redacted against its
+// URL at the same time. When a record already exists under the ID, the one
+// checked more recently wins. It returns how many legacy keys were found.
+func (s *Store) migrateSourceKeys() int {
+	migrated := 0
+	for key, record := range s.data.Sources {
+		if isSourceKey(key) {
+			continue
+		}
+		delete(s.data.Sources, key)
+		migrated++
+		record.LastError = domain.RedactSourceURL(record.LastError, key)
+		id := sourceKey(key)
+		if existing, ok := s.data.Sources[id]; ok && !record.LastCheckedAt.After(existing.LastCheckedAt) {
+			continue
+		}
+		s.data.Sources[id] = record
+	}
+	return migrated
 }
 
 func (s *Store) Channel(name string) (Record, bool) {
@@ -71,14 +125,17 @@ func (s *Store) Channel(name string) (Record, bool) {
 	return record, ok
 }
 func (s *Store) Source(url string) (Record, bool) {
-	record, ok := s.data.Sources[url]
+	record, ok := s.data.Sources[sourceKey(url)]
 	return record, ok
 }
 func (s *Store) UpdateChannel(name string, status Status, errorText string, at time.Time) {
 	s.data.Channels[name] = update(s.data.Channels[name], status, errorText, at)
 }
 func (s *Store) UpdateSource(url string, status Status, errorText string, at time.Time) {
-	s.data.Sources[url] = update(s.data.Sources[url], status, errorText, at)
+	key := sourceKey(url)
+	// Fetch errors embed the URL (net/http and fetch.HTTPError both do), so
+	// the text is redacted against the URL before it is ever stored.
+	s.data.Sources[key] = update(s.data.Sources[key], status, domain.RedactSourceURL(errorText, url), at)
 }
 func (s *Store) Save() error {
 	if err := os.MkdirAll(filepath.Dir(s.path), 0755); err != nil {
@@ -168,10 +225,11 @@ func (s *Store) MarkChannelDormant(name string, now time.Time) {
 	s.data.Channels[name] = record
 }
 func (s *Store) MarkSourceDormant(url string, now time.Time) {
-	record := s.data.Sources[url]
+	key := sourceKey(url)
+	record := s.data.Sources[key]
 	record.Status = StatusDormant
 	record.LastCheckedAt = now
-	s.data.Sources[url] = record
+	s.data.Sources[key] = record
 }
 
 // SetChannelQuality records the working ratio of a channel's tested configs.
@@ -195,13 +253,17 @@ func (s *Store) MarkChannelAutoDisabled(name string, at time.Time) {
 }
 
 // RedactErrors rewrites saved error texts so they never hold a source URL
-// (replaced by its short source ID) or a third-party /sub/<token> link.
-// Older versions saved raw fetch errors, which embed the URL. It returns
-// how many records changed.
+// or a third-party /sub/<token> link, and reports records re-keyed from a
+// legacy URL key by Open. Older versions saved raw fetch errors, which embed
+// the URL. It returns how many records changed.
 func (s *Store) RedactErrors() int {
-	changed := 0
+	changed := s.migrated
+	s.migrated = 0
 	for key, record := range s.data.Sources {
-		if redacted := domain.RedactSourceURL(record.LastError, key); redacted != record.LastError {
+		// The key is the source ID, not the URL; an error that still names
+		// the URL is handled when the record is written (UpdateSource) and
+		// when a legacy record is re-keyed (migrateSourceKeys).
+		if redacted := domain.RedactSubscriptionTokens(record.LastError); redacted != record.LastError {
 			record.LastError = redacted
 			s.data.Sources[key] = record
 			changed++

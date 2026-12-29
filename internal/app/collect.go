@@ -115,8 +115,8 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	}
 	// Same filter as purge-nonconfigs, so restored or older state can never
 	// bring web/subscription links back as configs (idempotent).
-	if dropped, queued, redacted := store.DropNonConfigs(), candidates.DropSubscriptionTokens(), healthStore.RedactErrors(); dropped+queued+redacted > 0 {
-		fmt.Fprintf(os.Stderr, "state: dropped %d non-config entries and %d subscription-link candidates, redacted %d saved errors\n", dropped, queued, redacted)
+	if dropped, queued, redacted, origins := store.DropNonConfigs(), candidates.DropSubscriptionTokens(), healthStore.RedactErrors(), candidates.HashSourceOrigins(); dropped+queued+redacted+origins > 0 {
+		fmt.Fprintf(os.Stderr, "state: dropped %d non-config entries and %d subscription-link candidates, cleaned %d health records, hashed %d source origins\n", dropped, queued, redacted, origins)
 	}
 	// Quarantine: entries that keep failing (or never yield a working
 	// config) are skipped by this scan and probed daily instead; a
@@ -268,7 +268,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 		result.ProviderResults = append(result.ProviderResults, item)
 		// The short source ID (not the URL) tells which source a config came from.
 		result.NewConfigs += addConfigs(store, item, domain.SourceID(item.SourceURL), now.UTC())
-		obs.observe(item, "source:"+item.SourceURL)
+		obs.observe(item, "source:"+domain.SourceID(item.SourceURL))
 	}
 
 	if skippedFetches > 0 {

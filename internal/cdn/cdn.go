@@ -16,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/fetch"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/logging"
 )
@@ -187,7 +188,9 @@ func (m *CDNManager) UploadSubscription(ctx context.Context, subURL string, conf
 
 	for i, config := range configs {
 		// Create a unique filename for each config
-		filename := fmt.Sprintf("sub_%s_config_%d.txt", sanitizeFilename(subURL), i+1)
+		// Named by source ID: the subscription URL can carry a personal token,
+		// and this name becomes part of the uploaded file's public link.
+		filename := fmt.Sprintf("sub_%s_config_%d.txt", domain.SourceID(subURL), i+1)
 		tmpPath, cleanup, err := writeTemp(filename, []byte(config))
 		if err != nil {
 			return nil, err
@@ -317,27 +320,6 @@ func extractProtocol(config string) string {
 	}
 
 	return "config"
-}
-
-// sanitizeFilename creates a safe filename from a URL
-func sanitizeFilename(url string) string {
-	// Remove protocol
-	url = strings.TrimPrefix(url, "http://")
-	url = strings.TrimPrefix(url, "https://")
-
-	// Remove special characters
-	url = strings.ReplaceAll(url, "/", "_")
-	url = strings.ReplaceAll(url, "?", "_")
-	url = strings.ReplaceAll(url, "=", "_")
-	url = strings.ReplaceAll(url, "&", "_")
-	url = strings.ReplaceAll(url, "#", "_")
-
-	// Trim to reasonable length
-	if len(url) > 50 {
-		url = url[:50]
-	}
-
-	return url
 }
 
 // LoadCDNConfig loads CDN configuration from file

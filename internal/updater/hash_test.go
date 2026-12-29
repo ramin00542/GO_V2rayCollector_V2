@@ -58,7 +58,7 @@ func TestLegacyHashInStateIsMigratedWithoutFalseUpdate(t *testing.T) {
 	defer server.Close()
 	u := newTestUpdater(t)
 	sub := domain.Source{URL: server.URL + "/sub", Enabled: true}
-	u.states[sub.URL] = SubscriptionState{URL: sub.URL, LastHash: legacyHashContent([]byte(body)), LastConfigs: 1}
+	u.states[domain.SourceID(sub.URL)] = SubscriptionState{Source: domain.SourceID(sub.URL), LastHash: legacyHashContent([]byte(body)), LastConfigs: 1}
 
 	if err := u.updateSubscription(context.Background(), sub); err != nil {
 		t.Fatal(err)

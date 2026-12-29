@@ -74,7 +74,10 @@ func TestStatePurge(t *testing.T) {
 		t.Fatal(err)
 	}
 	candidates.Observe(domain.DiscoverySource, panelURL, "telegram:chan", now)
-	candidates.Observe(domain.DiscoverySource, "https://raw.githubusercontent.com/someone/repo/main/sub.txt", "telegram:chan", now)
+	upstream := "https://raw.githubusercontent.com/someone/repo/main/sub.txt"
+	candidates.Observe(domain.DiscoverySource, upstream, "telegram:chan", now)
+	// An origin label as older versions wrote it: the full source URL.
+	candidates.Observe(domain.DiscoverySource, upstream, "source:"+upstream, now)
 	candidates.Observe(domain.DiscoveryChannel, "some_channel", "telegram:chan", now)
 	if err := candidates.Save(); err != nil {
 		t.Fatal(err)
@@ -90,20 +93,27 @@ func TestStatePurge(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	h, err := health.Open(filepath.Join(stateDir, "health.json"))
+	// health.json as an older version wrote it: the record is keyed by the raw
+	// source URL and its error embeds that URL.
+	legacyHealth, err := json.Marshal(map[string]interface{}{
+		"channels": map[string]interface{}{},
+		"sources": map[string]interface{}{
+			panelURL: map[string]interface{}{
+				"status": health.StatusNotFound, "last_checked_at": now,
+				"consecutive_failures": 1, "last_error": "GET " + panelURL + ": HTTP 404",
+			},
+		},
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	h.UpdateSource(panelURL, health.StatusNotFound, "GET "+panelURL+": HTTP 404", now)
-	if err := h.Save(); err != nil {
-		t.Fatal(err)
-	}
+	writeFile(t, filepath.Join(stateDir, "health.json"), string(legacyHealth))
 
 	counts, err := State(stateDir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if counts.ConfigsDropped != 3 || counts.CandidatesDropped != 1 || counts.QualityDropped != 1 || counts.HealthRedacted != 1 {
+	if counts.ConfigsDropped != 3 || counts.CandidatesDropped != 1 || counts.QualityDropped != 1 || counts.HealthRedacted != 1 || counts.OriginsHashed != 1 {
 		t.Fatalf("unexpected counts %+v", counts)
 	}
 	for _, name := range []string{"configs.json", "candidates.json", "quality.json"} {
@@ -118,10 +128,36 @@ func TestStatePurge(t *testing.T) {
 			t.Fatalf("configs.json lost a config (%s)", want)
 		}
 	}
-	if !strings.Contains(read(t, filepath.Join(stateDir, "candidates.json")), "raw.githubusercontent.com") {
+	candidatesContent := read(t, filepath.Join(stateDir, "candidates.json"))
+	if !strings.Contains(candidatesContent, "raw.githubusercontent.com") {
 		t.Fatal("ordinary source candidates must stay")
 	}
+	var onDisk state.CandidateData
+	if err := json.Unmarshal([]byte(candidatesContent), &onDisk); err != nil {
+		t.Fatal(err)
+	}
+	wantOrigin := "source:" + domain.SourceID(upstream)
+	foundHashed := false
+	for _, candidate := range onDisk.Candidates {
+		for origin := range candidate.Origins {
+			if rest, ok := strings.CutPrefix(origin, "source:"); ok && strings.Contains(rest, "://") {
+				t.Fatalf("candidates.json still has a raw URL origin label: %q", origin)
+			}
+			if origin == wantOrigin {
+				foundHashed = true
+			}
+		}
+	}
+	if !foundHashed {
+		t.Fatal("origin label was not rewritten to the source ID")
+	}
 	healthContent := read(t, filepath.Join(stateDir, "health.json"))
+	if strings.Contains(healthContent, fakeToken) || strings.Contains(healthContent, "panel.example.com") {
+		t.Fatal("health.json still holds the source URL")
+	}
+	if !strings.Contains(healthContent, `"`+domain.SourceID(panelURL)+`"`) {
+		t.Fatal("health record is not keyed by the source ID")
+	}
 	if !strings.Contains(healthContent, domain.SourceID(panelURL)+": HTTP 404") {
 		t.Fatal("health error not redacted to the source ID")
 	}
