@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/config"
@@ -28,18 +29,32 @@ const configTestTimeout = 90 * time.Second
 type APIHandler struct {
 	paths     Paths
 	state     *state.Store
-	cache     map[string]interface{}
 	cacheTTL  time.Duration
 	startTime time.Time
+
+	// cacheMu guards cache and serialises stats computation so a burst of
+	// concurrent /api/stats requests is computed once and the map is never
+	// read and written at the same time.
+	cacheMu sync.Mutex
+	cache   map[string]statsCacheEntry
+	// now is the clock, replaced in tests.
+	now func() time.Time
+}
+
+// statsCacheEntry is a cached stats response with its expiry.
+type statsCacheEntry struct {
+	value   StatsResponse
+	expires time.Time
 }
 
 // NewAPIHandler creates a new API handler
 func NewAPIHandler(paths Paths) *APIHandler {
 	return &APIHandler{
 		paths:     paths,
-		cache:     make(map[string]interface{}),
+		cache:     make(map[string]statsCacheEntry),
 		cacheTTL:  5 * time.Minute,
 		startTime: time.Now().UTC(),
+		now:       time.Now,
 	}
 }
 
@@ -75,15 +90,44 @@ type StatsResponse struct {
 	LastUpdate           time.Time                        `json:"last_update"`
 }
 
-// GetStats returns statistics about configs
+// cloneStats deep-copies the maps of a stats response so callers can never
+// share (and race on) the cached maps.
+func cloneStats(src StatsResponse) StatsResponse {
+	dst := src
+	dst.ProtocolDistribution = make(map[string]int, len(src.ProtocolDistribution))
+	for k, v := range src.ProtocolDistribution {
+		dst.ProtocolDistribution[k] = v
+	}
+	dst.SiteAccessibility = make(map[string]SiteAccessibilityStat, len(src.SiteAccessibility))
+	for k, v := range src.SiteAccessibility {
+		dst.SiteAccessibility[k] = v
+	}
+	return dst
+}
+
+// GetStats returns statistics about configs. Results are cached for cacheTTL;
+// an expired entry is recomputed.
 func (h *APIHandler) GetStats() (StatsResponse, error) {
-	// Try to get from cache
-	if cached, ok := h.cache["stats"]; ok {
-		if cachedStats, ok := cached.(StatsResponse); ok {
-			return cachedStats, nil
-		}
+	h.cacheMu.Lock()
+	defer h.cacheMu.Unlock()
+
+	now := h.now()
+	if entry, ok := h.cache["stats"]; ok && now.Before(entry.expires) {
+		return cloneStats(entry.value), nil
 	}
 
+	stats, err := h.computeStats()
+	if err != nil {
+		return stats, err
+	}
+
+	h.cache["stats"] = statsCacheEntry{value: cloneStats(stats), expires: now.Add(h.cacheTTL)}
+	return stats, nil
+}
+
+// computeStats builds a fresh stats response from state and the latest test
+// report. Callers must hold cacheMu.
+func (h *APIHandler) computeStats() (StatsResponse, error) {
 	stats := StatsResponse{
 		ProtocolDistribution: make(map[string]int),
 		SiteAccessibility:    make(map[string]SiteAccessibilityStat),
@@ -159,9 +203,6 @@ func (h *APIHandler) GetStats() (StatsResponse, error) {
 			}
 		}
 	}
-
-	// Cache the stats
-	h.cache["stats"] = stats
 
 	return stats, nil
 }
