@@ -10,8 +10,8 @@
     "publish_http_proxies": false
   },
   "discovery": {
-    "channel_candidate_fetch_budget": 200,
-    "source_candidate_fetch_budget": 200,
+    "channel_candidate_fetch_budget": 100,
+    "source_candidate_fetch_budget": 100,
     "qualified_target": 50,
     "promotion_success_count": 3,
     "promotion_min_interval_hours": 6,
@@ -51,8 +51,8 @@
       ],
       "concurrency": 24,
       "timeout_seconds": 8,
-      "budget_seconds": 480,
-      "max_tests_per_run": 3000,
+      "budget_seconds": 360,
+      "max_tests_per_run": 1800,
       "working_max_age_hours": 6,
       "sing_box_path": ""
     },
@@ -170,7 +170,7 @@
         }
       ]
     },
-    "total_budget_seconds": 720,
+    "total_budget_seconds": 540,
     "best_balance": {
       "enabled": true,
       "min_share": {
