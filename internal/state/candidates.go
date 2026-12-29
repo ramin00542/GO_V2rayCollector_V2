@@ -43,6 +43,31 @@ type Candidate struct {
 	NotFoundCount int                  `json:"not_found_count"`
 	Origins       map[string]time.Time `json:"origins"`
 }
+
+// MarshalJSON writes the optional timestamps only when they are set.
+// time.Time does not honour omitempty, so a plain struct wrote
+// "0001-01-01T00:00:00Z" for every unset field; most candidates were never
+// checked or never succeeded, so the two stamps were mostly zero. Older
+// files that still carry the zero values decode unchanged.
+func (c Candidate) MarshalJSON() ([]byte, error) {
+	type candidateAlias Candidate
+	type wire struct {
+		candidateAlias
+		LastCheckedAt *time.Time `json:"last_checked_at,omitempty"`
+		LastSuccessAt *time.Time `json:"last_success_at,omitempty"`
+	}
+	w := wire{candidateAlias: candidateAlias(c)}
+	set := func(t time.Time) *time.Time {
+		if t.IsZero() {
+			return nil
+		}
+		return &t
+	}
+	w.LastCheckedAt = set(c.LastCheckedAt)
+	w.LastSuccessAt = set(c.LastSuccessAt)
+	return json.Marshal(w)
+}
+
 type CandidateData struct {
 	Candidates map[string]Candidate `json:"candidates"`
 }

@@ -153,3 +153,43 @@ func TestResolveHostsUsesCache(t *testing.T) {
 		t.Fatalf("cached hosts must not be looked up again, calls=%d", calls)
 	}
 }
+
+func TestIPInfoJSONOmitsZeroTimestamps(t *testing.T) {
+	raw, err := json.Marshal(IPInfo{Country: "DE", GeoV: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range []string{`"geo_at"`, `"dnsbl_at"`, `"rk_at"`, "0001-01-01"} {
+		if strings.Contains(string(raw), field) {
+			t.Errorf("unset %s must be omitted: %s", field, raw)
+		}
+	}
+	now := time.Date(2026, 12, 29, 10, 0, 0, 0, time.UTC)
+	raw, err = json.Marshal(IPInfo{GeoCheckedAt: now, DNSBLCheckedAt: now, RiskAt: now, Proxy: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range []string{`"geo_at"`, `"dnsbl_at"`, `"rk_at"`} {
+		if !strings.Contains(string(raw), field) {
+			t.Errorf("set %s must be written: %s", field, raw)
+		}
+	}
+	var decoded IPInfo
+	if err := json.Unmarshal(raw, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if !decoded.GeoCheckedAt.Equal(now) || !decoded.DNSBLCheckedAt.Equal(now) || !decoded.RiskAt.Equal(now) || !decoded.Proxy {
+		t.Fatalf("round trip lost data: %+v", decoded)
+	}
+}
+
+func TestIPInfoLegacyZeroTimestampsDecode(t *testing.T) {
+	var decoded IPInfo
+	legacy := `{"geo_v":2,"geo_at":"2026-12-28T04:05:16Z","dnsbl_at":"0001-01-01T00:00:00Z","rk_at":"0001-01-01T00:00:00Z"}`
+	if err := json.Unmarshal([]byte(legacy), &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if !decoded.DNSBLCheckedAt.IsZero() || !decoded.RiskAt.IsZero() || decoded.GeoCheckedAt.IsZero() {
+		t.Fatalf("unexpected decode: %+v", decoded)
+	}
+}

@@ -53,6 +53,32 @@ type IPInfo struct {
 	InVPNList        bool `json:"-"`
 }
 
+// MarshalJSON writes the optional timestamps only when they are set.
+// time.Time does not honour omitempty, so a plain struct wrote
+// "0001-01-01T00:00:00Z" for every unset field; at 26k cached IPs the two
+// usually-unset stamps (dnsbl_at, rk_at) cost about 1.6 MB of ipintel.json.
+// Older files that still carry the zero values decode unchanged.
+func (i IPInfo) MarshalJSON() ([]byte, error) {
+	type ipAlias IPInfo
+	type wire struct {
+		ipAlias
+		GeoCheckedAt   *time.Time `json:"geo_at,omitempty"`
+		DNSBLCheckedAt *time.Time `json:"dnsbl_at,omitempty"`
+		RiskAt         *time.Time `json:"rk_at,omitempty"`
+	}
+	w := wire{ipAlias: ipAlias(i)}
+	set := func(t time.Time) *time.Time {
+		if t.IsZero() {
+			return nil
+		}
+		return &t
+	}
+	w.GeoCheckedAt = set(i.GeoCheckedAt)
+	w.DNSBLCheckedAt = set(i.DNSBLCheckedAt)
+	w.RiskAt = set(i.RiskAt)
+	return json.Marshal(w)
+}
+
 // HostEntry caches a DNS resolution.
 type HostEntry struct {
 	IP         string    `json:"ip,omitempty"`

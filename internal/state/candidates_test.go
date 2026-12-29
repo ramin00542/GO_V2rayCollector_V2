@@ -1,6 +1,8 @@
 package state
 
 import (
+	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -27,5 +29,29 @@ func TestCandidatePromotionNeedsIndependentSuccesses(t *testing.T) {
 	updated = store.Result(candidate.ID, CandidateQualified, now.Add(14*time.Hour), 3, 6*time.Hour)
 	if updated.Status != CandidatePromoted {
 		t.Fatalf("candidate was not promoted: %#v", updated)
+	}
+}
+
+func TestCandidateJSONOmitsZeroTimestamps(t *testing.T) {
+	now := time.Date(2026, 12, 29, 12, 0, 0, 0, time.UTC)
+	raw, err := json.Marshal(Candidate{ID: "channel:x", FirstSeenAt: now, LastSeenAt: now})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range []string{`"last_checked_at"`, `"last_success_at"`, "0001-01-01"} {
+		if strings.Contains(string(raw), field) {
+			t.Errorf("unset %s must be omitted: %s", field, raw)
+		}
+	}
+	raw, err = json.Marshal(Candidate{ID: "channel:x", LastCheckedAt: now, LastSuccessAt: now})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var decoded Candidate
+	if err := json.Unmarshal(raw, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if !decoded.LastCheckedAt.Equal(now) || !decoded.LastSuccessAt.Equal(now) {
+		t.Fatalf("round trip lost timestamps: %+v", decoded)
 	}
 }
