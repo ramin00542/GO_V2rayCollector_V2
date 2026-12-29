@@ -11,7 +11,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/linkinfo"
@@ -118,7 +120,11 @@ func (p *Process) ProbeTunnel(ctx context.Context, config []byte, port int, fn T
 	cmd := exec.Command(p.Binary, args...)
 	cmd.Dir = filepath.Dir(path)
 	cmd.Stdout = io.Discard
-	cmd.Stderr = io.Discard
+	// Keep the first 1 KiB of stderr so an early exit can report why
+	// (invalid config, a build without QUIC support, ...). A probe runs
+	// one process, so the buffer stays small.
+	stderr := &limitedBuffer{max: 1024}
+	cmd.Stderr = stderr
 	if err := cmd.Start(); err != nil {
 		return 0, fmt.Errorf("start %s: %w", name, err)
 	}
@@ -137,7 +143,7 @@ func (p *Process) ProbeTunnel(ctx context.Context, config []byte, port int, fn T
 	if startup <= 0 {
 		startup = 3 * time.Second
 	}
-	if err := waitListening(ctx, name, address, startup, exited); err != nil {
+	if err := waitListening(ctx, name, address, startup, exited, stderr.text); err != nil {
 		return 0, err
 	}
 	proxyURL := &url.URL{Scheme: "socks5", Host: address}
@@ -189,7 +195,35 @@ func HTTPProbe(ctx context.Context, transport http.RoundTripper, urls []string, 
 	return 0, lastErr
 }
 
-func waitListening(ctx context.Context, name, address string, limit time.Duration, exited <-chan struct{}) error {
+// limitedBuffer stores the first max bytes written to it and discards the
+// rest. It never fails, so it is safe as a process stderr sink.
+type limitedBuffer struct {
+	buf []byte
+	max int
+}
+
+func (b *limitedBuffer) Write(p []byte) (int, error) {
+	n := len(p)
+	if room := b.max - len(b.buf); room > 0 {
+		if len(p) > room {
+			p = p[:room]
+		}
+		b.buf = append(b.buf, p...)
+	}
+	return n, nil
+}
+
+// text returns the captured output as a single trimmed line, without the
+// ANSI colour codes tools such as sing-box and xray print.
+func (b *limitedBuffer) text() string {
+	s := ansiPattern.ReplaceAllString(string(b.buf), "")
+	fields := strings.Fields(s)
+	return strings.Join(fields, " ")
+}
+
+var ansiPattern = regexp.MustCompile(`\x1b\[[0-9;]*[A-Za-z]`)
+
+func waitListening(ctx context.Context, name, address string, limit time.Duration, exited <-chan struct{}, detail func() string) error {
 	deadline := time.Now().Add(limit)
 	for {
 		conn, err := net.DialTimeout("tcp", address, 200*time.Millisecond)
@@ -199,6 +233,11 @@ func waitListening(ctx context.Context, name, address string, limit time.Duratio
 		}
 		select {
 		case <-exited:
+			if detail != nil {
+				if msg := detail(); msg != "" {
+					return fmt.Errorf("%s exited before listening: %s", name, msg)
+				}
+			}
 			return fmt.Errorf("%s exited before listening (invalid config?)", name)
 		case <-ctx.Done():
 			return ctx.Err()

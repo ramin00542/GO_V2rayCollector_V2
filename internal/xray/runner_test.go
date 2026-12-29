@@ -3,6 +3,7 @@ package xray
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -23,6 +24,9 @@ func TestMain(m *testing.M) {
 	case "":
 		os.Exit(m.Run())
 	case "crash":
+		os.Exit(1)
+	case "crash_message":
+		fmt.Fprint(os.Stderr, "\x1b[31mFATAL\x1b[0m[0000] initialize outbound[0]: QUIC is not included in this build\n")
 		os.Exit(1)
 	case "socks":
 		fakeXray()
@@ -86,6 +90,39 @@ func TestRunnerReportsCrashedXray(t *testing.T) {
 	_, err := runner.Probe(context.Background(), mustInfo(t, "trojan://pw@example.com:443"))
 	if err == nil || !strings.Contains(err.Error(), "exited") {
 		t.Fatalf("expected an exited error, got %v", err)
+	}
+}
+
+// TestRunnerReportsProcessStderr checks that an early exit includes the
+// reason printed by the process, without ANSI colour codes.
+func TestRunnerReportsProcessStderr(t *testing.T) {
+	t.Setenv("FAKE_XRAY_MODE", "crash_message")
+	runner := &Runner{Binary: os.Args[0], ProbeURLs: []string{"http://127.0.0.1:1/"}, Timeout: time.Second, WorkDir: t.TempDir()}
+	_, err := runner.Probe(context.Background(), mustInfo(t, "trojan://pw@example.com:443"))
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+	msg := err.Error()
+	if !strings.Contains(msg, "QUIC is not included in this build") {
+		t.Fatalf("stderr detail missing: %q", msg)
+	}
+	if strings.Contains(msg, "\x1b") || strings.ContainsRune(msg, 27) {
+		t.Fatalf("ANSI codes must be stripped: %q", msg)
+	}
+	if strings.Contains(msg, "\n") {
+		t.Fatalf("stderr must be folded into one line: %q", msg)
+	}
+}
+
+func TestLimitedBufferKeepsPrefix(t *testing.T) {
+	b := &limitedBuffer{max: 4}
+	n, err := b.Write([]byte("abcdef"))
+	if err != nil || n != 6 {
+		t.Fatalf("Write must report the full length: n=%d err=%v", n, err)
+	}
+	b.Write([]byte("gh"))
+	if got := b.text(); got != "abcd" {
+		t.Fatalf("text() = %q", got)
 	}
 }
 
