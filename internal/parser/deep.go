@@ -27,7 +27,14 @@ const (
 // from the extra places; their rejections are not counted, because most
 // blobs are not configs at all.
 func ExtractDeep(text string, keepUnknown bool) ([]domain.ParsedConfig, []Rejection) {
-	configs, rejected := Extract(text, keepUnknown)
+	configs, rejected, _ := ExtractDeepWithStats(text, keepUnknown)
+	return configs, rejected
+}
+
+// ExtractDeepWithStats is ExtractDeep plus the count of web links the plain
+// pass skipped (ErrNotConfig).
+func ExtractDeepWithStats(text string, keepUnknown bool) ([]domain.ParsedConfig, []Rejection, Stats) {
+	configs, rejected, stats := ExtractWithStats(text, keepUnknown)
 	seen := make(map[string]bool, len(configs))
 	for _, config := range configs {
 		seen[config.Fingerprint] = true
@@ -71,5 +78,5 @@ func ExtractDeep(text string, keepUnknown bool) ([]domain.ParsedConfig, []Reject
 	for _, blob := range base64Blob.FindAllString(plain, maxDeepBlobs) {
 		tryBase64(blob)
 	}
-	return configs, rejected
+	return configs, rejected, stats
 }

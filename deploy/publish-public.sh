@@ -22,6 +22,7 @@ if [ "${PUBLISH_DRY_RUN:-}" != "1" ]; then
   : "${PUBLIC_REPO_TOKEN:?PUBLIC_REPO_TOKEN is not set}"
 fi
 export PUBLIC_REPO
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [ ! -d output ]; then
   echo "::error::output/ does not exist; nothing to publish" >&2
@@ -74,6 +75,10 @@ if [ "$source_repo" != "$PUBLIC_REPO" ] && grep -rlIE "$private_links" "$tree" |
   grep -rlIE "$private_links" "$tree" >&2
   exit 1
 fi
+
+# Safety net: never publish a third-party subscription link with a personal
+# token (/sub/<token>). Prints file paths and counts only.
+bash "$script_dir/check-subscription-tokens.sh" "$tree"
 
 if [ "${PUBLISH_DRY_RUN:-}" = "1" ]; then
   echo "dry run: public tree assembled"

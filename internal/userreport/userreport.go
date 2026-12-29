@@ -402,6 +402,18 @@ func Emoji(icon string) string {
 	return "🔹"
 }
 
+// failureLabel names a failed source in the public report without its URL:
+// a Telegram channel by its public name, every other source by its short
+// source ID (subscription URLs often carry a personal token).
+func failureLabel(result domain.ProviderResult) string {
+	if result.SourceKind == domain.SourceTelegram {
+		if name := domain.NormalizeChannelName(result.SourceURL); name != "" {
+			return name
+		}
+	}
+	return domain.SourceID(result.SourceURL)
+}
+
 func writeSourceHealth(b *strings.Builder, in Input, reportPrefix string) {
 	w := func(format string, args ...any) { b.WriteString(fmt.Sprintf(format, args...)) }
 	if in.Providers != nil {
@@ -418,7 +430,7 @@ func writeSourceHealth(b *strings.Builder, in Input, reportPrefix string) {
 			}
 			if result.Error != "" {
 				counts[kind].failed++
-				failures = append(failures, result.SourceURL)
+				failures = append(failures, failureLabel(result))
 				continue
 			}
 			counts[kind].ok++
@@ -465,7 +477,7 @@ func writeSourceHealth(b *strings.Builder, in Input, reportPrefix string) {
 		w("**کشف خودکار:** %d نامزد جدید، %d کانال و %d لینک بررسی شد؛ ", d.NewCandidates, d.ChannelsChecked, d.SourcesChecked)
 		w("%d کانال و %d لینک جدید اضافه شد.", len(d.ChannelsPromoted), len(d.SourcesPromoted))
 		if d.CodeSearchNote != "" {
-			w(" (جست‌وجوی کد گیت‌هاب: %s)", d.CodeSearchNote)
+			w(" (جست‌وجوی کد گیت‌هاب: %s)", domain.RedactSubscriptionTokens(d.CodeSearchNote))
 		}
 		w("\n\n")
 	}

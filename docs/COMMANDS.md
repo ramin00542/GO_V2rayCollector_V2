@@ -6,6 +6,7 @@ All commands run as `v2collector [-root PATH] <command> [args]` (or `go run ./cm
 |---|---|---|
 | `check-config` | Validates `config/channels.csv`, `sources.json`, `collector.json`, `github.json` | – |
 | `collect` | Fetches every channel and subscription, runs discovery, writes `output/temporary` and `archive/`, then runs the quality phase and refreshes `reports/` | – |
+| `purge-nonconfigs` | Removes http(s) web/subscription links that are not configs from `data/state/` and from `output/`, `archive/`, `reports/`, `data/reports/`; prints counts only (see `docs/PUBLIC-SPLIT.md`) | – |
 | `quality` | Runs only the quality phase (real tests, exit IP, residential, AI check, outputs, `reports/README.md`) on the saved state | – |
 | `reenable-channels` | Re-enables channels that the quality phase auto-disabled | – |
 | `scan-channels` | Health check of all Telegram channels → `reports/channels-health.md` | – |

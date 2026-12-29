@@ -71,6 +71,13 @@ jobs:
             done
           fi
           du -sh output reports archive 2>/dev/null || true
+      - name: Purge web and subscription links that are not configs
+        # Older runs published http(s) web/subscription-panel links as
+        # "configs"; drop them from the restored files and the state before
+        # collecting so a restore can never bring them back. Prints counts
+        # only and is a no-op when the folders are missing.
+        timeout-minutes: 3
+        run: '"$RUNNER_TEMP/v2collector" purge-nonconfigs'
       - name: Install Xray-core for real connectivity tests
         # Optional: if the download fails the collector falls back to its
         # built-in Go dialers, so this step never blocks a collection.

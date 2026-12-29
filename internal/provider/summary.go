@@ -10,6 +10,8 @@ type Summary struct {
 	Extracted int
 	Accepted  int
 	Rejected  int
+	// SkippedWeb counts web/subscription links skipped as not configs.
+	SkippedWeb int
 }
 
 func Summarize(results []domain.ProviderResult) Summary {
@@ -20,6 +22,7 @@ func Summarize(results []domain.ProviderResult) Summary {
 		summary.Extracted += result.Extracted
 		summary.Accepted += result.Accepted
 		summary.Rejected += result.Rejected
+		summary.SkippedWeb += result.SkippedWeb
 		if result.Error == "" {
 			summary.Succeeded++
 		} else {

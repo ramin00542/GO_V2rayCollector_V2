@@ -6,7 +6,8 @@
   },
   "output": {
     "keep_unknown": false,
-    "write_per_channel": true
+    "write_per_channel": true,
+    "publish_http_proxies": false
   },
   "discovery": {
     "channel_candidate_fetch_budget": 200,

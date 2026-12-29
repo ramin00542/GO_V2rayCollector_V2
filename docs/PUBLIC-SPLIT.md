@@ -41,13 +41,17 @@ the source repository, and the publish script refuses to push such a tree.
    there at the split), the step restores it once from the newest commit
    of this repository that still had it, into the workspace only;
    `archive/` stays git-ignored here.
-2. **Collect**: fetch, test, write `output/`, `reports/`, `archive/`.
-3. **Commit state**: only `config/channels.csv`, `config/sources.json` and
+2. **Purge**: `v2collector purge-nonconfigs` drops web/subscription links
+   that older versions kept as configs (see below) from `data/state/` and
+   from the restored `output/`, `archive/`, `reports/` and `data/reports/`.
+   It prints counts only and does nothing when the folders are missing.
+3. **Collect**: fetch, test, write `output/`, `reports/`, `archive/`.
+4. **Commit state**: only `config/channels.csv`, `config/sources.json` and
    `data/state/` are committed to this repository.
-4. **Publish**: `deploy/publish-public.sh` assembles `output/`, `reports/`
+5. **Publish**: `deploy/publish-public.sh` assembles `output/`, `reports/`
    (plus the health reports from `data/reports/`), `archive/`, the site and
    `README.md` (`v2collector public-readme`) and force-pushes one orphan commit.
-5. **Cloudflare**: the same site is deployed with wrangler.
+6. **Cloudflare**: the same site is deployed with wrangler.
 
 The channel/source health workflows write `reports/*-health.md` and commit
 only `data/state/` and a copy in `data/reports/` (no configs); the next
@@ -61,6 +65,46 @@ only sees the newest channel posts, so configs seen in earlier runs inside
 the retention window are re-tested and re-published from these values.
 Replacing them by hashes would make every run start from scratch and lose
 most working configs. They stay in this private repository only.
+
+### Web links, subscription links and http(s) proxies
+
+- **Parser rule.** An `http://` / `https://` link is a config only when it
+  is a proxy: `user:pass@host:port`, path empty or `/`, no query except the
+  remark keys (`remarks`, `remark`, `ps`, `name`) and `sni`; a fragment is
+  allowed. Every other http(s) link (web pages, subscription-panel links
+  `host:port/sub/<token>`, bare `host:port`) is skipped with
+  `parser.ErrNotConfig`. Skipped links are not counted as "Rejected
+  candidates"; `reports/collector_stats.md` shows their count separately
+  (never the links). `t.me/proxy` and `t.me/socks` links are unchanged.
+  Subscription-panel links (`/sub/<token>`) never enter the discovery queue.
+- **Held proxies.** `output.publish_http_proxies` in `config/collector.json`
+  (default `false`) decides whether http(s) proxies with credentials are
+  published. While it is off they stay in `data/state/` but no
+  `http.txt`/`https.txt` is written for any folder; the run logs the count
+  and `collector_stats.md` shows "HTTP/HTTPS proxies with credentials (held,
+  not published)". `check-config` prints the current value.
+- **purge-nonconfigs / Collect.** Both remove values that fail the rule (and
+  any value carrying a `/sub/<token>` link) from `configs.json` and
+  `quality.json`, remove `/sub/<token>` candidates from `candidates.json`,
+  and redact saved fetch errors in `health.json`. The command also cleans the
+  generated text files (`.txt`, `.md`, `.csv`, `.json`, `.yaml`; base64
+  subscription files are decoded, cleaned and re-encoded in their own
+  encoding). Running it twice changes nothing.
+- **No source URLs in logs or reports.** Sources are named by
+  `domain.SourceID` (`src-xxxxxxxxxx`); fetch errors pass through
+  `domain.RedactSourceURL` before they reach logs, reports or state.
+  `config/sources.json` and the keys of `data/state/health.json` keep the
+  URLs because the collector needs them.
+- **Safety net.** `deploy/publish-public.sh` runs
+  `deploy/check-subscription-tokens.sh` on the assembled tree and refuses to
+  publish (exit 1, `::error::`) when any file holds an http(s) link with a
+  `/sub/<token>` path (one segment of 16+ `[A-Za-z0-9_-]`, optionally with
+  dot-separated parts of 8+ characters as signed tokens have, not followed
+  by `/` or a short extension) on a host other than the project's own
+  (`ramin00542.github.io`, `raw.githubusercontent.com/ramin00542/v2ray-configs`,
+  `cdn.jsdelivr.net/gh/ramin00542/v2ray-configs`,
+  `v2collector.ramin0057.workers.dev`). It prints file paths and counts
+  only. `bash deploy/check-subscription-tokens_test.sh` tests it.
 
 ### Archive
 

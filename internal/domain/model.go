@@ -32,6 +32,10 @@ type Retention struct {
 type OutputPolicy struct {
 	KeepUnknown     bool `json:"keep_unknown"`
 	WritePerChannel bool `json:"write_per_channel"`
+	// PublishHTTPProxies writes http.txt/https.txt (user:pass@host:port
+	// proxies). Off by default: such proxies are kept in state but held
+	// back from every published file until the owner turns this on.
+	PublishHTTPProxies bool `json:"publish_http_proxies"`
 }
 
 type DiscoveryPolicy struct {
@@ -136,6 +140,9 @@ type ProviderResult struct {
 	Extracted  int
 	Accepted   int
 	Rejected   int
+	// SkippedWeb counts http(s) web/subscription links that were skipped
+	// as not configs (never the links themselves).
+	SkippedWeb int
 	Configs    []ParsedConfig
 	Error      string
 	Discovered []DiscoveredLink

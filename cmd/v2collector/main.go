@@ -20,6 +20,7 @@ import (
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/health"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/logging"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/notification"
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/purge"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/quality"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/repository"
 	"github.com/ramin00542/GO_V2rayCollector_V2/internal/site"
@@ -41,6 +42,8 @@ func main() {
 		checkConfig(paths)
 	case "collect":
 		collect(paths)
+	case "purge-nonconfigs":
+		purgeNonConfigs(paths)
 	case "quality":
 		runQuality(paths)
 	case "reenable-channels":
@@ -166,7 +169,19 @@ func checkConfig(paths config.Paths) {
 	if err != nil {
 		exitError(err)
 	}
-	fmt.Printf("configuration valid: channels=%d sources=%d daily_retention=%d rolling_retention=%d github_enabled=%t\n", len(channels), len(sources), settings.Retention.DailyDays, settings.Retention.RollingDays, github.Enabled)
+	fmt.Printf("configuration valid: channels=%d sources=%d daily_retention=%d rolling_retention=%d github_enabled=%t publish_http_proxies=%t\n", len(channels), len(sources), settings.Retention.DailyDays, settings.Retention.RollingDays, github.Enabled, settings.Output.PublishHTTPProxies)
+}
+
+// purgeNonConfigs removes web/subscription links that older versions kept
+// as configs from data/state and from output/, archive/, reports/ and
+// data/reports/ (run after restoring the published files). Counts only.
+func purgeNonConfigs(paths config.Paths) {
+	counts, err := purge.Run(paths.Root)
+	if err != nil {
+		exitError(err)
+	}
+	fmt.Printf("purge-nonconfigs: state configs=%d candidates=%d quality=%d health_errors_redacted=%d; files scanned=%d changed=%d entries_removed=%d\n",
+		counts.ConfigsDropped, counts.CandidatesDropped, counts.QualityDropped, counts.HealthRedacted, counts.FilesScanned, counts.FilesChanged, counts.EntriesRemoved)
 }
 
 func collect(paths config.Paths) {
@@ -246,6 +261,7 @@ func usage() {
 Commands:
   check-config       Validate configuration files
   collect           Collect configs from all sources (then runs the quality phase)
+  purge-nonconfigs   Remove web/subscription links (not configs) from state and generated files
   quality           Run only the quality phase (tests, scoring, outputs) on saved state
   reenable-channels Re-enable channels auto-disabled for low quality
   scan-channels     Check health of all Telegram channels
