@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -126,6 +127,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	}
 	defer sourceLimiter.Close()
 
+	runDeadline := RunDeadline(result.StartedAt, os.Getenv)
 	telegramProvider := provider.NewTelegramProvider(client, telegramLimiter, settings.Output.KeepUnknown)
 	telegramProvider.SetHistory(settings.Quality.Telegram.ExtraPages, time.Duration(settings.Quality.Telegram.MaxPageAgeHrs)*time.Hour)
 	telegramProvider.SetMentions(domain.On(settings.Discovery.Mentions))
@@ -246,9 +248,25 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 		}
 	}
 
-	if err := validateCandidates(ctx, candidates, channels, sources, telegramProvider, subscriptionProvider, paths, settings, now.UTC(), &result.Discovery); err != nil {
-		return result, err
+	logPhase("fetch", result.StartedAt)
+
+	// Discovery is optional work: give it a bounded slice of the run so slow
+	// candidate hosts can never push the quality phase past the job limit.
+	discoveryStart := time.Now()
+	if budget := discoveryBudget(runDeadline, settings, time.Now()); budget <= 0 {
+		fmt.Fprintln(os.Stderr, "discovery: skipped, not enough run time left")
+	} else {
+		discoveryCtx, cancelDiscovery := context.WithTimeout(ctx, budget)
+		err := validateCandidates(discoveryCtx, candidates, channels, sources, telegramProvider, subscriptionProvider, paths, settings, now.UTC(), &result.Discovery)
+		cancelDiscovery()
+		if err != nil {
+			return result, err
+		}
+		if discoveryCtx.Err() != nil && ctx.Err() == nil {
+			fmt.Fprintf(os.Stderr, "discovery: stopped at its %s budget; unchecked candidates wait for the next run\n", budget.Round(time.Second))
+		}
 	}
+	logPhase("discovery", discoveryStart)
 	if err := candidates.Save(); err != nil {
 		return result, err
 	}
@@ -277,13 +295,15 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 		}
 		foundProxies = append(foundProxies, mtproxy.Extract(string(response.Body), "list:"+listURL)...)
 	}
+	mtprotoStart := time.Now()
 	workingProxies, proxyStats := mtproxy.CheckAll(ctx, mtproxy.Dedupe(foundProxies), 300, 16)
 	if err := mtproxy.WriteOutput(filepath.Join(paths.OutputDir, "mtproto"), workingProxies, now.UTC()); err != nil {
 		fmt.Fprintln(os.Stderr, "mtproto output:", err)
 	}
+	logPhase("mtproto", mtprotoStart)
 	// Phase 2: real connectivity tests, scoring, GeoIP, clean IP and the
 	// extra outputs. Failures here never fail the collection itself.
-	if summary, err := quality.Run(ctx, store.Data(), quality.Options{Paths: paths, Settings: settings, Now: time.Now().UTC(), MTProto: proxyStats}); err != nil {
+	if summary, err := quality.Run(ctx, store.Data(), quality.Options{Paths: paths, Settings: settings, Now: time.Now().UTC(), MTProto: proxyStats, Deadline: runDeadline}); err != nil {
 		fmt.Fprintln(os.Stderr, "quality: skipped:", err)
 	} else {
 		result.Quality = summary
@@ -428,9 +448,8 @@ func validateCandidates(ctx context.Context, candidates *state.CandidateStore, c
 	var candidateMu sync.Mutex
 
 	for _, candidate := range channelCandidates {
-		if err := ctx.Err(); err != nil {
-			candidatePool.Stop()
-			return err
+		if ctx.Err() != nil {
+			break
 		}
 
 		// Capture candidate for closure
@@ -439,10 +458,13 @@ func validateCandidates(ctx context.Context, candidates *state.CandidateStore, c
 			candidateMu.Lock()
 			known := knownChannels[cand.Value]
 			candidateMu.Unlock()
-			if known {
+			if known || ctx.Err() != nil {
 				return
 			}
 			item := telegram.Fetch(ctx, domain.Channel{URL: "https://t.me/s/" + cand.Value, Name: cand.Value, Enabled: true})
+			if ctx.Err() != nil {
+				return // cut off by the budget: not a real failure, do not record it
+			}
 			candidates.RecordRareYield(cand.ID, rareYield(item))
 			status := candidateStatus(item, 1)
 			updated := candidates.Result(cand.ID, status, now, settings.Discovery.PromotionSuccessCount, interval)
@@ -479,9 +501,8 @@ func validateCandidates(ctx context.Context, candidates *state.CandidateStore, c
 	var sourceMu sync.Mutex
 
 	for _, candidate := range sourceCandidates {
-		if err := ctx.Err(); err != nil {
-			sourcePool.Stop()
-			return err
+		if ctx.Err() != nil {
+			break
 		}
 
 		// Capture candidate for closure
@@ -490,10 +511,13 @@ func validateCandidates(ctx context.Context, candidates *state.CandidateStore, c
 			sourceMu.Lock()
 			known := knownSources[cand.Value]
 			sourceMu.Unlock()
-			if known {
+			if known || ctx.Err() != nil {
 				return
 			}
 			item := subscription.Fetch(ctx, domain.Source{URL: cand.Value, Enabled: true, Kind: domain.SourceSubscription, Name: "auto-discovered"})
+			if ctx.Err() != nil {
+				return
+			}
 			candidates.RecordRareYield(cand.ID, rareYield(item))
 			status := candidateStatus(item, settings.Discovery.SourceMinConfigs)
 			updated := candidates.Result(cand.ID, status, now, settings.Discovery.PromotionSuccessCount, interval)
@@ -603,4 +627,40 @@ func quarantineFilter(store *health.Store, channels []domain.Channel, sources []
 		keptSources = append(keptSources, source)
 	}
 	return keptChannels, keptSources
+}
+
+// RunDeadline reads V2C_RUN_BUDGET_SECONDS, the wall time the workflow step
+// allows for the whole collect run. Zero (unset or invalid) means no limit.
+func RunDeadline(start time.Time, getenv func(string) string) time.Time {
+	seconds, err := strconv.Atoi(strings.TrimSpace(getenv("V2C_RUN_BUDGET_SECONDS")))
+	if err != nil || seconds <= 0 {
+		return time.Time{}
+	}
+	return start.Add(time.Duration(seconds) * time.Second)
+}
+
+// maxDiscoveryBudget caps candidate validation in every run.
+const maxDiscoveryBudget = 150 * time.Second
+
+// discoveryBudget is how long candidate validation may run: at most
+// maxDiscoveryBudget, and only the time left after reserving the quality
+// phase, the MTProto check and a write margin before the run deadline.
+func discoveryBudget(deadline time.Time, settings domain.CollectorSettings, now time.Time) time.Duration {
+	if deadline.IsZero() {
+		return maxDiscoveryBudget
+	}
+	quality := settings.Quality.WithDefaults()
+	reserve := time.Duration(quality.TotalBudgetSeconds)*time.Second + 3*time.Minute
+	left := deadline.Sub(now) - reserve
+	if left < 20*time.Second {
+		return 0
+	}
+	if left > maxDiscoveryBudget {
+		return maxDiscoveryBudget
+	}
+	return left
+}
+
+func logPhase(name string, start time.Time) {
+	fmt.Fprintf(os.Stderr, "phase: %s took %s\n", name, time.Since(start).Round(time.Second))
 }

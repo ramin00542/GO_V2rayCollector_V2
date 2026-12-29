@@ -125,6 +125,10 @@ jobs:
       - name: Collect and publish local snapshots
         timeout-minutes: 24
         env:
+          # The collector plans its phases to end inside this budget (18 min)
+          # so it fits the 20 min schedule; the 24 min step timeout is only a
+          # safety net, and state is always written before it.
+          V2C_RUN_BUDGET_SECONDS: "1080"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Only used when quality.telegram_post.enabled is true in config/collector.json.
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
