@@ -90,7 +90,7 @@ func (w *SubscriptionWatcher) testOnce(ctx context.Context) error {
 	w.LastReport = report
 
 	// Save report
-	filename := sanitizeFilename(w.SubURL)
+	filename := subscriptionFilename(w.SubURL)
 	if filename == "" {
 		filename = "subscription_" + w.LastTestTime.Format("20060102_150405")
 	}
@@ -176,8 +176,8 @@ func StopAllWatchers(watchers []*SubscriptionWatcher) {
 
 // TestAndWatchSubscription tests a subscription and sets up a watcher
 func TestAndWatchSubscription(ctx context.Context, subURL, outputDir string, sites []TargetSite, settings TestSettings, interval time.Duration) (*SubscriptionWatcher, error) {
-	// Create a safe directory name from the URL
-	safeName := sanitizeFilename(subURL)
+	// Directory name from the source ID, never the URL (which may hold a token)
+	safeName := subscriptionFilename(subURL)
 	if safeName == "" {
 		safeName = "subscription_" + time.Now().Format("20060102_150405")
 	}
@@ -259,8 +259,8 @@ func SaveSubscriptionResults(subscriptions []string, outputDir string, sites []T
 	ctx := context.Background()
 
 	for _, subURL := range subscriptions {
-		// Create a safe directory name
-		safeName := sanitizeFilename(subURL)
+		// Directory name from the source ID, never the URL (which may hold a token)
+		safeName := subscriptionFilename(subURL)
 		if safeName == "" {
 			safeName = "subscription_" + time.Now().Format("20060102_150405")
 		}
