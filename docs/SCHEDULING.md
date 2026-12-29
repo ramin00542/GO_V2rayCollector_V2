@@ -8,7 +8,7 @@
 
 برای همین ساعت اصلی بیرون از گیت‌هاب است:
 
-- **تریگر اصلی:** یک Cloudflare Worker رایگان با Cron Trigger هر ۲۰ دقیقه، ورک‌فلوی Collect را از طریق API صدا می‌زند (`deploy/cloudflare-worker/`).
+- **تریگر اصلی:** یک Cloudflare Worker رایگان با Cron Trigger هر ۶ ساعت، ورک‌فلوی Collect را از طریق API صدا می‌زند (`deploy/cloudflare-worker/`).
 - **پشتیبان اول:** کرون خودِ `collect.yml` می‌ماند، ولی فقط نقش پشتیبان دارد.
 - **پشتیبان دوم:** ورک‌فلوی `freshness-watchdog.yml` سن آخرین اجرای موفق را چک می‌کند و اگر داده کهنه بود، خودش Collect را اجرا می‌کند.
 
@@ -31,7 +31,7 @@ Worker قبل از هر اجرا چک می‌کند که اجرای فعالی �
 1. در [dash.cloudflare.com](https://dash.cloudflare.com) یک حساب رایگان بسازید و به **Workers & Pages ← Create ← Worker** بروید.
 2. محتوای `deploy/cloudflare-worker/worker.js` را جای کد پیش‌فرض بچسبانید و Deploy کنید.
 3. در **Settings ← Variables and Secrets** یک Secret با نام `GITHUB_TOKEN` و مقدار توکن مرحله‌ی قبل اضافه کنید.
-4. در **Settings ← Triggers ← Cron Triggers** یک کرون با عبارت `*/20 * * * *` اضافه کنید.
+4. در **Settings ← Triggers ← Cron Triggers** یک کرون با عبارت `7 */6 * * *` اضافه کنید.
 
 یا با خط فرمان، از داخل پوشه‌ی `deploy/cloudflare-worker`:
 
@@ -42,18 +42,32 @@ npx wrangler secret put GITHUB_TOKEN
 
 ### ۳. بررسی
 
-- در تب **Actions** مخزن، اجرای بعدی Collect باید با رویداد `workflow_dispatch` و تقریباً سر هر ۲۰ دقیقه ظاهر شود.
+- در تب **Actions** مخزن، اجرای بعدی Collect باید با رویداد `workflow_dispatch` و تقریباً سر هر ۶ ساعت ظاهر شود.
 - لاگ Worker در داشبورد Cloudflare نشان می‌دهد هر بار dispatch انجام شده یا به‌خاطر اجرای فعال/تازه رد شده است.
 - اگر dispatch خطا بدهد (مثلاً توکن منقضی شده باشد)، در لاگ Worker با متن خطای گیت‌هاب دیده می‌شود. برای خبردار شدن خودکار، در Cloudflare برای Worker اعلان خطا فعال کنید.
 
 ## اگر Cloudflare نمی‌خواهید
 
-هر سرویس کرون خارجی دیگری هم می‌تواند همین کار را بکند: یک درخواست `POST` هر ۲۰ دقیقه به
+هر سرویس کرون خارجی دیگری هم می‌تواند همین کار را بکند: یک درخواست `POST` هر ۶ ساعت به
 
 ```text
 https://api.github.com/repos/ramin00542/GO_V2rayCollector_V2/actions/workflows/collect.yml/dispatches
 ```
 
 با هدرهای `Authorization: Bearer <token>` و `Accept: application/vnd.github+json` و بدنه‌ی `{"ref":"main"}`. توجه کنید که در این حالت توکن نزد آن سرویس ذخیره می‌شود؛ Worker خودتان امن‌تر است، چون توکن فقط به‌صورت Secret نزد Cloudflare می‌ماند و چکِ «اجرای فعال یا تازه» را هم انجام می‌دهد.
+
+## فاصله‌ی اجرا و سقف رایگان Actions
+
+مخزن خصوصی است، پس دقیقه‌های GitHub Actions از سقف رایگان ۲۰۰۰ دقیقه در ماه کم می‌شود. هر اجرای Collect حدود ۱۲ دقیقه طول می‌کشید و اجرای هر ۲۰ دقیقه یعنی حدود ۲۱۶۰ اجرا و بیش از ۲۵٬۰۰۰ دقیقه در ماه؛ برای همین سقف در حدود دو روز و نیم تمام شد و انتشار ایستاد.
+
+فاصله‌ی تازه **هر ۶ ساعت** است: ۴ اجرا در روز، حدود ۱۲۰ اجرا در ماه. با کاهش مصرف هر اجرا (سقف تست ۱۸۰۰، بودجه‌ی کیفیت ۳۶۰ ثانیه و بودجه‌ی کل ۵۴۰ ثانیه) مدت هر اجرا حدود ۱۰ دقیقه برآورد می‌شود، یعنی حدود ۱۲۰۰ دقیقه در ماه و حدود ۸۰۰ دقیقه حاشیه برای CI و اجراهای دستی و سلامت.
+
+برای اعمال در داشبورد Cloudflare (یک بار):
+
+1. Workers & Pages ← `v2collector-scheduler` ← Settings ← Triggers ← Cron Triggers: عبارت را به `7 */6 * * *` تغییر بدهید.
+2. Settings ← Variables and Secrets ← متغیر `MIN_INTERVAL_MINUTES` را به `330` تغییر بدهید.
+3. در فایل `.github/workflows/collect.yml` کرون پشتیبان را به `17 */6 * * *` تغییر بدهید تا پشتیبان هم دقیقه نسوزاند.
+
+دقیقه‌های ماه جاری تمام شده‌اند؛ انتشار با بازنشانی ماهانه‌ی سقف در آغاز چرخه‌ی صورتحساب بعدی حساب از سر گرفته می‌شود. تاریخ دقیق در Settings ← Billing دیده می‌شود.
 
 </div>
