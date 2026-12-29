@@ -25,6 +25,7 @@ type Counts struct {
 	CandidatesDropped int
 	QualityDropped    int
 	HealthRedacted    int
+	OriginsHashed     int
 	FilesScanned      int
 	FilesChanged      int
 	EntriesRemoved    int
@@ -36,6 +37,7 @@ func (c Counts) Add(other Counts) Counts {
 	c.CandidatesDropped += other.CandidatesDropped
 	c.QualityDropped += other.QualityDropped
 	c.HealthRedacted += other.HealthRedacted
+	c.OriginsHashed += other.OriginsHashed
 	c.FilesScanned += other.FilesScanned
 	c.FilesChanged += other.FilesChanged
 	c.EntriesRemoved += other.EntriesRemoved
@@ -83,7 +85,9 @@ func State(stateDir string) (Counts, error) {
 		if err != nil {
 			return counts, err
 		}
-		if counts.CandidatesDropped = store.DropSubscriptionTokens(); counts.CandidatesDropped > 0 {
+		counts.CandidatesDropped = store.DropSubscriptionTokens()
+		counts.OriginsHashed = store.HashSourceOrigins()
+		if counts.CandidatesDropped+counts.OriginsHashed > 0 {
 			if err := store.Save(); err != nil {
 				return counts, err
 			}

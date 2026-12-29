@@ -266,6 +266,41 @@ func (s *CandidateStore) Save() error {
 // third-party subscription-panel link (/sub/<token>). Other source
 // candidates are ordinary discovery and stay. It returns how many were
 // removed.
+// HashSourceOrigins rewrites origin labels of the form "source:<url>" to
+// "source:<SourceID>". Older versions stored the full source URL there, and
+// candidates.json is committed on every run; a subscription source URL can
+// carry a personal token. It returns how many labels were rewritten.
+func (s *CandidateStore) HashSourceOrigins() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	changed := 0
+	for id, candidate := range s.data.Candidates {
+		legacy := false
+		for origin := range candidate.Origins {
+			if rest, ok := strings.CutPrefix(origin, "source:"); ok && strings.Contains(rest, "://") {
+				legacy = true
+				break
+			}
+		}
+		if !legacy {
+			continue
+		}
+		origins := make(map[string]time.Time, len(candidate.Origins))
+		for origin, seenAt := range candidate.Origins {
+			if rest, ok := strings.CutPrefix(origin, "source:"); ok && strings.Contains(rest, "://") {
+				origin = "source:" + domain.SourceID(rest)
+				changed++
+			}
+			if prev, exists := origins[origin]; !exists || seenAt.After(prev) {
+				origins[origin] = seenAt
+			}
+		}
+		candidate.Origins = origins
+		s.data.Candidates[id] = candidate
+	}
+	return changed
+}
+
 func (s *CandidateStore) DropSubscriptionTokens() int {
 	s.mu.Lock()
 	defer s.mu.Unlock()

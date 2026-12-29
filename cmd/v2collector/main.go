@@ -180,8 +180,8 @@ func purgeNonConfigs(paths config.Paths) {
 	if err != nil {
 		exitError(err)
 	}
-	fmt.Printf("purge-nonconfigs: state configs=%d candidates=%d quality=%d health_errors_redacted=%d; files scanned=%d changed=%d entries_removed=%d\n",
-		counts.ConfigsDropped, counts.CandidatesDropped, counts.QualityDropped, counts.HealthRedacted, counts.FilesScanned, counts.FilesChanged, counts.EntriesRemoved)
+	fmt.Printf("purge-nonconfigs: state configs=%d candidates=%d quality=%d health_errors_redacted=%d origins_hashed=%d; files scanned=%d changed=%d entries_removed=%d\n",
+		counts.ConfigsDropped, counts.CandidatesDropped, counts.QualityDropped, counts.HealthRedacted, counts.OriginsHashed, counts.FilesScanned, counts.FilesChanged, counts.EntriesRemoved)
 }
 
 func collect(paths config.Paths) {
