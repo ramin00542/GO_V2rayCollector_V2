@@ -46,23 +46,45 @@ type profileValidators struct {
 	singbox profileChecker
 }
 
+// Minimal known-good profiles used to probe a validator binary before
+// trusting it. A binary that rejects even these is broken (wrong
+// architecture, missing shared libraries, a truncated download), and
+// bisection against it would drop every config and publish empty
+// profiles; such a checker is discarded and the profile is published
+// unvalidated instead, with the quality report saying validation did
+// not run.
+var (
+	clashProbeProfile   = []byte("mixed-port: 7890\nproxies: []\nproxy-groups: []\nrules:\n  - MATCH,DIRECT\n")
+	singboxProbeProfile = []byte(`{"outbounds":[{"type":"direct","tag":"direct"}]}` + "\n")
+)
+
+// probeChecker returns check when it accepts the known-good probe
+// profile, and nil when it does not.
+func probeChecker(check profileChecker, probe []byte) profileChecker {
+	if check == nil || check(probe, profileCheckTimeout) != nil {
+		return nil
+	}
+	return check
+}
+
 // findValidators locates the mihomo/clash and sing-box binaries from the
-// settings, environment, or PATH. GitHub Actions runs install sing-box
-// for the QUIC tests, so that profile is validated there; mihomo is
-// validated wherever it is installed.
+// settings, environment, or PATH. The Collect workflow installs both
+// (sing-box also serves the QUIC tests), so both profile formats are
+// validated there; elsewhere each is validated wherever its binary is
+// installed and passes the probe.
 func findValidators(settings domain.QualitySettings) profileValidators {
 	var v profileValidators
 	if binary := findClashBinary(settings.ClientFormats.ClashPath); binary != "" {
-		v.clash = func(content []byte, timeout time.Duration) error {
+		v.clash = probeChecker(func(content []byte, timeout time.Duration) error {
 			return runProfileCheck(binary, "profile.yaml", content, timeout,
 				func(path, dir string) []string { return []string{"-t", "-f", path, "-d", dir} })
-		}
+		}, clashProbeProfile)
 	}
 	if binary := singbox.FindBinary(settings.Tester.SingBoxPath); binary != "" {
-		v.singbox = func(content []byte, timeout time.Duration) error {
+		v.singbox = probeChecker(func(content []byte, timeout time.Duration) error {
 			return runProfileCheck(binary, "profile.json", content, timeout,
 				func(path, dir string) []string { return []string{"check", "-c", path} })
-		}
+		}, singboxProbeProfile)
 	}
 	return v
 }
