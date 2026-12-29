@@ -53,7 +53,7 @@
       "timeout_seconds": 8,
       "budget_seconds": 360,
       "max_tests_per_run": 1800,
-      "working_max_age_hours": 6,
+      "working_max_age_hours": 18,
       "sing_box_path": ""
     },
     "history": {

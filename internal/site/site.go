@@ -492,8 +492,8 @@ func (b *builder) sections() []Section {
 	b.add(&low, "best/low_ping_base64.txt", "کم‌پینگ‌ترین‌ها", "low ping latency")
 	push(low)
 
-	home := Section{ID: "residential", Icon: "home", Title: "آی‌پی خانگی و تمیز", Intro: "آی‌پی خروجی واقعی هر کانفیگ از داخل تونل خوانده می‌شود. «خانگی» یعنی اینترنت خانگی یا موبایل که هرگز دیتاسنتر نیست و در هیچ لیست سوءاستفاده یا پروکسی نیست (لیست‌های صرفاً اطلاعی مثل نبود reverse DNS آن را کثیف نمی‌کنند). «سخت‌گیرانه» علاوه بر این در لیست‌های عمومی دیتاسنتر و VPN هم نیست، همه‌ی تست‌های AI را رد نکرده و در چند تست پشت‌سرهم سالم بوده؛ برای سایت‌هایی که به آی‌پی حساس‌اند اول این را امتحان کنید."}
-	b.add(&home, "strict/configs_base64.txt", "سخت‌گیرانه 💎 (خانگی + تمیز + همه‌ی تست‌های AI + پایدار)", "strict residential clean ai stable")
+	home := Section{ID: "residential", Icon: "home", Title: "آی‌پی خانگی و تمیز", Intro: "آی‌پی خروجی واقعی هر کانفیگ از داخل تونل خوانده می‌شود. «خانگی» یعنی اینترنت خانگی یا موبایل که هرگز دیتاسنتر نیست و در هیچ لیست سوءاستفاده یا پروکسی نیست (لیست‌های صرفاً اطلاعی مثل نبود reverse DNS آن را کثیف نمی‌کنند). «سخت‌گیرانه» علاوه بر این در لیست‌های عمومی دیتاسنتر و VPN هم نیست، همه‌ی تست‌های AI را رد کرده و در چند تست پشت‌سرهم سالم بوده؛ برای سایت‌هایی که به آی‌پی حساس‌اند اول این را امتحان کنید."}
+	b.add(&home, "strict/configs_base64.txt", "سخت‌گیرانه (خانگی + تمیز + همه‌ی تست‌های AI + پایدار)", "strict residential clean ai stable")
 	b.add(&home, "residential/configs_base64.txt", "خانگی + تمیز", "residential clean")
 	b.add(&home, "clean_ip/clean_configs_base64.txt", "آی‌پی تمیز (شامل دیتاسنتر)", "clean ip datacenter")
 	push(home)

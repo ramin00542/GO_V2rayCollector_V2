@@ -30,16 +30,29 @@ type Ranked struct {
 	Clean    bool
 	IPInfo   *IPInfo
 	// Phase 3: exit IP, its class and the AI-readiness tag.
-	ExitIP      string
-	Class       string
-	Residential bool // working + residential exit + not flagged
-	AIOK        bool
+	ExitIP string
+	// ReputationIP is the address the clean/residential/AI verdicts were
+	// judged on: the exit IP when known, else the server IP. Clean-IP
+	// outputs must list this address, not the server behind a CDN.
+	ReputationIP string
+	Class        string
+	Residential  bool // working + residential exit + not flagged
+	AIOK         bool
 	// Strict: residential by ip-api and the range lists, clean, every AI
 	// probe ok and stable over the recent tests.
 	Strict bool
 	// StrictBase: every strict check except the proxycheck.io verdict
 	// (the candidates that verdict is looked up for).
 	StrictBase bool
+}
+
+// reputationIP is the judged address, falling back to the server IP for
+// records built before the field existed.
+func (r Ranked) reputationIP() string {
+	if r.ReputationIP != "" {
+		return r.ReputationIP
+	}
+	return r.IP
 }
 
 // CleanEntry is one row of output/clean_ip/clean_ips.json.
@@ -362,15 +375,15 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 				continue
 			}
 			cleanItems = append(cleanItems, item)
-			entry := perIP[item.IP]
+			entry := perIP[item.reputationIP()]
 			if entry == nil {
 				// Same datacenter test as the residential class: ip-api's
 				// hosting flag misses many VPS ranges (Datacamp, IPXO, ...),
 				// which were labelled "residential/business" here.
 				hosting := item.IPInfo.Hosting || HostingName(item.IPInfo, settings.Residential.DatacenterKeywords)
-				entry = &CleanEntry{IP: item.IP, Country: item.Country, ISP: item.IPInfo.ISP, Org: item.IPInfo.Org, AS: item.IPInfo.AS, Hosting: hosting, LatencyMs: item.Latency, Score: item.Score, DNSBL: cleanZones,
+				entry = &CleanEntry{IP: item.reputationIP(), Country: item.Country, ISP: item.IPInfo.ISP, Org: item.IPInfo.Org, AS: item.IPInfo.AS, Hosting: hosting, LatencyMs: item.Latency, Score: item.Score, DNSBL: cleanZones,
 					AdvisoryListings: advisoryListings(item.IPInfo), ASNCountry: item.IPInfo.ASNCountry, ASNCountryMismatch: item.IPInfo.ASNCountryMismatch()}
-				perIP[item.IP] = entry
+				perIP[item.reputationIP()] = entry
 			}
 			entry.Configs++
 			if item.Latency > 0 && (entry.LatencyMs == 0 || item.Latency < entry.LatencyMs) {
@@ -510,15 +523,31 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 			"secure": map[string]int{"published": stats.Secure, "eligible": stats.SecureEligible},
 			"light":  map[string]int{"published": stats.Light},
 		},
+		"categories": map[string]int{
+			"ai":          stats.AIOK,
+			"residential": stats.Residential,
+			"strict":      stats.Strict,
+			"clean":       stats.Clean,
+			"low_ping":    stats.LowPing,
+		},
 		"outputs": map[string]string{
-			"best_200": "output/best/best_200_base64.txt",
-			"iran":     "output/best/iran_base64.txt",
-			"fast":     "output/best/fast_base64.txt",
-			"secure":   "output/best/secure_base64.txt",
-			"light":    "output/best/light_base64.txt",
-			"all":      "output/working/all_base64.txt",
-			"mtproto":  "output/mtproto/proxies.txt",
-			"top":      "output/best/top.json",
+			"best_50":      "output/best/best_50_base64.txt",
+			"best_200":     "output/best/best_200_base64.txt",
+			"iran":         "output/best/iran_base64.txt",
+			"fast":         "output/best/fast_base64.txt",
+			"secure":       "output/best/secure_base64.txt",
+			"light":        "output/best/light_base64.txt",
+			"low_ping":     "output/best/low_ping_base64.txt",
+			"all":          "output/working/all_base64.txt",
+			"ai":           "output/ai/configs_base64.txt",
+			"residential":  "output/residential/configs_base64.txt",
+			"strict":       "output/strict/configs_base64.txt",
+			"clean":        "output/clean_ip/clean_configs_base64.txt",
+			"cdn_clean":    "output/cdn_clean/configs_base64.txt",
+			"clash_best":   "output/clash/best.yaml",
+			"singbox_best": "output/singbox/best.json",
+			"mtproto":      "output/mtproto/proxies.txt",
+			"top":          "output/best/top.json",
 		},
 		"chunks":     stats.Chunks,
 		"chunk_size": ChunkSize,

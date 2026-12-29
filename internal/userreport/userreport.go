@@ -186,7 +186,7 @@ func render(in Input, style pageStyle) string {
 		w("# 🚀 همه‌ی لینک‌های اشتراک\n\n")
 	}
 	w("**آخرین به‌روزرسانی:** %s\n\n", updatedLine(in.GeneratedAt))
-	w("این صفحه هر بار که ربات اجرا می‌شود (هر ۲۰ دقیقه) از نو ساخته می‌شود و **فقط فایل‌هایی را نشان می‌دهد که در همین اجرا واقعاً ساخته شده‌اند**. یکی از لینک‌ها را کپی کنید و در برنامه‌تان (v2rayNG، Hiddify، NekoBox، Streisand، v2rayN، Clash یا sing-box) به‌عنوان «اشتراک / Subscription» اضافه کنید.\n\n")
+	w("این صفحه هر بار که ربات اجرا می‌شود (هر ۶ ساعت) از نو ساخته می‌شود و **فقط فایل‌هایی را نشان می‌دهد که در همین اجرا واقعاً ساخته شده‌اند**. یکی از لینک‌ها را کپی کنید و در برنامه‌تان (v2rayNG، Hiddify، NekoBox، Streisand، v2rayN، Clash یا sing-box) به‌عنوان «اشتراک / Subscription» اضافه کنید.\n\n")
 	w("هر لینک سه نشانی دارد: **raw** (گیت‌هاب)، **jsDelivr** (اگر گیت‌هاب باز نشد) و **Pages** (صفحه‌ی [GitHub Pages](%s)).\n\n", in.PagesURL)
 
 	if len(sections) == 0 {

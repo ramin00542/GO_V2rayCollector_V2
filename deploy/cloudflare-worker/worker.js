@@ -18,7 +18,7 @@ const DEFAULTS = {
   REPO_NAME: "GO_V2rayCollector_V2",
   WORKFLOW_FILE: "collect.yml",
   REF: "main",
-  MIN_INTERVAL_MINUTES: "10",
+  MIN_INTERVAL_MINUTES: "330",
 };
 
 function config(env) {
@@ -26,7 +26,7 @@ function config(env) {
   for (const key of Object.keys(DEFAULTS)) {
     if (env[key]) cfg[key] = env[key];
   }
-  cfg.minIntervalMs = Math.max(1, Number(cfg.MIN_INTERVAL_MINUTES) || 10) * 60_000;
+  cfg.minIntervalMs = Math.max(1, Number(cfg.MIN_INTERVAL_MINUTES) || 330) * 60_000;
   return cfg;
 }
 

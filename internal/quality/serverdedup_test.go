@@ -122,3 +122,24 @@ func TestCleanIPKindUsesDatacenterKeywords(t *testing.T) {
 		t.Errorf("clean_ips.txt = %q", content)
 	}
 }
+
+// The clean-IP list must name the address that was judged (the exit IP),
+// not the server address behind it.
+func TestCleanIPListsReputationIP(t *testing.T) {
+	item := rankedFor(t, "trojan://secret@198.51.100.8:443?security=tls&sni=t.example.com#c", "198.51.100.8")
+	item.Clean, item.Score, item.Latency, item.Country = true, 0.9, 80, "IE"
+	item.ExitIP, item.ReputationIP = "203.0.113.9", "203.0.113.9"
+	item.IPInfo = &IPInfo{GeoOK: true, ISP: "Example ISP"}
+	out := t.TempDir()
+	settings := domain.QualitySettings{BestSizes: []int{50}, LowPingSize: 10}.WithDefaults()
+	if _, err := WriteOutputs(out, []Ranked{item}, settings, nil, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	content, err := os.ReadFile(filepath.Join(out, "clean_ip", "clean_ips.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(string(content), "203.0.113.9 | ") {
+		t.Errorf("clean_ips.txt = %q, want the exit IP first", content)
+	}
+}
