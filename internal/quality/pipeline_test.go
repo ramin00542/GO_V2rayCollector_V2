@@ -271,3 +271,20 @@ func TestPostTopRequiresSecrets(t *testing.T) {
 		t.Fatal("disabled posting is a no-op")
 	}
 }
+
+func TestNetBudget(t *testing.T) {
+	now := time.Date(2026, 12, 29, 6, 0, 0, 0, time.UTC)
+	full := 12 * time.Minute
+	if got := NetBudget(full, time.Time{}, now); got != full {
+		t.Fatalf("no deadline: %v", got)
+	}
+	if got := NetBudget(full, now.Add(20*time.Minute), now); got != full {
+		t.Fatalf("plenty: %v", got)
+	}
+	if got := NetBudget(full, now.Add(8*time.Minute), now); got != 8*time.Minute-writeMargin {
+		t.Fatalf("tight: %v", got)
+	}
+	if got := NetBudget(full, now.Add(time.Minute), now); got != time.Minute {
+		t.Fatalf("floor: %v", got)
+	}
+}

@@ -35,6 +35,9 @@ type Options struct {
 	Getenv          func(string) string
 	TelegramAPIBase string
 	Logf            func(format string, args ...any)
+	// Deadline, when set, is the wall time the whole collect run must end
+	// by; the network budget shrinks so outputs are still written in time.
+	Deadline time.Time
 	// CDNScanner and CDNHTTPClient replace the Cloudflare scan's network
 	// access in tests.
 	// MTProto carries this run's Telegram proxy test counts for the report.
@@ -60,7 +63,11 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 	}
 	// One deadline for every network stage: whatever is left when it runs
 	// out is skipped, and the outputs are still written from what is known.
-	netCtx, cancelNet := context.WithTimeout(ctx, time.Duration(q.TotalBudgetSeconds)*time.Second)
+	netBudget := NetBudget(time.Duration(q.TotalBudgetSeconds)*time.Second, opts.Deadline, time.Now())
+	if netBudget < time.Duration(q.TotalBudgetSeconds)*time.Second {
+		logf("network budget cut to %s to finish before the run deadline", netBudget.Round(time.Second))
+	}
+	netCtx, cancelNet := context.WithTimeout(ctx, netBudget)
 	defer cancelNet()
 	stateDir := filepath.Join(opts.Paths.DataDir, "state")
 	store, err := OpenStore(filepath.Join(stateDir, "quality.json"))
@@ -523,4 +530,24 @@ func topCountries(ranked []Ranked, limit int) []string {
 		out = append(out, fmt.Sprintf("%s %s (%d)", linkinfo.Flag(country), country, counts[country]))
 	}
 	return out
+}
+
+// writeMargin is kept free before the run deadline for writing outputs and
+// state after the network stages stop.
+const writeMargin = 90 * time.Second
+
+// NetBudget is the configured network budget, shortened so it ends
+// writeMargin before deadline, but never below one minute.
+func NetBudget(configured time.Duration, deadline time.Time, now time.Time) time.Duration {
+	if deadline.IsZero() {
+		return configured
+	}
+	left := deadline.Sub(now) - writeMargin
+	if left < time.Minute {
+		left = time.Minute
+	}
+	if left < configured {
+		return left
+	}
+	return configured
 }
