@@ -14,7 +14,7 @@ jobs:
     # Budget (minutes): setup+validate ~3, restore <1, tools 1, collect <=24 (typical 14-17; fetch phase varies 7-14 min)
     # (quality stages are bounded by quality.total_budget_seconds), commit,
     # publish and deploy ~2. Typical total: 10-12.
-    timeout-minutes: 33
+    timeout-minutes: 20
     env:
       # Public configs-only repository: every generated link points here,
       # and output/, reports/ and archive/ are published only here.
@@ -135,7 +135,7 @@ jobs:
           # The collector plans its phases to end inside this budget (18 min)
           # so it fits the 20 min schedule; the 24 min step timeout is only a
           # safety net, and state is always written before it.
-          V2C_RUN_BUDGET_SECONDS: "1080"
+          V2C_RUN_BUDGET_SECONDS: "660"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Only used when quality.telegram_post.enabled is true in config/collector.json.
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
