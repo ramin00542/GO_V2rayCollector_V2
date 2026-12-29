@@ -24,18 +24,17 @@ func TestRunDeadline(t *testing.T) {
 func TestDiscoveryBudget(t *testing.T) {
 	now := time.Date(2026, 12, 29, 6, 0, 0, 0, time.UTC)
 	var s domain.CollectorSettings
-	s.Quality.TotalBudgetSeconds = 600
 	if got := discoveryBudget(time.Time{}, s, now); got != maxDiscoveryBudget {
 		t.Fatalf("no deadline: %v", got)
 	}
-	// 10 min quality + 3 min reserve = 13 min; 20 min left -> capped.
-	if got := discoveryBudget(now.Add(20*time.Minute), s, now); got != maxDiscoveryBudget {
-		t.Fatalf("plenty: %v", got)
+	// A typical run reaches discovery about 12.5 min before its deadline.
+	if got := discoveryBudget(now.Add(12*time.Minute+30*time.Second), s, now); got != maxDiscoveryBudget {
+		t.Fatalf("typical: %v", got)
 	}
-	if got := discoveryBudget(now.Add(14*time.Minute), s, now); got != time.Minute {
+	if got := discoveryBudget(now.Add(10*time.Minute), s, now); got != time.Minute {
 		t.Fatalf("tight: %v", got)
 	}
-	if got := discoveryBudget(now.Add(13*time.Minute), s, now); got != 0 {
+	if got := discoveryBudget(now.Add(9*time.Minute), s, now); got != 0 {
 		t.Fatalf("none: %v", got)
 	}
 }

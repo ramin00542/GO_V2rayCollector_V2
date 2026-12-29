@@ -642,16 +642,19 @@ func RunDeadline(start time.Time, getenv func(string) string) time.Time {
 // maxDiscoveryBudget caps candidate validation in every run.
 const maxDiscoveryBudget = 150 * time.Second
 
+// qualityReserve is the run time kept for MTProto checks, the quality
+// phase (which shrinks its own network budget to fit) and writing outputs.
+// Runs show the quality phase needs about 8 minutes.
+const qualityReserve = 9 * time.Minute
+
 // discoveryBudget is how long candidate validation may run: at most
-// maxDiscoveryBudget, and only the time left after reserving the quality
-// phase, the MTProto check and a write margin before the run deadline.
-func discoveryBudget(deadline time.Time, settings domain.CollectorSettings, now time.Time) time.Duration {
+// maxDiscoveryBudget, and only the time left after qualityReserve before
+// the run deadline.
+func discoveryBudget(deadline time.Time, _ domain.CollectorSettings, now time.Time) time.Duration {
 	if deadline.IsZero() {
 		return maxDiscoveryBudget
 	}
-	quality := settings.Quality.WithDefaults()
-	reserve := time.Duration(quality.TotalBudgetSeconds)*time.Second + 3*time.Minute
-	left := deadline.Sub(now) - reserve
+	left := deadline.Sub(now) - qualityReserve
 	if left < 20*time.Second {
 		return 0
 	}
