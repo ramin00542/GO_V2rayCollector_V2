@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"sort"
 	"strings"
 	"time"
 )
@@ -210,6 +211,16 @@ func (n *WebhookNotifier) Close() error {
 	return nil
 }
 
+// escapeTelegramHTML escapes the characters that are special in Telegram's
+// HTML parse mode. It is applied to each dynamic value, never to the markup
+// built around them.
+func escapeTelegramHTML(text string) string {
+	text = strings.ReplaceAll(text, "&", "&amp;")
+	text = strings.ReplaceAll(text, "<", "&lt;")
+	text = strings.ReplaceAll(text, ">", "&gt;")
+	return text
+}
+
 // TelegramNotifier sends notifications via Telegram Bot API
 type TelegramNotifier struct {
 	botToken  string
@@ -250,21 +261,25 @@ func NewTelegramNotifier(options map[string]string) (*TelegramNotifier, error) {
 }
 
 func (n *TelegramNotifier) Send(ctx context.Context, message string, details map[string]interface{}) error {
-	// Build Telegram message
-	text := message
+	// Build Telegram message. Only the dynamic values (the message, keys and
+	// values) are escaped, so the <b>/<code> markup below stays real while
+	// anything coming from a subscription URL, channel or error cannot
+	// inject tags. (Escaping the finished string used to turn the markup
+	// itself into literal text.)
+	text := escapeTelegramHTML(message)
 
-	// Add details if present
+	// Add details if present, in a stable key order.
 	if len(details) > 0 {
+		keys := make([]string, 0, len(details))
+		for k := range details {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
 		text += "\n\n<b>Details:</b>\n"
-		for k, v := range details {
-			text += fmt.Sprintf("• <b>%s:</b> <code>%v</code>\n", k, v)
+		for _, k := range keys {
+			text += fmt.Sprintf("• <b>%s:</b> <code>%s</code>\n", escapeTelegramHTML(k), escapeTelegramHTML(fmt.Sprintf("%v", details[k])))
 		}
 	}
-
-	// Escape special characters for HTML
-	text = strings.ReplaceAll(text, "&", "&amp;")
-	text = strings.ReplaceAll(text, "<", "&lt;")
-	text = strings.ReplaceAll(text, ">", "&gt;")
 
 	// Build payload
 	payload := map[string]interface{}{
