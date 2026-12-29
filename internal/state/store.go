@@ -19,9 +19,11 @@ type Observation struct {
 }
 
 type Entry struct {
-	Value        string                 `json:"value"`
-	Protocol     domain.Protocol        `json:"protocol"`
-	Fingerprint  string                 `json:"fingerprint"`
+	Value    string          `json:"value"`
+	Protocol domain.Protocol `json:"protocol"`
+	// Fingerprint repeats the map key; Save leaves it out (omitempty) and
+	// Open fills it back from the key, which keeps configs.json smaller.
+	Fingerprint  string                 `json:"fingerprint,omitempty"`
 	FirstSeenAt  time.Time              `json:"first_seen_at"`
 	LastSeenAt   time.Time              `json:"last_seen_at"`
 	Observations map[string]Observation `json:"observations"`
@@ -51,6 +53,14 @@ func Open(path string) (*Store, error) {
 	}
 	if store.data.Entries == nil {
 		store.data.Entries = make(map[string]Entry)
+	}
+	// Files written by current versions omit the redundant fingerprint;
+	// older ones still carry it. Fill it from the map key either way.
+	for fingerprint, entry := range store.data.Entries {
+		if entry.Fingerprint == "" {
+			entry.Fingerprint = fingerprint
+			store.data.Entries[fingerprint] = entry
+		}
 	}
 	store.migrateChannels()
 	return store, nil
@@ -135,7 +145,17 @@ func (s *Store) Save() error {
 	}
 	// Compact JSON: this file is rewritten and committed every run;
 	// indentation alone added ~1.2 MB of churn per commit.
-	content, err := json.Marshal(s.data)
+	// Entries are keyed by fingerprint, so the copy inside each entry is
+	// dropped when saving (about 5.5 MB of configs.json at 68k entries).
+	// The in-memory entries keep their Fingerprint.
+	trimmed := make(map[string]Entry, len(s.data.Entries))
+	for fingerprint, entry := range s.data.Entries {
+		if entry.Fingerprint == fingerprint {
+			entry.Fingerprint = ""
+		}
+		trimmed[fingerprint] = entry
+	}
+	content, err := json.Marshal(Data{CurrentDay: s.data.CurrentDay, Entries: trimmed})
 	if err != nil {
 		return fmt.Errorf("encode state: %w", err)
 	}

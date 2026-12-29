@@ -1,7 +1,9 @@
 package quality
 
 import (
+	"encoding/json"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -71,5 +73,54 @@ func TestStorePersistsAndPrunes(t *testing.T) {
 	}
 	if len(reopened.Data.Records) != 1 || reopened.Data.Records["new"].History[0].Millis != 10 {
 		t.Fatalf("unexpected reopened data: %+v", reopened.Data.Records)
+	}
+}
+
+// TestRecordJSONOmitsZeroTimestamps checks that the optional timestamps are
+// only written when set, that a stamp which is set survives a round trip,
+// and that legacy JSON carrying "0001-01-01T00:00:00Z" still decodes.
+func TestRecordJSONOmitsZeroTimestamps(t *testing.T) {
+	now := time.Date(2026, 12, 29, 10, 0, 0, 0, time.UTC)
+	record := Record{Value: "vless://a@b:443", Protocol: "vless", Server: "b", FirstSeen: now.Add(-time.Hour), LastSeen: now}
+	raw, err := json.Marshal(record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range []string{"removed_at", "unsupported_at", "exit_at", "ai_at", "0001-01-01"} {
+		if strings.Contains(string(raw), field) {
+			t.Fatalf("zero timestamp %q written: %s", field, raw)
+		}
+	}
+
+	record.ExitAt = time.Date(2026, 12, 29, 10, 0, 0, 0, time.UTC)
+	raw, err = json.Marshal(record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"exit_at":"2026-12-29T10:00:00Z"`) {
+		t.Fatalf("set timestamp missing: %s", raw)
+	}
+	var decoded Record
+	if err := json.Unmarshal(raw, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if !decoded.ExitAt.Equal(record.ExitAt) || !decoded.RemovedAt.IsZero() {
+		t.Fatalf("round trip mismatch: %+v", decoded)
+	}
+
+	legacy := `{"value":"vless://a@b:443","first_seen":"2026-12-20T00:00:00Z","last_seen":"2026-12-29T00:00:00Z","removed_at":"0001-01-01T00:00:00Z","exit_at":"0001-01-01T00:00:00Z"}`
+	var old Record
+	if err := json.Unmarshal([]byte(legacy), &old); err != nil {
+		t.Fatalf("legacy record must decode: %v", err)
+	}
+	if !old.RemovedAt.IsZero() || !old.ExitAt.IsZero() {
+		t.Fatalf("zero stamps must stay zero: %+v", old)
+	}
+	raw, err = json.Marshal(old)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), "removed_at") || strings.Contains(string(raw), "exit_at") {
+		t.Fatalf("re-marshalled legacy record still writes zero stamps: %s", raw)
 	}
 }

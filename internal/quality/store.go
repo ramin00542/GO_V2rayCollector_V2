@@ -49,6 +49,34 @@ type Record struct {
 	AIAt     time.Time         `json:"ai_at,omitempty"`
 }
 
+// MarshalJSON writes the optional timestamps only when they are set.
+// time.Time does not honour omitempty, so a plain struct wrote
+// "0001-01-01T00:00:00Z" for every unset field; at 55k records the four
+// optional stamps cost about 7 MB of quality.json. Older files that still
+// carry the zero values decode unchanged.
+func (r Record) MarshalJSON() ([]byte, error) {
+	type recordAlias Record
+	type wire struct {
+		recordAlias
+		RemovedAt     *time.Time `json:"removed_at,omitempty"`
+		UnsupportedAt *time.Time `json:"unsupported_at,omitempty"`
+		ExitAt        *time.Time `json:"exit_at,omitempty"`
+		AIAt          *time.Time `json:"ai_at,omitempty"`
+	}
+	w := wire{recordAlias: recordAlias(r)}
+	set := func(t time.Time) *time.Time {
+		if t.IsZero() {
+			return nil
+		}
+		return &t
+	}
+	w.RemovedAt = set(r.RemovedAt)
+	w.UnsupportedAt = set(r.UnsupportedAt)
+	w.ExitAt = set(r.ExitAt)
+	w.AIAt = set(r.AIAt)
+	return json.Marshal(w)
+}
+
 // ReputationIP is the address used for country and reputation: the exit IP
 // when known, otherwise the resolved server IP.
 func (r *Record) ReputationIP() string {
