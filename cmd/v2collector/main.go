@@ -195,7 +195,7 @@ func printQuality(s quality.Summary) {
 		return
 	}
 	fmt.Printf("quality: engine=%s candidates=%d tested=%d working_now=%d working_total=%d clean=%d clean_ips=%d countries=%d\n", s.Engine, s.Candidates, s.Tests.Tested, s.Tests.Working, s.Outputs.Working, s.Outputs.Clean, s.Outputs.CleanIPs, s.Outputs.Countries)
-	fmt.Printf("phase3: exit_ip=%d/%d residential=%d (ips=%d) ai_checked=%d ai_ok_total=%d low_ping=%d\n", s.Tests.ExitFound, s.Tests.ExitChecked, s.Outputs.Residential, s.Outputs.ResidentialIPs, s.AI.Checked, s.Outputs.AIOK, s.Outputs.LowPing)
+	fmt.Printf("phase3: exit_ip=%d/%d residential=%d (ips=%d) ai_checked=%d ai_ok_total=%d strict=%d (ips=%d) low_ping=%d\n", s.Tests.ExitFound, s.Tests.ExitChecked, s.Outputs.Residential, s.Outputs.ResidentialIPs, s.AI.Checked, s.Outputs.AIOK, s.Outputs.Strict, s.Outputs.StrictIPs, s.Outputs.LowPing)
 }
 
 func reenableChannels(paths config.Paths) {

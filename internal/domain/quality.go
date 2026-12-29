@@ -33,7 +33,42 @@ type QualitySettings struct {
 	// CDNClean scans Cloudflare IPs and rewrites working CDN-fronted
 	// configs to the fastest ones.
 	CDNClean CDNCleanSettings `json:"cdn_clean"`
+	// IPLists are public datacenter / VPN range lists that override
+	// ip-api.com when it calls a hosting or VPN range residential.
+	IPLists IPListSettings `json:"ip_lists"`
+	// Strict is the hardest tier: residential, clean, AI-ready and stable.
+	Strict StrictSettings `json:"strict"`
 }
+
+// IPListSettings points at public CIDR lists (one range per line, '#'
+// comments allowed). An IP in a datacenter list is never residential; an IP
+// in a VPN list is flagged. A list that cannot be downloaded is skipped and
+// the strict tier stays empty for that run.
+type IPListSettings struct {
+	Enabled        *bool    `json:"enabled,omitempty"`
+	DatacenterURLs []string `json:"datacenter_urls,omitempty"`
+	VPNURLs        []string `json:"vpn_urls,omitempty"`
+	TimeoutSeconds int      `json:"timeout_seconds,omitempty"`
+}
+
+// StrictSettings controls output/strict: configs whose exit IP passes every
+// check (residential by ip-api and the range lists, no DNSBL listing, every
+// AI probe ok) and whose recent tests were stable.
+type StrictSettings struct {
+	Enabled *bool `json:"enabled,omitempty"`
+	// MinTests is how many tests a config needs; the last MinTests must
+	// all have passed.
+	MinTests int `json:"min_tests,omitempty"`
+	// MinSuccessRate over the kept history (0-1).
+	MinSuccessRate float64 `json:"min_success_rate,omitempty"`
+}
+
+// DefaultDatacenterLists and DefaultVPNLists are X4BNet/lists_vpn ranges,
+// updated daily.
+var (
+	DefaultDatacenterLists = []string{"https://raw.githubusercontent.com/X4BNet/lists_vpn/main/output/datacenter/ipv4.txt"}
+	DefaultVPNLists        = []string{"https://raw.githubusercontent.com/X4BNet/lists_vpn/main/output/vpn/ipv4.txt"}
+)
 
 // BalanceSettings reserves a minimum share of each best list for some
 // protocols and caps others. Shares are fractions of the list size (0-1),
@@ -108,6 +143,10 @@ type AIProbe struct {
 	// OKContains / BlockedContains match the body or the Location header.
 	OKContains      []string `json:"ok_contains,omitempty"`
 	BlockedContains []string `json:"blocked_contains,omitempty"`
+	// BlockedHeaders marks the probe blocked when a response header
+	// contains the value (case-insensitive), e.g. cf-mitigated: challenge,
+	// which Cloudflare sends when it puts the IP behind a bot challenge.
+	BlockedHeaders map[string]string `json:"blocked_headers,omitempty"`
 }
 
 // AICheckSettings controls the AI-readiness check that runs through the
@@ -410,6 +449,23 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 	}
 	if d.TestSeconds <= 0 {
 		d.TestSeconds = 60
+	}
+	l := &q.IPLists
+	if len(l.DatacenterURLs) == 0 {
+		l.DatacenterURLs = append([]string(nil), DefaultDatacenterLists...)
+	}
+	if len(l.VPNURLs) == 0 {
+		l.VPNURLs = append([]string(nil), DefaultVPNLists...)
+	}
+	if l.TimeoutSeconds <= 0 {
+		l.TimeoutSeconds = 20
+	}
+	st := &q.Strict
+	if st.MinTests <= 0 {
+		st.MinTests = 3
+	}
+	if st.MinSuccessRate <= 0 || st.MinSuccessRate > 1 {
+		st.MinSuccessRate = 0.9
 	}
 	return q
 }

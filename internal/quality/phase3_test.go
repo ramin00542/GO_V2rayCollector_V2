@@ -261,12 +261,13 @@ func TestPipelinePhase3ResidentialAndAI(t *testing.T) {
 			}
 			return nil, &net.DNSError{Err: "no such host", IsNotFound: true}
 		},
-		LookupHost:    fakeDNS(nil, nil),
-		GeoSpacing:    time.Millisecond,
-		Getenv:        func(string) string { return "" },
-		Logf:          t.Logf,
-		CDNScanner:    cdnScanner,
-		CDNHTTPClient: cdnClient,
+		LookupHost:     fakeDNS(nil, nil),
+		GeoSpacing:     time.Millisecond,
+		Getenv:         func(string) string { return "" },
+		Logf:           t.Logf,
+		CDNScanner:     cdnScanner,
+		CDNHTTPClient:  cdnClient,
+		ListHTTPClient: offlineLists("11.0.0.77/32\n", "11.0.0.66/32\n"),
 	}
 	summary, err := Run(context.Background(), data, opts)
 	if err != nil {
@@ -317,6 +318,14 @@ func TestPipelinePhase3ResidentialAndAI(t *testing.T) {
 	// Global de-duplication: the renamed copy of the same config appears once.
 	assertNoDuplicateLinks(t, out)
 
+	if summary.ListDatacenter != 1 || summary.ListVPN != 1 {
+		t.Fatalf("range lists: datacenter=%d vpn=%d", summary.ListDatacenter, summary.ListVPN)
+	}
+	// One test is not stable enough for the strict tier.
+	if summary.Outputs.Strict != 0 {
+		t.Fatalf("strict after one test: %d", summary.Outputs.Strict)
+	}
+
 	// A second run reuses cached exit and AI results.
 	before := tunnel.tunnels
 	if _, err := Run(context.Background(), data, opts); err != nil {
@@ -325,6 +334,39 @@ func TestPipelinePhase3ResidentialAndAI(t *testing.T) {
 	if tunnel.tunnels != before {
 		t.Fatalf("cached exit/AI results must not reopen tunnels: %d -> %d", before, tunnel.tunnels)
 	}
+
+	// After enough passing tests the residential, clean, AI-ready config
+	// reaches the strict tier.
+	for run := 0; run < 3; run++ {
+		opts.Now = now.Add(time.Duration(run+1) * time.Hour)
+		if summary, err = Run(context.Background(), data, opts); err != nil {
+			t.Fatal(err)
+		}
+	}
+	strict := readLines(t, filepath.Join(out, "strict", "configs.txt"))
+	if summary.Outputs.Strict != 1 || len(strict) != 1 || !strings.Contains(strict[0], "cdn.example") {
+		t.Fatalf("strict: %d %v", summary.Outputs.Strict, strict)
+	}
+
+	// The same exit in a public VPN range list is flagged and leaves both
+	// the residential and the strict lists.
+	opts.ListHTTPClient = offlineLists("11.0.0.77/32\n", "11.0.0.0/24\n")
+	if summary, err = Run(context.Background(), data, opts); err != nil {
+		t.Fatal(err)
+	}
+	if summary.Outputs.Residential != 0 || summary.Outputs.Strict != 0 {
+		t.Fatalf("vpn-listed exit kept: residential=%d strict=%d", summary.Outputs.Residential, summary.Outputs.Strict)
+	}
+}
+
+// offlineLists serves the datacenter and VPN range lists without network.
+func offlineLists(datacenter, vpn string) *http.Client {
+	return &http.Client{Transport: routeTransport(func(r *http.Request) (int, string) {
+		if strings.Contains(r.URL.Path, "/vpn/") {
+			return 200, vpn
+		}
+		return 200, datacenter
+	})}
 }
 
 func assertNoDuplicateLinks(t *testing.T, root string) {

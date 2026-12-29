@@ -41,6 +41,8 @@ type Options struct {
 	MTProto       mtproxy.Stats
 	CDNScanner    *cdnscan.Scanner
 	CDNHTTPClient *http.Client
+	// ListHTTPClient downloads the IP range lists (tests replace it).
+	ListHTTPClient *http.Client
 }
 
 // Run executes the quality pipeline over the collected state. Every network
@@ -217,6 +219,27 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 		}
 	}
 
+	// 4b. Public datacenter / VPN range lists: ip-api calls many VPS and
+	// VPN ranges residential, which strict sites reject.
+	var lists *IPLists
+	if domain.On(q.IPLists.Enabled) {
+		listCtx, cancelLists := context.WithTimeout(netCtx, time.Duration(q.IPLists.TimeoutSeconds)*time.Second)
+		client := opts.ListHTTPClient
+		datacenter, errDC := FetchRanges(listCtx, client, q.IPLists.DatacenterURLs)
+		vpn, errVPN := FetchRanges(listCtx, client, q.IPLists.VPNURLs)
+		cancelLists()
+		if errDC != nil || errVPN != nil {
+			note := fmt.Sprintf("IP range lists unavailable (datacenter: %v, vpn: %v); classification uses ip-api only and the strict list is empty this run.", errDC, errVPN)
+			summary.Notes = append(summary.Notes, note)
+			logf("%s", note)
+		} else {
+			lists = &IPLists{Datacenter: datacenter, VPN: vpn}
+			inDC, inVPN := lists.Annotate(intel)
+			summary.ListDatacenter, summary.ListVPN = inDC, inVPN
+			logf("ip lists: datacenter=%d ranges (%d cached IPs), vpn=%d ranges (%d cached IPs)", datacenter.Len(), inDC, vpn.Len(), inVPN)
+		}
+	}
+
 	// 5. Clean IP: DNSBL checks for working IPs.
 	var zones []string
 	if domain.On(q.CleanIP.Enabled) {
@@ -264,7 +287,7 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 	}
 
 	// 6. Rank and write outputs.
-	ranked := rank(store, intel, infos, now, maxAge, len(zones) > 0, now.Add(-24*time.Hour), q)
+	ranked := rank(store, intel, infos, now, maxAge, len(zones) > 0, lists.Loaded(), now.Add(-24*time.Hour), q)
 	outputs, err := WriteOutputs(opts.Paths.OutputDir, ranked, q, zones, now)
 	if err != nil {
 		return summary, fmt.Errorf("write quality outputs: %w", err)
@@ -375,7 +398,7 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 	return summary, nil
 }
 
-func rank(store *Store, intel *IntelStore, infos map[string]linkinfo.Info, now time.Time, maxAge time.Duration, dnsblAvailable bool, currentSince time.Time, q domain.QualitySettings) []Ranked {
+func rank(store *Store, intel *IntelStore, infos map[string]linkinfo.Info, now time.Time, maxAge time.Duration, dnsblAvailable, listsLoaded bool, currentSince time.Time, q domain.QualitySettings) []Ranked {
 	ranked := make([]Ranked, 0, len(store.Data.Records))
 	aiTTL := time.Duration(q.AICheck.CacheTTLHours) * time.Hour
 	exitTTL := 2 * time.Duration(q.ExitIP.CacheTTLHours) * time.Hour
@@ -408,19 +431,25 @@ func rank(store *Store, intel *IntelStore, infos map[string]linkinfo.Info, now t
 			item.Score = record.Score(now)
 		}
 		item.Clean = item.Working && dnsblAvailable && item.IPInfo != nil && item.IPInfo.GeoOK && !item.IPInfo.Proxy &&
-			item.IPInfo.DNSBLComplete && len(item.IPInfo.Listed) == 0
+			!item.IPInfo.InVPNList && item.IPInfo.DNSBLComplete && len(item.IPInfo.Listed) == 0
 		if exitKnown {
 			item.Class = Classify(item.IPInfo, q.Residential.DatacenterKeywords...)
 			item.Residential = domain.On(q.Residential.Enabled) && item.Class == ClassResidential &&
 				(!requireDNSBL || item.IPInfo.DNSBLComplete)
 		}
 		item.AIOK = item.Working && record.AIStatus == AIOK && now.Sub(record.AIAt) <= 2*aiTTL
+		item.Strict = domain.On(q.Strict.Enabled) && listsLoaded && item.Residential && item.Clean && item.AIOK &&
+			item.IPInfo.DNSBLComplete && !item.IPInfo.InDatacenterList && !item.IPInfo.InVPNList &&
+			AllProbesOK(record.AIProbes, q.AICheck) && Stable(record, q.Strict.MinTests, q.Strict.MinSuccessRate)
 		remark := linkinfo.Remark(item.Country, record.Protocol, item.Latency)
 		if item.Residential {
 			remark += " | 🏠"
 		}
 		if item.AIOK {
 			remark += " | 🤖AI"
+		}
+		if item.Strict {
+			remark += " | 💎"
 		}
 		renamed, err := linkinfo.Rename(record.Value, remark)
 		if err != nil {

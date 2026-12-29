@@ -176,6 +176,24 @@ func (r *Record) Working(now time.Time, maxAge time.Duration) bool {
 	return now.Sub(time.Unix(last.At, 0)) <= maxAge
 }
 
+// Stable reports whether the record has at least minTests results, the
+// last minTests all passed, and the share of passed results is at least
+// minRate.
+func Stable(r *Record, minTests int, minRate float64) bool {
+	if r == nil || minTests <= 0 || len(r.History) < minTests {
+		return false
+	}
+	passed := 0
+	for index, item := range r.History {
+		if item.OK {
+			passed++
+		} else if index >= len(r.History)-minTests {
+			return false
+		}
+	}
+	return float64(passed)/float64(len(r.History)) >= minRate
+}
+
 // Score combines success rate (55%), latency (25%) and freshness of the
 // last success (20%) into a value between 0 and 1.
 func (r *Record) Score(now time.Time) float64 {

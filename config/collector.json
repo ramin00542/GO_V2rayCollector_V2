@@ -194,6 +194,21 @@
       "max_base_configs": 8,
       "variants_per_config": 5,
       "test_seconds": 60
+    },
+    "ip_lists": {
+      "enabled": true,
+      "datacenter_urls": [
+        "https://raw.githubusercontent.com/X4BNet/lists_vpn/main/output/datacenter/ipv4.txt"
+      ],
+      "vpn_urls": [
+        "https://raw.githubusercontent.com/X4BNet/lists_vpn/main/output/vpn/ipv4.txt"
+      ],
+      "timeout_seconds": 20
+    },
+    "strict": {
+      "enabled": true,
+      "min_tests": 3,
+      "min_success_rate": 0.9
     }
   }
 }
