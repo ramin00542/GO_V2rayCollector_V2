@@ -66,7 +66,18 @@ is listed only when all of these hold:
 3. no DNSBL listing, with every answering zone checked;
 4. every AI probe answered ok (not just `min_ok` of them);
 5. the last `strict.min_tests` tests (default 3) passed and at least
-   `strict.min_success_rate` (default 90%) of the kept history passed.
+   `strict.min_success_rate` (default 90%) of the kept history passed;
+6. proxycheck.io (`quality.risk_check`) calls the exit IP a `Residential`
+   or `Wireless` line, with no VPN or proxy flag, no attack history and a
+   risk score of at most 33 out of 100.
+
+The risk lookup is the same kind of per-IP profile that IP-quality sites
+show (connection type, VPN/anonymizer, abuse, risk score). It runs only for
+configs that already pass checks 1 to 5, the verdict is cached for 72 h, and
+anonymous use is capped at 90 lookups per UTC day (proxycheck.io allows
+about 100). Set the optional `PROXYCHECK_API_KEY` secret (free account) to
+raise the cap to 900. If the quota is used up, candidates wait for the next
+day and keep any cached verdict.
 
 `status.json` in the same folder records the definition and counts. All
 checks are anonymous and run from GitHub Actions outside Iran; no site can be

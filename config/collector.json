@@ -209,6 +209,21 @@
       "enabled": true,
       "min_tests": 3,
       "min_success_rate": 0.9
+    },
+    "risk_check": {
+      "enabled": true,
+      "endpoint": "https://proxycheck.io/v2/",
+      "key_env": "PROXYCHECK_API_KEY",
+      "max_per_run": 10,
+      "daily_limit": 90,
+      "daily_limit_with_key": 900,
+      "max_risk": 33,
+      "cache_ttl_hours": 72,
+      "allowed_types": [
+        "Residential",
+        "Wireless"
+      ],
+      "timeout_seconds": 20
     }
   }
 }

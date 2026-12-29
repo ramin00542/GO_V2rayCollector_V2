@@ -133,6 +133,9 @@ jobs:
           # Only used when quality.telegram_post.enabled is true in config/collector.json.
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # Optional free proxycheck.io key: raises the strict-tier risk
+          # lookups from about 90 to 900 a day. Works without it.
+          PROXYCHECK_API_KEY: ${{ secrets.PROXYCHECK_API_KEY }}
         run: '"$RUNNER_TEMP/v2collector" collect'
       - name: Commit collector state (no configs or links)
         # Only state the next run needs. output/, reports/, archive/ and the

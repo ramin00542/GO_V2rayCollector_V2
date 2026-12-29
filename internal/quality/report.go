@@ -24,17 +24,20 @@ type Summary struct {
 	// Cached IPs found in the public datacenter / VPN range lists.
 	ListDatacenter int
 	ListVPN        int
-	GeoNote        string
-	DNSBLZones     []string
-	DNSBLChecked   int
-	Removed        int
-	Channels       []ChannelScore
-	Disabled       []string
-	Posted         bool
-	Notes          []string
-	TopCountries   []string
-	CDN            CDNStats
-	MTProto        mtproxy.Stats
+	// proxycheck.io lookups this run, and why some were skipped.
+	RiskChecked  int
+	RiskNote     string
+	GeoNote      string
+	DNSBLZones   []string
+	DNSBLChecked int
+	Removed      int
+	Channels     []ChannelScore
+	Disabled     []string
+	Posted       bool
+	Notes        []string
+	TopCountries []string
+	CDN          CDNStats
+	MTProto      mtproxy.Stats
 }
 
 // WriteReport writes reports/quality.md.
@@ -112,7 +115,8 @@ func WriteReport(path string, s Summary, clean []CleanEntry) error {
 		{"Clean residential configs", fmt.Sprintf("%d on %d IPs", s.Outputs.Residential, s.Outputs.ResidentialIPs)},
 		{"AI checks this run", fmt.Sprintf("%d (ok %d, blocked %d, unknown %d, tunnel failed %d, not reached %d)", s.AI.Checked, s.AI.OK, s.AI.Blocked, s.AI.Unknown, s.AI.Failed, s.AI.Skipped)},
 		{"ai_ok configs", fmt.Sprint(s.Outputs.AIOK)},
-		{"Strict tier (residential + range lists + clean + all AI probes + stable)", fmt.Sprintf("%d on %d IPs", s.Outputs.Strict, s.Outputs.StrictIPs)},
+		{"Strict tier (residential + range lists + clean + all AI probes + stable + risk check)", fmt.Sprintf("%d on %d IPs", s.Outputs.Strict, s.Outputs.StrictIPs)},
+		{"proxycheck.io risk lookups this run", riskRow(s)},
 		{"Low ping list", fmt.Sprint(s.Outputs.LowPing)},
 		{"Iran tier (estimated reachability)", fmt.Sprintf("%d published of %d eligible", s.Outputs.Iran, s.Outputs.IranEligible)},
 		{"Fast tier (latency <= 250ms, stable)", fmt.Sprintf("%d published of %d eligible", s.Outputs.Fast, s.Outputs.FastEligible)},
@@ -196,4 +200,11 @@ func profileValidation(outputs OutputStats, format string) string {
 		return "not run (client binary not available)"
 	}
 	return fmt.Sprintf("validated with the real client binary, %d config(s) dropped", outputs.ProfileDropped[format])
+}
+
+func riskRow(s Summary) string {
+	if s.RiskNote != "" {
+		return fmt.Sprintf("%d (%s)", s.RiskChecked, s.RiskNote)
+	}
+	return fmt.Sprintf("%d", s.RiskChecked)
 }

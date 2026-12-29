@@ -34,6 +34,14 @@ type IPInfo struct {
 	DNSBLComplete  bool      `json:"dnsbl_complete,omitempty"`
 	DNSBLCheckedAt time.Time `json:"dnsbl_at,omitempty"`
 
+	// proxycheck.io verdict for strict candidates.
+	RiskType    string    `json:"rk_type,omitempty"`
+	Risk        int       `json:"rk,omitempty"`
+	RiskVPN     bool      `json:"rk_vpn,omitempty"`
+	RiskProxy   bool      `json:"rk_proxy,omitempty"`
+	RiskAttacks int       `json:"rk_attacks,omitempty"`
+	RiskAt      time.Time `json:"rk_at,omitempty"`
+
 	// Set each run from the public range lists (not saved).
 	InDatacenterList bool `json:"-"`
 	InVPNList        bool `json:"-"`
@@ -49,6 +57,14 @@ type HostEntry struct {
 type IntelData struct {
 	IPs   map[string]*IPInfo    `json:"ips"`
 	Hosts map[string]*HostEntry `json:"hosts"`
+	// RiskQuota counts proxycheck.io lookups per UTC day.
+	RiskQuota RiskQuota `json:"risk_quota,omitempty"`
+}
+
+// RiskQuota is the number of risk lookups used on Day (YYYY-MM-DD, UTC).
+type RiskQuota struct {
+	Day  string `json:"day,omitempty"`
+	Used int    `json:"used,omitempty"`
 }
 
 // IntelStore persists IntelData.
