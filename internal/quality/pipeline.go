@@ -499,6 +499,7 @@ func rank(store *Store, intel *IntelStore, infos map[string]linkinfo.Info, now t
 			reputationIP = record.ExitIP
 			item.ExitIP = record.ExitIP
 		}
+		item.ReputationIP = reputationIP
 		if reputationIP != "" {
 			if ipInfo := intel.Data.IPs[reputationIP]; ipInfo != nil {
 				item.IPInfo = ipInfo
@@ -573,9 +574,9 @@ func cleanTable(ranked []Ranked, zones []string) []CleanEntry {
 		if !item.Clean {
 			continue
 		}
-		entry, ok := best[item.IP]
+		entry, ok := best[item.reputationIP()]
 		if !ok || item.Latency < entry.LatencyMs {
-			best[item.IP] = CleanEntry{IP: item.IP, Country: item.Country, ISP: item.IPInfo.ISP, Hosting: item.IPInfo.Hosting, LatencyMs: item.Latency, DNSBL: zones}
+			best[item.reputationIP()] = CleanEntry{IP: item.reputationIP(), Country: item.Country, ISP: item.IPInfo.ISP, Hosting: item.IPInfo.Hosting, LatencyMs: item.Latency, DNSBL: zones}
 		}
 	}
 	out := make([]CleanEntry, 0, len(best))

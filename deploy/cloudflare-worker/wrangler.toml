@@ -8,7 +8,7 @@
 name = "v2collector-scheduler"
 main = "worker.js"
 compatibility_date = "2025-01-01"
-workers_dev = true
+workers_dev = false
 
 [triggers]
 crons = ["7 */6 * * *"]
@@ -19,4 +19,4 @@ REPO_NAME = "GO_V2rayCollector_V2"
 WORKFLOW_FILE = "collect.yml"
 REF = "main"
 # Do not dispatch if a Collect run already succeeded this recently.
-MIN_INTERVAL_MINUTES = "10"
+MIN_INTERVAL_MINUTES = "330"

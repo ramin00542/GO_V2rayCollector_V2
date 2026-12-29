@@ -577,7 +577,11 @@ footer .sep{opacity:.5}
     if(countdown){
       if(stale){countdown.textContent='متوقف';if(fill){fill.style.width='100%'}}
       else{
-        var into=elapsed%cycle,left=cycle-into;
+        /* Runs start at minute 7 of every 6th UTC hour; count down to
+           that boundary, not to generated_at + 6h. */
+        var nowMs=Date.now(),boundary=Math.floor(nowMs/cycle)*cycle+7*60*1000;
+        if(boundary<=nowMs){boundary+=cycle}
+        var left=boundary-nowMs,into=cycle-left;
         var h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000);
         countdown.textContent=faDigits(h+':'+pad(m));
         if(fill){fill.style.width=(into/cycle*100).toFixed(1)+'%'}}
