@@ -28,6 +28,10 @@
 3. فقط `config/channels.csv`، `config/sources.json` و `data/state/` را در همین مخزن کامیت می‌کند.
 4. با `deploy/publish-public.sh` خروجی‌ها، گزارش‌ها، آرشیو، سایت و README عمومی را به‌صورت یک کامیت یتیم در مخزن عمومی منتشر می‌کند و سایت را روی Cloudflare به‌روز می‌کند.
 
+### 📦 حجم `data/state/`
+
+`data/state/` وضعیت بین اجراهاست: کانفیگ‌های خامِ کشف‌شده، لینک‌های اشتراک، نتایج تست/کیفیت و GeoIP. همین چند فایل JSON بیشتر حجم مخزن را می‌سازند (در حال حاضر بیش از ۱۰۰ مگابایت؛ `configs.json` حدود ۵۰ و `quality.json` حدود ۴۰ مگابایت). چون هر اجرای Collect این پوشه را کامیت می‌کند، بزرگ بودن مخزن و clone عمدی است. این فایل‌ها را دستی ویرایش یا حذف نکنید؛ حذف‌شان یعنی از دست رفتن تاریخچه و تست دوبارهٔ همه‌ی کانفیگ‌ها.
+
 جزئیات تقسیم خصوصی/عمومی: [docs/PUBLIC-SPLIT.md](docs/PUBLIC-SPLIT.md) — نگه‌داری و هشدارها: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
 ## 💻 اجرای محلی
@@ -80,4 +84,6 @@ Every config, subscription link, report and archive is published only to the pub
 
 **Run locally:** `go build -o v2collector ./cmd/v2collector && ./v2collector collect` (see [docs/COMMANDS.md](docs/COMMANDS.md)). Generated folders are git-ignored. Generated links always target the public repository; override with `PUBLIC_REPO`, `PUBLIC_BRANCH`, `PUBLIC_PAGES_URL`, `PUBLIC_SITE_URL`.
 
-**Disclaimer:** public sources only. Tests run on GitHub servers outside Iran, so results inside Iran may differ. Licensed under the [LICENSE](LICENSE).
+**State size:** `data/state/` keeps the between-run state (raw discovered configs, subscription links, test/quality/GeoIP results). It currently weighs over 100 MB (`configs.json` ≈ 50 MB and `quality.json` ≈ 40 MB), and Collect commits it on every run, so the repository and every clone are intentionally that large. Do not edit or delete these files by hand; removing them drops the history and forces every config to be tested again.
+
+**Disclaimer:** public sources only. Tests run on GitHub servers outside Iran, so results inside Iran may differ. The project is licensed under the MIT [LICENSE](LICENSE); the vendored `golang.org/x/crypto` code under `internal/proxy/` keeps its BSD-3-Clause license, see [internal/proxy/LICENSE.xcrypto](internal/proxy/LICENSE.xcrypto).
