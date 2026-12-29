@@ -144,6 +144,9 @@ jobs:
           # Optional free proxycheck.io key: raises the strict-tier risk
           # lookups from about 90 to 900 a day. Works without it.
           PROXYCHECK_API_KEY: ${{ secrets.PROXYCHECK_API_KEY }}
+          # Optional ip-api Pro key. When set, the free HTTP endpoint is
+          # replaced by https://pro.ip-api.com/batch automatically.
+          IP_API_KEY: ${{ secrets.IP_API_KEY }}
         run: '"$RUNNER_TEMP/v2collector" collect'
       - name: Commit collector state (no configs or links)
         # Only state the next run needs. output/, reports/, archive/ and the

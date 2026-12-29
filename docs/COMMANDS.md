@@ -87,3 +87,4 @@ Every `collect` rebuilds each output folder atomically (a country or protocol th
 - **`output/cdn_clean` is empty** – no working config goes through Cloudflare with TLS on a CDN transport (ws, grpc, httpupgrade, xhttp), or the budget ran out first; `ips.txt` is still written.
 - **Pages site not updating** – Settings → Pages → Source must be **GitHub Actions**; the `Pages` workflow only runs after a *successful* Collect run on `main`.
 - **GeoIP stopped early** – ip-api.com allows 15 batch requests per minute; the rest continues on the next run.
+- **GeoIP skipped: allow_insecure_http** – the endpoint is `http://` and `quality.geoip.allow_insecure_http` is false. Either opt in, use an `https://` endpoint, or set an ip-api Pro key in the env var named by `quality.geoip.api_key_env` (default `IP_API_KEY`): with a key the free endpoint is upgraded to `https://pro.ip-api.com/batch` automatically.

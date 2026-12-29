@@ -71,7 +71,8 @@
       "endpoint": "http://ip-api.com/batch",
       "cache_ttl_hours": 168,
       "max_batches_per_run": 10,
-      "allow_insecure_http": true
+      "allow_insecure_http": true,
+      "api_key_env": "IP_API_KEY"
     },
     "clean_ip": {
       "enabled": true,

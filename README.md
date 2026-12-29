@@ -65,6 +65,11 @@ docker run -v "$PWD:/app" v2collector collect                                  #
 - تست کانفیگ از داشبورد (`POST /api/test`) برای هر IP به ۱۰ درخواست در دقیقه محدود است.
 - هیچ رمز یا توکنی را در `config/` نگذارید؛ همه‌ی کلیدها فقط به‌صورت Secret در Actions نگه‌داری می‌شوند.
 
+## 🌍 داده‌های GeoIP
+
+- GeoIP با ip-api.com انجام می‌شود و نسخهٔ رایگان آن فقط HTTP دارد؛ به همین دلیل `geoip.allow_insecure_http: true` در `config/collector.json` صریحاً اجازه داده شده است. بدون این اجازه، HTTP رد می‌شود.
+- اگر کلید **ip-api Pro** دارید، آن را در Secret مخزن با نام `IP_API_KEY` بگذارید (نام متغیر در `geoip.api_key_env` قابل تغییر است). با وجود کلید، درخواست‌ها خودکار به `https://pro.ip-api.com/batch` روی HTTPS می‌روند و `allow_insecure_http` نادیده گرفته می‌شود؛ کلید هرگز روی HTTP ساده فرستاده نمی‌شود.
+
 ## ⚠️ سلب مسئولیت
 
 - همه‌ی کانفیگ‌ها از **منابع عمومی** جمع‌آوری می‌شوند. این پروژه سروری اجرا نمی‌کند و مالک هیچ کانفیگی نیست.
@@ -83,6 +88,8 @@ Every config, subscription link, report and archive is published only to the pub
 **Pipeline (Collect workflow):** restore the previous generated tree from the public repository → collect public Telegram previews and subscriptions → auto-discovery → dedup → real tests (Xray-core; sing-box for Hysteria2/TUIC) → exit IP, GeoIP, DNSBL, residential / AI checks → balanced best lists, Cloudflare clean IPs, Clash / sing-box profiles → commit only `config/` and `data/state/` here → `deploy/publish-public.sh` publishes output, reports, archive, site and README to the public repository as a single orphan commit → Cloudflare deploy. See [docs/PUBLIC-SPLIT.md](docs/PUBLIC-SPLIT.md).
 
 **Run locally:** `go build -o v2collector ./cmd/v2collector && ./v2collector collect` (see [docs/COMMANDS.md](docs/COMMANDS.md)). Generated folders are git-ignored. Generated links always target the public repository; override with `PUBLIC_REPO`, `PUBLIC_BRANCH`, `PUBLIC_PAGES_URL`, `PUBLIC_SITE_URL`.
+
+**GeoIP:** lookups use ip-api.com, whose free tier is HTTP-only, so `geoip.allow_insecure_http: true` is an explicit opt-in in `config/collector.json` (without it plain HTTP is refused). With an **ip-api Pro** key in the `IP_API_KEY` secret (the env var name comes from `geoip.api_key_env`), requests automatically move to `https://pro.ip-api.com/batch` over HTTPS, `allow_insecure_http` is ignored, and the key is never sent over plain HTTP.
 
 **State size:** `data/state/` keeps the between-run state (raw discovered configs, subscription links, test/quality/GeoIP results). It currently weighs over 100 MB (`configs.json` ≈ 50 MB and `quality.json` ≈ 40 MB), and Collect commits it on every run, so the repository and every clone are intentionally that large. Do not edit or delete these files by hand; removing them drops the history and forces every config to be tested again.
 

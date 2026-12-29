@@ -253,6 +253,11 @@ type GeoIPSettings struct {
 	// ip-api.com free tier is HTTP-only, which is why the bundled
 	// config/collector.json opts in explicitly.
 	AllowInsecureHTTP bool `json:"allow_insecure_http,omitempty"`
+	// APIKeyEnv names the environment variable that holds an ip-api Pro
+	// key. When it is set, the lookup switches to the HTTPS Pro endpoint
+	// (https://pro.ip-api.com/batch) and the plain HTTP opt-in is ignored;
+	// without a key the keyless free endpoint is used as configured.
+	APIKeyEnv string `json:"api_key_env,omitempty"`
 }
 
 type CleanIPSettings struct {

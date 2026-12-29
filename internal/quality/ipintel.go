@@ -16,6 +16,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/ramin00542/GO_V2rayCollector_V2/internal/domain"
 )
 
 // IPInfo is the cached intelligence for one server IP.
@@ -240,14 +242,65 @@ func ValidateGeoEndpoint(endpoint string, allowInsecureHTTP bool) error {
 	}
 }
 
+// geoFields lists the ip-api fields the lookup needs.
+const geoFields = "status,message,countryCode,isp,org,as,proxy,hosting,mobile,query"
+
+// ResolveGeoEndpoint returns the geoip endpoint and API key to use for a
+// settings block. A key read from the environment variable named by
+// APIKeyEnv switches the request to the HTTPS Pro endpoint
+// (https://pro.ip-api.com/batch) even when the configured endpoint is the
+// free HTTP one; in that case plain HTTP is refused. Without a key the
+// configured endpoint is validated as before: HTTPS always, HTTP only when
+// AllowInsecureHTTP is set.
+func ResolveGeoEndpoint(settings domain.GeoIPSettings, getenv func(string) string) (endpoint, key string, err error) {
+	endpoint = strings.TrimSpace(settings.Endpoint)
+	if settings.APIKeyEnv != "" && getenv != nil {
+		key = strings.TrimSpace(getenv(settings.APIKeyEnv))
+	}
+	if key == "" {
+		if err := ValidateGeoEndpoint(endpoint, settings.AllowInsecureHTTP); err != nil {
+			return "", "", err
+		}
+		return endpoint, "", nil
+	}
+	if u, perr := url.Parse(endpoint); perr == nil && strings.EqualFold(u.Hostname(), "ip-api.com") {
+		u.Scheme = "https"
+		u.Host = "pro.ip-api.com"
+		endpoint = u.String()
+	}
+	if err := ValidateGeoEndpoint(endpoint, false); err != nil {
+		return "", "", fmt.Errorf("%w (an ip-api Pro key is only sent over https)", err)
+	}
+	return endpoint, key, nil
+}
+
+// geoURL builds the batch URL with the fields list and, for ip-api Pro, the
+// key. Existing query parameters on the configured endpoint are kept.
+func geoURL(endpoint, key string) (string, error) {
+	u, err := url.Parse(endpoint)
+	if err != nil {
+		return "", err
+	}
+	q := u.Query()
+	q.Set("fields", geoFields)
+	if key != "" {
+		q.Set("key", key)
+	}
+	u.RawQuery = q.Encode()
+	return u.String(), nil
+}
+
 // GeoClient queries the ip-api.com batch endpoint (free tier: 100 IPs per
-// request, 15 requests per minute, HTTP only).
+// request, 15 requests per minute, HTTP only; Pro: HTTPS with a key).
 type GeoClient struct {
 	Endpoint   string
 	HTTP       *http.Client
 	MaxBatches int
+	// Key is an optional ip-api Pro key. When set, Endpoint must be https
+	// and the key is sent as the "key" query parameter.
+	Key string
 	// AllowInsecureHTTP permits an http:// Endpoint; see
-	// domain.GeoIPSettings.AllowInsecureHTTP.
+	// domain.GeoIPSettings.AllowInsecureHTTP. It is ignored when Key is set.
 	AllowInsecureHTTP bool
 	// Spacing between batches; 4s keeps us under 15 requests/minute.
 	Spacing time.Duration
@@ -273,10 +326,16 @@ type ipAPIRow struct {
 // ErrRateLimited is returned when the API refuses more requests.
 var ErrRateLimited = errors.New("geoip rate limited")
 
+// endpointError validates Endpoint; a Pro key disables the plain HTTP opt-in
+// so the key is never sent in clear text.
+func (c *GeoClient) endpointError() error {
+	return ValidateGeoEndpoint(c.Endpoint, c.AllowInsecureHTTP && c.Key == "")
+}
+
 // Lookup resolves countries for the IPs (in order) and stores them in the
 // intel store. It stops early on rate limits, returning how many were done.
 func (c *GeoClient) Lookup(ctx context.Context, store *IntelStore, ips []string, now time.Time) (int, error) {
-	if err := ValidateGeoEndpoint(c.Endpoint, c.AllowInsecureHTTP); err != nil {
+	if err := c.endpointError(); err != nil {
 		return 0, err
 	}
 	if c.HTTP == nil {
@@ -336,11 +395,14 @@ func (c *GeoClient) Lookup(ctx context.Context, store *IntelStore, ips []string,
 }
 
 func (c *GeoClient) query(ctx context.Context, ips []string) ([]ipAPIRow, int, int, error) {
-	if err := ValidateGeoEndpoint(c.Endpoint, c.AllowInsecureHTTP); err != nil {
+	if err := c.endpointError(); err != nil {
 		return nil, 0, 0, err
 	}
 	body, _ := json.Marshal(ips)
-	endpoint := c.Endpoint + "?fields=status,message,countryCode,isp,org,as,proxy,hosting,mobile,query"
+	endpoint, err := geoURL(c.Endpoint, c.Key)
+	if err != nil {
+		return nil, 0, 0, fmt.Errorf("invalid geoip endpoint")
+	}
 	request, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
 	if err != nil {
 		return nil, 0, 0, err

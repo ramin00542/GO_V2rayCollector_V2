@@ -191,11 +191,21 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 
 	// 4. GeoIP with cache.
 	if domain.On(q.GeoIP.Enabled) {
-		if err := ValidateGeoEndpoint(q.GeoIP.Endpoint, q.GeoIP.AllowInsecureHTTP); err != nil {
-			note := fmt.Sprintf("GeoIP skipped: %v", err)
+		getenv := opts.Getenv
+		if getenv == nil {
+			getenv = os.Getenv
+		}
+		geoEndpoint, geoKey, geoErr := ResolveGeoEndpoint(q.GeoIP, getenv)
+		if geoErr != nil {
+			note := fmt.Sprintf("GeoIP skipped: %v", geoErr)
 			summary.Notes = append(summary.Notes, note)
 			logf("%s", note)
 		} else {
+			if geoKey != "" {
+				note := fmt.Sprintf("GeoIP: using the HTTPS Pro endpoint (key from %s)", q.GeoIP.APIKeyEnv)
+				summary.Notes = append(summary.Notes, note)
+				logf("%s", note)
+			}
 			ttl := time.Duration(q.GeoIP.CacheTTLHours) * time.Hour
 			seen := map[string]bool{}
 			var pending []string
@@ -223,7 +233,7 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 			if spacing == 0 {
 				spacing = 4 * time.Second
 			}
-			client := &GeoClient{Endpoint: q.GeoIP.Endpoint, AllowInsecureHTTP: q.GeoIP.AllowInsecureHTTP, MaxBatches: q.GeoIP.MaxBatchesPerRun, Spacing: spacing}
+			client := &GeoClient{Endpoint: geoEndpoint, Key: geoKey, AllowInsecureHTTP: q.GeoIP.AllowInsecureHTTP, MaxBatches: q.GeoIP.MaxBatchesPerRun, Spacing: spacing}
 			geoCtx, cancelGeo := context.WithTimeout(netCtx, 2*time.Minute)
 			done, err := client.Lookup(geoCtx, intel, pending, now)
 			cancelGeo()
