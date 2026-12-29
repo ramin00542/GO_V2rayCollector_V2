@@ -2,7 +2,7 @@
 
 Goal: source code, configuration and state stay in this **private**
 repository; every config, subscription link, report and archive is
-published **only** to the public repository, refreshed every 20 minutes.
+published **only** to the public repository, refreshed every 6 hours.
 
 ## Layout
 
