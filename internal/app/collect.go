@@ -122,8 +122,11 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	// config) are skipped by this scan and probed daily instead; a
 	// successful probe reactivates them automatically.
 	channels, sources = quarantineFilter(healthStore, channels, sources, now.UTC())
+	// Archiving yesterday is bookkeeping: a failure here (for example a
+	// restored archive folder that cannot be written) must not stop
+	// today's collection. The next run retries the same rollover.
 	if err := rollover(store, paths, settings, now.UTC()); err != nil {
-		return result, err
+		fmt.Fprintln(os.Stderr, "rollover skipped:", err)
 	}
 
 	client, err := fetch.NewClient(publicFetchConfig())
@@ -142,6 +145,16 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	defer sourceLimiter.Close()
 
 	runDeadline := RunDeadline(result.StartedAt, os.Getenv)
+	// The fetch phase gets a hard end inside the run budget. With 500+
+	// subscription sources and no cap, slow hosts pushed the whole run
+	// past its schedule (and burned Actions minutes) while the quality
+	// phase still had to fit afterwards. Sources the budget cuts off
+	// are skipped without a health failure (see fetchSkipped) and the
+	// scan order rotates every run so the same tail is not starved.
+	fetchCtx, cancelFetch := fetchContext(ctx, runDeadline, time.Now())
+	defer cancelFetch()
+	channels = rotateByRun(channels, result.StartedAt)
+	sources = rotateByRun(sources, result.StartedAt)
 	telegramProvider := provider.NewTelegramProvider(client, telegramLimiter, settings.Output.KeepUnknown)
 	telegramProvider.SetHistory(settings.Quality.Telegram.ExtraPages, time.Duration(settings.Quality.Telegram.MaxPageAgeHrs)*time.Hour)
 	telegramProvider.SetMentions(domain.On(settings.Discovery.Mentions))
@@ -153,7 +166,8 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	channelResults := make([]domain.ProviderResult, 0, len(channels))
 	channelMu := &sync.Mutex{}
 
-	channelPool := concurrency.NewWorkerPool(5) // 5 concurrent channel fetches
+	channelPool := concurrency.NewWorkerPool(8) // 8 concurrent channel fetches (limiter still caps the rate)
+	skippedFetches := 0
 	channelPool.Start()
 	defer channelPool.Stop()
 
@@ -166,10 +180,20 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 		// Capture channel for closure
 		ch := channel
 		channelPool.Submit(func() {
-			item := telegramProvider.Fetch(ctx, ch)
+			if fetchCtx.Err() != nil {
+				channelMu.Lock()
+				skippedFetches++
+				channelMu.Unlock()
+				return
+			}
+			item := telegramProvider.Fetch(fetchCtx, ch)
 			channelMu.Lock()
+			defer channelMu.Unlock()
+			if fetchSkipped(ctx, fetchCtx, item) {
+				skippedFetches++
+				return
+			}
 			channelResults = append(channelResults, item)
-			channelMu.Unlock()
 		})
 	}
 
@@ -194,7 +218,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 		discovery := provider.NewGitHubDiscoverer(client, sourceLimiter)
 		// Fork discovery is best effort: a GitHub API hiccup (rate limit,
 		// outage) must not throw away the channels already collected.
-		discovered, err := discovery.Discover(ctx, githubSettings)
+		discovered, err := discovery.Discover(fetchCtx, githubSettings)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "github discovery skipped:", err)
 		}
@@ -205,7 +229,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	sourceResults := make([]domain.ProviderResult, 0, len(sources))
 	sourceMu := &sync.Mutex{}
 
-	sourcePool := concurrency.NewWorkerPool(10) // 10 concurrent source fetches
+	sourcePool := concurrency.NewWorkerPool(20) // 20 concurrent source fetches (limiter still caps the rate)
 	sourcePool.Start()
 	defer sourcePool.Stop()
 
@@ -218,10 +242,20 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 		// Capture source for closure
 		src := source
 		sourcePool.Submit(func() {
-			item := subscriptionProvider.Fetch(ctx, src)
+			if fetchCtx.Err() != nil {
+				sourceMu.Lock()
+				skippedFetches++
+				sourceMu.Unlock()
+				return
+			}
+			item := subscriptionProvider.Fetch(fetchCtx, src)
 			sourceMu.Lock()
+			defer sourceMu.Unlock()
+			if fetchSkipped(ctx, fetchCtx, item) {
+				skippedFetches++
+				return
+			}
 			sourceResults = append(sourceResults, item)
-			sourceMu.Unlock()
 		})
 	}
 
@@ -237,6 +271,9 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 		obs.observe(item, "source:"+item.SourceURL)
 	}
 
+	if skippedFetches > 0 {
+		fmt.Fprintf(os.Stderr, "fetch: %d channel/source fetches skipped at the fetch budget; they rotate to the front of later runs\n", skippedFetches)
+	}
 	if err := healthStore.Save(); err != nil {
 		fmt.Fprintln(os.Stderr, "health state:", err)
 	}
@@ -275,7 +312,10 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 		err := validateCandidates(discoveryCtx, candidates, channels, sources, telegramProvider, subscriptionProvider, paths, settings, now.UTC(), &result.Discovery)
 		cancelDiscovery()
 		if err != nil {
-			return result, err
+			// Discovery is optional growth work: a promotion file that
+			// cannot be written must not throw away the collection
+			// already fetched or block publishing and quality.
+			fmt.Fprintln(os.Stderr, "discovery: candidate validation failed, continuing:", err)
 		}
 		if discoveryCtx.Err() != nil && ctx.Err() == nil {
 			fmt.Fprintf(os.Stderr, "discovery: stopped at its %s budget; unchecked candidates wait for the next run\n", budget.Round(time.Second))
@@ -283,7 +323,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	}
 	logPhase("discovery", discoveryStart)
 	if err := candidates.Save(); err != nil {
-		return result, err
+		fmt.Fprintln(os.Stderr, "candidates state:", err)
 	}
 	store.Prune(now.UTC().AddDate(0, 0, -settings.Retention.DailyDays))
 	store.SetCurrentDay(now.UTC().Format("2006-01-02"))
@@ -304,23 +344,35 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	for _, item := range result.ProviderResults {
 		foundProxies = append(foundProxies, item.MTProxies...)
 	}
-	// Two public, continuously verified MTProto lists as extra sources.
-	// They are fetched through the same public-only client and rate
-	// limiter as subscription sources; a failure just skips the list.
-	for _, listURL := range mtproxy.PublicLists {
-		response, err := client.Get(ctx, listURL, sourceLimiter)
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "mtproto list skipped:", domain.RedactSourceURL(err.Error(), listURL))
-			continue
+	// MTProto checks are optional and sit between publishing the
+	// snapshot and the quality phase: bound the whole phase so it can
+	// never eat the quality reserve. When no budget is left the
+	// previously published proxy list stays as it is.
+	var proxyStats mtproxy.Stats
+	if budget := phaseBudget(runDeadline, time.Now(), maxMTProtoBudget); budget <= 0 {
+		fmt.Fprintln(os.Stderr, "mtproto: skipped, not enough run time left; keeping the previous list")
+	} else {
+		mtprotoCtx, cancelMTProto := context.WithTimeout(ctx, budget)
+		// Two public, continuously verified MTProto lists as extra sources.
+		// They are fetched through the same public-only client and rate
+		// limiter as subscription sources; a failure just skips the list.
+		for _, listURL := range mtproxy.PublicLists {
+			response, err := client.Get(mtprotoCtx, listURL, sourceLimiter)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "mtproto list skipped:", domain.RedactSourceURL(err.Error(), listURL))
+				continue
+			}
+			foundProxies = append(foundProxies, mtproxy.Extract(string(response.Body), "list:"+listURL)...)
 		}
-		foundProxies = append(foundProxies, mtproxy.Extract(string(response.Body), "list:"+listURL)...)
+		mtprotoStart := time.Now()
+		var workingProxies []mtproxy.Tested
+		workingProxies, proxyStats = mtproxy.CheckAll(mtprotoCtx, mtproxy.Dedupe(foundProxies), 300, 16)
+		cancelMTProto()
+		if err := mtproxy.WriteOutput(filepath.Join(paths.OutputDir, "mtproto"), workingProxies, now.UTC()); err != nil {
+			fmt.Fprintln(os.Stderr, "mtproto output:", err)
+		}
+		logPhase("mtproto", mtprotoStart)
 	}
-	mtprotoStart := time.Now()
-	workingProxies, proxyStats := mtproxy.CheckAll(ctx, mtproxy.Dedupe(foundProxies), 300, 16)
-	if err := mtproxy.WriteOutput(filepath.Join(paths.OutputDir, "mtproto"), workingProxies, now.UTC()); err != nil {
-		fmt.Fprintln(os.Stderr, "mtproto output:", err)
-	}
-	logPhase("mtproto", mtprotoStart)
 	// Phase 2: real connectivity tests, scoring, GeoIP, clean IP and the
 	// extra outputs. Failures here never fail the collection itself.
 	if summary, err := quality.Run(ctx, store.Data(), quality.Options{Paths: paths, Settings: settings, Now: time.Now().UTC(), MTProto: proxyStats, Deadline: runDeadline}); err != nil {
@@ -332,7 +384,10 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 	result.Summary = provider.Summarize(result.ProviderResults)
 	result.FinishedAt = time.Now().UTC()
 	if err := report.Write(paths, report.RunResult{StartedAt: result.StartedAt, FinishedAt: result.FinishedAt, NewConfigs: result.NewConfigs, Requests: result.Summary.Requests, Succeeded: result.Summary.Succeeded, Failed: result.Summary.Failed, Accepted: result.Summary.Accepted, Rejected: result.Summary.Rejected, BytesRead: result.Summary.BytesRead, SkippedWeb: result.Summary.SkippedWeb, HeldHTTPProxies: result.HeldHTTPProxies}, candidates.Data()); err != nil {
-		return result, err
+		// The outputs are already written; failing the whole job here
+		// would also defeat the scheduler's last-success spacing and
+		// trigger an extra run.
+		fmt.Fprintln(os.Stderr, "report:", err)
 	}
 	d := result.Discovery
 	writeUserReport(paths, result.FinishedAt, result.Quality, result.ProviderResults, &userreport.Discovery{
@@ -466,7 +521,7 @@ func validateCandidates(ctx context.Context, candidates *state.CandidateStore, c
 	channelCandidates := candidates.Eligible(domain.DiscoveryChannel, now, settings.Discovery.ChannelFetchBudget, settings.Discovery.CandidateExpiryDays)
 
 	// Use worker pool for concurrent candidate validation
-	candidatePool := concurrency.NewWorkerPool(5) // 5 concurrent candidate checks
+	candidatePool := concurrency.NewWorkerPool(8) // 8 concurrent candidate checks
 	candidatePool.Start()
 	defer candidatePool.Stop()
 
@@ -519,7 +574,7 @@ func validateCandidates(ctx context.Context, candidates *state.CandidateStore, c
 	// Process source candidates with concurrency
 	sourceCandidates := candidates.Eligible(domain.DiscoverySource, now, settings.Discovery.SourceFetchBudget, settings.Discovery.CandidateExpiryDays)
 
-	sourcePool := concurrency.NewWorkerPool(10) // 10 concurrent source candidate checks
+	sourcePool := concurrency.NewWorkerPool(20) // 20 concurrent source candidate checks
 	sourcePool.Start()
 	defer sourcePool.Stop()
 
@@ -627,6 +682,10 @@ func Quality(ctx context.Context, paths config.Paths, now time.Time) (quality.Su
 func publicFetchConfig() fetch.Config {
 	cfg := fetch.DefaultConfig()
 	cfg.PublicOnly = true
+	// One retry is enough for a scan that repeats every 20 minutes: a
+	// dead source used to cost three 25s attempts plus limiter waits,
+	// which is what stretched the fetch phase (and the Actions bill).
+	cfg.Retries = 1
 	return cfg
 }
 
@@ -688,6 +747,72 @@ func discoveryBudget(deadline time.Time, _ domain.CollectorSettings, now time.Ti
 		return maxDiscoveryBudget
 	}
 	return left
+}
+
+// maxMTProtoBudget caps the optional MTProto phase in every run.
+const maxMTProtoBudget = 2 * time.Minute
+
+// fetchContext bounds the channel/source fetch phase so it ends
+// qualityReserve before the run deadline, leaving room for discovery
+// (which shrinks itself) and the quality phase. Without a run deadline
+// the parent context is used unchanged. At least one minute of fetching
+// is always allowed, so a slow state load cannot starve the scan.
+func fetchContext(ctx context.Context, deadline, now time.Time) (context.Context, context.CancelFunc) {
+	if deadline.IsZero() {
+		return ctx, func() {}
+	}
+	end := deadline.Add(-qualityReserve)
+	if min := now.Add(time.Minute); end.Before(min) {
+		end = min
+	}
+	return context.WithDeadline(ctx, end)
+}
+
+// phaseBudget is how long an optional phase (MTProto) may run: at most
+// cap, and only the time left after qualityReserve before the deadline.
+// Zero means skip the phase. Without a deadline the cap applies.
+func phaseBudget(deadline, now time.Time, cap time.Duration) time.Duration {
+	if deadline.IsZero() {
+		return cap
+	}
+	left := deadline.Sub(now) - qualityReserve
+	if left < 15*time.Second {
+		return 0
+	}
+	if left > cap {
+		return cap
+	}
+	return left
+}
+
+// fetchSkipped reports whether a fetch result was cut off by the fetch
+// budget rather than by the source itself. Budget-cut results must not
+// update health: counting them as failures would quarantine healthy
+// sources after five busy runs.
+func fetchSkipped(parent, fetchCtx context.Context, item domain.ProviderResult) bool {
+	return item.Error != "" && fetchCtx.Err() != nil && parent.Err() == nil
+}
+
+// rotateByRun rotates a scan list by a run-dependent offset so that
+// when the fetch budget cuts the scan short, a different slice is left
+// for the next run instead of the same tail every time. The offset
+// steps by a prime so consecutive 20-minute runs start far apart.
+func rotateByRun[T any](items []T, startedAt time.Time) []T {
+	if len(items) < 2 {
+		return items
+	}
+	slot := startedAt.Unix() / 1200 // one slot per scheduled run
+	offset := int((slot * 97) % int64(len(items)))
+	if offset < 0 {
+		offset += len(items)
+	}
+	if offset == 0 {
+		return items
+	}
+	out := make([]T, 0, len(items))
+	out = append(out, items[offset:]...)
+	out = append(out, items[:offset]...)
+	return out
 }
 
 func logPhase(name string, start time.Time) {

@@ -247,19 +247,32 @@ func RunAIChecks(ctx context.Context, store *Store, infos map[string]linkinfo.In
 	jobs := make(chan string)
 	var mu sync.Mutex
 	var wg sync.WaitGroup
-	for i := 0; i < settings.Concurrency; i++ {
+	workers := settings.Concurrency
+	if workers < 1 {
+		workers = 1 // zero would deadlock dispatch until the budget ends
+	}
+	for i := 0; i < workers; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			for key := range jobs {
 				mu.Lock()
-				value := store.Data.Records[key].Value
+				record := store.Data.Records[key]
 				mu.Unlock()
+				if record == nil {
+					mu.Lock()
+					stats.Skipped++
+					mu.Unlock()
+					continue
+				}
 				var result *AIResult
-				prober.ProbeTunnel(ctx, value, infos[key], func(ctx context.Context, client *http.Client) {
-					checked := CheckAI(ctx, client, settings.Probes, settings.MinOK, timeout)
-					result = &checked
-				})
+				func() {
+					defer func() { _ = recover() }() // one bad tunnel must not kill the run
+					prober.ProbeTunnel(ctx, record.Value, infos[key], func(ctx context.Context, client *http.Client) {
+						checked := CheckAI(ctx, client, settings.Probes, settings.MinOK, timeout)
+						result = &checked
+					})
+				}()
 				mu.Lock()
 				switch {
 				case result == nil && ctx.Err() != nil:
@@ -268,6 +281,10 @@ func RunAIChecks(ctx context.Context, store *Store, infos map[string]linkinfo.In
 					stats.Failed++
 				default:
 					record := store.Data.Records[key]
+					if record == nil {
+						stats.Skipped++
+						break
+					}
 					record.AIStatus = result.Status
 					record.AIProbes = result.Probes
 					record.AIAt = now

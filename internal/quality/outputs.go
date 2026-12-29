@@ -423,46 +423,64 @@ func WriteOutputs(outputDir string, all []Ranked, settings domain.QualitySetting
 
 	if domain.On(settings.ClientFormats.Enabled) {
 		limit := settings.ClientFormats.MaxProxies
-		toProxies := func(items []Ranked) []clientfmt.Proxy {
-			proxies := make([]clientfmt.Proxy, 0, len(items))
-			for _, item := range items {
-				proxies = append(proxies, clientfmt.Proxy{Name: linkinfo.Remark(item.Country, item.Protocol, item.Latency), Info: item.Info})
-			}
-			return proxies
+		if limit <= 0 {
+			limit = 200
 		}
+		toProxy := func(item Ranked) clientfmt.Proxy {
+			return clientfmt.Proxy{Name: linkinfo.Remark(item.Country, item.Protocol, item.Latency), Info: item.Info}
+		}
+		// Each profile draws from a pool larger than the profile size:
+		// the tier's top list first, then the rest of the eligible
+		// configs, so conversion and validation drops are backfilled
+		// instead of shrinking the profile below the subscription size.
+		poolCap := limit * 3
+		iranAll, _ := IranTop(uniqueWorking, 0)
+		fastAll, _ := FastTop(uniqueWorking, 0)
+		secureAll, _ := SecureTop(uniqueWorking, 0)
 		profiles := []struct {
-			name    string
-			proxies []clientfmt.Proxy
+			name  string
+			pool  []Ranked
+			limit int
 		}{
-			{"best", toProxies(BalancedTop(uniqueWorking, limit, settings.BestBalance))},
-			{"iran", toProxies(iranTop)},
-			{"fast", toProxies(fastTop)},
-			{"secure", toProxies(secureTop)},
-			{"light", toProxies(lightTop)},
+			{"best", profilePool(BalancedTop(uniqueWorking, limit, settings.BestBalance), uniqueWorking, poolCap), limit},
+			{"iran", profilePool(iranTop, iranAll, poolCap), limit},
+			{"fast", profilePool(fastTop, fastAll, poolCap), limit},
+			{"secure", profilePool(secureTop, secureAll, poolCap), limit},
+			{"light", profilePool(lightTop, uniqueWorking, 60), len(lightTop)},
 		}
 		// Validate each profile with the real client binary when one is
 		// available, dropping only the configs that break it; without a
-		// binary the profile is published as rendered.
+		// binary the profile is published as rendered. All ten profiles
+		// share one validation deadline so this stage stays bounded.
 		validators := findValidators(settings)
 		stats.ProfileValidated["clash"] = validators.clash != nil
 		stats.ProfileValidated["singbox"] = validators.singbox != nil
+		validationDeadline := time.Now().Add(profileValidationBudget)
 		clashDir := newDir(filepath.Join(outputDir, "clash"))
 		singDir := newDir(filepath.Join(outputDir, "singbox"))
+		clashConvertible := func(proxy clientfmt.Proxy) bool {
+			_, ok := clientfmt.ClashProxy(proxy)
+			return ok
+		}
+		singConvertible := func(proxy clientfmt.Proxy) bool {
+			_, ok := clientfmt.SingBoxOutbound(proxy)
+			return ok
+		}
+		singRender := func(proxies []clientfmt.Proxy) ([]byte, int) {
+			content, n, err := clientfmt.SingBox(proxies)
+			if err != nil {
+				return nil, 0
+			}
+			return append(content, '\n'), n
+		}
 		for _, profile := range profiles {
-			clash, count, dropped := validatedProfile(profile.proxies, clientfmt.Clash, validators.clash)
+			clash, count, dropped := buildProfile(profile.pool, profile.limit, toProxy, clashConvertible, clientfmt.Clash, validators.clash, validationDeadline)
 			clashDir.files[profile.name+".yaml"] = clash
 			stats.ProfileDropped["clash"] += dropped
 			if profile.name == "best" {
 				stats.ClashCount = count
 			}
-			singRender := func(proxies []clientfmt.Proxy) ([]byte, int) {
-				content, n, err := clientfmt.SingBox(proxies)
-				if err != nil {
-					return nil, 0
-				}
-				return append(content, '\n'), n
-			}
-			singbox, singCount, dropped := validatedProfile(profile.proxies, singRender, validators.singbox)
+			singbox, singCount, dropped := buildProfile(profile.pool, profile.limit, toProxy, singConvertible, singRender, validators.singbox, validationDeadline)
 			if singbox != nil {
 				singDir.files[profile.name+".json"] = singbox
 			}

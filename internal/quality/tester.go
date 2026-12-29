@@ -3,6 +3,7 @@ package quality
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"sort"
 	"strings"
@@ -513,6 +514,11 @@ func RunTestsWithExit(ctx context.Context, store *Store, infos map[string]linkin
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 	workers := settings.Tester.Concurrency
+	if workers < 1 {
+		// A zero here used to deadlock dispatch until the whole test
+		// budget expired with nothing tested.
+		workers = 1
+	}
 	for i := 0; i < workers; i++ {
 		wg.Add(1)
 		go func() {
@@ -522,16 +528,26 @@ func RunTestsWithExit(ctx context.Context, store *Store, infos map[string]linkin
 				var outcome Outcome
 				var found *ExitInfo
 				exitTried := false
-				if wantExit {
-					outcome = tunnel.ProbeTunnel(ctx, item.value, item.info, func(ctx context.Context, client *http.Client) {
-						exitTried = true
-						if info, err := exit.Detector.Detect(ctx, client); err == nil {
-							found = &info
+				// One malformed config must not panic the whole run:
+				// the probe path parses untrusted links and drives
+				// external binaries.
+				func() {
+					defer func() {
+						if recovered := recover(); recovered != nil {
+							outcome = Outcome{Err: fmt.Sprintf("probe panic: %v", recovered)}
 						}
-					})
-				} else {
-					outcome = prober.Probe(ctx, item.value, item.info)
-				}
+					}()
+					if wantExit {
+						outcome = tunnel.ProbeTunnel(ctx, item.value, item.info, func(ctx context.Context, client *http.Client) {
+							exitTried = true
+							if info, err := exit.Detector.Detect(ctx, client); err == nil {
+								found = &info
+							}
+						})
+					} else {
+						outcome = prober.Probe(ctx, item.value, item.info)
+					}
+				}()
 				if ctx.Err() != nil && !outcome.OK {
 					// The budget expired mid-test: do not count it as a failure.
 					mu.Lock()
@@ -541,6 +557,11 @@ func RunTestsWithExit(ctx context.Context, store *Store, infos map[string]linkin
 				}
 				mu.Lock()
 				record := store.Data.Records[item.key]
+				if record == nil {
+					stats.Skipped++
+					mu.Unlock()
+					continue
+				}
 				if outcome.Unsupported != "" {
 					record.Unsupported = truncate(outcome.Unsupported, 120)
 					record.UnsupportedAt = now()
@@ -571,6 +592,12 @@ func RunTestsWithExit(ctx context.Context, store *Store, infos map[string]linkin
 	}
 	for index, key := range order {
 		record := store.Data.Records[key]
+		if record == nil {
+			mu.Lock()
+			stats.Skipped++
+			mu.Unlock()
+			continue
+		}
 		select {
 		case jobs <- job{key: key, value: record.Value, info: infos[key]}:
 		case <-ctx.Done():

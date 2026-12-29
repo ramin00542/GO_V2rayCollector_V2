@@ -329,13 +329,27 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 			client := &RiskClient{Endpoint: r.Endpoint, Key: key, HTTP: opts.RiskHTTPClient}
 			// One small request after the network stages: it has its own
 			// short timeout (inside the write margin) rather than netCtx,
-			// which is usually spent by now.
-			riskCtx, cancelRisk := context.WithTimeout(ctx, time.Duration(r.TimeoutSeconds)*time.Second)
-			done, err := client.Lookup(riskCtx, intel, pendingRisk, now)
-			cancelRisk()
-			if err == nil {
-				intel.Data.RiskQuota.Used += len(pendingRisk)
+			// which is usually spent by now — but it must still end
+			// before the run deadline, not extend the run past it.
+			riskTimeout := time.Duration(r.TimeoutSeconds) * time.Second
+			if !opts.Deadline.IsZero() {
+				if left := time.Until(opts.Deadline) - 30*time.Second; left < riskTimeout {
+					riskTimeout = left
+				}
 			}
+			if riskTimeout <= 0 {
+				summary.RiskNote = "skipped: run deadline too close"
+				pendingRisk = nil
+			}
+			riskCtx, cancelRisk := context.WithTimeout(ctx, riskTimeout)
+			done, err := 0, error(nil)
+			if len(pendingRisk) > 0 {
+				done, err = client.Lookup(riskCtx, intel, pendingRisk, now)
+				if err == nil {
+					intel.Data.RiskQuota.Used += len(pendingRisk)
+				}
+			}
+			cancelRisk()
 			summary.RiskChecked = done
 			if err != nil {
 				summary.RiskNote = "stopped: " + redactKey(err.Error(), key)
@@ -352,6 +366,19 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 		return summary, fmt.Errorf("write quality outputs: %w", err)
 	}
 	summary.Outputs = outputs
+	// Persist test history and IP intelligence now, before the optional
+	// CDN scan and channel scoring: if the job is killed in those
+	// stages, the next run must not retest everything from scratch
+	// (that retest is what burns the next run's minutes). Neither
+	// stage below mutates these stores; only a Telegram post does,
+	// and that re-saves at the end.
+	intel.Prune(now, 30*24*time.Hour)
+	if err := store.Save(); err != nil {
+		return summary, err
+	}
+	if err := intel.Save(); err != nil {
+		return summary, err
+	}
 	summary.TopCountries = topCountries(ranked, 8)
 
 	// 6b. Cloudflare clean IPs and CDN config variants (bounded; skipped
@@ -436,19 +463,20 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 		}
 	}
 	sortBest(best)
-	posted, err := PostTop(ctx, store, best, q.TelegramPost, getenv, opts.TelegramAPIBase, now)
+	postCtx, cancelPost := context.WithTimeout(ctx, 30*time.Second)
+	posted, err := PostTop(postCtx, store, best, q.TelegramPost, getenv, opts.TelegramAPIBase, now)
+	cancelPost()
 	if err != nil {
 		logf("telegram post skipped: %v", err)
 		summary.Notes = append(summary.Notes, "Telegram post skipped: "+err.Error())
 	}
 	summary.Posted = posted
 
-	intel.Prune(now, 30*24*time.Hour)
-	if err := store.Save(); err != nil {
-		return summary, err
-	}
-	if err := intel.Save(); err != nil {
-		return summary, err
+	if posted {
+		// Only LastTelegramPost changed since the early save.
+		if err := store.Save(); err != nil {
+			return summary, err
+		}
 	}
 	cleanEntries := cleanTable(ranked, zones)
 	if err := WriteReport(filepath.Join(opts.Paths.ReportsDir, "quality.md"), summary, cleanEntries); err != nil {
