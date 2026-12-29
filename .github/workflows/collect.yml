@@ -23,6 +23,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # Every commit carries ~100 MB of data/state, so a full clone
+          # downloaded the whole history of those files. Blobless partial
+          # clone fetches commit/tree metadata (needed by the archive
+          # fallback below) and only the blobs of the checked-out tree;
+          # older blobs are fetched on demand if the fallback ever runs.
+          filter: blob:none
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.x'
