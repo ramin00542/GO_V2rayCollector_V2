@@ -1,8 +1,7 @@
 name: Collect public sources
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 */6 * * *'
+  
 permissions:
   contents: write
 concurrency:
@@ -11,10 +10,10 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    # Budget (minutes): setup+validate ~3, restore <1, tools 1, collect <=24 (typical 14-17; fetch phase varies 7-14 min)
-    # (quality stages are bounded by quality.total_budget_seconds), commit,
-    # publish and deploy ~2. Typical total: 10-12.
-    timeout-minutes: 20
+    # Hourly dispatch comes from the Cloudflare scheduler (no GitHub schedule).
+    # Job timeout 32 covers setup/restore/publish/deploy outside the run budget;
+    # see the collect step for the 24 min run budget.
+    timeout-minutes: 32
     env:
       # Public configs-only repository: every generated link points here,
       # and output/, reports/ and archive/ are published only here.
@@ -137,12 +136,12 @@ jobs:
           "$RUNNER_TEMP/mihomo/mihomo" -v | head -n 1
           echo "MIHOMO_PATH=$RUNNER_TEMP/mihomo/mihomo" >> "$GITHUB_ENV"
       - name: Collect and publish local snapshots
-        timeout-minutes: 24
+        timeout-minutes: 27
         env:
-          # The collector plans its phases to end inside this budget (18 min)
-          # so it fits the 20 min schedule; the 24 min step timeout is only a
-          # safety net, and state is always written before it.
-          V2C_RUN_BUDGET_SECONDS: "660"
+          # Run budget: 24 min (about 9 min fetch/discovery/MTProto + 15 min quality).
+          # The 27 min step timeout is the safety net; hourly dispatch comes
+          # from the Cloudflare scheduler, and state is always written before it.
+          V2C_RUN_BUDGET_SECONDS: "1440"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Only used when quality.telegram_post.enabled is true in config/collector.json.
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
