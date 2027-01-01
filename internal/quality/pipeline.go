@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -49,6 +50,8 @@ type Options struct {
 	ListHTTPClient *http.Client
 	// RiskHTTPClient talks to proxycheck.io (tests replace it).
 	RiskHTTPClient *http.Client
+	// GeoHTTPClient talks to the GeoIP endpoint (tests replace it).
+	GeoHTTPClient *http.Client
 }
 
 // Run executes the quality pipeline over the collected state. Every network
@@ -233,13 +236,13 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 			if spacing == 0 {
 				spacing = 4 * time.Second
 			}
-			client := &GeoClient{Endpoint: geoEndpoint, Key: geoKey, AllowInsecureHTTP: q.GeoIP.AllowInsecureHTTP, MaxBatches: q.GeoIP.MaxBatchesPerRun, Spacing: spacing}
+			client := &GeoClient{Endpoint: geoEndpoint, Key: geoKey, AllowInsecureHTTP: q.GeoIP.AllowInsecureHTTP, MaxBatches: q.GeoIP.MaxBatchesPerRun, Spacing: spacing, HTTP: opts.GeoHTTPClient}
 			geoCtx, cancelGeo := context.WithTimeout(netCtx, 2*time.Minute)
 			done, err := client.Lookup(geoCtx, intel, pending, now)
 			cancelGeo()
 			summary.GeoLookups = done
 			if err != nil {
-				note := fmt.Sprintf("GeoIP lookup stopped early (%v); %d of %d pending IPs done, the rest continue next run.", err, done, len(pending))
+				note := fmt.Sprintf("GeoIP lookup stopped early (%s); %d of %d pending IPs done, the rest continue next run.", redactKey(err.Error(), geoKey), done, len(pending))
 				summary.Notes = append(summary.Notes, note)
 				logf("%s", note)
 			} else if len(pending) > done {
@@ -655,10 +658,16 @@ func NetBudget(configured time.Duration, deadline time.Time, now time.Time) time
 	return configured
 }
 
-// redactKey keeps an API key out of logs and reports.
+// redactKey keeps an API key out of logs and reports. The key is also
+// replaced in its URL-query-escaped form, because a *url.Error carries the
+// full request URL and the key travels as a query parameter.
 func redactKey(text, key string) string {
 	if key == "" {
 		return text
 	}
-	return strings.ReplaceAll(text, key, "***")
+	text = strings.ReplaceAll(text, key, "***")
+	if escaped := url.QueryEscape(key); escaped != key {
+		text = strings.ReplaceAll(text, escaped, "***")
+	}
+	return text
 }

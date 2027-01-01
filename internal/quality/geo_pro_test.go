@@ -2,8 +2,12 @@ package quality
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -191,5 +195,104 @@ func TestPipelineUsesProEndpointFromEnv(t *testing.T) {
 	}
 	if !found {
 		t.Fatalf("no Pro endpoint note in %v", summary.Notes)
+	}
+}
+
+// failTransport fails every request the way a dial error does; net/http wraps
+// the cause in a *url.Error whose text carries the full request URL.
+type failTransport struct{ err error }
+
+func (f failTransport) RoundTrip(*http.Request) (*http.Response, error) { return nil, f.err }
+
+func assertNoKey(t *testing.T, where, text, key string) {
+	t.Helper()
+	if strings.Contains(text, key) || strings.Contains(text, url.QueryEscape(key)) {
+		t.Fatalf("%s leaks the API key: %s", where, text)
+	}
+}
+
+// F-101: a failed GeoIP request must not put the Pro key (raw or URL-escaped)
+// into the error, the run notes or reports/quality.md, which is published.
+func TestGeoClientTransportErrorRedactsKey(t *testing.T) {
+	const key = "s3cr3t&key=zz"
+	client := &GeoClient{
+		Endpoint: "https://pro.ip-api.com/batch", Key: key, MaxBatches: 1,
+		HTTP: &http.Client{Transport: failTransport{errors.New("dial tcp 203.0.113.9:443: connect: connection refused")}},
+	}
+	store := &IntelStore{Data: IntelData{IPs: map[string]*IPInfo{}, Hosts: map[string]*HostEntry{}}}
+	done, err := client.Lookup(context.Background(), store, []string{"1.1.1.1"}, time.Now().UTC())
+	if err == nil {
+		t.Fatal("a transport failure must be returned")
+	}
+	if done != 0 {
+		t.Fatalf("done = %d, want 0", done)
+	}
+	assertNoKey(t, "geoip error", err.Error(), key)
+	if !strings.Contains(err.Error(), "connection refused") {
+		t.Fatalf("error lost the underlying cause: %s", err)
+	}
+}
+
+func TestPipelineGeoErrorNoteRedactsKey(t *testing.T) {
+	enabled := true
+	const key = "s3cr3t&key=zz"
+	paths := config.DefaultPaths(t.TempDir())
+	for _, dir := range []string{paths.ReportsDir, filepath.Join(paths.DataDir, "state")} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	settings := domain.CollectorSettings{Quality: domain.QualitySettings{
+		Enabled: &enabled,
+		GeoIP: domain.GeoIPSettings{
+			Endpoint:          "http://ip-api.com/batch",
+			AllowInsecureHTTP: true,
+			APIKeyEnv:         "IP_API_KEY",
+		},
+	}}
+	now := time.Now().UTC()
+	link := "vless://" + testUUID + "@1.2.3.4:443?security=reality&sni=www.microsoft.com&pbk=KEY&sid=01#good"
+	data := state.Data{Entries: map[string]state.Entry{link: entry(link, domain.ProtocolVLESS, now, "")}}
+	cdnScanner, cdnClient := offlineCDN(t, "104.16.0.0/24\n")
+	opts := Options{
+		Paths: paths, Settings: settings, Now: now,
+		Prober: &fakeProber{}, ProberName: "fake",
+		LookupHost: fakeDNS(map[string]bool{}, nil),
+		CDNScanner: cdnScanner, CDNHTTPClient: cdnClient,
+		ListHTTPClient: offlineLists("", ""),
+		RiskHTTPClient: offlineRisk("Residential", 0, "no"),
+		GeoHTTPClient:  &http.Client{Transport: failTransport{errors.New("dial tcp 203.0.113.9:443: connect: connection refused")}},
+		Getenv: func(k string) string {
+			if k == "IP_API_KEY" {
+				return key
+			}
+			return ""
+		},
+		Logf: t.Logf,
+	}
+	summary, err := Run(context.Background(), data, opts)
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	found := false
+	for _, note := range summary.Notes {
+		assertNoKey(t, "summary note", note, key)
+		if strings.Contains(note, "GeoIP lookup stopped early") {
+			found = true
+			if !strings.Contains(note, "connection refused") {
+				t.Fatalf("note lost the underlying cause: %s", note)
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("no GeoIP early-stop note in %v", summary.Notes)
+	}
+	report, err := os.ReadFile(filepath.Join(paths.ReportsDir, "quality.md"))
+	if err != nil {
+		t.Fatalf("read quality.md: %v", err)
+	}
+	assertNoKey(t, "reports/quality.md", string(report), key)
+	if !strings.Contains(string(report), "GeoIP lookup stopped early") {
+		t.Fatalf("quality.md misses the GeoIP note:\n%s", report)
 	}
 }

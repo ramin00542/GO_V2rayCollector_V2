@@ -431,12 +431,14 @@ func (c *GeoClient) query(ctx context.Context, ips []string) ([]ipAPIRow, int, i
 	}
 	request, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
 	if err != nil {
-		return nil, 0, 0, err
+		// The error text can echo the URL, which carries the key.
+		return nil, 0, 0, fmt.Errorf("geoip request: %s", redactKey(err.Error(), c.Key))
 	}
 	request.Header.Set("Content-Type", "application/json")
 	response, err := c.HTTP.Do(request)
 	if err != nil {
-		return nil, 0, 0, err
+		// *url.Error includes the full URL; never let the key travel with it.
+		return nil, 0, 0, fmt.Errorf("geoip request: %s", redactKey(err.Error(), c.Key))
 	}
 	defer response.Body.Close()
 	if response.StatusCode == http.StatusTooManyRequests {
