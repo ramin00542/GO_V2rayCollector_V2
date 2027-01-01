@@ -316,13 +316,13 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 		t.TimeoutSeconds = 8
 	}
 	if t.BudgetSeconds <= 0 {
-		t.BudgetSeconds = 480
+		t.BudgetSeconds = 600
 	}
 	if t.MaxTestsPerRun <= 0 {
-		t.MaxTestsPerRun = 800
+		t.MaxTestsPerRun = 3000
 	}
 	if t.WorkingMaxAgeHr <= 0 {
-		t.WorkingMaxAgeHr = 18
+		t.WorkingMaxAgeHr = 24
 	}
 	h := &q.History
 	if h.Size <= 0 {
@@ -348,7 +348,7 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 		g.CacheTTLHours = 168
 	}
 	if g.MaxBatchesPerRun <= 0 {
-		g.MaxBatchesPerRun = 10
+		g.MaxBatchesPerRun = 16
 	}
 	c := &q.CleanIP
 	if len(c.DNSBL) == 0 {
@@ -366,7 +366,7 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 		c.CacheTTLHours = 24
 	}
 	if c.MaxChecks <= 0 {
-		c.MaxChecks = 500
+		c.MaxChecks = 900
 	}
 	s := &q.ChannelScoring
 	if s.MinSamples <= 0 {
@@ -401,7 +401,7 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 		e.TimeoutSeconds = 6
 	}
 	if e.MaxPerRun <= 0 {
-		e.MaxPerRun = 400
+		e.MaxPerRun = 1400
 	}
 	if e.CacheTTLHours <= 0 {
 		e.CacheTTLHours = 12
@@ -414,7 +414,7 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 		a.Scope = "clean"
 	}
 	if a.MaxPerRun <= 0 {
-		a.MaxPerRun = 100
+		a.MaxPerRun = 180
 	}
 	if a.Concurrency <= 0 {
 		a.Concurrency = 8
@@ -423,7 +423,7 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 		a.TimeoutSeconds = 10
 	}
 	if a.BudgetSeconds <= 0 {
-		a.BudgetSeconds = 120
+		a.BudgetSeconds = 150
 	}
 	if a.CacheTTLHours <= 0 {
 		a.CacheTTLHours = 12
@@ -453,7 +453,7 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 		b.MaxShare = map[string]float64{"ss": 0.4}
 	}
 	if q.TotalBudgetSeconds <= 0 {
-		q.TotalBudgetSeconds = 720
+		q.TotalBudgetSeconds = 900
 	}
 	d := &q.CDNClean
 	if d.RangesURL == "" {

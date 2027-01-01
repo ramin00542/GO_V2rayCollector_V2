@@ -352,7 +352,7 @@ func TestTopConfigsTable(t *testing.T) {
 
 // The static page refreshes itself from the public repository and is
 // honest about stale data: live summary fetch, a stale banner that
-// only shows past the 7-hour threshold, and the 6-hour cycle.
+// only shows past the 9-hour threshold, and the 8-hour cycle.
 func TestLiveRefreshAndStaleBanner(t *testing.T) {
 	root := fixture(t)
 	out := filepath.Join(t.TempDir(), "site")
@@ -370,7 +370,7 @@ func TestLiveRefreshAndStaleBanner(t *testing.T) {
 		"https://raw.githubusercontent.com/Owner/Repo/main/output/",
 		"liveJSON('index.json')", "liveJSON('best/top.json')",
 		"liveJSON('mtproto/proxies.json')",
-		"staleAfter=7*60*60*1000", "cycle=6*60*60*1000",
+		"staleAfter=9*60*60*1000", "cycle=8*60*60*1000",
 		"classList.toggle('show',stale)", "setInterval(refreshLive,10*60*1000)",
 		".catch(function(){})", // failed fetch keeps built-in data silently
 	} {

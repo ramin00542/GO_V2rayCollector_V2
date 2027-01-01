@@ -1,15 +1,20 @@
-# Public/private split
+# Source/output split
 
-Goal: source code, configuration and state stay in this **private**
-repository; every config, subscription link, report and archive is
-published **only** to the public repository, refreshed every 6 hours.
+This source repository is **public** at the owner's choice (2027-01-01),
+so its code, configuration and `data/state/` — including the discovered
+config values the state keeps between runs — are visible to everyone.
+Generated configs, subscription links, reports and the archive are still
+published to the separate public repository `ramin00542/v2ray-configs`
+(single orphan commit, no history) and the Cloudflare site, refreshed
+every 8 hours. Secrets are never in either repository: they live only in
+GitHub Actions secrets and the scheduler Worker's secret store.
 
 ## Layout
 
 | Where | Holds | Never holds |
 |---|---|---|
-| **Private** `ramin00542/GO_V2rayCollector_V2` (this repository) | source, `config/`, `data/state/`, `data/reports/` (health reports), workflows, docs | `output/`, `reports/`, `archive/`, a links README (all git-ignored) |
-| **Public** `ramin00542/v2ray-configs` | `output/`, `reports/`, `archive/`, the built site (`index.html`, `sub/`, `qr/`), generated `README.md` | source, config, state |
+| **Public source** `ramin00542/GO_V2rayCollector_V2` (this repository) | source, `config/`, `data/state/`, `data/reports/` (health reports), workflows, docs | `output/`, `reports/`, `archive/`, a links README (all git-ignored) |
+| **Public output** `ramin00542/v2ray-configs` | `output/`, `reports/`, `archive/`, the built site (`index.html`, `sub/`, `qr/`), generated `README.md` | source, config, state |
 | **Cloudflare** `v2collector.ramin0057.workers.dev` | the same built site, redeployed every Collect run | — |
 
 Every publish is a single orphan commit (`deploy/publish-public.sh`), so the
@@ -27,7 +32,7 @@ repository. The repository is configurable: `PUBLIC_REPO` (default
 `ramin00542/v2ray-configs`), `PUBLIC_BRANCH` (default `main`),
 `PUBLIC_PAGES_URL` (default derived from the repository) and
 `PUBLIC_SITE_URL` (default the Cloudflare site). `GITHUB_REPOSITORY` is
-never used for links: in Actions it names this private repository. Tests in
+never used for links: in Actions it names this source repository. Tests in
 `internal/userreport` and `internal/site` fail if a generated link points at
 the source repository, and the publish script refuses to push such a tree.
 
@@ -64,7 +69,9 @@ links themselves, not only hashes. They are the collector's memory: each run
 only sees the newest channel posts, so configs seen in earlier runs inside
 the retention window are re-tested and re-published from these values.
 Replacing them by hashes would make every run start from scratch and lose
-most working configs. They stay in this private repository only.
+most working configs. Since this repository is public, those values are
+visible here too; they are the same public-source configs that get
+published after testing, and no credential of the owner's is among them.
 
 ### Web links, subscription links and http(s) proxies
 

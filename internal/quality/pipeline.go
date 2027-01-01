@@ -182,7 +182,7 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 			hosts = append(hosts, server)
 		}
 	}
-	resolveCtx, cancelResolve := context.WithTimeout(netCtx, 90*time.Second)
+	resolveCtx, cancelResolve := context.WithTimeout(netCtx, 120*time.Second)
 	resolved := intel.ResolveHosts(resolveCtx, hosts, lookupIP, 6*time.Hour, now)
 	cancelResolve()
 	for _, record := range store.Data.Records {
@@ -234,7 +234,7 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 				spacing = 4 * time.Second
 			}
 			client := &GeoClient{Endpoint: geoEndpoint, Key: geoKey, AllowInsecureHTTP: q.GeoIP.AllowInsecureHTTP, MaxBatches: q.GeoIP.MaxBatchesPerRun, Spacing: spacing}
-			geoCtx, cancelGeo := context.WithTimeout(netCtx, 2*time.Minute)
+			geoCtx, cancelGeo := context.WithTimeout(netCtx, 3*time.Minute)
 			done, err := client.Lookup(geoCtx, intel, pending, now)
 			cancelGeo()
 			summary.GeoLookups = done
@@ -277,7 +277,7 @@ func Run(ctx context.Context, data state.Data, opts Options) (Summary, error) {
 			lookupHost = DefaultLookupHost
 		}
 		checker := &DNSBLChecker{Zones: q.CleanIP.DNSBL, Timeout: time.Duration(q.CleanIP.TimeoutMillis) * time.Millisecond, Lookup: lookupHost}
-		dnsblCtx, cancelDNSBL := context.WithTimeout(netCtx, 2*time.Minute)
+		dnsblCtx, cancelDNSBL := context.WithTimeout(netCtx, 3*time.Minute)
 		zones = checker.WorkingZones(dnsblCtx)
 		if len(zones) < len(q.CleanIP.DNSBL) {
 			note := fmt.Sprintf("DNSBL: %d of %d zones answered their test entry and were used.", len(zones), len(q.CleanIP.DNSBL))

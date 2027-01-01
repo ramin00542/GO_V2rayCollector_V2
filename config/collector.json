@@ -10,8 +10,8 @@
     "publish_http_proxies": false
   },
   "discovery": {
-    "channel_candidate_fetch_budget": 100,
-    "source_candidate_fetch_budget": 100,
+    "channel_candidate_fetch_budget": 150,
+    "source_candidate_fetch_budget": 150,
     "qualified_target": 50,
     "promotion_success_count": 3,
     "promotion_min_interval_hours": 6,
@@ -51,9 +51,9 @@
       ],
       "concurrency": 24,
       "timeout_seconds": 8,
-      "budget_seconds": 360,
-      "max_tests_per_run": 1800,
-      "working_max_age_hours": 18,
+      "budget_seconds": 600,
+      "max_tests_per_run": 3000,
+      "working_max_age_hours": 24,
       "sing_box_path": ""
     },
     "history": {
@@ -70,7 +70,7 @@
       "enabled": true,
       "endpoint": "http://ip-api.com/batch",
       "cache_ttl_hours": 168,
-      "max_batches_per_run": 10,
+      "max_batches_per_run": 16,
       "allow_insecure_http": true,
       "api_key_env": "IP_API_KEY"
     },
@@ -88,7 +88,7 @@
       ],
       "timeout_ms": 1500,
       "cache_ttl_hours": 24,
-      "max_checks_per_run": 500
+      "max_checks_per_run": 900
     },
     "channel_scoring": {
       "enabled": true,
@@ -117,7 +117,7 @@
         "https://api.ipify.org"
       ],
       "timeout_seconds": 6,
-      "max_per_run": 800,
+      "max_per_run": 1400,
       "cache_ttl_hours": 12
     },
     "residential": {
@@ -127,10 +127,10 @@
     "ai_check": {
       "enabled": true,
       "scope": "clean",
-      "max_per_run": 100,
+      "max_per_run": 180,
       "concurrency": 8,
       "timeout_seconds": 10,
-      "budget_seconds": 90,
+      "budget_seconds": 150,
       "cache_ttl_hours": 12,
       "min_ok": 2,
       "probes": [
@@ -172,7 +172,7 @@
         }
       ]
     },
-    "total_budget_seconds": 540,
+    "total_budget_seconds": 900,
     "best_balance": {
       "enabled": true,
       "min_share": {
