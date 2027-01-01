@@ -6,7 +6,7 @@ config values the state keeps between runs — are visible to everyone.
 Generated configs, subscription links, reports and the archive are still
 published to the separate public repository `ramin00542/v2ray-configs`
 (single orphan commit, no history) and the Cloudflare site, refreshed
-every 8 hours. Secrets are never in either repository: they live only in
+every hour. Secrets are never in either repository: they live only in
 GitHub Actions secrets and the scheduler Worker's secret store.
 
 ## Layout

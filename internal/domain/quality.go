@@ -322,7 +322,7 @@ func (q QualitySettings) WithDefaults() QualitySettings {
 		t.MaxTestsPerRun = 3000
 	}
 	if t.WorkingMaxAgeHr <= 0 {
-		t.WorkingMaxAgeHr = 24
+		t.WorkingMaxAgeHr = 8
 	}
 	h := &q.History
 	if h.Size <= 0 {

@@ -2,7 +2,7 @@
 //
 // GitHub's own `schedule` events are best-effort: they are routinely
 // delayed by hours or dropped entirely, so they cannot keep the
-// published configs fresh every 8 hours. This Worker runs on a
+// published configs fresh every hour. This Worker runs on a
 // Cloudflare Cron Trigger and asks GitHub to start the Collect
 // workflow through the workflow_dispatch API instead.
 //
@@ -18,7 +18,7 @@ const DEFAULTS = {
   REPO_NAME: "GO_V2rayCollector_V2",
   WORKFLOW_FILE: "collect.yml",
   REF: "main",
-  MIN_INTERVAL_MINUTES: "450",
+  MIN_INTERVAL_MINUTES: "20",
 };
 
 function config(env) {
@@ -26,7 +26,7 @@ function config(env) {
   for (const key of Object.keys(DEFAULTS)) {
     if (env[key]) cfg[key] = env[key];
   }
-  cfg.minIntervalMs = Math.max(1, Number(cfg.MIN_INTERVAL_MINUTES) || 450) * 60_000;
+  cfg.minIntervalMs = Math.max(1, Number(cfg.MIN_INTERVAL_MINUTES) || 20) * 60_000;
   return cfg;
 }
 
@@ -40,8 +40,11 @@ function githubHeaders(env) {
 }
 
 // Returns a short reason when a new run should NOT be started, or null
-// when dispatching is worthwhile. This keeps the external trigger, the
-// GitHub schedule fallback and manual runs from piling up on each other.
+// when dispatching is worthwhile. This keeps the hourly trigger and
+// manual runs from piling up on each other. The 20-minute minimum
+// interval must stay below the hourly cadence: a deep run can take
+// ~30 minutes, so the next dispatch must not be skipped just because
+// the last success is ~30 minutes old.
 async function skipReason(env, cfg) {
   const url =
     `https://api.github.com/repos/${cfg.REPO_OWNER}/${cfg.REPO_NAME}` +

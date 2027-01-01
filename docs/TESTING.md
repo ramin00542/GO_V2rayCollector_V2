@@ -89,7 +89,7 @@ guaranteed to accept an IP.
 ### What happens to a working config on the next run
 
 A config stays published while its latest test passed within
-`tester.working_max_age_hours` (6 h). Each run re-tests up to
+`tester.working_max_age_hours` (8 h). Each run re-tests up to
 `max_tests_per_run` configs; one failed test does not remove a config, it is
 removed after `history.remove_after_failures` (3) failures in a row and
 re-tested again after `retest_removed_after_hours` (24 h). Records not seen

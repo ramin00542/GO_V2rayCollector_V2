@@ -186,7 +186,7 @@ func render(in Input, style pageStyle) string {
 		w("# 🚀 همه‌ی لینک‌های اشتراک\n\n")
 	}
 	w("**آخرین به‌روزرسانی:** %s\n\n", updatedLine(in.GeneratedAt))
-	w("این صفحه هر بار که ربات اجرا می‌شود (هر ۸ ساعت) از نو ساخته می‌شود و **فقط فایل‌هایی را نشان می‌دهد که در همین اجرا واقعاً ساخته شده‌اند**. یکی از لینک‌ها را کپی کنید و در برنامه‌تان (v2rayNG، Hiddify، NekoBox، Streisand، v2rayN، Clash یا sing-box) به‌عنوان «اشتراک / Subscription» اضافه کنید.\n\n")
+	w("این صفحه هر بار که ربات اجرا می‌شود (هر ساعت) از نو ساخته می‌شود و **فقط فایل‌هایی را نشان می‌دهد که در همین اجرا واقعاً ساخته شده‌اند**. یکی از لینک‌ها را کپی کنید و در برنامه‌تان (v2rayNG، Hiddify، NekoBox، Streisand، v2rayN، Clash یا sing-box) به‌عنوان «اشتراک / Subscription» اضافه کنید.\n\n")
 	w("هر لینک سه نشانی دارد: **raw** (گیت‌هاب)، **jsDelivr** (اگر گیت‌هاب باز نشد) و **Pages** (صفحه‌ی [GitHub Pages](%s)).\n\n", in.PagesURL)
 
 	if len(sections) == 0 {
@@ -253,7 +253,7 @@ func render(in Input, style pageStyle) string {
 	w("</div>\n\n---\n\n")
 
 	w("## English (short)\n\n")
-	w("Updated `%s UTC`; refreshed every 8 hours. Every link below points to a file written by this run. Copy one into v2rayNG / Hiddify / NekoBox / Clash / sing-box as a subscription.\n\n", in.GeneratedAt.UTC().Format("2006-01-02 15:04"))
+	w("Updated `%s UTC`; refreshed every hour. Every link below points to a file written by this run. Copy one into v2rayNG / Hiddify / NekoBox / Clash / sing-box as a subscription.\n\n", in.GeneratedAt.UTC().Format("2006-01-02 15:04"))
 	if len(sections) == 0 {
 		w("No output files yet; links appear after the first successful Collect run.\n\n")
 	} else {
