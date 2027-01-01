@@ -2,7 +2,7 @@ package domain
 
 import "testing"
 
-// The 8-hour cadence trades run count for depth: the defaults must match
+// Hourly runs keep the deep per-run budgets: the defaults must match
 // config/collector.json so an unset value cannot quietly shrink a run
 // back to the old private-minutes budgets.
 func TestQualityDefaultsMatchDeepRunBudgets(t *testing.T) {
@@ -10,7 +10,7 @@ func TestQualityDefaultsMatchDeepRunBudgets(t *testing.T) {
 	checks := map[string][2]int{
 		"tester.budget_seconds":      {q.Tester.BudgetSeconds, 600},
 		"tester.max_tests_per_run":   {q.Tester.MaxTestsPerRun, 3000},
-		"tester.working_max_age_hrs": {q.Tester.WorkingMaxAgeHr, 24},
+		"tester.working_max_age_hrs": {q.Tester.WorkingMaxAgeHr, 8},
 		"geoip.max_batches_per_run":  {q.GeoIP.MaxBatchesPerRun, 16},
 		"clean_ip.max_checks":        {q.CleanIP.MaxChecks, 900},
 		"exit_ip.max_per_run":        {q.ExitIP.MaxPerRun, 1400},
