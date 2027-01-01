@@ -352,7 +352,7 @@ func TestTopConfigsTable(t *testing.T) {
 
 // The static page refreshes itself from the public repository and is
 // honest about stale data: live summary fetch, a stale banner that
-// only shows past the 9-hour threshold, and the 8-hour cycle.
+// only shows past the 2.5-hour threshold, and the hourly cycle.
 func TestLiveRefreshAndStaleBanner(t *testing.T) {
 	root := fixture(t)
 	out := filepath.Join(t.TempDir(), "site")
@@ -370,7 +370,7 @@ func TestLiveRefreshAndStaleBanner(t *testing.T) {
 		"https://raw.githubusercontent.com/Owner/Repo/main/output/",
 		"liveJSON('index.json')", "liveJSON('best/top.json')",
 		"liveJSON('mtproto/proxies.json')",
-		"staleAfter=9*60*60*1000", "cycle=8*60*60*1000",
+		"staleAfter=150*60*1000", "cycle=60*60*1000", "هر ساعت",
 		"classList.toggle('show',stale)", "setInterval(refreshLive,10*60*1000)",
 		".catch(function(){})", // failed fetch keeps built-in data silently
 	} {
@@ -378,8 +378,8 @@ func TestLiveRefreshAndStaleBanner(t *testing.T) {
 			t.Errorf("page misses %q", want)
 		}
 	}
-	if strings.Contains(text, "۲۰ دقیقه") {
-		t.Error("page still mentions the old 20-minute cycle")
+	if strings.Contains(text, "۲۰ دقیقه") || strings.Contains(text, "هر ۸ ساعت") {
+		t.Error("page still mentions an old cycle")
 	}
 	// The banner starts hidden; only the stale check may show it.
 	if strings.Contains(text, `class="stale show"`) {
