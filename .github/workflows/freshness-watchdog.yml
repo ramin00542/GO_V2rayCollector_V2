@@ -13,7 +13,7 @@ name: Freshness watchdog
 on:
   workflow_dispatch:
   schedule:
-    - cron: '47 */6 * * *'
+    - cron: '47 * * * *'
 
 permissions:
   actions: write
