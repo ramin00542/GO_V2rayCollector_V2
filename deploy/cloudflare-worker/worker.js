@@ -2,7 +2,7 @@
 //
 // GitHub's own `schedule` events are best-effort: they are routinely
 // delayed by hours or dropped entirely, so they cannot keep the
-// published configs fresh every 6 hours. This Worker runs on a
+// published configs fresh every 8 hours. This Worker runs on a
 // Cloudflare Cron Trigger and asks GitHub to start the Collect
 // workflow through the workflow_dispatch API instead.
 //
@@ -18,7 +18,7 @@ const DEFAULTS = {
   REPO_NAME: "GO_V2rayCollector_V2",
   WORKFLOW_FILE: "collect.yml",
   REF: "main",
-  MIN_INTERVAL_MINUTES: "330",
+  MIN_INTERVAL_MINUTES: "450",
 };
 
 function config(env) {
@@ -26,7 +26,7 @@ function config(env) {
   for (const key of Object.keys(DEFAULTS)) {
     if (env[key]) cfg[key] = env[key];
   }
-  cfg.minIntervalMs = Math.max(1, Number(cfg.MIN_INTERVAL_MINUTES) || 330) * 60_000;
+  cfg.minIntervalMs = Math.max(1, Number(cfg.MIN_INTERVAL_MINUTES) || 450) * 60_000;
   return cfg;
 }
 

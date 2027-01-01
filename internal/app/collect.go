@@ -366,7 +366,7 @@ func Collect(ctx context.Context, paths config.Paths, now time.Time) (RunResult,
 		}
 		mtprotoStart := time.Now()
 		var workingProxies []mtproxy.Tested
-		workingProxies, proxyStats = mtproxy.CheckAll(mtprotoCtx, mtproxy.Dedupe(foundProxies), 300, 16)
+		workingProxies, proxyStats = mtproxy.CheckAll(mtprotoCtx, mtproxy.Dedupe(foundProxies), 450, 16)
 		cancelMTProto()
 		if err := mtproxy.WriteOutput(filepath.Join(paths.OutputDir, "mtproto"), workingProxies, now.UTC()); err != nil {
 			fmt.Fprintln(os.Stderr, "mtproto output:", err)
@@ -725,12 +725,13 @@ func RunDeadline(start time.Time, getenv func(string) string) time.Time {
 }
 
 // maxDiscoveryBudget caps candidate validation in every run.
-const maxDiscoveryBudget = 150 * time.Second
+const maxDiscoveryBudget = 240 * time.Second
 
-// qualityReserve is the run time kept for MTProto checks, the quality
-// phase (which shrinks its own network budget to fit) and writing outputs.
-// Runs show the quality phase needs about 8 minutes.
-const qualityReserve = 9 * time.Minute
+// qualityReserve is the run time kept for the quality phase (which
+// shrinks its own network budget to fit) and writing outputs. It matches
+// quality.total_budget_seconds (900s) so the deeper per-run testing is
+// not cut short by the fetch/discovery/MTProto phases.
+const qualityReserve = 15 * time.Minute
 
 // discoveryBudget is how long candidate validation may run: at most
 // maxDiscoveryBudget, and only the time left after qualityReserve before
@@ -750,7 +751,7 @@ func discoveryBudget(deadline time.Time, _ domain.CollectorSettings, now time.Ti
 }
 
 // maxMTProtoBudget caps the optional MTProto phase in every run.
-const maxMTProtoBudget = 2 * time.Minute
+const maxMTProtoBudget = 3 * time.Minute
 
 // fetchContext bounds the channel/source fetch phase so it ends
 // qualityReserve before the run deadline, leaving room for discovery

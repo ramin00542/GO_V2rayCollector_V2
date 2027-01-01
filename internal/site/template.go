@@ -49,7 +49,7 @@ var pageTemplate = template.Must(template.New("page").Funcs(template.FuncMap{
 }).Parse(pageHTML))
 
 // The page is a signal station, not a card gallery: a dark status bar and
-// ledger strip (last update, live 6-hour cycle countdown, headline
+// ledger strip (last update, live 8-hour cycle countdown, headline
 // counts), a help sequence, then each section as a ledger of subscription
 // rows. Icons are inline SVG symbols (stroke, currentColor); no emoji.
 const pageHTML = `<!doctype html>
@@ -58,7 +58,7 @@ const pageHTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لینک‌های اشتراک V2Ray تست‌شده</title>
-<meta name="description" content="لینک‌های اشتراک V2Ray، Clash و sing-box که هر ۶ ساعت تست و به‌روز می‌شوند.">
+<meta name="description" content="لینک‌های اشتراک V2Ray، Clash و sing-box که هر ۸ ساعت تست و به‌روز می‌شوند.">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171616'/%3E%3Ccircle cx='16' cy='20' r='2.6' fill='%2335b6c9'/%3E%3Cpath d='M8.5 15.5a10 10 0 0 1 15 0M5 11a15.5 15.5 0 0 1 22 0' stroke='%2335b6c9' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -351,7 +351,7 @@ footer .sep{opacity:.5}
   <div class="topbar-in">
     <div class="brand">
       <span class="mark"><svg><use href="#i-mark"/></svg></span>
-      <span>V2Ray Collector<small>اشتراک‌های تست‌شده، هر ۶ ساعت تازه</small></span>
+      <span>V2Ray Collector<small>اشتراک‌های تست‌شده، هر ۸ ساعت تازه</small></span>
     </div>
     <p class="readout"><span class="dot" aria-hidden="true"></span>
       آخرین به‌روزرسانی: <time id="updated" datetime="{{.UpdatedISO}}">{{.UpdatedFa}}</time>
@@ -374,7 +374,7 @@ footer .sep{opacity:.5}
       <span class="num" id="countdown">—</span>
       <span class="lbl">تا چرخه‌ی بعدی به‌روزرسانی (تقریبی)</span>
       <div class="cycle-bar" aria-hidden="true"><i id="cycle-fill"></i></div>
-      <span class="sub">تست و انتشار هر ۶ ساعت تکرار می‌شود</span>
+      <span class="sub">تست و انتشار هر ۸ ساعت تکرار می‌شود</span>
     </div>
   </div>
   {{end}}
@@ -382,7 +382,7 @@ footer .sep{opacity:.5}
   <div class="intro-grid">
     <div>
       <h1>لینک اشتراک را بردارید،<br>بقیه‌اش خودکار تازه می‌ماند</h1>
-      <p class="lede">این صفحه از منابع عمومی کانفیگ جمع می‌کند، تک‌تک آن‌ها را با Xray و sing-box تست می‌کند و سالم‌ها را بر اساس نیاز شما دسته‌بندی می‌کند: <b>بهترین‌ها، کم‌پینگ‌ترین‌ها، آی‌پی خانگی، مناسب هوش مصنوعی، کشور و پروتکل.</b> کافی است یک لینک اشتراک را یک‌بار به برنامه‌تان بدهید؛ بعد از آن هر ۶ ساعت خودش به‌روز می‌شود.</p>
+      <p class="lede">این صفحه از منابع عمومی کانفیگ جمع می‌کند، تک‌تک آن‌ها را با Xray و sing-box تست می‌کند و سالم‌ها را بر اساس نیاز شما دسته‌بندی می‌کند: <b>بهترین‌ها، کم‌پینگ‌ترین‌ها، آی‌پی خانگی، مناسب هوش مصنوعی، کشور و پروتکل.</b> کافی است یک لینک اشتراک را یک‌بار به برنامه‌تان بدهید؛ بعد از آن هر ۸ ساعت خودش به‌روز می‌شود.</p>
     </div>
   </div>
 
@@ -425,7 +425,7 @@ footer .sep{opacity:.5}
         <ol class="guide-steps">
           <li><b>برنامه را نصب کنید:</b> در اندروید v2rayNG یا Hiddify، در آیفون Streisand یا Hiddify، و در ویندوز v2rayN یا Hiddify را از منبع رسمی خودش بگیرید.</li>
           <li><b>لینک اشتراک را کپی کنید:</b> از بخش «بسته‌ی سبک» برای شروع سریع یا «سطح ایران» برای احتمال دسترسی بیشتر، روی دکمه‌ی کپی کنار یکی از لینک‌ها بزنید.</li>
-          <li><b>در برنامه اضافه و وصل شوید:</b> در برنامه گزینه‌ی افزودن اشتراک (Subscription) را بزنید، لینک را بچسبانید، به‌روزرسانی کنید و یکی از کانفیگ‌ها را انتخاب و وصل شوید. اگر یکی کار نکرد، بعدی را امتحان کنید؛ کانفیگ‌ها هر ۶ ساعت تازه می‌شوند و کافی است اشتراک را دوباره به‌روزرسانی کنید.</li>
+          <li><b>در برنامه اضافه و وصل شوید:</b> در برنامه گزینه‌ی افزودن اشتراک (Subscription) را بزنید، لینک را بچسبانید، به‌روزرسانی کنید و یکی از کانفیگ‌ها را انتخاب و وصل شوید. اگر یکی کار نکرد، بعدی را امتحان کنید؛ کانفیگ‌ها هر ۸ ساعت تازه می‌شوند و کافی است اشتراک را دوباره به‌روزرسانی کنید.</li>
         </ol>
         <p class="intro">در v2rayNG از «گروه اشتراک» و افزودن اشتراک استفاده کنید؛ در Hiddify و NekoBox و Streisand «افزودن از کلیپ‌بورد» یا اسکن کد QR کافی است و دکمه‌های «افزودن با یک لمس» روی هر کارت همان کار را مستقیم انجام می‌دهند. برای Clash یا sing-box لینک پروفایل همان سطح را در بخش پروفایل برنامه اضافه کنید، نه در بخش اشتراک v2ray. اگر آینه‌ای باز نشد، آینه‌ی دیگر همان لینک (Pages، raw یا jsDelivr) را امتحان کنید. این‌ها کانفیگ رایگان عمومی‌اند؛ برای کار حساس روی هیچ‌کدام حساب نکنید.</p>
       </div>
@@ -546,7 +546,7 @@ footer .sep{opacity:.5}
      10 minutes while open) it reads the live summary from the public
      configs repository and replaces counters, the update time and the
      top/proxy tables. Any failure keeps the built-in data silently.
-     Data older than the 6-hour cycle plus an hour of slack is stale:
+     Data older than the 8-hour cycle plus an hour of slack is stale:
      an honest banner says publishing is paused, and it disappears by
      itself as soon as fresh data arrives. */
   var updated=document.getElementById('updated');
@@ -555,7 +555,7 @@ footer .sep{opacity:.5}
   var age=document.getElementById('age');
   var staleBanner=document.getElementById('stale-banner');
   var staleText=document.getElementById('stale-text');
-  var cycle=6*60*60*1000, staleAfter=7*60*60*1000;
+  var cycle=8*60*60*1000, staleAfter=9*60*60*1000;
   var start=updated?Date.parse(updated.getAttribute('datetime')):NaN;
   function ageText(elapsed){
     var mins=Math.floor(elapsed/60000);
@@ -578,8 +578,8 @@ footer .sep{opacity:.5}
     if(countdown){
       if(stale){countdown.textContent='متوقف';if(fill){fill.style.width='100%'}}
       else{
-        /* Runs start at minute 7 of every 6th UTC hour; count down to
-           that boundary, not to generated_at + 6h. */
+        /* Runs start at minute 7 of every 8th UTC hour; count down to
+           that boundary, not to generated_at + 8h. */
         var nowMs=Date.now(),boundary=Math.floor(nowMs/cycle)*cycle+7*60*1000;
         if(boundary<=nowMs){boundary+=cycle}
         var left=boundary-nowMs,into=cycle-left;

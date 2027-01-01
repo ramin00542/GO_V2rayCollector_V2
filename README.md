@@ -12,16 +12,16 @@
 
 ## 📦 این مخزن چیست؟
 
-این مخزن **خصوصی** و فقط شامل کد منبع، تنظیمات (`config/`) و وضعیت لازم برای جمع‌آوری (`data/state/`) است. **هیچ کانفیگ یا لینک اشتراکی این‌جا نگه‌داری نمی‌شود.**
+این مخزن **عمومی** است و شامل کد منبع، تنظیمات (`config/`) و وضعیت لازم برای جمع‌آوری (`data/state/`) است؛ وضعیت بین اجراها مقدار کانفیگ‌های کشف‌شده از منابع عمومی را نگه می‌دارد، پس آن‌ها این‌جا هم دیده می‌شوند. هیچ رمز یا توکنی در مخزن نیست؛ همه فقط به‌صورت Secret در Actions نگه‌داری می‌شوند.
 
-همه‌ی کانفیگ‌ها، لینک‌های اشتراک، گزارش‌ها و آرشیو فقط در مخزن عمومی منتشر می‌شوند:
+کانفیگ‌های تست‌شده، لینک‌های اشتراک، گزارش‌ها و آرشیو در مخزن عمومی خروجی منتشر می‌شوند:
 
 - 📥 **مخزن عمومی کانفیگ‌ها:** [github.com/ramin00542/v2ray-configs](https://github.com/ramin00542/v2ray-configs) — README آن فهرست کامل لینک‌های raw / jsDelivr / Pages را دارد.
 - 🌐 **سایت:** [v2collector.ramin0057.workers.dev](https://v2collector.ramin0057.workers.dev/) و [ramin00542.github.io/v2ray-configs](https://ramin00542.github.io/v2ray-configs/)
 
 ## ⚙️ روند کار
 
-ورک‌فلوی **Collect** (هر ۶ ساعت، با تریگر Cloudflare؛ ببینید [docs/SCHEDULING.md](docs/SCHEDULING.md)):
+ورک‌فلوی **Collect** (هر ۸ ساعت، با تست عمیق‌تر در هر اجرا و تریگر Cloudflare؛ ببینید [docs/SCHEDULING.md](docs/SCHEDULING.md)):
 
 1. خروجی‌ها، گزارش‌ها و آرشیو قبلی را از مخزن عمومی برمی‌دارد (برای سابقه‌ی `history.csv` و آرشیو روزانه).
 2. کانال‌ها و لینک‌های اشتراک را جمع می‌کند، کانفیگ‌ها را با Xray-core / sing-box واقعاً تست می‌کند و خروجی‌ها را می‌سازد.
@@ -32,7 +32,7 @@
 
 `data/state/` وضعیت بین اجراهاست: کانفیگ‌های خامِ کشف‌شده، لینک‌های اشتراک، نتایج تست/کیفیت و GeoIP. همین چند فایل JSON بیشتر حجم مخزن را می‌سازند (در حال حاضر حدود ۹۰ مگابایت؛ `configs.json` حدود ۴۷ و `quality.json` حدود ۳۵ مگابایت). چون هر اجرای Collect این پوشه را کامیت می‌کند، بزرگ بودن مخزن عمدی است؛ ولی ورک‌فلوها با clone جزئی (`filter: blob:none`) فقط فایل‌های HEAD را دانلود می‌کنند، نه تاریخچهٔ همهٔ نسخه‌های state را. دو فیلد تکراری هم دیگر ذخیره نمی‌شود: `fingerprint` داخل هر ورودی `configs.json` (همان کلید map است و هنگام خواندن از کلید پر می‌شود) و زمان‌های خالی `removed_at`/`unsupported_at`/`exit_at`/`ai_at` در `quality.json` (حدود ۱۳ مگابایت صرفه‌جویی). این فایل‌ها را دستی ویرایش یا حذف نکنید؛ حذف‌شان یعنی از دست رفتن تاریخچه و تست دوبارهٔ همه‌ی کانفیگ‌ها.
 
-جزئیات تقسیم خصوصی/عمومی: [docs/PUBLIC-SPLIT.md](docs/PUBLIC-SPLIT.md) — نگه‌داری و هشدارها: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
+جزئیات تقسیم مخزن منبع/خروجی: [docs/PUBLIC-SPLIT.md](docs/PUBLIC-SPLIT.md) — نگه‌داری و هشدارها: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
 ## 💻 اجرای محلی
 
@@ -81,9 +81,9 @@ docker run -v "$PWD:/app" v2collector collect                                  #
 
 ## 🇬🇧 English
 
-This **private** repository holds only the source code of the collector, its configuration (`config/`) and the state it needs between runs (`data/state/`). It stores **no configs and no subscription links**.
+This **public** repository holds the source code of the collector, its configuration (`config/`) and the state it needs between runs (`data/state/`); that state keeps the config values discovered from public sources, so they are visible here too. No secret or token is in the repository — they live only in GitHub Actions secrets.
 
-Every config, subscription link, report and archive is published only to the public repository [ramin00542/v2ray-configs](https://github.com/ramin00542/v2ray-configs) (its README lists every raw / jsDelivr / Pages link) and to the site [v2collector.ramin0057.workers.dev](https://v2collector.ramin0057.workers.dev/).
+Tested configs, subscription links, reports and the archive are published to the public output repository [ramin00542/v2ray-configs](https://github.com/ramin00542/v2ray-configs) (its README lists every raw / jsDelivr / Pages link) and to the site [v2collector.ramin0057.workers.dev](https://v2collector.ramin0057.workers.dev/).
 
 **Pipeline (Collect workflow):** restore the previous generated tree from the public repository → collect public Telegram previews and subscriptions → auto-discovery → dedup → real tests (Xray-core; sing-box for Hysteria2/TUIC) → exit IP, GeoIP, DNSBL, residential / AI checks → balanced best lists, Cloudflare clean IPs, Clash / sing-box profiles → commit only `config/` and `data/state/` here → `deploy/publish-public.sh` publishes output, reports, archive, site and README to the public repository as a single orphan commit → Cloudflare deploy. See [docs/PUBLIC-SPLIT.md](docs/PUBLIC-SPLIT.md).
 

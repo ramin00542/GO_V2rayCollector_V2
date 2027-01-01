@@ -34,7 +34,7 @@ type profileChecker func(content []byte, timeout time.Duration) error
 // to run one subprocess per node with only a per-check 30s cap, so a
 // bad batch could spend many minutes here — after the network budget,
 // before the quality state was saved.
-const profileValidationBudget = 90 * time.Second
+const profileValidationBudget = 150 * time.Second
 
 // profileCheckTimeout caps a single validator subprocess.
 const profileCheckTimeout = 30 * time.Second
