@@ -20,6 +20,12 @@
       "kind": "subscription"
     },
     {
+      "url": "https://raw.githubusercontent.com/0xAbolfazl/PyroConfig/HEAD/Configs/vless.txt",
+      "enabled": true,
+      "name": "auto-discovered",
+      "kind": "subscription"
+    },
+    {
       "url": "https://raw.githubusercontent.com/55prosek-lgtm/vpn_config_for_russia/HEAD/blacklist.txt",
       "enabled": true,
       "name": "auto-discovered",
